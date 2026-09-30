@@ -1,0 +1,94 @@
+services:
+  # Base de donnees MariaDB
+  # TODO: deplacer les mots de passes/secrets dans Vault
+  db:
+    container_name: database
+    image: docker.io/library/mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      # healthcheck.sh est fourni par l'image officielle de mariadb
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+ # Application Django servie par gunicorn 
+  web:
+    container_name: web
+    build: ./app
+    env_file: .env
+    command: >
+      sh -c "python manage.py migrate && 
+              python manage.py collectstatic --noinput &&
+              exec gunicorn transcendance.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    volumes:
+      - static_files:/static
+    networks:
+      - backend
+      - frontend
+    restart: unless-stopped
+  
+  # Generation du certif auto-signe (une seule fois tant que le volume existe)
+  # Bloc '|' pour une commande multi-ligne complexes
+  certs:
+    container_name: certs
+    image: docker.io/library/alpine:3.23
+    command: 
+    - sh  
+    - -c 
+    - |
+      if [ ! -f /certs/server.crt ]; then
+        apk add --no-cache openssl &&
+        openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+          -keyout /certs/server.key -out /certs/server.crt \
+          -subj '/CN=localhost' \
+          -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' &&
+        chown 101:101 /certs/server.key && chmod 600 /certs/server.key;
+      fi
+    volumes:
+      - certs:/certs
+    restart: "no"
+
+  # Nginx avec ModSecurity (WAF)
+  # L'image tournes en non root (Podman) donc ports internes 8080 et 8443 uniquement
+  nginx:
+    container_name: nginx
+    image: docker.io/owasp/modsecurity-crs:4.25.1-nginx-lts
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    environment:
+      SERVER_NAME: localhost 
+      ALLOWED_METHODS: "GET HEAD POST OPTIONS PUT PATCH DELETE"
+      MODSEC_RULE_ENGINE: "On"
+      BLOCKING_PARANOIA: "1"
+    volumes:
+      # Mount comme template: le script de l'image genere conf.d/default.conf
+      - ./nginx/default.conf:/etc/nginx/templates/conf.d/default.conf.template:ro,Z
+      - ./nginx/10-resolvers.envsh:/docker-entrypoint.d/10-resolvers.envsh:ro,Z
+      - certs:/certs:ro,Z
+      - static_files:/static:ro
+    networks:
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  static_files:
+  certs:
+
+networks:
+  frontend:
+  backend:
+
+

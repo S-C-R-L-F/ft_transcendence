@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Insert Podman's DNS from /etc/resolv.conf
+# export into resolver env variable in /nginx/default.conf
+RESOLVERS=$(awk '/^nameserver/ {print $2}' /etc/resolv.conf | tr '\n' ' ')
+export RESOLVERS
