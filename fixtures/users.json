@@ -1,0 +1,156 @@
+[
+{
+  "model": "core.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$3F3wESpsdnLP37opoj6Xda$iF+e005PUq0jwSgi/pt0CAFu8aVYyLsA0E4kIA4+Sbw=",
+    "last_login": "2026-09-30T09:30:24.227Z",
+    "is_superuser": true,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-09-29T21:13:26.212Z",
+    "username": "admin",
+    "email": "admin@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-29T21:13:26.855Z",
+    "updated_at": "2026-09-29T21:13:26.855Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 2,
+  "fields": {
+    "password": "plop",
+    "last_login": "2026-09-30T10:21:38Z",
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:21:24Z",
+    "username": "toto",
+    "email": "toto@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:21:58.066Z",
+    "updated_at": "2026-09-30T10:21:58.066Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 3,
+  "fields": {
+    "password": "plop",
+    "last_login": "2026-09-29T12:00:00Z",
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:21:58Z",
+    "username": "tata",
+    "email": "tata@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:22:35.848Z",
+    "updated_at": "2026-09-30T10:22:35.848Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 4,
+  "fields": {
+    "password": "plop",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:22:46Z",
+    "username": "plop",
+    "email": "plop@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:22:59.685Z",
+    "updated_at": "2026-09-30T10:22:59.685Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 5,
+  "fields": {
+    "password": "plop",
+    "last_login": "2026-09-30T10:28:18Z",
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:28:00Z",
+    "username": "karadoc",
+    "email": "karadoc@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:29:18.945Z",
+    "updated_at": "2026-09-30T10:29:18.945Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 6,
+  "fields": {
+    "password": "plop",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:29:19Z",
+    "username": "perceval",
+    "email": "provencal@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:29:35.366Z",
+    "updated_at": "2026-09-30T10:29:35.366Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 7,
+  "fields": {
+    "password": "plop",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T10:29:35Z",
+    "username": "le tavernier",
+    "email": "le-tavernier@gmail.com",
+    "avatar": "",
+    "is_guest": false,
+    "created_at": "2026-09-30T10:30:03.436Z",
+    "updated_at": "2026-09-30T10:30:03.436Z",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]
