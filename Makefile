@@ -76,14 +76,48 @@ fixtures:
 
 dump-fixtures:
 	@echo "Dumping fixtures..."
+	make dump-users
+	make dump-games
+	make dump-friendships
+	make dump-party
+	make dump-partymembers
+	make dump-matchmakinqueues
+	make dump-gamesession
+	make dump-gamesessionparticipants
+	make dump-chatconversations
+	make dump-chatconversationmembers
+	make dump-chatmessage
+
+
+dump-users:
 	$(MANAGE) dumpdata core.User --indent 2 > fixtures/users.json
+
+dump-games:
 	$(MANAGE) dumpdata core.Game --indent 2 > fixtures/games.json
+
+dump-friendships:
 	$(MANAGE) dumpdata core.Friendship --indent 2 > fixtures/friendships.json
+
+dump-party:
 	$(MANAGE) dumpdata core.Party --indent 2 > fixtures/parties.json
+
+dump-partymembers:
 	$(MANAGE) dumpdata core.PartyMember --indent 2 > fixtures/party_members.json
+
+dump-matchmakinqueues:
 	$(MANAGE) dumpdata core.MatchmakingQueue --indent 2 > fixtures/matchmaking_queues.json
+
+dump-gamesession:
 	$(MANAGE) dumpdata core.GameSession --indent 2 > fixtures/game_sessions.json
+
+dump-gamesessionparticipants:
 	$(MANAGE) dumpdata core.GameSessionParticipant --indent 2 > fixtures/game_session_participants.json
+
+dump-chatconversations:
 	$(MANAGE) dumpdata core.ChatConversation --indent 2 > fixtures/chat_conversations.json
+
+dump-chatconversationmembers:
 	$(MANAGE) dumpdata core.ChatConversationMember --indent 2 > fixtures/chat_conversation_members.json
+	
+dump-chatmessage:
 	$(MANAGE) dumpdata core.ChatMessage --indent 2 > fixtures/chat_messages.json
