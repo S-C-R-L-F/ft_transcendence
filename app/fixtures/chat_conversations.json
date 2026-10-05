@@ -1,0 +1,12 @@
+[
+{
+  "model": "core.chatconversation",
+  "pk": 1,
+  "fields": {
+    "type": "PRIVATE",
+    "name": "toto-tata",
+    "created_at": "2026-09-30T10:41:41.447Z",
+    "updated_at": "2026-09-30T10:41:41.447Z"
+  }
+}
+]
