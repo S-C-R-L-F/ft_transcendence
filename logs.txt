@@ -1,0 +1,1303 @@
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mMySQLdb.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mThe above exception was the direct cause of the following exception:[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37mTraceback (most recent call last):[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 22, in <module>[0m
+[1;32m[web] |[0m [37m    main()[0m
+[1;32m[web] |[0m [37m  File "/app/manage.py", line 18, in main[0m
+[1;32m[web] |[0m [37m    execute_from_command_line(sys.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 442, in execute_from_command_line[0m
+[1;32m[web] |[0m [37m    utility.execute()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/__init__.py", line 436, in execute[0m
+[1;32m[web] |[0m [37m    self.fetch_command(subcommand).run_from_argv(self.argv)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 420, in run_from_argv[0m
+[1;32m[web] |[0m [37m    self.execute(*args, **cmd_options)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 461, in execute[0m
+[1;32m[web] |[0m [37m    self.check(**check_kwargs)[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/management/base.py", line 496, in check[0m
+[1;32m[web] |[0m [37m    all_issues = checks.run_checks([0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/registry.py", line 89, in run_checks[0m
+[1;32m[web] |[0m [37m    new_errors = check(app_configs=app_configs, databases=databases)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/core/checks/database.py", line 13, in check_database_backends[0m
+[1;32m[web] |[0m [37m    issues.extend(conn.validation.check(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 9, in check[0m
+[1;32m[web] |[0m [37m    issues.extend(self._check_sql_mode(**kwargs))[0m
+[1;32m[web] |[0m [37m                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/validation.py", line 14, in _check_sql_mode[0m
+[1;32m[web] |[0m [37m    self.connection.sql_mode & {"STRICT_TRANS_TABLES", "STRICT_ALL_TABLES"}[0m
+[1;32m[web] |[0m [37m    ^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 446, in sql_mode[0m
+[1;32m[web] |[0m [37m    sql_mode = self.mysql_server_data["sql_mode"][0m
+[1;32m[web] |[0m [37m               ^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/functional.py", line 47, in __get__[0m
+[1;32m[web] |[0m [37m    res = instance.__dict__[self.name] = self.func(instance)[0m
+[1;32m[web] |[0m [37m                                         ^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 404, in mysql_server_data[0m
+[1;32m[web] |[0m [37m    with self.temporary_connection() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__[0m
+[1;32m[web] |[0m [37m    return next(self.gen)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 695, in temporary_connection[0m
+[1;32m[web] |[0m [37m    with self.cursor() as cursor:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 320, in cursor[0m
+[1;32m[web] |[0m [37m    return self._cursor()[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 296, in _cursor[0m
+[1;32m[web] |[0m [37m    self.ensure_connection()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection[0m
+[1;32m[web] |[0m [37m    with self.wrap_database_errors:[0m
+[1;32m[web] |[0m [37m         ^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__[0m
+[1;32m[web] |[0m [37m    raise dj_exc_value.with_traceback(traceback) from exc_value[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection[0m
+[1;32m[web] |[0m [37m    self.connect()[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/base/base.py", line 256, in connect[0m
+[1;32m[web] |[0m [37m    self.connection = self.get_new_connection(conn_params)[0m
+[1;32m[web] |[0m [37m                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/utils/asyncio.py", line 26, in inner[0m
+[1;32m[web] |[0m [37m    return func(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/django/db/backends/mysql/base.py", line 256, in get_new_connection[0m
+[1;32m[web] |[0m [37m    connection = Database.connect(**conn_params)[0m
+[1;32m[web] |[0m [37m                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/__init__.py", line 122, in Connect[0m
+[1;32m[web] |[0m [37m    return Connection(*args, **kwargs)[0m
+[1;32m[web] |[0m [37m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;32m[web] |[0m [37m  File "/usr/local/lib/python3.12/site-packages/MySQLdb/connections.py", line 218, in __init__[0m
+[1;32m[web] |[0m [37m    super().__init__(*args, **kwargs2)[0m
+[1;32m[web] |[0m [37mdjango.db.utils.OperationalError: (2002, "Can't connect to server on 'db' (115)")[0m
+[1;32m[web] |[0m [37mOperations to perform:[0m
+[1;32m[web] |[0m [37m  Apply all migrations: admin, auth, contenttypes, core, sessions[0m
+[1;32m[web] |[0m [37mRunning migrations:[0m
+[1;32m[web] |[0m [37m  Applying contenttypes.0001_initial... OK[0m
+[1;32m[web] |[0m [37m  Applying contenttypes.0002_remove_content_type_name... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0001_initial... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0002_alter_permission_name_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0003_alter_user_email_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0004_alter_user_username_opts... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0005_alter_user_last_login_null... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0006_require_contenttypes_0002... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0007_alter_validators_add_error_messages... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0008_alter_user_username_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0009_alter_user_last_name_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0010_alter_group_name_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0011_update_proxy_permissions... OK[0m
+[1;32m[web] |[0m [37m  Applying auth.0012_alter_user_first_name_max_length... OK[0m
+[1;32m[web] |[0m [37m  Applying core.0001_initial... OK[0m
+[1;32m[web] |[0m [37m  Applying admin.0001_initial... OK[0m
+[1;32m[web] |[0m [37m  Applying admin.0002_logentry_remove_auto_add... OK[0m
+[1;32m[web] |[0m [37m  Applying admin.0003_logentry_add_action_flag_choices... OK[0m
+[1;32m[web] |[0m [37m  Applying sessions.0001_initial... OK[0m
+[1;32m[web] |[0m [37m[0m
+[1;32m[web] |[0m [37m127 static files copied to '/static'.[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [1] [INFO] Starting gunicorn 26.0.0[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [1] [INFO] Using worker: sync[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [4] [INFO] Booting worker with pid: 4[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [5] [INFO] Booting worker with pid: 5[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [6] [INFO] Booting worker with pid: 6[0m
+[1;32m[web] |[0m [37m[2026-10-02 17:28:37 +0000] [1] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl[0m

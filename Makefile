@@ -1,5 +1,7 @@
-PYTHON = python
-MANAGE = $(PYTHON) backend/manage.py
+COMPOSE = podman compose
+DJANGO = $(COMPOSE) exec web python manage.py
+
+MANAGE = $(PYTHON) app/manage.py
 PIP = pip
 
 .DEFAULT_GOAL := help
@@ -20,31 +22,35 @@ help:
 	@echo ""
 
 install:
-	$(PIP) install -r requirements.txt
+	$(PIP) install -r app/requirements.txt
 
 freeze:
 	$(PIP) freeze > requirements.txt
 
-check:
-	$(MANAGE) check
+checkmigrations:
+	$(DJANGO) makemigrations --check
 
 makemigrations:
-	$(MANAGE) makemigrations
+	$(DJANGO) makemigrations
 
 migrate:
-	$(MANAGE) migrate
+	$(DJANGO) migrate
+
+build:
+	$(COMPOSE) up -d --build
+
+check:
+	$(DJANGO) check
+
 
 superuser:
-	$(MANAGE) createsuperuser
-
-runback:
-	$(MANAGE) runserver
+	$(DJANGO) createsuperuser
 
 shell:
-	$(MANAGE) shell
+	$(DJANGO) shell
 
 test:
-	$(MANAGE) test
+	$(DJANGO) test
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
@@ -58,10 +64,9 @@ precommit:
 	@echo "format checker"
 	@echo "tests ..."
 
-
 fixtures:
 	@echo "Loading fixtures..."
-	$(MANAGE) loaddata \
+	$(DJANGO) loaddata \
 		fixtures/users.json \
 		fixtures/games.json \
 		fixtures/friendships.json \
@@ -88,36 +93,35 @@ dump-fixtures:
 	make dump-chatconversationmembers
 	make dump-chatmessage
 
-
 dump-users:
-	$(MANAGE) dumpdata core.User --indent 2 > fixtures/users.json
+	$(DJANGO) dumpdata core.User --indent 2 > fixtures/users.json
 
 dump-games:
-	$(MANAGE) dumpdata core.Game --indent 2 > fixtures/games.json
+	$(DJANGO) dumpdata core.Game --indent 2 > fixtures/games.json
 
 dump-friendships:
-	$(MANAGE) dumpdata core.Friendship --indent 2 > fixtures/friendships.json
+	$(DJANGO) dumpdata core.Friendship --indent 2 > fixtures/friendships.json
 
 dump-party:
-	$(MANAGE) dumpdata core.Party --indent 2 > fixtures/parties.json
+	$(DJANGO) dumpdata core.Party --indent 2 > fixtures/parties.json
 
 dump-partymembers:
-	$(MANAGE) dumpdata core.PartyMember --indent 2 > fixtures/party_members.json
+	$(DJANGO) dumpdata core.PartyMember --indent 2 > fixtures/party_members.json
 
 dump-matchmakinqueues:
-	$(MANAGE) dumpdata core.MatchmakingQueue --indent 2 > fixtures/matchmaking_queues.json
+	$(DJANGO) dumpdata core.MatchmakingQueue --indent 2 > fixtures/matchmaking_queues.json
 
 dump-gamesession:
-	$(MANAGE) dumpdata core.GameSession --indent 2 > fixtures/game_sessions.json
+	$(DJANGO) dumpdata core.GameSession --indent 2 > fixtures/game_sessions.json
 
 dump-gamesessionparticipants:
-	$(MANAGE) dumpdata core.GameSessionParticipant --indent 2 > fixtures/game_session_participants.json
+	$(DJANGO) dumpdata core.GameSessionParticipant --indent 2 > fixtures/game_session_participants.json
 
 dump-chatconversations:
-	$(MANAGE) dumpdata core.ChatConversation --indent 2 > fixtures/chat_conversations.json
+	$(DJANGO) dumpdata core.ChatConversation --indent 2 > fixtures/chat_conversations.json
 
 dump-chatconversationmembers:
-	$(MANAGE) dumpdata core.ChatConversationMember --indent 2 > fixtures/chat_conversation_members.json
+	$(DJANGO) dumpdata core.ChatConversationMember --indent 2 > fixtures/chat_conversation_members.json
 	
 dump-chatmessage:
-	$(MANAGE) dumpdata core.ChatMessage --indent 2 > fixtures/chat_messages.json
+	$(DJANGO) dumpdata core.ChatMessage --indent 2 > fixtures/chat_messages.json
