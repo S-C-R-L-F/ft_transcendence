@@ -35,9 +35,6 @@ _secrets = _vault_secrets()
 
 SECRET_KEY = _secrets["secret_key"]
 
-
-#SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
-
 DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 ALLOWED_HOSTS = [
     h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h
