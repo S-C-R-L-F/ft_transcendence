@@ -2,8 +2,6 @@
 Django settings for transcendance project.
 
 Version cible : Django 5.2 LTS (cf. requirements.txt).
-Tous les secrets et parametres d'environnement sont lus depuis .env,
-jamais ecrits en dur dans ce fichier.
 
 Documentation :
 https://docs.djangoproject.com/en/5.2/topics/settings/
@@ -12,13 +10,33 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import hvac
 
 # Racine du projet Django (dossier contenant manage.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+def _read(path):
+    with open(path) as f:
+        return f.read().strip()
 
 
-SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
+def _vault_secrets():
+    client = hvac.Client(url="http://vault:8200")
+    client.auth.approle.login(
+        role_id=_read("/run/vault/role_id"),
+        secret_id=_read("/run/vault/secret_id"),
+    )
+    return client.secrets.kv.v2.read_secret_version(
+        path="django", mount_point="secret"
+    )["data"]["data"]
+
+
+_secrets = _vault_secrets()
+
+SECRET_KEY = _secrets["secret_key"]
+
+
+#SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
 DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 ALLOWED_HOSTS = [
@@ -81,9 +99,9 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': os.environ['DB_NAME'],
         'USER': os.environ['DB_USER'],
-        'PASSWORD': os.environ['DB_PASSWORD'],
-        'HOST': os.environ['DB_HOST'],
-        'PORT': os.environ['DB_PORT'],
+        'PASSWORD': _secrets['db_password'],
+        'HOST': os.environ.get('DB_HOST', 'db'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
         'OPTIONS': {'charset': 'utf8mb4'},
     }
 }

@@ -6,6 +6,7 @@ qrcode~=8.0
 drf-spectacular~=0.28
 mysqlclient~=2.3.0
 gunicorn~=26.0.0
+hvac
 
 #asgiref==3.12.1
 sqlparse==0.6.0
