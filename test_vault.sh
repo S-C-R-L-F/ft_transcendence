@@ -5,9 +5,8 @@
 # 	./test_vault.sh --full		test 1-10 (cut the website)
 # /!\ No secrets will be printed
 # --- Config ---
-PROJECT=$(basename "$PWD")
-VAULT="${PROJECT}_vault_1"
-INIT="${PROJECT}_vault-init_1"
+VAULT="vault"
+INIT="vault-init"
 WEB=web
 NGINX=nginx
 DB=database
