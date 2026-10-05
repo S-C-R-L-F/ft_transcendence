@@ -26,13 +26,19 @@ services:
   web:
     container_name: web
     build: ./app
-    env_file: .env
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DJANGO_DEBUG: ${DJANGO_DEBUG}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://localhost:8443
     command: >
       sh -c "python manage.py migrate && 
               python manage.py collectstatic --noinput &&
               exec gunicorn transcendance.wsgi:application --bind 0.0.0.0:8000 --workers 3"
     volumes:
       - static_files:/static
+      - vault_creds:/run/vault:ro
     networks:
       - backend
       - frontend
@@ -82,13 +88,47 @@ services:
       - frontend
     restart: unless-stopped
 
+  # Vault service
+  # command: server start Vault on server mode instead of dev mode
+  # SKIP_SETCAP avoid the starting script to get capa 'IPC_LOCK' (this need root mode)
+  vault:
+    container_name: vault
+    image: docker.io/hashicorp/vault:1.21
+    command: server
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+      SKIP_SETCAP: "true"
+    volumes:
+      - ./vault:/vault/config:ro,Z
+      - vault_data:/vault/file
+    networks:
+      - backend
+    restart: unless-stopped
+
+  # Initialisation of Vault (needed to start the project easier)
+  vault-init:
+    container_name: vault-init
+    image: docker.io/hashicorp/vault:1.21
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./vault/init/:/init:ro,Z
+      - ./vault/policies/:/vault/policies:ro,Z
+      - vault_keys:/vault/keys
+      - vault_creds:/vault/creds
+    networks:
+      - backend
+    restart: unless-stopped
+
 volumes:
   db_data:
   static_files:
+  vault_data:
+  vault_creds:
+  vault_keys:
   certs:
 
 networks:
   frontend:
   backend:
-
-
