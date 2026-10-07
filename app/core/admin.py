@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin #rename de l'alias pour éviter de changer le nom de notre custom class partout
 
 # Register your models here.
 
@@ -18,7 +19,7 @@ from .models import (
 
 
 @admin.register(User)
-class UserAdmin(admin.ModelAdmin):
+class UserAdmin(DjangoUserAdmin):#DjangoUserAdmin pour avoir le password hash depuis l'interface admin
     list_display = (
         "username",
         "email",
@@ -26,13 +27,49 @@ class UserAdmin(admin.ModelAdmin):
         "is_active",
         "created_at",
     )
+
     search_fields = (
         "username",
         "email",
     )
+
     list_filter = (
         "is_guest",
         "is_active",
+    )
+	#fieldsets : useradmin a une organisation des champs pour modifier un user.
+    # donc on conserve les champs standards et on ajoute les notres
+	# le '+' signifie : config django + config spécifique projet (comme add_fieldsets)
+    fieldsets = DjangoUserAdmin.fieldsets + (
+        (
+            "Informations supplémentaires",
+            {
+                "fields": (
+                    "avatar",
+                    "is_guest",
+                    "created_at",
+                    "updated_at",
+                )
+            },
+        ),
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    add_fieldsets = DjangoUserAdmin.add_fieldsets + (
+        (
+            "Informations supplémentaires",
+            {
+                "fields": (
+                    "email",
+                    "avatar",
+                    "is_guest",
+                )
+            },
+        ),
     )
 
 

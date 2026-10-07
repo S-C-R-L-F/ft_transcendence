@@ -3,8 +3,8 @@
   "model": "core.user",
   "pk": 1,
   "fields": {
-    "password": "pbkdf2_sha256$1500000$3F3wESpsdnLP37opoj6Xda$iF+e005PUq0jwSgi/pt0CAFu8aVYyLsA0E4kIA4+Sbw=",
-    "last_login": "2026-09-30T09:30:24.227Z",
+    "password": "pbkdf2_sha256$1000000$9vRMKpG2dgggz41cLAoNBT$xqiE5DXOtF03b92tMqhVqZEQ0yIQg9zud1TmhWKlA5c=",
+    "last_login": "2026-10-07T13:34:36.228Z",
     "is_superuser": true,
     "first_name": "",
     "last_name": "",
@@ -16,7 +16,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-29T21:13:26.855Z",
-    "updated_at": "2026-09-29T21:13:26.855Z",
+    "updated_at": "2026-10-07T13:32:50.411Z",
     "groups": [],
     "user_permissions": []
   }
@@ -25,7 +25,7 @@
   "model": "core.user",
   "pk": 2,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$aFeD5qO2xj7rtihcAzuZi2$GG8d5SukJLgv8BL9Jv6QkZadlBhTpWKH8Yfg4ujNtWc=",
     "last_login": "2026-09-30T10:21:38Z",
     "is_superuser": false,
     "first_name": "",
@@ -38,7 +38,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:21:58.066Z",
-    "updated_at": "2026-09-30T10:21:58.066Z",
+    "updated_at": "2026-10-07T13:38:10.725Z",
     "groups": [],
     "user_permissions": []
   }
@@ -47,7 +47,7 @@
   "model": "core.user",
   "pk": 3,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$h14Iu7qDEMXLLOM1PFYv0E$r2MmJ6PPsGpdhch2nrHbtg5UM7w2XbUT74H26sieVAY=",
     "last_login": "2026-09-29T12:00:00Z",
     "is_superuser": false,
     "first_name": "",
@@ -60,7 +60,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:22:35.848Z",
-    "updated_at": "2026-09-30T10:22:35.848Z",
+    "updated_at": "2026-10-07T13:38:41.898Z",
     "groups": [],
     "user_permissions": []
   }
@@ -69,7 +69,7 @@
   "model": "core.user",
   "pk": 4,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$dd7nsf60Uw4l3oY9nTRIBH$kF4S119ozZozSjjijU8WG+z6ACrs1SlDVk4t208dLUc=",
     "last_login": null,
     "is_superuser": false,
     "first_name": "",
@@ -82,7 +82,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:22:59.685Z",
-    "updated_at": "2026-09-30T10:22:59.685Z",
+    "updated_at": "2026-10-07T13:39:08.363Z",
     "groups": [],
     "user_permissions": []
   }
@@ -91,7 +91,7 @@
   "model": "core.user",
   "pk": 5,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$cl4XyfxqD9rU6dEFPx7v5p$YaWYmJoP/f3KnkB+AZCMgAWxaOsuJL7nX5CZGgq262w=",
     "last_login": "2026-09-30T10:28:18Z",
     "is_superuser": false,
     "first_name": "",
@@ -104,7 +104,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:29:18.945Z",
-    "updated_at": "2026-09-30T10:29:18.945Z",
+    "updated_at": "2026-10-07T13:39:57.121Z",
     "groups": [],
     "user_permissions": []
   }
@@ -113,7 +113,7 @@
   "model": "core.user",
   "pk": 6,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$LNUNUV1tqa76DUDVYO6Kxr$PcpD9g7OphTAKcy603HxsnvEJ9isyI+f9luwVh+vvfQ=",
     "last_login": null,
     "is_superuser": false,
     "first_name": "",
@@ -126,7 +126,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:29:35.366Z",
-    "updated_at": "2026-09-30T10:29:35.366Z",
+    "updated_at": "2026-10-07T13:39:24.600Z",
     "groups": [],
     "user_permissions": []
   }
@@ -135,7 +135,7 @@
   "model": "core.user",
   "pk": 7,
   "fields": {
-    "password": "plop",
+    "password": "pbkdf2_sha256$1000000$TC3PJl7uVpiWX8wlLOai33$ocMxpKjVpfiMgC293kSSrmObCeGOufSmibl9Z+3cgYE=",
     "last_login": null,
     "is_superuser": false,
     "first_name": "",
@@ -148,7 +148,7 @@
     "avatar": "",
     "is_guest": false,
     "created_at": "2026-09-30T10:30:03.436Z",
-    "updated_at": "2026-09-30T10:30:03.436Z",
+    "updated_at": "2026-10-07T13:39:41.797Z",
     "groups": [],
     "user_permissions": []
   }
