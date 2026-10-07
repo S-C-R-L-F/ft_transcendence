@@ -52,7 +52,7 @@ shell:
 	$(DJANGO) shell
 
 test:
-	$(DJANGO) test
+	$(DJANGO) test --keepdb
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
