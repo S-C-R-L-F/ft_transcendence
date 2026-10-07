@@ -91,7 +91,7 @@ dump-fixtures:
 	make dump-friendships
 	make dump-party
 	make dump-partymembers
-	make dump-matchmakinqueues
+	make dump-matchmakingqueues
 	make dump-gamesession
 	make dump-gamesessionparticipants
 	make dump-chatconversations
