@@ -51,8 +51,11 @@ superuser:
 shell:
 	$(DJANGO) shell
 
-test:
+tests:
 	$(DJANGO) test --keepdb
+
+test:
+	$(DJANGO) test $(TEST) --keepdb
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
