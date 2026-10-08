@@ -43,7 +43,19 @@ services:
       - backend
       - frontend
     restart: unless-stopped
-  
+  # Frontend de Vue.js: dev serveur using Vite (auto Reload)
+  vite:
+    container_name: vite
+    image: docker.io/library/node:lts-slim
+    working_dir: /app
+    command: sh -c "npm install && exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"  
+    volumes:
+      - ./frontend:/app:Z
+      - frontend_node_modules:/app/node_modules
+    networks:
+      - frontend
+    restart: unless-stopped
+
   # Generation du certif auto-signe (une seule fois tant que le volume existe)
   # Bloc '|' pour une commande multi-ligne complexes
   certs:
@@ -92,7 +104,7 @@ services:
   # command: server start Vault on server mode instead of dev mode
   # SKIP_SETCAP avoid the starting script to get capa 'IPC_LOCK' (this need root mode)
   vault:
-    container_name: vault
+    container_ame: vault
     image: docker.io/hashicorp/vault:1.21
     command: server
     environment:
@@ -122,6 +134,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  frontend_node_modules:
   db_data:
   static_files:
   vault_data:
@@ -132,3 +145,4 @@ volumes:
 networks:
   frontend:
   backend:
+
