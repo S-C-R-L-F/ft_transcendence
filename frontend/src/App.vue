@@ -1,4 +1,13 @@
+<!-- App.vue -->
+<template>
+  <BApp>
+    <!-- Your application content -->
+    <RouterView />
+  </BApp>
+</template>
+
 <script setup lang="ts">
+import {BApp} from 'bootstrap-vue-next'
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
 </script>
