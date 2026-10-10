@@ -104,7 +104,7 @@ services:
   # command: server start Vault on server mode instead of dev mode
   # SKIP_SETCAP avoid the starting script to get capa 'IPC_LOCK' (this need root mode)
   vault:
-    container_ame: vault
+    container_name: vault
     image: docker.io/hashicorp/vault:1.21
     command: server
     environment:
