@@ -312,3 +312,15 @@ podman volume rm trance_certs                                  # forcer la regen
 | HTTPS | En place (certificat auto-signe)                   |
 | ModSecurity + OWASP CRS      | Actif globalement dans l'image nginx/ModSecurity |
 | HashiCorp Vault              | A faire : les secrets sont encore dans `.env`      |
+
+# Frontend bloc
+## Init of Node.js
+### Generator of files from Node.js
+ - Packet name: Frontend
+ - Typescript: yes
+ - JSX (write syntax coming from React): no
+ - Router (Routeur Vue): yes
+ - Pinia (stocking library of shared data between pages like "user connected"): yes
+ - Vitest(auto test of small code portions): no
+ - ESLint (code error detection): yes
+ - Prettier (syntax code auto): yes
