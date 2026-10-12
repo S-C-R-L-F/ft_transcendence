@@ -1,10 +1,3 @@
-<!-- App.vue -->
-<template>
-  <BApp>
-    <!-- Your application content -->
-    <RouterView />
-  </BApp>
-</template>
 
 <script setup lang="ts">
 import {BApp} from 'bootstrap-vue-next'
@@ -13,6 +6,10 @@ import HelloWorld from './components/HelloWorld.vue'
 </script>
 
 <template>
+  <BApp>
+    <!-- Your application content -->
+    <RouterView />
+  </BApp>
   <header>
     <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 

@@ -6,6 +6,16 @@ import Components from 'unplugin-vue-components/vite'
 import {BootstrapVueNextResolver} from 'bootstrap-vue-next/resolvers'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
+Components({
+  resolvers: [
+    BootstrapVueNextResolver({
+      aliases: {
+        BInput: 'BFormInput',
+      },
+    }),
+  ],
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
