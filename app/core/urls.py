@@ -10,11 +10,30 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from core.views_auth import CookieTokenObtainPairView, csrf_cookie
 
+from django.urls import path
+from django.views.decorators.csrf import csrf_protect
+
+from core.views import UserRegisterView
+from core.views_auth import (
+    CookieTokenObtainPairView,
+    CookieTokenRefreshView,
+    csrf_cookie,
+    csrf_protected_view,
+)
+
+
 # toutes les routes qui commencent par api/ seont traitées par ici
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
-    path("login/", CookieTokenObtainPairView.as_view(), name="login"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-	path("csrf/", csrf_cookie, name="csrf"),
-
+    path("csrf/", csrf_cookie, name="csrf"),
+    path(
+        "login/",
+        csrf_protected_view(CookieTokenObtainPairView.as_view()),
+        name="login",
+    ),
+    path(
+        "token/refresh/",
+        csrf_protected_view(CookieTokenRefreshView.as_view()),
+        name="token_refresh",
+    ),
 ]
