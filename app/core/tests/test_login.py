@@ -1,7 +1,8 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 #identifiants valides : response 200 et génération jwt
 #mauvais mdp : 401
@@ -15,6 +16,7 @@ from rest_framework.test import APITestCase
 
 class UserLoginTests(APITestCase):
     def setUp(self):
+        self.client = APIClient(enforce_csrf_checks=True)
         self.url = reverse("login")
         self.password = "TestPassword123!"
 
@@ -23,29 +25,67 @@ class UserLoginTests(APITestCase):
             email="test@example.com",
             password=self.password,
         )
+        #init du cookie csrf (== requête front)
+        self.client.get(reverse("csrf"))
+        self.csrf_token = self.client.cookies["csrftoken"].value
 
+    # check que identifiants valides créént bien les cookies jwt sans exposer les tokens
     def test_login_valid_credentials(self):
         response = self.client.post(self.url, {
             "username": "testuser",
             "password": self.password,
-        }, format="json")
+        }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
+        self.assertEqual(response.status_code, status.HTTP_200_OK)      
+        self.assertIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertIn(settings.JWT_REFRESH_COOKIE, response.cookies)
+        self.assertNotIn("access", response.data)
+        self.assertNotIn("refresh", response.data)
+
+    #check que les cookies jwt ont les bons attributs de sécurité
+    def test_login_secure_cookies(self):
+        response = self.client.post(self.url, {
+            "username": "testuser",
+            "password": self.password,
+        }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("access", response.data)
-        self.assertIn("refresh", response.data)
+        for cookie_name in (
+            settings.JWT_ACCESS_COOKIE,
+            settings.JWT_REFRESH_COOKIE,
+        ):
+            cookie = response.cookies[cookie_name]
 
+            self.assertTrue(cookie["httponly"])
+            self.assertTrue(cookie["secure"])
+            self.assertEqual(cookie["samesite"], settings.JWT_COOKIE_SAMESITE)
+            self.assertEqual(cookie["path"], settings.JWT_COOKIE_PATH)
+
+    #un mdp invalid est refusé sans créer de cookie jwt
     def test_login_invalid_password(self):
         response = self.client.post(self.url, {
             "username": "testuser",
             "password": "WrongPassword123!",
-        }, format="json")
+        }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
+    #check qu'un user inexistant ne peut pas se connecter
     def test_login_unknown_user(self):
         response = self.client.post(self.url, {
             "username": "unknown",
             "password": self.password,
-        }, format="json")
+        }, format="json", HTTP_X_CSRF=self.csrf_token)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    #connexion sans token refusée
+    def test_login_without_csrf(self):
+        response = self.client.post(self.url, {
+            "username": "testuser",
+            "password": self.password,
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
