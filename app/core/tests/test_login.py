@@ -4,15 +4,14 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-#identifiants valides : response 200 et génération jwt
-#mauvais mdp : 401
-# user non registered : 401
-# quand le front end envoie une requête type
-# POST /api/login/
-# Content-Type: application/json
-# "username":"toto"
-# "password":"plop"
-# simple répond avec un statut http 200 et un json avec les refresh et access token générés
+# tests endpoint POST /api/login/ :
+# l'authentification utilise simplejwt avec stockage des tokens dans des cookies httponly
+
+# - identifiants valides : HTTP 200, création des cookies access et refresh
+# - cookies sécurisés : vérification des attributs httpOnly, secure, sameSite et path
+# - identifiants invalides ou utilisateur inexistant : HTTP 401
+#  - protection CSRF : absence ou invalidité du jeton entraîne HTTP 403
+# - les JWT ne doivent jamais être exposés dans le corps JSON de la réponse
 
 class UserLoginTests(APITestCase):
     def setUp(self):
