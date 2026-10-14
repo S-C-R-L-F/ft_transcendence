@@ -145,3 +145,13 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
 }
+
+#JWT configuration 
+JWT_ACCESS_COOKIE = "access_token"
+JWT_REFRESH_COOKIE = "refresh_token"
+
+JWT_COOKIE_SECURE = True
+JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le fonctionnement
+JWT_COOKIE_HTTPONLY = True
+JWT_COOKIE_PATH = "/api/"
+
