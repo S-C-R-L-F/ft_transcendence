@@ -76,7 +76,7 @@ class UserLoginTests(APITestCase):
         response = self.client.post(self.url, {
             "username": "unknown",
             "password": self.password,
-        }, format="json", HTTP_X_CSRF=self.csrf_token)
+        }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
