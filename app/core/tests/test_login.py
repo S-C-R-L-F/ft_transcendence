@@ -90,13 +90,13 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
-# check qu'un header avec CSRF invalide une 403
-def test_login_invalid_csrf(self):
-    response = self.client.post(self.url, {
-        "username": "testuser",
-        "password": self.password,
-    }, format="json", HTTP_X_CSRFTOKEN="invalid-csrf-token")
+    # check qu'un header avec CSRF invalide une 403
+    def test_login_invalid_csrf(self):
+        response = self.client.post(self.url, {
+            "username": "testuser",
+            "password": self.password,
+        }, format="json", HTTP_X_CSRFTOKEN="invalid-csrf-token")
 
-    self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-    self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
-    self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
