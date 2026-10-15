@@ -1,15 +1,8 @@
-/******************************************************************
- * App.vue = Composant racine de l'application Vue
- * Il contient l'interface principale et les composants enfants
- * Il est monté dans index.html via main.ts
- * RESUME :
- * App.vue = contenu qui vient s’afficher dans index.html
- ******************************************************************/
-
  <script setup lang="ts">
 // La logique (variables, fonctions, imports)
 // Importe des composants Bootstrap utilisés dans le template
 import { BApp, BNavbar, BNavbarBrand, BContainer } from 'bootstrap-vue-next'
+import { RouterLink, RouterView } from 'vue-router' // NECESSAIRE ? 
 </script>
 
 
@@ -56,15 +49,14 @@ import { BApp, BNavbar, BNavbarBrand, BContainer } from 'bootstrap-vue-next'
         <!-- align-items-center : Centre les éléments verticalement -->
           <RouterLink to="/terms" class="text-muted me-3">Conditions d'utilisation</RouterLink>
           <!-- me-3 : Margin-end (à droite) de niveau 3. Cela crée un espace entre les liens. -->
-          <RouterLink to="/privacy" class="text-muted me-3"">Politique de confidentialité</RouterLink>
+          <RouterLink to="/privacy" class="text-muted me-3">Politique de confidentialité</RouterLink>
           <RouterLink to="/about" class="text-muted">À propos</RouterLink>
         </BContainer>
       </footer>
           
     </div>
-        
-        
-        
+
+
     <!-- <nav>
     <RouterLink to="/">Accueil</RouterLink>
       <RouterLink to="/profil">Profil</RouterLink>
@@ -78,3 +70,99 @@ import { BApp, BNavbar, BNavbarBrand, BContainer } from 'bootstrap-vue-next'
 <style scoped>
 /* Le CSS de ce composant */
 </style>
+
+
+
+
+/* Version originale de l'exemple vue3 + vite + bootstrap-vue-next
+
+<!-- <script setup lang="ts">
+import {BApp} from 'bootstrap-vue-next'
+import { RouterLink, RouterView } from 'vue-router'
+import HelloWorld from './components/HelloWorld.vue'
+</script> -->
+
+<!-- <template>
+  <BApp>
+    Your application content
+    <RouterView />
+  </BApp>
+  <header>
+    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+
+    <div class="wrapper">
+      <HelloWorld msg="You did it!" />
+
+      <nav>
+        <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="/about">About</RouterLink>
+      </nav>
+    </div>
+  </header>
+
+  <RouterView />
+</template> -->
+
+<!-- <style scoped>
+header {
+  line-height: 1.5;
+  max-height: 100vh;
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 2rem;
+}
+
+nav {
+  width: 100%;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 2rem;
+}
+
+nav a.router-link-exact-active {
+  color: var(--color-text);
+}
+
+nav a.router-link-exact-active:hover {
+  background-color: transparent;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0 1rem;
+  border-left: 1px solid var(--color-border);
+}
+
+nav a:first-of-type {
+  border: 0;
+}
+
+@media (min-width: 1024px) {
+  header {
+    display: flex;
+    place-items: center;
+    padding-right: calc(var(--section-gap) / 2);
+  }
+
+  .logo {
+    margin: 0 2rem 0 0;
+  }
+
+  header .wrapper {
+    display: flex;
+    place-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  nav {
+    text-align: left;
+    margin-left: -1rem;
+    font-size: 1rem;
+
+    padding: 1rem 0;
+    margin-top: 1rem;
+  }
+}
+</style> -->

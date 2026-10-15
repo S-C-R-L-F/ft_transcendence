@@ -37,7 +37,7 @@ import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
         <BCol md="5" lg="4">
           <BCard class="text-center h-100 shadow-sm">
             <h2 class="h4">Mode Invité</h2>
-            <p class="text-muted"text-variant="dark" >Tu veux tester l'application sans t'inscrire ?</p>
+            <p class="text-muted" text-variant="dark" >Tu veux tester l'application sans t'inscrire ?</p>
             <!-- to="/login" : BButton se comporte comme un RouterLink -->
             <BButton to="/login" variant=dark class="w-100">soit notre invité</BButton>
           </BCard>
