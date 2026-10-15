@@ -1,6 +1,21 @@
-@import './base.css';
+/*   main.css = styles CSS globaux
+              = doit être importé dans main.ts
+sert à contenir les styles CSS globaux de l’application Vue
+Dans un projet Vue créé avec Vite, on y met généralement les règles qui doivent s’appliquer à toute l’application :
 
-#app {
+styles du body ;
+police et couleurs générales ;
+marges et espacements par défaut ;
+styles communs aux liens et boutons ;
+variables CSS ;
+styles de #app ;
+éventuels imports de fichiers CSS partagés 
+*/
+
+
+/* @import './base.css'; */
+
+/* #app {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
@@ -32,4 +47,4 @@ a,
     grid-template-columns: 1fr 1fr;
     padding: 0 2rem;
   }
-}
+} */
