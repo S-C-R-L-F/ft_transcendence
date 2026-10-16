@@ -13,6 +13,7 @@ from core.serializers.user import UserRegisterSerializer
 from rest_framework.permissions import AllowAny
 
 class UserRegisterView(APIView):
+    authentication_classes = []
     permission_classes = [
         AllowAny
 	]
