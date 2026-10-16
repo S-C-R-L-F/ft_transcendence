@@ -33,7 +33,7 @@ import { RouterLink, RouterView } from 'vue-router' // NECESSAIRE ?
       <!-- BODY : la page choisie par le routeur s'affiche ici.
       flex-grow-1 : prend toute la place disponible entre header et footer -->
       <main class="flex-grow-1">
-        <RouterLink to="/HomeView" class="text-decoration-none">
+        <RouterLink to="/" class="text-decoration-none">
           <!-- <BButton variant="primary" class="m-3">Accueil</BButton> -->
         </RouterLink>
         <RouterView />

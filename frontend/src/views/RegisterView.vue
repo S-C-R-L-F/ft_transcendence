@@ -1,5 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
+import { BContainer, BRow } from 'bootstrap-vue-next'
 
 const userName = ref('')
 const mail = ref('')
@@ -20,14 +21,14 @@ const password = ref('')
 <template>
     <BContainer class="d-flex justify-content-center align-items-center min-vh-100">
       <!-- <BRow class="justify-content-center g-4 mb-4"> -->
-        <Brow>
+        <BRow>
           <form class="review-form">
             <h2>Bienvenue sur notre site</h2>
             
             <h3>Créez votre compte</h3>
           
-          <label for="username">pseudo</label>
-          <input id="username" v-model.trim="username">
+          <label for="userName">pseudo</label>
+          <input id="userName" v-model.trim="userName">
           
           <label for="mail">e-mail</label>
           <input id="mail" v-model.trim="mail">
