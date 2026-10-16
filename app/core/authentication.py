@@ -30,7 +30,7 @@ class CookieJWTAuthentication(JWTAuthentication):
 
 
     # fonction qui ne fait rien, nécessaire pour csrfcheck qui attend une fonction qui doit servir de réponse à produire en cas de reject csrf
-    def csrf_failure(request, reason=""):
+    def csrf_failure(self, request, reason=""):
         return None
     
     def enforce_csrf(self, request):
@@ -38,7 +38,8 @@ class CookieJWTAuthentication(JWTAuthentication):
         check = CSRFCheck(self.csrf_failure)
         check.process_request(request._request)
 
-        reason = check.process_view(request._request, self.csrf_failure(request, ""))
+        # process_view(request, callback, callback args, callback "kwargs")
+        reason = check.process_view(request._request, self.csrf_failure, (), {})
 
 
         #si csrf valid, process view return none (== null), si échec return une string (reason) 
