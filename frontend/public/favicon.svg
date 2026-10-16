@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      .letter {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 190px;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+    </style>
+  </defs>
+  
+  <!-- Fond noir avec coins arrondis -->
+  <rect width="512" height="512" rx="110" fill="#0d1117" />
+  
+  <!-- Lettres format grand format (Disposition en dé / face 5) -->
+  <!-- L (Haut-Gauche) : #FBBF24 -->
+  <text x="130" y="130" class="letter" fill="#FBBF24">L</text>
+  
+  <!-- F (Haut-Droit) : #A3E635 -->
+  <text x="382" y="130" class="letter" fill="#A3E635">F</text>
+  
+  <!-- R (Centre) : #E372B6 -->
+  <text x="256" y="256" class="letter" fill="#E372B6">R</text>
+  
+  <!-- C (Bas-Gauche) : #22D0EA -->
+  <text x="130" y="382" class="letter" fill="#22D0EA">C</text>
+  
+  <!-- S (Bas-Droit) : #A78BFA -->
+  <text x="382" y="382" class="letter" fill="#A78BFA">S</text>
+</svg>

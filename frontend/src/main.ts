@@ -1,18 +1,53 @@
-import './assets/main.css'
+/**********************************
+ * main.ts = point d’entrée de l’application
+ * crée l’instance Vue et monte App.vue
+ * router/index.ts = gère la navigation entre les pages (routes)
+ ***********************************/
 
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import { createBootstrap} from 'bootstrap-vue-next/plugins/createBootstrap'
+// import 'bootstrap' et 'bootstrap-vue-next' pour activer les composants interactifs de Bootstrap (menus déroulants, modales, collapse, etc.);
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 
+// Fonctions de création : l'application Vue, et les plugins à brancher dessus
+import { createApp } from 'vue'                       // l'application
+import { createPinia } from 'pinia'                   // plugin : état global
+
+
+// Importe les fichiers du projet : le composant racine (App.vue) et le routeur (router/index.ts)
 import App from './App.vue'
 import router from './router'
 
-import 'bootstrap/dist/css/bootstrap.css'
-import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
-
 const app = createApp(App)
 
-app.use(createPinia())
-app.use(router)
+// Branche les plugins sur l'application : disponoble pour tous les composants
+app.use(createPinia())     // état global partagé (stores)
+app.use(router)            // navigation entre les pages
 
 app.mount('#app')
+
+
+// // Importe fichier CSS de Bootstrap : applique les styles (boutons, grille, cartes, etc.) à toute l'application
+// import 'bootstrap/dist/css/bootstrap.min.css';
+// // Importe JavaScript de Bootstrap : active les composants interactifs (menus déroulants, modales, collapse, etc.)
+// // import 'bootstrap';
+
+// // Importe la fonction createApp de Vue, qui sert à créer l'application
+// import { createApp } from 'vue'
+// // Importe createPinia, qui sert à créer le "store" Pinia (la gestion de l'état global partagé entre composants)
+// import { createPinia } from 'pinia'
+
+// // Importe le composant racine App.vue : c'est le composant principal qui contient toute l'interface
+// import App from './App.vue'
+// // Importe le routeur (défini dans ./router) : il gère la navigation entre les pages sans recharger le navigateur
+// import router from './router'
+
+// // Crée l'application Vue en lui donnant App.vue comme composant racine
+// const app = createApp(App)
+
+// // Branche Pinia sur l'application : tous les composants pourront utiliser les stores (ex : utilisateur connecté, données partagées)
+// app.use(createPinia())
+// // Branche le routeur sur l'application : active <RouterView> et <RouterLink> et la navigation par URL
+// app.use(router)
+
+// // "Monte" l'application dans la page HTML : Vue remplit <div id="app"> (de index.html) et y affiche l'interface
+// app.mount('#app')
