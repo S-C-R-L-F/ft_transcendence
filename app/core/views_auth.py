@@ -28,7 +28,7 @@ def set_jwt_cookie(response, name, token, lifetime):
         max_age=int(lifetime.total_seconds()),
         secure=settings.JWT_COOKIE_SECURE,
         httponly=settings.JWT_COOKIE_HTTPONLY,
-        samesite= settins.JWT_COOKIE_SAMESITE,
+        samesite= settings.JWT_COOKIE_SAMESITE,
         path=settings.JWT_COOKIE_PATH,
     )
 
