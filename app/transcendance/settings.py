@@ -158,3 +158,7 @@ JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le f
 JWT_COOKIE_HTTPONLY = True
 JWT_COOKIE_PATH = "/api/"
 
+#TODO: finir/revoir le refresh pour um03 (blacklist, refresh)
+SIMPLE_JWT = {
+    "ROTATE_REFRESH_TOKENS": False,
+}
