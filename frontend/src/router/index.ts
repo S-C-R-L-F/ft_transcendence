@@ -1,27 +1,29 @@
 import { createRouter, createWebHistory } from 'vue-router'
 // import statique = chargé au demarrage du site
-import HomeView from '../views/HomeView.vue'
+import HomeView from '../views/site/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', 
-      name: 'home', 
-      component: HomeView },
+    { path: '/', name: 'home', component: HomeView },
     // L'import dynamique () => import(...) ne charge la page que quand on la visite.
-    { path: '/about', name: 'about', component: () => import('../views/AboutView.vue') },
-    { path: '/login', name: 'login', component: () => import('../views/LoginView.vue') },
-    { path: '/register', name: 'register', component: () => import('../views/RegisterView.vue') },
-    { path: '/terms', name: 'terms', component: () => import('../views/TermsView.vue') },
-    { path: '/privacy', name: 'privacy', component: () => import('../views/PrivacyView.vue') },
-    { path: '/about', name: 'about', component: () => import('../views/AboutView.vue') }
-  // A AJOUTER + src/DashboardView.vue 
+    { path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
+    { path: '/login', name: 'login', component: () => import('../views/site/LoginView.vue') },
+    { path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
+    { path: '/register',
+      name: 'register',
+      component: () => import('../views/site/RegisterView.vue'),
+    },
+    { path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
+    // A AJOUTER + src/DashboardView.vue
+    { path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/site/DashboardView.vue'),
+    },
   ],
 })
 
 export default router
-
-
 
 /****************************************
  * Version originale de l'exemple Vue.js
