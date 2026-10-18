@@ -22,9 +22,9 @@ import { RouterLink, RouterView } from 'vue-router' // NECESSAIRE ?
           <!-- RouterLink : un lien interne qui ne recharge pas la page -->
           <BNavbarBrand tag="div">
             <RouterLink to="/" class="d-flex align-items-center text-white text-decoration-none">
-              <!-- <img src="/logo.png" alt="Logo" width="50" height="50" class="me-5" /> -->
-              <img src="/logo.png" alt="Logo" style="height: 70px; width: auto" class="me-5" />
-              <span class="fs-4 fw-bold">Mon Site</span>
+              <!-- <img src="/shared/headerLogo.png" alt="headerLogo" width="50" height="50" class="me-5" /> -->
+              <img src="/shared/headerLogo.png" alt="headerLogo" style="height: 70px; width: auto" class="me-5" />
+              <span class="fs-4 fw-bold">SRCLF Site</span>
             </RouterLink>
           </BNavbarBrand>
         </BContainer>

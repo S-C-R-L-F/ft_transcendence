@@ -62,3 +62,9 @@ __pycache__/
 todo.md
 
 test.txt
+
+# Dossier A_moi
+A_moi/
+
+# Dossier dist
+frontend/dist/

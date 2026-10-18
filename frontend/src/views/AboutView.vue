@@ -13,7 +13,7 @@ import { BContainer } from 'bootstrap-vue-next'
 
 <!-- Affichage de l'image -->
       <div class="image-container">
-        <img src="/logo3.png" alt="Créateurs du projet" class="img-fluid rounded-4 shadow-lg team-logo" />
+        <img src="/shared/AboutViewWallpaper.png" alt="Créateurs du projet" class="img-fluid rounded-4 shadow-lg team-logo" />
       </div>
     </BContainer>
   </div>
