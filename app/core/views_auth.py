@@ -13,7 +13,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-
+from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny
+from rest_framework_simplejwt.tokens import RefreshToken
 
 @require_GET
 @ensure_csrf_cookie
@@ -106,3 +108,50 @@ def csrf_protected_view(view):
         return view(request, *args, **kwargs)
 
     return wrapper
+
+class CookieLogoutView(APIView):
+    #auth non obliatoire :
+    # le logout doit pouvoir fonctionner même avec un access token expiré
+    authentication_classes = [] # donc on retire la restriction d'authentification juste sur le logout
+    # TODO => explicitement appliquer contrôle csrf dans urls.py
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        # récupérer le refresh token dpuis les cookies
+        refresh_cookie = request.COOKIES.get(settings.JWT_REFRESH_COOKIE)
+
+        #révoquer refresh token si valide
+        if refresh_cookie:
+            try:
+                refresh_token = RefreshToken(refresh_cookie)
+                refresh_token.blacklist()
+            except TokenError:
+                # refresh invalide, expiré ou déjà blacklisté
+                # on indique explicitement qu'on continue poue supprimer les cookies
+                pass
+
+        # response http
+        response = Response(
+            #
+            {
+                "detail": "Déconnexion réussie"
+            },
+            status=status.HTTP_200_OK,
+        )
+
+        # suppression du cookie access
+        response.delete_cookie(
+            settings.JWT_ACCESS_COOKIE,
+            path=settings.JWT_COOKIE_PATH,
+            samesite=settings.JWT_COOKIE_SAMESITE,
+        )
+
+        #suppression du cookie refresh
+        response.delete_cookie(
+            settings.JWT_REFRESH_COOKIE,
+            path=settings.JWT_COOKIE_PATH,
+            samesite =settings.JWT_COOKIE_SAMESITE,
+        )
+        #TODO : refacto les 2 blocs en une fonction delete comme pour le setter
+
+        return response

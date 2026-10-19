@@ -17,12 +17,13 @@ from core.views import UserRegisterView
 from core.views_auth import (
     CookieTokenObtainPairView,
     CookieTokenRefreshView,
+    CookieLogoutView,
     csrf_cookie,
     csrf_protected_view,
 )
 
 
-# toutes les routes qui commencent par api/ seont traitées par ici
+# toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
     path("csrf/", csrf_cookie, name="csrf"),
@@ -36,4 +37,8 @@ urlpatterns = [
         csrf_protected_view(CookieTokenRefreshView.as_view()),
         name="token_refresh",
     ),
+    path(
+		"logout/", csrf_protected_view(CookieLogoutView.as_view()),
+		name="logout",
+	),
 ]
