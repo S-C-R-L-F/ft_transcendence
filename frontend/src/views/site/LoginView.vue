@@ -1,11 +1,75 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref } from 'vue'
+import { BContainer, BRow, BButton } from 'bootstrap-vue-next'
+
+const userName = ref('')
+const password = ref('')
+// const review = ref('')
+// const rating = ref(null)
+
+// Grise le bouton si le champ pseudo et/ou MdP sont vides
+const chargement = ref(false)
+
+</script>
+
+<!-- <template>
+  <div class="container py-5">
+    <h1>Inscription</h1>
+  </div>
+</template> -->
 
 <template>
-  <div class="container py-5">
-    <h1>Connexion</h1>
-  </div>
+  <BContainer class="d-flex justify-content-center align-items-center min-vh-100">
+    <!-- <BRow class="justify-content-center g-4 mb-4"> -->
+    <BRow>
+      <form class="review-form">
+        <h2 class="text-center">Ravi de te revoir !</h2>
+        <p class="text-center">Connecte-toi pour continuer</p>
+        <label for="userName">Pseudo</label>
+        <input id="userName" v-model.trim="userName" />
+ 
+        <label for="password">Mot de passe</label>
+        <input id="password" v-model="password" type="password" />
+
+
+        <!-- <label for="review">Avis</label>
+          <textarea id="review" v-model="review"></textarea>
+          
+          <label for="rating">Note</label>
+          <select id="rating" v-model.number="rating">
+            <option disabled :value="null">Choisir une note</option>
+            <option>5</option>
+            <option>4</option>
+            <option>3</option>
+            <option>2</option>
+            <option>1</option>
+          </select> -->
+
+        <BButton class="mt-3" type="submit" variant="primary" :disabled="!chargement">Se connecter</BButton>
+      </form>
+    </BRow>
+  </BContainer>
 </template>
 
 <style scoped>
 /* Le CSS de ce composant */
+.review-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 425px;
+  padding: 20px;
+  border: 2px solid #d8d8d8;
+  background: #ee8c8c;
+  box-sizing: border-box;
+}
+.review-container {
+  width: 425px;
+  padding: 20px;
+  border: 2px solid #d8d8d8;
+  background: #fff;
+}
+.review-error {
+  color: #b91c1c;
+}
 </style>

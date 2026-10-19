@@ -10,16 +10,10 @@ const router = createRouter({
     { path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
     { path: '/login', name: 'login', component: () => import('../views/site/LoginView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
-    { path: '/register',
-      name: 'register',
-      component: () => import('../views/site/RegisterView.vue'),
-    },
+    { path: '/register', name: 'register', component: () => import('../views/site/RegisterView.vue') },
     { path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
     // A AJOUTER + src/DashboardView.vue
-    { path: '/dashboard',
-      name: 'dashboard',
-      component: () => import('../views/site/DashboardView.vue'),
-    },
+    { path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue') },
   ],
 })
 
