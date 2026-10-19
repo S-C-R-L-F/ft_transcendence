@@ -59,6 +59,8 @@ INSTALLED_APPS = [
 
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
+	
 	"core",
 ]
 
@@ -162,3 +164,5 @@ JWT_COOKIE_PATH = "/api/"
 SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": False,
 }
+
+# signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 
