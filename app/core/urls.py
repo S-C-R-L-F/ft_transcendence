@@ -1,17 +1,8 @@
 from django.urls import path
 
-from core.views import UserRegisterView
-from rest_framework_simplejwt.views import TokenObtainPairView
 #utilise l'auth django pour vérifier les identifiants, puis génère 2 tokens : access token et refresh token
 # access token : permet de s'authentifier auprès des endpoints protégés
 # refresh token : demande un nouvel access token sans redemander le password
-
-from rest_framework_simplejwt.views import TokenRefreshView
-
-from core.views_auth import CookieTokenObtainPairView, csrf_cookie
-
-from django.urls import path
-from django.views.decorators.csrf import csrf_protect
 
 from core.views import UserRegisterView
 from core.views_auth import (
