@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BContainer } from 'bootstrap-vue-next'
 import aboutWallpaper from '@/assets/site/AboutViewWallpaper.png'
 </script>
 

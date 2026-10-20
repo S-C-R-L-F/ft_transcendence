@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// La logique (variables, fonctions, imports)
-// Importe des composants Bootstrap utilisés dans le template
-import { BApp, BNavbar, BNavbarBrand, BContainer } from 'bootstrap-vue-next'
-import { RouterLink, RouterView } from 'vue-router' // NECESSAIRE ?
 import headerLogo from '@/assets/site/headerLogo.png'
 </script>
 

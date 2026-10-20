@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { BContainer, BRow } from 'bootstrap-vue-next'
-
-import infoIcon from '@/assets/info-circle.svg?raw'
+import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
+import eyeIcon from '@/assets/site/icons/eye.svg?raw'
+import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
 // ?raw = modificateur qui permet de charger le fichier comme du simple texte brut et mets son contenu dans une variable. cela permet de personnaliser l'icône directement via le CSS
+
 const userName = ref('')
 const userMail = ref('')
 const userPassword = ref('')
@@ -27,10 +28,64 @@ const isPasswordValid = computed(() => PASSWORD_REGEX.test(userPassword.value))
 const isPassword2Valid = computed(() => userPassword.value === userPassword2.value)
 const isFormValid = computed(() => isUserNameValid.value && isMailValid.value && isPasswordValid.value && isPassword2Valid.value)
 
+// Etat d'affichage du password (masqué par defaut)
+const showPassword = ref(false)
+const showPassword2 = ref(false)
 
 // Etat de chargement en cours(le boutton "envoyer" a été cliqué et on attend la réponse du serveur)
 const submitState = ref(false)
 
+async function handleLogin() 
+{
+  if (!isFormValid.value)
+    return
+  submitState.value = true
+  try 
+  {
+    // Appel à l'API pour envoyer les données d'inscription
+    //L'API Fetch fournit une interface JavaScript pour effectuer des requêtes HTTP et traiter les réponses
+    const url = "https://localhost:8443/register" // (l'URL dépend de l'API)
+    const response = await fetch(url, 
+    {
+      // on precise un envoie au serveur avec POST
+      method: 'POST',
+      // on precise au serveur que le corps de la requête est en JSON(Content-Type)
+      headers: { 'Content-Type': 'application/json' },
+      // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
+      body: JSON.stringify(
+      {
+        userName: userName.value,
+        userMail: userMail.value,
+        userPassword: userPassword.value
+      })
+    })
+    // On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
+    const backendResponse = await response.json();
+    // si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
+    if (!response.ok) 
+    {
+      // console.error('Réponse du back :', backendResponse, 'Statut :', response.status)
+      throw new Error(backendResponse.message ?? `Statut : ${response.status}`)
+      // throw new Error(`Statut de réponse : ${response.status}`)
+    }
+  } 
+  catch (receivedError) 
+  {
+    // si receivedError est bien un objet de type Error alors il a un attribut .message
+    if (receivedError instanceof Error) 
+    {
+      // console.error = console.log mais en rouge
+      console.error(receivedError.message)
+    }
+    // console.error(backendResponse, receivedError)
+  } 
+  finally 
+  {
+    //console.log('Fin de la tentative d\'inscription') dégrise le bouton envoie
+    submitState.value = false
+  }
+
+}
 // creer la condition pour passer chargement à true si les champs sont remplis et valides
 </script>
 
@@ -92,20 +147,40 @@ const submitState = ref(false)
                   style="cursor: pointer; ">
             </span>
           </label>
-          <input id="userPassword" v-model="userPassword" type="password"
-          class="form-control"
-          @blur="passwordTouched = true"
-          :class="{ 'is-invalid': passwordTouched && !isPasswordValid }" />
-          <div class="invalid-feedback">Le mot de passe ne respecte pas les critères requis.</div>
+          <div class="input-group has-validation">
+            <input id="userPassword" v-model="userPassword"
+            :type="showPassword ? 'text' : 'password'"
+            class="form-control"
+            @blur="passwordTouched = true"
+            :class="{ 'is-invalid': passwordTouched && !isPasswordValid }" />
+            <!-- :type rend l'attribut dynamique -->
+            <button type="button"
+            class="btn btn-outline-secondary"
+            @click="showPassword = !showPassword"
+            v-html="showPassword ? eyeSlashIcon : eyeIcon">
+            </button>
+            <!-- :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" -->
+            <!-- input-group : classe Bootstrap qui aligne l’input et le bouton sur la même ligne -->
+            <!-- has-validation : classe Bootstrap pour afficher les messages de validation sinon coins non arrondis-->
+            <div class="invalid-feedback">Le mot de passe ne respecte pas les critères requis.</div>
+          </div>
         </div>
 <!-- 2nd INPUT PASSWORD -->
         <div class="mt-4">
           <label for="userPassword2">Confirmer le mot de passe</label>
-          <input id="userPassword2" v-model="userPassword2" type="password"
-          class="form-control"
-          @blur="password2Touched = true"
-          :class="{ 'is-invalid': password2Touched && !isPassword2Valid }" />
-          <div class="invalid-feedback">Les mots de passe ne correspondent pas.</div>
+          <div class="input-group has-validation">
+            <input id="userPassword2" v-model="userPassword2" 
+            :type="showPassword2 ? 'text' : 'password'"
+            class="form-control"
+            @blur="password2Touched = true"
+            :class="{ 'is-invalid': password2Touched && !isPassword2Valid }" />
+            <button type="button"
+            class="btn btn-outline-secondary"
+            @click="showPassword2 = !showPassword2"
+            v-html="showPassword2 ? eyeSlashIcon : eyeIcon">
+            </button>
+            <div class="invalid-feedback">Les mots de passe ne correspondent pas.</div>
+          </div>
         </div>
 <!-- BOUTON ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
         <BButton class="mt-5" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
