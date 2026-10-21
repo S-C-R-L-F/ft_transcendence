@@ -6,11 +6,6 @@
 # - refresh impossible après logout : réinjecter un ancien refresh token pour produire un 401
 
 
-# csrf absent, invalide etc
-# refresh expiré
-# déconnexions multiples , répétées qu'est-ce qui se passe ?
-# access token expiré
-
 from django.conf import settings
 from django.contrib.auth import get_user_model
 
@@ -149,3 +144,15 @@ class LogoutTests(APITestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
+
+# logout sans refresh token 							-> HTTP 200
+# logout avec refresh invalide							-> HTTP 200
+# logout avec refresh expiré							-> HTTP 200
+# logout avec refresh déjà blacklisté					-> HTTP 200
+# logout avec access token expiré						-> HTTP 200
+# logout sans CSRF										-> HTTP 403
+# logout avec CSRF invalide								-> HTTP 403
+# logout avec mauvaise origine HTTPS 					-> HTTP 403
+# déconnexion répétée									-> HTTP 200
+# erreur simulée de base de données	pas de faux succès 	-> HTTP 200
+
