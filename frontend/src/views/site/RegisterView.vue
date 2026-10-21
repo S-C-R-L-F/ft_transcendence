@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+// Permet de naviguer par code
+import { useRouter } from 'vue-router'
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 import eyeIcon from '@/assets/site/icons/eye.svg?raw'
 import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
 // ?raw = modificateur qui permet de charger le fichier comme du simple texte brut et mets son contenu dans une variable. cela permet de personnaliser l'icône directement via le CSS
+
+// Permet d'utiliser le routeur de Vue pour naviguer entre les pages du site
+const router = useRouter()
 
 const userName = ref('')
 const userMail = ref('')
@@ -35,16 +40,22 @@ const showPassword2 = ref(false)
 // Etat de chargement en cours(le boutton "envoyer" a été cliqué et on attend la réponse du serveur)
 const submitState = ref(false)
 
-async function handleLogin() 
+// Message d'erreur à afficher si l'inscription échoue
+const errorMessage = ref('')
+
+// Fonction pour gérer la soumission du formulaire
+async function handleRegister() 
 {
+  // On réinitialise le message d'erreur avant de tenter l'inscription
+  errorMessage.value = '' 
+  // Re-check de la validité du formulaire avant de soumettre les données
   if (!isFormValid.value)
     return
+  // On met l'état de soumission à true pour désactiver le bouton et indiquer un chargement
   submitState.value = true
-  try 
+try 
   {
-    // Appel à l'API pour envoyer les données d'inscription
-    //L'API Fetch fournit une interface JavaScript pour effectuer des requêtes HTTP et traiter les réponses
-    const url = "https://localhost:8443/register" // (l'URL dépend de l'API)
+    const url = "https://localhost:8443/register" // (l'URL dépend de l'API) '/api/register'
     const response = await fetch(url, 
     {
       // on precise un envoie au serveur avec POST
@@ -56,7 +67,8 @@ async function handleLogin()
       {
         userName: userName.value,
         userMail: userMail.value,
-        userPassword: userPassword.value
+        userPassword: userPassword.value,
+        userPassword2: userPassword2.value
       })
     })
     // On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
@@ -64,20 +76,39 @@ async function handleLogin()
     // si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
     if (!response.ok) 
     {
-      // console.error('Réponse du back :', backendResponse, 'Statut :', response.status)
-      throw new Error(backendResponse.message ?? `Statut : ${response.status}`)
-      // throw new Error(`Statut de réponse : ${response.status}`)
+      // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
+      console.error('Réponse du back :', backendResponse, 'Statut :', response.status)
+      console.error('Réponse du back :', backendResponse, `Statut : ${ response.status }`)
+      // si backendResponse.message est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
+      throw new Error(backendResponse.message ?? 'Une erreur est survenue')
     }
+    console.log('Inscription réussie :', backendResponse)
+    // si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de loggin
+     router.push('/login')
   } 
   catch (receivedError) 
   {
-    // si receivedError est bien un objet de type Error alors il a un attribut .message
-    if (receivedError instanceof Error) 
-    {
       // console.error = console.log mais en rouge
-      console.error(receivedError.message)
-    }
-    // console.error(backendResponse, receivedError)
+      //ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
+      console.error('Erreur reçue par le catch:', receivedError)
+      // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+      if (receivedError instanceof TypeError) 
+      {
+        console.error('TypeError, fetch n\'a pas pu joindre le serveur')
+        errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
+      }
+      // Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
+      // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+      else if (receivedError instanceof Error) 
+      {
+        console.error('Error, le back a renvoyé une erreur avec un message')
+        errorMessage.value =  receivedError.message
+      }
+      else
+      {
+        console.error('Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
+        errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
+      }
   } 
   finally 
   {
@@ -93,7 +124,8 @@ async function handleLogin()
   <BContainer class="d-flex justify-content-center align-items-center min-vh-100">
     <!-- <BRow class="justify-content-center g-4 mb-4"> -->
     <BRow>
-      <form class="review-form">
+  <!-- @submit.prevent="handleLogin" appel handle -->
+      <form class="review-form" @submit.prevent="handleRegister">
         <h2 class="d-flex justify-content-center">Bienvenue sur notre site</h2>
         <h3 class="d-flex justify-content-center">Créez votre compte</h3>
 <!-- INPUT USERNAME -->
@@ -182,6 +214,11 @@ async function handleLogin()
             <div class="invalid-feedback">Les mots de passe ne correspondent pas.</div>
           </div>
         </div>
+<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
+        <!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
+        <div v-if="errorMessage" class="alert alert-danger mt-3">
+          {{ errorMessage }}
+        </div>
 <!-- BOUTON ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
         <BButton class="mt-5" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
             <!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
@@ -212,3 +249,19 @@ async function handleLogin()
   color: #b91c1c;
 }
 </style>
+
+/***********************************************************************
+A VERIFIER
+si le back renvoie une erreur 500 avec du HTML au lieu de JSON, 
+response.json() lancera lui-même une erreur, qui tombera dans le catch
+************************************************************************ */
+/********************************************
+Succés
+  200 / 201	Succès / ressource créée
+Erreur c^oté client
+  400	Requête invalide (données mal formées)
+  401 / 403	Non authentifié / interdit
+  409	Conflit (pseudo ou e-mail déjà pris)
+Erreur côté serveur
+  500	Erreur interne du serveur
+*********************************************/
