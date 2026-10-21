@@ -10,9 +10,13 @@ from rest_framework.views import APIView #django fournit cette class pour constr
 
 
 from core.serializers.user import UserRegisterSerializer
-
+from rest_framework.permissions import AllowAny
 
 class UserRegisterView(APIView):
+    authentication_classes = []
+    permission_classes = [
+        AllowAny
+	]
     def post(self, request):
         # one donne le json reçu au serialiser
         serializer = UserRegisterSerializer(data=request.data)
