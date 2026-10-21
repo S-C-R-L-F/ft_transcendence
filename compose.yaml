@@ -40,6 +40,7 @@ services:
       - static_files:/static
       - vault_creds:/run/vault:ro
     networks:
+      - monitoring
       - backend
       - frontend
     restart: unless-stopped
@@ -132,8 +133,39 @@ services:
     networks:
       - backend
     restart: unless-stopped
+  
+  # Prometheus
+  prometheus:
+    container_name: prometheus
+    image: docker.io/prom/prometheus:v3.13.3
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus/config:/etc/prometheus:ro,Z
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9091:9090"
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+# Exporters
+  # Nginx Exporter
+  nginx-exporter:
+    container_name: nginx-exporter
+    image: docker.io/nginx/nginx-prometheus-exporter:1.5.1
+    command:
+      - "--nginx.scrape-uri=http://nginx:8081/stub_status"
+    networks:
+      - frontend
+      - monitoring
+    restart: unless-stopped
 
 volumes:
+  prometheus_data:
   frontend_node_modules:
   db_data:
   static_files:
@@ -145,4 +177,4 @@ volumes:
 networks:
   frontend:
   backend:
-
+  monitoring:

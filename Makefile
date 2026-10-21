@@ -5,6 +5,8 @@ COMPOSE = podman compose
 
 all:
 	$(COMPOSE) up -d --build
+monitoring:
+	$(COMPOSE) -f compose.yaml -f compose-monitoring.yaml up -d --build
 ps:
 	$(COMPOSE) ps
 logs:
@@ -23,7 +25,8 @@ vault-%:
 help:
 	@echo "Common Commands :"
 	@echo ""
-	@echo "make                Construct and start the projetct"
+	@echo "make                Construct and start the project"
+	@echo "make monitoring     Construct and start the project with monitoring services"
 	@echo "make ps             State of each containers"
 	@echo "make logs           All services logs"
 	@echo "make down           Stop every container (volumes stay)"
@@ -32,4 +35,4 @@ help:
 	@echo "make django-help    CMDs Django"
 	@echo "make vault-help     CMDs Vault"
 
-.PHONY: all ps logs down re help
+.PHONY: all ps logs down re help monitoring

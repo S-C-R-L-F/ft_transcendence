@@ -1,0 +1,26 @@
+# Prometheus Configration File
+
+# global - General Settings
+  global:
+    scrape_interval: 15s        #By default, scrape target every 15secondes.
+    evaluation_interval: 15s   #Evaluate rules every 15secondes.
+
+# rule_files - Alert Rules
+ # rule_files:
+
+
+# scrape_configs - Monitoring ressources
+  scrape_configs:
+    - job_name: "prometheus"
+      static_configs:
+        - targets: ["localhost:9090"]
+        
+    - job_name: "nginx"
+      static_configs:
+        - targets: ["nginx-exporter:9113"]
+
+# django
+#   - job_name: "django"
+#     metric_path: /prometheus/metrics
+#     static_configs:
+#       - targets: ["web:8000"]
