@@ -1,3 +1,4 @@
+
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
@@ -23,11 +24,29 @@ class UserRegisterSerializer(serializers.ModelSerializer):
             "password_confirm",
         ]
 
-#DRF appelle validate() après vérificaion individuelle des champs.
+    def validate_username(self, value):
+        # vérifie si le username existe déjà, indépendamment de la casse
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError(
+                "Ce nom d'utilisateur est déjà utilisé."
+            )
+
+        return value
+
+    def validate_email(self, value):
+        # vérifie si l'email existe déjà, indépendamment de la casse
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "Cette adresse email est déjà utilisée."
+            )
+
+        return value
+
+    # DRF appelle validate() après les validations individuelles des champs.
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError({
-                "password_confirm": "Les mots de passe doivent e^tre identiques."
+                "password_confirm": "Les mots de passe doivent être identiques."
             })
 
         return attrs

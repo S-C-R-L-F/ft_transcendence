@@ -57,6 +57,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
+	
 	"core",
 ]
 
@@ -130,3 +134,35 @@ STATIC_URL = '/static/'
 STATIC_ROOT = '/static'
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+#cette config indique à django que les endpoints protégés pourront authentifier les user grâce à un jwt
+# comportement standard de simple jwt : le frontend devra envoyer un access token dans le header :
+# Authorization: Bearer <access_token> (https://django-rest-framework-simplejwt.readthedocs.io/en/stable/getting_started.html)
+
+#endpoints privés par défaut
+#auth jwt par cookie httponly
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core.authentication.CookieJWTAuthentication",
+    ],
+
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+#JWT configuration 
+JWT_ACCESS_COOKIE = "access_token"
+JWT_REFRESH_COOKIE = "refresh_token"
+
+JWT_COOKIE_SECURE = True
+JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le fonctionnement
+JWT_COOKIE_HTTPONLY = True
+JWT_COOKIE_PATH = "/api/"
+
+#TODO: finir/revoir le refresh pour um03 (blacklist, refresh)
+SIMPLE_JWT = {
+    "ROTATE_REFRESH_TOKENS": False,
+}
+
+# signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 

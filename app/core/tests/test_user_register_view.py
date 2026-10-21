@@ -144,3 +144,81 @@ class UserRegisterViewTest(APITestCase):
             response.status_code,
             status.HTTP_405_METHOD_NOT_ALLOWED,
         )
+
+    # check qu'un username déjà utilisé empêche l'inscription
+    def test_register_user_duplicate_username(self):
+        # crée un utilisateur existant
+        User.objects.create_user(
+            username="existinguser",
+            email="existing@example.com",
+            password="ExistingPassword123!",
+        )
+
+        # on tente de créer un autre utilisateur avec le même username
+        data = {
+            "username": "existinguser",
+            "email": "new@example.com",
+            "password": "StrongPassword123!",
+            "password_confirm": "StrongPassword123!",
+        }
+
+        response = self.client.post(
+            "/api/register/",
+            data,
+            format="json",
+        )
+
+        #l4API doit refuser l'inscription
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        # l'erreur doit être associée au champ username
+        self.assertIn("username", response.data)
+
+        # le deuxième utilisateur ne doit pas avoir été créé : on ne doit avoir qu'un result à la querry
+        self.assertEqual(
+            User.objects.filter(username="existinguser").count(),
+            1,
+        )
+
+        self.assertFalse(
+            User.objects.filter(email="new@example.com").exists()
+        )
+
+    def test_register_duplicate_username_case_insensitive(self):
+        User.objects.create_user(
+            username="Toto",
+            email="toto@example.com",
+            password="Password123!"
+        )
+
+        response = self.client.post("/api/register/", {
+            "username": "toto",
+            "email": "autre@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("username", response.data)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_register_duplicate_email_case_insensitive(self):
+        User.objects.create_user(
+            username="Toto",
+            email="Toto@Example.com",
+            password="Password123!"
+        )
+
+        response = self.client.post("/api/register/", {
+            "username": "AutreUser",
+            "email": "toto@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
+        self.assertEqual(User.objects.count(), 1)
