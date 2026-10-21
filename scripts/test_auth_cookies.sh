@@ -107,3 +107,55 @@ check_status "$STATUS" "200" "Refresh valide"
 
 echo
 echo "OK : auth HTTP valid !"
+
+OLD_REFRESH=$(awk '$6 == "refresh_token" {print $7}' "$COOKIE_JAR")
+
+echo "=== 5. Déconnexion ==="
+# ici on va réutiliser les cookies de la connexion précédente
+# le serveur doit révoquer le refresh token et demander la suppression des cookies jwt
+STATUS=$(curl -ksS -o "$TMP_DIR/logout.json" -w "%{http_code}" \
+    -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+    -H "Origin: $BASE_URL" \
+    -H "X-CSRFToken: $CSRF_TOKEN" \
+    -X POST \
+    "$BASE_URL/api/logout/")
+# mise à jour du fichier cookies après la response
+
+check_status "$STATUS" "200" "Logout"
+
+echo "=== 6. Vérification des cookies ==="
+#vérification qu'il ne reste aucun cookie
+# test le résultat de la suppression dans le cookie jar de curl
+for COOKIE in access_token refresh_token; do
+    if awk -v name="$COOKIE" \
+        '$6 == name {found=1} END {exit !found}' \
+        "$COOKIE_JAR"; then
+        echo "KO : Cookie $COOKIE encore présent"
+        exit 1
+    fi
+
+    echo "OK : Cookie $COOKIE supprimé"
+done
+
+echo "=== 7. Refresh avec ancien token révoqué ==="
+
+STATUS=$(curl -ksS -o /dev/null -w "%{http_code}" \
+    -H "Origin: $BASE_URL" \
+    -H "X-CSRFToken: $CSRF_TOKEN" \
+    -b "$COOKIE_JAR" \
+    -b "refresh_token=$OLD_REFRESH" \
+    -X POST \
+    "$BASE_URL/api/token/refresh/")
+
+check_status "$STATUS" "401" "Refresh après logout"
+
+echo "=== 8. Déconnexion répétée ==="
+
+STATUS=$(curl -ksS -o /dev/null -w "%{http_code}" \
+    -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+    -H "Origin: $BASE_URL" \
+    -H "X-CSRFToken: $CSRF_TOKEN" \
+    -X POST \
+    "$BASE_URL/api/logout/")
+
+check_status "$STATUS" "200" "Deuxième logout"
