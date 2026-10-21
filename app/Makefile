@@ -131,4 +131,7 @@ dump-chatconversationmembers:
 dump-chatmessage:
 	$(DJANGO) dumpdata core.ChatMessage --indent 2 > fixtures/chat_messages.json
 
+retest:
+	cd .. && $(MAKE) re && $(MAKE) -C "$(CURDIR)" test
+
 .PHONY: help install freeze checkmigrations makemigrations migrate build check superuser shell test clean fclean precommit fixtures dump-fixtures
