@@ -16,6 +16,9 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from datetime import timedelta
+from rest_framework_simplejwt.tokens import AccessToken
+from unittest.mock import patch
+from django.db import DatabaseError
 
 #JTI : JWT ID : id unique pour retrouver token dans base de données
 
@@ -219,8 +222,100 @@ class LogoutTests(APITestCase):
         )
 
 # logout avec access token expiré -> HTTP 200
+    def test_logout_with_expired_access_token(self):
+        access = AccessToken.for_user(self.user)
+        access.set_exp(lifetime=timedelta(seconds=-1))
+
+        self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(access)
+
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
 # logout sans CSRF -> HTTP 403
+    def test_logout_without_csrf_header(self):
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        # requête rejetée ne blacklist pas le refresh token
+        jti = RefreshToken(self.refresh_token)["jti"]
+
+        self.assertFalse(
+            BlacklistedToken.objects.filter(token__jti=jti).exists()
+        )
+
 # logout avec CSRF invalide -> HTTP 403
+    def test_logout_with_invalid_csrf_header(self):
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN="invalid-csrf-token",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
 # logout avec mauvaise origine HTTPS -> HTTP 403
+    def test_logout_with_invalid_origin(self):
+        response = self.client.post(
+        "/api/logout/",
+        secure=True,
+        HTTP_ORIGIN="https://toto.origin",
+        HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
 # déconnexion répétée -> HTTP 200
-# erreur simulée de base de données	pas de faux succès -> HTTP 200
+    def test_logout_twice(self):
+        # première déconnexion
+        first_response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(
+            first_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        # deuxième déconnexion avec le même client
+        second_response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(
+            second_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+# erreur simulée de base de données	pas de faux succès HTTP 200 : exception doit remonter
+    def test_logout_blacklist_database_error(self):
+        with patch.object(
+            RefreshToken,
+            "blacklist",
+            side_effect=DatabaseError("database error"),
+        ):
+            with self.assertRaises(DatabaseError):
+                self.client.post(
+                    "/api/logout/",
+                    secure=True,
+                    HTTP_ORIGIN="https://testserver",
+                    HTTP_X_CSRFTOKEN=self.csrf_token,
+                )
+
