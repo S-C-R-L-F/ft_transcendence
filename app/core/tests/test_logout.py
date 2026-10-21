@@ -200,11 +200,27 @@ class LogoutTests(APITestCase):
             "",
         )
 
+    # logout avec refresh déjà blacklisté -> HTTP 200
+    def test_logout_with_blacklisted_refresh_token(self):
+        token = RefreshToken(self.refresh_token)
+        token.blacklist()
 
-# logout avec refresh déjà blacklisté					-> HTTP 200
-# logout avec access token expiré						-> HTTP 200
-# logout sans CSRF										-> HTTP 403
-# logout avec CSRF invalide								-> HTTP 403
-# logout avec mauvaise origine HTTPS 					-> HTTP 403
-# déconnexion répétée									-> HTTP 200
-# erreur simulée de base de données	pas de faux succès 	-> HTTP 200
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.cookies[settings.JWT_REFRESH_COOKIE].value,
+            "",
+        )
+
+# logout avec access token expiré -> HTTP 200
+# logout sans CSRF -> HTTP 403
+# logout avec CSRF invalide -> HTTP 403
+# logout avec mauvaise origine HTTPS -> HTTP 403
+# déconnexion répétée -> HTTP 200
+# erreur simulée de base de données	pas de faux succès -> HTTP 200
