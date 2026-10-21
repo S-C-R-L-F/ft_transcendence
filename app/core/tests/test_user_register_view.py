@@ -186,3 +186,39 @@ class UserRegisterViewTest(APITestCase):
         self.assertFalse(
             User.objects.filter(email="new@example.com").exists()
         )
+
+    def test_register_duplicate_username_case_insensitive(self):
+        User.objects.create_user(
+            username="Toto",
+            email="toto@example.com",
+            password="Password123!"
+        )
+
+        response = self.client.post("/api/register/", {
+            "username": "toto",
+            "email": "autre@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("username", response.data)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_register_duplicate_email_case_insensitive(self):
+        User.objects.create_user(
+            username="Toto",
+            email="Toto@Example.com",
+            password="Password123!"
+        )
+
+        response = self.client.post("/api/register/", {
+            "username": "AutreUser",
+            "email": "toto@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
+        self.assertEqual(User.objects.count(), 1)

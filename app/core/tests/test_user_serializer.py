@@ -113,3 +113,54 @@ class UserRegisterSerializerTest(TestCase):
 
         self.assertNotEqual(user.password, "StrongPassword123!")
         self.assertTrue(user.check_password("StrongPassword123!"))
+
+    def test_register_duplicate_username_case_insensitive(self):
+        # on fait qu'un utilisateur existe déjà avec le username "Toto"
+        User.objects.create_user(
+            username="Toto",
+            email="toto@example.com",
+            password="Password123!"
+        )
+
+        # test d'inscription avec une casse différente sur username
+        serializer = UserRegisterSerializer(data={
+            "username": "toto",
+            "email": "autre@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        })
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("username", serializer.errors)
+
+    def test_register_duplicate_email_case_insensitive(self):
+        User.objects.create_user(
+            username="Toto",
+            email="Toto@Example.com",
+            password="Password123!"
+        )
+
+        # test d'inscription avec une casse différente sur mail
+        serializer = UserRegisterSerializer(data={
+            "username": "AutreUser",
+            "email": "toto@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        })
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("email", serializer.errors)
+
+    def test_register_preserves_username_case(self):
+        # on vérifie que le username conserve sa casse à l'enregistrement
+        serializer = UserRegisterSerializer(data={
+            "username": "ToTo",
+            "email": "nouveau@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!"
+        })
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        user = serializer.save()
+
+        self.assertEqual(user.username, "ToTo")
