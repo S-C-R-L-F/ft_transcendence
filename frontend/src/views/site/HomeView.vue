@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
+// import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
+import {ref} from 'vue'
+import Dashboard from './DashboardView.vue'
+
+const isLogged = ref<boolean>(false)
+
 </script>
 
+
 <template>
-    <BContainer class="py-5">
+  <!-- Bouton TEST pour basculer l'état de connexion -->
+  <button @click="isLogged = !isLogged">Bouton TEST pour basculer l'état de connexion on/off</button>
+    <BContainer v-if="!isLogged" class="py-5">
       <!-- Titre de bienvenue -->
       <div class="text-center mb-5">
         <h1 class="display-5 fw-bold">Bienvenue</h1>
@@ -30,22 +38,14 @@ import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
           </BCard>
         </BCol>
       </BRow>
-
-
-      <BRow class="justify-content-center">
-
-        <BCol md="5" lg="4">
-          <BCard class="text-center h-100 shadow-sm">
-            <h2 class="h4">Mode Invité</h2>
-            <p class="text-muted" text-variant="dark" >Tu veux tester l'application sans t'inscrire ?</p>
-            <!-- to="/login" : BButton se comporte comme un RouterLink -->
-            <BButton to="/login" variant=dark class="w-100">soit notre invité</BButton>
-          </BCard>
-        </BCol>
-
-      </BRow>
     </BContainer>
+
+   
+    <Dashboard v-else></Dashboard>
+
 </template>
+
+
 
 <style scoped>
 /* Le CSS de ce composant */

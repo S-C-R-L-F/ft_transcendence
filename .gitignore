@@ -63,3 +63,9 @@ todo.md
 
 test.txt
 .vscode/
+
+# Dossier A_moi
+A_moi/
+
+# Dossier dist
+frontend/dist/
