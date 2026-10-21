@@ -15,6 +15,8 @@ from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from datetime import timedelta
+
 #JTI : JWT ID : id unique pour retrouver token dans base de données
 
 class LogoutTests(APITestCase):
@@ -145,9 +147,60 @@ class LogoutTests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-# logout sans refresh token 							-> HTTP 200
-# logout avec refresh invalide							-> HTTP 200
-# logout avec refresh expiré							-> HTTP 200
+    # logout sans refresh token -> HTTP 200
+    def test_logout_without_refresh_token(self):
+        # Retire uniquement le refresh token du navigateur simulé.
+        self.client.cookies.pop(settings.JWT_REFRESH_COOKIE, None)
+
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertIn(settings.JWT_REFRESH_COOKIE, response.cookies)
+
+    # logout avec refresh invalide -> HTTP 200
+    def test_logout_with_invalid_refresh_token(self):
+        self.client.cookies[settings.JWT_REFRESH_COOKIE] = "invalid-token"
+
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.cookies[settings.JWT_REFRESH_COOKIE].value,
+            "",
+        )
+
+    # logout avec refresh expiré -> HTTP 200
+    def test_logout_with_expired_refresh_token(self):
+        token = RefreshToken.for_user(self.user)
+        token.set_exp(lifetime=timedelta(seconds=-1))
+
+        self.client.cookies[settings.JWT_REFRESH_COOKIE] = str(token)
+
+        response = self.client.post(
+            "/api/logout/",
+            secure=True,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.cookies[settings.JWT_REFRESH_COOKIE].value,
+            "",
+        )
+
+
 # logout avec refresh déjà blacklisté					-> HTTP 200
 # logout avec access token expiré						-> HTTP 200
 # logout sans CSRF										-> HTTP 403
@@ -155,4 +208,3 @@ class LogoutTests(APITestCase):
 # logout avec mauvaise origine HTTPS 					-> HTTP 403
 # déconnexion répétée									-> HTTP 200
 # erreur simulée de base de données	pas de faux succès 	-> HTTP 200
-
