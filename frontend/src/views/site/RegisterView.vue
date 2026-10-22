@@ -72,15 +72,27 @@ try
       })
     })
     // On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-    const backendResponse = await response.json();
+    // si n'est pas du JSON valide, donne null à la place d'une exception
+    const backendResponse = await response.json().catch(() => null);
     // si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
     if (!response.ok) 
     {
       // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-      console.error('Réponse du back :', backendResponse, 'Statut :', response.status)
-      console.error('Réponse du back :', backendResponse, `Statut : ${ response.status }`)
+      console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
+      //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
       // si backendResponse.message est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
-      throw new Error(backendResponse.message ?? 'Une erreur est survenue')
+      // backendResponse?.message le ?(optional chaining) = lis .message seulement si backendResponse n’est pas null ou undefined
+      let userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
+      if (response.status === 404)
+        userErrorMsg = "Le service d'inscription est indisponible."
+      if (response.status === 409)
+        userErrorMsg = "Le pseudo ou l'e-mail est déjà utilisé."
+      if (response.status === 500)
+        userErrorMsg = "Une erreur interne du serveur est survenue."
+      if (response.status === 400)
+        console.error("DEBUG: Les données envoyées sont invalides.")
+
+      throw new Error(backendResponse?.message ?? userErrorMsg)
     }
     console.log('Inscription réussie :', backendResponse)
     // si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de loggin
@@ -90,23 +102,23 @@ try
   {
       // console.error = console.log mais en rouge
       //ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
-      console.error('Erreur reçue par le catch:', receivedError)
+      console.error('DEBUG: Erreur reçue par le catch:', receivedError)
       // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
       if (receivedError instanceof TypeError) 
       {
-        console.error('TypeError, fetch n\'a pas pu joindre le serveur')
+        console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
         errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
       }
       // Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
       // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
       else if (receivedError instanceof Error) 
       {
-        console.error('Error, le back a renvoyé une erreur avec un message')
+        console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
         errorMessage.value =  receivedError.message
       }
       else
       {
-        console.error('Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
+        console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
         errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
       }
   } 
