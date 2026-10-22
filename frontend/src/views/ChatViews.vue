@@ -9,12 +9,17 @@ import { currentUser, mockConversations, mockMessages } from '../mocks/chatMock'
 
 const selectedConversationId = ref(mockConversations[0]?.id ?? 1)
 const messages = ref<Message[]>([...mockMessages])
+ //j'utilise la premiere conversation dispo dans mon mockConversations
+ // si il est vide on passe a la conv 1
+
 
 const displayedMessages = computed(() => {
   return messages.value.filter(
     (message) => message.conversationId === selectedConversationId.value,
   )
 })
+
+
 
 function selectConversation(conversationId: number) {
   selectedConversationId.value = conversationId
@@ -45,4 +50,7 @@ function sendMessage(content: string) {
 	</main>
 </template>
 
-//a changer
+//on selectionne la conv mock conversations avec son id
+
+
+//on display les messages
