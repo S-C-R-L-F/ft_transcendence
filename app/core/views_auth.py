@@ -109,6 +109,13 @@ def csrf_protected_view(view):
 
     return wrapper
 
+def delete_jwt_cookie(response, name):
+    response.delete_cookie(
+        name,
+        path=settings.JWT_COOKIE_PATH,
+        samesite=settings.JWT_COOKIE_SAMESITE,
+    )
+
 class CookieLogoutView(APIView):
     #auth non obliatoire :
     # le logout doit pouvoir fonctionner même avec un access token expiré
@@ -139,19 +146,10 @@ class CookieLogoutView(APIView):
             status=status.HTTP_200_OK,
         )
 
-        # suppression du cookie access
-        response.delete_cookie(
+        for cookie_name in (
             settings.JWT_ACCESS_COOKIE,
-            path=settings.JWT_COOKIE_PATH,
-            samesite=settings.JWT_COOKIE_SAMESITE,
-        )
-
-        #suppression du cookie refresh
-        response.delete_cookie(
             settings.JWT_REFRESH_COOKIE,
-            path=settings.JWT_COOKIE_PATH,
-            samesite =settings.JWT_COOKIE_SAMESITE,
-        )
-        #TODO : refacto les 2 blocs en une fonction delete comme pour le setter
+        ):
+            delete_jwt_cookie(response, cookie_name)
 
         return response
