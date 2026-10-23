@@ -38,3 +38,9 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 .env
+
+# Dossier A_moi
+A_moi/
+
+# Fichier changeant a chaque build
+components.d.ts
