@@ -55,7 +55,7 @@ async function handleRegister()
   submitState.value = true
 try 
   {
-    const url = "https://localhost:8443/register" // (l'URL dépend de l'API) '/api/register'
+    const url = 'https://localhost:8443/api/register/' // (l'URL dépend de l'API) '/api/register'
     const response = await fetch(url, 
     {
       // on precise un envoie au serveur avec POST
@@ -65,10 +65,10 @@ try
       // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
       body: JSON.stringify(
       {
-        userName: userName.value,
-        userMail: userMail.value,
-        userPassword: userPassword.value,
-        userPassword2: userPassword2.value
+        username: userName.value,
+        email: userMail.value,
+        password: userPassword.value,
+        password_confirm: userPassword2.value
       })
     })
     // On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
@@ -95,7 +95,7 @@ try
       throw new Error(backendResponse?.message ?? userErrorMsg)
     }
     console.log('Inscription réussie :', backendResponse)
-    // si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de loggin
+    // si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de login
      router.push('/login')
   } 
   catch (receivedError) 
@@ -129,7 +129,6 @@ try
   }
 
 }
-// creer la condition pour passer chargement à true si les champs sont remplis et valides
 </script>
 
 <template>
