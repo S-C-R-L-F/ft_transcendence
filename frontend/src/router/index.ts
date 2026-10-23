@@ -5,7 +5,7 @@ import HomeView from '../views/site/HomeView.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView },
+    { path: '/', name: 'home', component: HomeView, alias: '/home' },
     // L'import dynamique () => import(...) ne charge la page que quand on la visite.
     { path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
     { path: '/login', name: 'login', component: () => import('../views/site/LoginView.vue') },
