@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 // Permet de naviguer par code
 import { useRouter } from 'vue-router'
+import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 import eyeIcon from '@/assets/site/icons/eye.svg?raw'
 import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
@@ -18,7 +19,7 @@ const userPassword2 = ref('')
 // regles de validation des inputs
 const USERNAME_REGEX = /^[a-zA-Z0-9]{6,15}$/
 const MAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,40}$/
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,40}$/
 
 // États pour savoir si l'utilisateur a quitté le champ (blur)
 const userNameTouched = ref(false)
@@ -42,6 +43,7 @@ const submitState = ref(false)
 
 // Message d'erreur à afficher si l'inscription échoue
 const errorMessage = ref('')
+
 
 // Fonction pour gérer la soumission du formulaire
 async function handleRegister() 
@@ -80,19 +82,9 @@ try
       // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
       console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
       //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-      // si backendResponse.message est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
-      // backendResponse?.message le ?(optional chaining) = lis .message seulement si backendResponse n’est pas null ou undefined
-      let userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
-      if (response.status === 404)
-        userErrorMsg = "Le service d'inscription est indisponible."
-      if (response.status === 409)
-        userErrorMsg = "Le pseudo ou l'e-mail est déjà utilisé."
-      if (response.status === 500)
-        userErrorMsg = "Une erreur interne du serveur est survenue."
-      if (response.status === 400)
-        console.error("DEBUG: Les données envoyées sont invalides.")
-
-      throw new Error(backendResponse?.message ?? userErrorMsg)
+      // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
+      const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
+      throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
     }
     console.log('Inscription réussie :', backendResponse)
     // si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de login
@@ -124,7 +116,7 @@ try
   } 
   finally 
   {
-    //console.log('Fin de la tentative d\'inscription') dégrise le bouton envoie
+    console.log('Fin de la tentative d\'inscription') // dégrise le bouton envoie
     submitState.value = false
   }
 
@@ -135,7 +127,8 @@ try
   <BContainer class="d-flex justify-content-center align-items-center min-vh-100">
     <!-- <BRow class="justify-content-center g-4 mb-4"> -->
     <BRow>
-  <!-- @submit.prevent="handleLogin" appel handle -->
+      <!-- @submit.prevent="handleRegister" appel handleRegister() -->
+       <!-- .prevent appelle event.preventDefault() pour éviter rechargement de la page par défaut du nav -->
       <form class="review-form" @submit.prevent="handleRegister">
         <h2 class="d-flex justify-content-center">Bienvenue sur notre site</h2>
         <h3 class="d-flex justify-content-center">Créez votre compte</h3>
@@ -143,7 +136,7 @@ try
         <div class="mt-4">
   <!-- Label avec icône d'information des regles-->
           <label for="userName" class="form-label d-flex align-items-center gap-1">
-            <span>pseudo</span>
+            <span>nom d'utilisateur</span>
             <span v-html="infoIcon" 
                   class="info-icone"
                   v-b-tooltip.hover="'Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères.'"
@@ -168,7 +161,7 @@ try
                   <!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
                   <!-- condition userName.length >= 6 && !isUserNameValid = champ devient rouge uniquement si les deux conditions sont vraies en même temps -->
     <!-- Message d'erreur en cas d'invalidation -->
-          <div class="invalid-feedback">Le pseudo ne respecte pas les critères requis.</div>
+          <div class="invalid-feedback">Le nom d'utilisateur ne respecte pas les critères requis.</div>
       </div>
 <!-- INPUT MAIL -->
         <div class="mt-4">
@@ -178,7 +171,7 @@ try
                 class="form-control"
                 @blur="mailTouched = true"
                 :class="{ 'is-invalid': mailTouched && !isMailValid }" />
-          <div class="invalid-feedback">l'e-mail ne respecte pas les critères requis.</div>
+          <div class="invalid-feedback">l'e-mail n'est pas une adresse mail valide.</div>
         </div>
 <!-- INPUT PASSWORD --> 
         <div class="mt-4">
@@ -261,18 +254,8 @@ try
 }
 </style>
 
-/***********************************************************************
+<!-- /***********************************************************************
 A VERIFIER
 si le back renvoie une erreur 500 avec du HTML au lieu de JSON, 
 response.json() lancera lui-même une erreur, qui tombera dans le catch
-************************************************************************ */
-/********************************************
-Succés
-  200 / 201	Succès / ressource créée
-Erreur c^oté client
-  400	Requête invalide (données mal formées)
-  401 / 403	Non authentifié / interdit
-  409	Conflit (pseudo ou e-mail déjà pris)
-Erreur côté serveur
-  500	Erreur interne du serveur
-*********************************************/
+************************************************************************ */ -->

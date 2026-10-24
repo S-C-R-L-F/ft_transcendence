@@ -14,7 +14,8 @@ import headerLogo from '@/assets/site/headerLogo.png'
         <BContainer>
           <!-- RouterLink : un lien interne qui ne recharge pas la page -->
           <BNavbarBrand tag="div">
-            <RouterLink to="/" class="d-flex align-items-center text-white text-decoration-none">
+            <!-- <RouterLink to="/" class="d-flex align-items-center text-white text-decoration-none"> -->
+            <RouterLink to="isAuthenticated ? '/dashboard' : '/'" class="d-flex align-items-center text-white text-decoration-none">
               <!-- <img src="/assets/site/headerLogo.png" alt="headerLogo" width="50" height="50" class="me-5" /> -->
               <img
                 :src="headerLogo"
@@ -22,7 +23,7 @@ import headerLogo from '@/assets/site/headerLogo.png'
                 style="height: 70px; width: auto"
                 class="me-5"
               />
-              <span class="fs-4 fw-bold">SRCLF Site</span>
+              <span class="fs-4 fw-bold">SRCLF</span>
             </RouterLink>
           </BNavbarBrand>
         </BContainer>
