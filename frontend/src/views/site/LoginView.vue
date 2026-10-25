@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { extractBackendMessage } from '@/services/site/extractBackendMessage'
-import { getCookie } from '@/services/site/getCookie'
+
+import { sendLoginToBack } from '@/services/site/sendLoginToBack'
+
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
+
+// Importe les icones depuis src/assets/site/icons/ 
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 import eyeIcon from '@/assets/site/icons/eye.svg?raw'
 import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
@@ -28,16 +32,19 @@ const isFormValid = computed(() => isUserNameValid.value && isPasswordValid.valu
 // Etat d'affichage du password (masqué par defaut)
 const showPassword = ref(false)
 
-// Etat de chargement en cours(le boutton "envoyer" a été cliqué et on attend la réponse du serveur)
+// Etat de chargement en cours(le bouton "envoyer" a été cliqué et on attend la réponse du serveur)
 const submitState = ref(false)
 
-// Message d'erreur à afficher si l'inscription échoue
+// Message d'erreur à afficher si la connexion échoue
 const errorMessage = ref('')
+
+// Accès au store Pinia pour gérer l'état d'authentification
+const authentificationStore = useAuthentificationStore()
 
 // Fonction pour gérer la soumission du formulaire
 async function handleLogin() 
 {
-  // On réinitialise le message d'erreur avant de tenter l'inscription
+  // On réinitialise le message d'erreur avant de tenter la connexion
   errorMessage.value = '' 
   // Re-check de la validité du formulaire avant de soumettre les données
   if (!isFormValid.value)
@@ -46,47 +53,21 @@ async function handleLogin()
   submitState.value = true
 try 
   {
-    const url = 'https://localhost:8443/api/login/' // (l'URL dépend de l'API) '/api/register'
-    // 1. On demande au back de poser le cookie CSRF
-    await fetch('https://localhost:8443/api/csrf/', { credentials: 'include' })
-    // 2. On envoie la connexion avec le jeton dans un en-tête
-    const response = await fetch(url, 
-    {
-      // on precise un envoie au serveur avec POST
-      method: 'POST',
-      // on précise que les cookies doivent être inclus dans la requête
-      credentials: 'include',
-      // on precise au serveur que le corps de la requête est en JSON(Content-Type)
-      // et que le cookie CSRF doit être envoyé dans l'en-tête X-CSRFToken
-      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') ?? '' },
-      // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
-      body: JSON.stringify(
-      {
-        username: userName.value,
-        password: userPassword.value,
-      })
-    })
-    // On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-    // si n'est pas du JSON valide, donne null à la place d'une exception
-    const backendResponse = await response.json().catch(() => null);
-    // si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
-    if (!response.ok) 
-    {
-      // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-      console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
-      //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-      // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
-      const  userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
-      throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
-    }
-    console.log('Login réussie :', backendResponse)
+    // Appel à la fonction sendLoginToBack qui envoie les informations de connexion au backend
+    const backendResponse = await sendLoginToBack(userName.value, userPassword.value)
+    //si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLoginToBack()
+    
+    // si le back a accepté : on enregistre dans le store que l'utilisateur est connecté
+    authentificationStore.setLogIn(userName.value)
+
+    console.log('Connexion réussie :', backendResponse)
     // si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard
-     router.push('/dashboard')
+    router.push('/dashboard')
   } 
   catch (receivedError) 
   {
       // console.error = console.log mais en rouge
-      //ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
+      // ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLoginToBack())
       console.error('DEBUG: Erreur reçue par le catch:', receivedError)
       // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
       if (receivedError instanceof TypeError) 
@@ -104,7 +85,7 @@ try
       else
       {
         console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
-        errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
+        errorMessage.value = 'Erreur inconnue lors de la connexion.'
       }
   } 
   finally 
@@ -134,8 +115,7 @@ try
                   v-b-tooltip.hover="'Un petit rappel: des chiffres, des lettres(majuscules/minuscules), un minimum 6 caractères, et un maximum 15 caractères.'"
                   style="cursor: pointer; ">
             </span>
-                  <!-- text-muted = couleur grise/atténuée -->
-                  <!-- v-b-tooltip = Directive BootstrapVue pour rattacher une info-bulle au composant -->
+                  <!-- v-b-tooltip = Directive Bootstrap-Vue-next pour rattacher une info-bulle au composant -->
                   <!-- .hover = modificateur qui indique déclenchement de l'affichage de la bulle quand la souris survole l'icône -->
                   <!-- cursor: pointer; = Change curseur en main cliquable quand passe sur icone -->
                   <!-- aria-label = Attribut pour synthèses vocales pour les personnes malvoyantes, cet attribut donne un texte explicite à lire à voix haute. -->
@@ -148,10 +128,10 @@ try
                 :class="{ 'is-invalid': userNameTouched && !isUserNameValid }" />
                   <!-- v-model="userName" lie l'input à la var const userName -->
                   <!-- class="form-control" = classe CSS de Bootstrap-->
-                  <!-- validation dynamique du champ = :class="{ 'is-invalid': userName && !isUserNameValid }"  -->
+                  <!-- validation dynamique du champ = :class="{ 'is-invalid': userNameTouched && !isUserNameValid }"  -->
                   <!-- : = la class CSS dépend d'une condition dynamique (un objet JavaScript)-->
                   <!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
-                  <!-- condition userName.length >= 6 && !isUserNameValid = champ devient rouge uniquement si les deux conditions sont vraies en même temps -->
+                  <!-- condition userNameTouched && !isUserNameValid = champ rouge uniquement si l'utilisateur a quitté le champ ET que le pseudo est invalide -->
     <!-- Message d'erreur en cas d'invalidation -->
           <div class="invalid-feedback">Le pseudo ne respecte pas les critères requis.</div>
       </div>
@@ -210,7 +190,7 @@ try
   background: #ee8c8c;
   box-sizing: border-box;
 }
-.review-container {
+/* .review-container {
   width: 425px;
   padding: 20px;
   border: 2px solid #d8d8d8;
@@ -218,5 +198,5 @@ try
 }
 .review-error {
   color: #b91c1c;
-}
+} */
 </style>

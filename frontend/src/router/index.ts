@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 // import statique = chargé au demarrage du site
 import HomeView from '../views/site/HomeView.vue'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,13 +13,24 @@ const router = createRouter({
     { path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
     { path: '/register', name: 'register', component: () => import('../views/site/RegisterView.vue') },
     { path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
-    // A AJOUTER + src/DashboardView.vue
-    { path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue') },
-// A Decommenter par Lyes quand il aura ajouté sa page TicTacToeView.vue(nom de page modifiable)
-    // { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/site/TicTacToeView.vue') },
-// A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
-    // { path: '/tchat', name: 'tchat', component: () => import('../views/site/Tchat.vue') },
+    { path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
+    // A Decommenter par Lyes quand il aura ajouté sa page TicTacToeView.vue(nom de page modifiable)
+    // { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/site/TicTacToeView.vue'), meta: { requiresAuth: true } },
+    // A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
+    // { path: '/tchat', name: 'tchat', component: () => import('../views/site/Tchat.vue'),	meta: { requiresAuth: true } },
+    // { path: '/profile', name: 'profile', component: () => import('../views/site/ProfileView.vue'),	meta: { requiresAuth: true } }
   ],
+})
+
+// Appelée automatiquement par Vue Router avant chaque navigation(renvoie sur la homepage si la page demandée est protégée et que le user n'est pas connecté)
+router.beforeEach((to) =>
+{
+  // On appelle la verification de la connexion depuis le store 
+  const authentificationStore = useAuthentificationStore()
+
+  // Si la page demandée est protégée et que personne n'est connecté : retour au homeView
+  if (to.meta.requiresAuth && !authentificationStore.isLoggedIn)
+    return '/'
 })
 
 export default router
