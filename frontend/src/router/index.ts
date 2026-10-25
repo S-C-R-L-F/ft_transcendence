@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 // import statique = chargé au demarrage du site
 import HomeView from '../views/site/HomeView.vue'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -19,6 +20,17 @@ const router = createRouter({
 // A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
     // { path: '/tchat', name: 'tchat', component: () => import('../views/site/Tchat.vue') },
   ],
+})
+
+// Appelée automatiquement par Vue Router avant chaque navigation(renvoie sur la homepage si la page demandée est protégée et que le user n'est pas connecté)
+router.beforeEach((to) =>
+{
+  // On appelle la verification de la connexion depuis le store 
+  const authentificationStore = useAuthentificationStore()
+
+  // Si la page demandée est protégée et que personne n'est connecté : retour au homeView
+  if (to.meta.requiresAuth && !authentificationStore.isLoggedIn)
+    return '/'
 })
 
 export default router
