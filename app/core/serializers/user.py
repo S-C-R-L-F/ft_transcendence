@@ -23,6 +23,15 @@ class UserRegisterSerializer(serializers.ModelSerializer):
             "password",
             "password_confirm",
         ]
+        #les champs username et email sont déclarés unique=true dans le model.
+        # DRF associe automatiquement un validateur d'unicité
+        # validators:[] désactive ces validateurs pour les champs spécifiés dans ce serializer
+        # sans supprimer les contraintes de bdd ni les autres verif de format
+        # => force les méthodes custom à prendre le relai
+        extra_kwargs = {
+            "username": {"validators": []},
+            "email": {"validators": []},
+        }
 
     def validate_username(self, value):
         # vérifie si le username existe déjà, indépendamment de la casse
