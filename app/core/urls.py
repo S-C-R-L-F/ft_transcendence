@@ -12,6 +12,10 @@ from core.views_auth import (
     csrf_cookie,
     csrf_protected_view,
 )
+from core.views_profile import (
+    UserProfileView,
+    CurrentUserView,
+)
 
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -32,4 +36,8 @@ urlpatterns = [
 		"logout/", csrf_protected_view(CookieLogoutView.as_view()),
 		name="logout",
 	),
+    path(
+        "profile/<int:id>/", UserProfileView.as_view(), name="user-profile"
+    ),
+    path("me/", CurrentUserView.as_view(), name="current-user")
 ]
