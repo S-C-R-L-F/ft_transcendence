@@ -166,3 +166,9 @@ SIMPLE_JWT = {
 }
 
 # signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+# => file /app/media/avatars/img.png
+# bdd path : avatars/img.png
+# url : /media/avatars/img.png
