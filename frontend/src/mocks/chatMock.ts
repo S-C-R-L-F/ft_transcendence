@@ -1,4 +1,4 @@
-// creation des fausses donnees pour la phase de testing
+// creation des fausses donnees pour la phase de testing // fichier temporaire
 
 import type{
     Conversation,
@@ -44,9 +44,45 @@ export const mockMessages: Message[] = [
     },
     {
         id: 2,
+        conversationId: 1,
+        sender:'Btest',
+        content: 'Hello, Atest',
+        createdAt: '2026-10-19T10:05:10',
+    },
+    {
+        id: 1,
+        conversationId: 1,
+        sender: 'Atest',
+        content: ' blabalblabla',
+        createdAt: '2026-10-19T10:00:00'
+    },
+    {
+        id: 2,
+        conversationId: 1,
+        sender:'Btest',
+        content: 'bbbbbbb',
+        createdAt: '2026-10-19T10:05:10',
+    },
+    {
+        id: 1,
+        conversationId: 1,
+        sender:'Atest',
+        content: 'qsdgfkqgsdfjqgsdfjhk  https://www.google.com/?zx=1793085004392',
+        createdAt: '2026-10-19T10:05:11',
+    },
+
+    {
+        id: 2,
         conversationId: 2,
         sender:'Btest',
         content: 'Hello, this is private.',
+        createdAt: '2026-10-19T10:05:00',
+    },
+        {
+        id: 1,
+        conversationId: 2,
+        sender:'Atest',
+        content: 'Hello, poutou',
         createdAt: '2026-10-19T10:05:00',
     },
 ]
