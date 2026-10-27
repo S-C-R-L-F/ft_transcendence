@@ -1,0 +1,1 @@
+<InfoTooltip text="Entre 6 et 15 caractères." />

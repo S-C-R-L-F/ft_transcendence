@@ -3,7 +3,7 @@ import { getCookie } from '@/services/site/getCookie'
 
 
 // Fonction qui envoie les identifiants au back, récupére et renvoie sa réponse (ou lance une erreur)
-export async function sendLoginToBack(userName: string, userPassword: string) 
+export async function sendLogInToBack(userName: string, userPassword: string) 
 {
     const url = 'https://localhost:8443/api/login/'
     // 1. On demande au back de poser le cookie CSRF(jeton)
