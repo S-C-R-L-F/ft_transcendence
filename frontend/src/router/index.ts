@@ -22,7 +22,7 @@ const router = createRouter({
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
 
 	// A supprimer quand vrai lien seront ajouté
-	{ path: '/tchat', name: 'tchat', component: () => import('../views/chat/CelTchatView.vue'),	meta: { requiresAuth: true } },
+	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatViews.vue'),	meta: { requiresAuth: true } },
 	
 	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },
