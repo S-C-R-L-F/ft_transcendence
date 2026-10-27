@@ -13,9 +13,9 @@ const router = createRouter({
 
     { path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
     // A Decommenter par Lyes quand il aura ajouté sa page TicTacToeView.vue(nom de page modifiable)
-    { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/site/TicTacToe.vue'), meta: { requiresAuth: true } },
+    { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToe.vue'), meta: { requiresAuth: true } },
     // A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
-    { path: '/tchat', name: 'tchat', component: () => import('../views/site/Tchat.vue'),	meta: { requiresAuth: true } },
+    { path: '/tchat', name: 'tchat', component: () => import('../views/chat/Tchat.vue'),	meta: { requiresAuth: true } },
     { path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true } },
 
     { path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },

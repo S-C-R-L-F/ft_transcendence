@@ -36,7 +36,7 @@
   {
     try
     {
-      //on attend la reponse du back
+      //on attend la reponse du back (message ou corps vide-> catch)
       await sendLogOutToBack()
       //si la reponse est ok, on met à jour le store à etat déconnecté
       authentificationStore.setLogOut()
