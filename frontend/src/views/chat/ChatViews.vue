@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Message } from '../types/chat'
+import type { Message } from '../../types/chat'
 
-import ConversationList from '../components/ConversationList.vue'
-import MessageList from '../components/MessageList.vue'
-import MessageInput from '../components/MessageInput.vue'
-import { currentUser, mockConversations, mockMessages } from '../mocks/chatMock'
+import ConversationList from '../../components/chat/ConversationList.vue'
+import MessageList from '../../components/chat/MessageList.vue'
+import MessageInput from '../../components/chat/MessageInput.vue'
+import { currentUser, mockConversations, mockMessages } from '../../mocks/chatMock'
 
 const selectedConversationId = ref(mockConversations[0]?.id ?? 1)
 const messages = ref<Message[]>([...mockMessages])
@@ -34,8 +34,9 @@ function sendMessage(content: string) {
     createdAt: new Date().toISOString(),
   })
 }
-</script>
 
+
+</script>
 <template>
 	<main class="chat-page">
     <ConversationList
@@ -51,6 +52,36 @@ function sendMessage(content: string) {
 </template>
 
 //on selectionne la conv mock conversations avec son id
-
-
 //on display les messages
+
+<style scoped>
+.chat-page {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  width: min(1100px, calc(100% -32px));
+  min-height: 650px;
+  margin: 32px auto;
+  overflow: hidden;
+  border: 1px solid #dee2e6;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 12px 30px rgba(0,0,0, 0.1);
+}
+
+.chat-content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: 3f8f9fa;
+}
+
+@media (max-width:700px) {
+  .chat-page{
+    grid-template-columns: 1fr;
+    width: calc(100% - 16px);
+    min-height: 600px;
+    margin: 16px auto;
+  }
+}
+</style>
