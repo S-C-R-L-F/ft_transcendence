@@ -12,12 +12,9 @@ class User(AbstractUser):
         unique=True,
     )
 
-    avatar = models.URLField(
+    avatar = models.ImageField(
+        upload_to="avatars/",
         blank=True,
-    )
-
-    is_guest = models.BooleanField(
-        default=False,
     )
 
     created_at = models.DateTimeField(

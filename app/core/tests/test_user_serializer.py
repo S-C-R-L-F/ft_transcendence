@@ -74,6 +74,10 @@ class UserRegisterSerializerTest(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertIn("email", serializer.errors)
+        self.assertEqual(
+            str(serializer.errors["email"][0]),
+            "Cette adresse email est déjà utilisée."
+        )
 
     def test_duplicate_username(self):
         User.objects.create_user(
@@ -93,6 +97,10 @@ class UserRegisterSerializerTest(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertIn("username", serializer.errors)
+        self.assertEqual(
+            str(serializer.errors["username"][0]),
+            "Ce nom d'utilisateur est déjà utilisé."
+        )
 
     def test_create_user_hashes_password(self):
         data = {
@@ -132,6 +140,10 @@ class UserRegisterSerializerTest(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertIn("username", serializer.errors)
+        self.assertEqual(
+            str(serializer.errors["username"][0]),
+            "Ce nom d'utilisateur est déjà utilisé."
+        )
 
     def test_register_duplicate_email_case_insensitive(self):
         User.objects.create_user(
@@ -150,6 +162,10 @@ class UserRegisterSerializerTest(TestCase):
 
         self.assertFalse(serializer.is_valid())
         self.assertIn("email", serializer.errors)
+        self.assertEqual(
+            str(serializer.errors["email"][0]),
+            "Cette adresse email est déjà utilisée."
+        )
 
     def test_register_preserves_username_case(self):
         # on vérifie que le username conserve sa casse à l'enregistrement
@@ -164,3 +180,29 @@ class UserRegisterSerializerTest(TestCase):
         user = serializer.save()
 
         self.assertEqual(user.username, "ToTo")
+
+
+    def test_duplicate_username_and_email(self):
+        User.objects.create_user(
+            username="Toto",
+            email="toto@example.com",
+            password="Password123!",
+        )
+
+        serializer = UserRegisterSerializer(data={
+            "username": "toto",
+            "email": "TOTO@example.com",
+            "password": "Password123!",
+            "password_confirm": "Password123!",
+        })
+
+        self.assertFalse(serializer.is_valid())
+
+        self.assertEqual(
+            str(serializer.errors["username"][0]),
+            "Ce nom d'utilisateur est déjà utilisé."
+        )
+        self.assertEqual(
+            str(serializer.errors["email"][0]),
+            "Cette adresse email est déjà utilisée."
+        )

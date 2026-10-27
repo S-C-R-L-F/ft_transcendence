@@ -23,7 +23,6 @@ class UserAdmin(DjangoUserAdmin):#DjangoUserAdmin pour avoir le password hash de
     list_display = (
         "username",
         "email",
-        "is_guest",
         "is_active",
         "created_at",
     )
@@ -34,7 +33,6 @@ class UserAdmin(DjangoUserAdmin):#DjangoUserAdmin pour avoir le password hash de
     )
 
     list_filter = (
-        "is_guest",
         "is_active",
     )
 	#fieldsets : useradmin a une organisation des champs pour modifier un user.
@@ -46,7 +44,6 @@ class UserAdmin(DjangoUserAdmin):#DjangoUserAdmin pour avoir le password hash de
             {
                 "fields": (
                     "avatar",
-                    "is_guest",
                     "created_at",
                     "updated_at",
                 )
@@ -66,7 +63,6 @@ class UserAdmin(DjangoUserAdmin):#DjangoUserAdmin pour avoir le password hash de
                 "fields": (
                     "email",
                     "avatar",
-                    "is_guest",
                 )
             },
         ),

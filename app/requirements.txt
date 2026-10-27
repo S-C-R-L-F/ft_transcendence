@@ -10,3 +10,4 @@ hvac
 
 #asgiref==3.12.1
 sqlparse==0.6.0
+Pillow~=13.0.0
