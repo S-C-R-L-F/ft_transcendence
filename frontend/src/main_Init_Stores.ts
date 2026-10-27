@@ -18,8 +18,8 @@ import router from './router'
 
 // Importe le store d'authentification pour vérifier si un utilisateur est déjà connecté
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
-// Importe la fonction qui demande au back qui est connecté (si cookie de session valide)
-import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack.ts'
+// Importe la fonction qui demande au back qui, est connecté (si cookie JWT (access_token et refresh_token) valide)
+import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
 // fonction qui verifie au demarrage si un user est deja connecté (cookie de session valide) et met à jour le store en conséquence
 // important si un F5 est fait ou si une adresse est directement tapé dans la barre de recherche du navigateur,
@@ -35,7 +35,7 @@ async function AtStartInitStore()
 
     try
     {
-        // On demande a django qui est connecté (si cookie de session valide) et on met à jour le store en conséquence
+        // On demande a django qui est connecté (si acces token ou refresh token est valide) et on met à jour le store en conséquence
         const backendResponse = await getCookieInfoFromBack()
         // Si django répond un pseudo, on met à jour le store pour dire que l'utilisateur est connecté
         if (backendResponse && backendResponse.username)
