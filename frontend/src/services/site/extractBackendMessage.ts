@@ -10,11 +10,18 @@ export function extractBackendMessage (data : unknown) : string | null
   //si l'objet reçu n'est pas un objet ou est null
   if (typeof data !== 'object' || data === null) 
     return null
+
+  // Certaines réponses d'API placent les erreurs de champs sous une clé `errors`.
+  // Le format DRF direct ({ username: [...], email: [...] }) reste supporté.
+  const responseData = 'errors' in data && typeof data.errors === 'object' && data.errors !== null
+    ? data.errors
+    : data
+
   //on crée un tableau de string pour recuperer les message
   const message: string[] = []
   // on parcours la valeur des message listé
   // pour chaque element du tableau Object.values(data)mis dans la var dataMessage(recrée a chaque tour)
-  for (const dataMessage of Object.values(data))
+  for (const dataMessage of Object.values(responseData))
   {
     // si c'est un tableau, on parcours chaque message du tableau et on le push dans message
     // DRF : Django REST Framework pour les erreurs de champs(Statut 400)(ex: username, email, password)

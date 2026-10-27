@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { sendLoginToBack } from '@/services/site/sendLoginToBack'
+import { sendLogInToBack } from '@/services/site/sendLogInToBack'
 
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
@@ -53,9 +53,9 @@ async function handleLogin()
   submitState.value = true
 try 
   {
-    // Appel à la fonction sendLoginToBack qui envoie les informations de connexion au backend
-    const backendResponse = await sendLoginToBack(userName.value, userPassword.value)
-    //si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLoginToBack()
+    // Appel à la fonction sendLogInToBack qui envoie les informations de connexion au backend
+    const backendResponse = await sendLogInToBack(userName.value, userPassword.value)
+    //si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLogInToBack()
     
     // si le back a accepté : on enregistre dans le store que l'utilisateur est connecté
     authentificationStore.setLogIn(userName.value)
@@ -67,7 +67,7 @@ try
   catch (receivedError) 
   {
       // console.error = console.log mais en rouge
-      // ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLoginToBack())
+      // ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLogInToBack())
       console.error('DEBUG: Erreur reçue par le catch:', receivedError)
       // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
       if (receivedError instanceof TypeError) 
