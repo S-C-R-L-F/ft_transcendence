@@ -58,7 +58,7 @@ async function handleRegister()
 try 
   {
     const url = 'https://localhost:8443/api/register/' // (l'URL dépend de l'API) '/api/register'
-    const response = await fetch(url, 
+    const response = await fetch('/api/register/', 
     {
       // on precise un envoie au serveur avec POST
       method: 'POST',
