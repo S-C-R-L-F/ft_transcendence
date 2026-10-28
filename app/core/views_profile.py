@@ -10,6 +10,13 @@ from core.serializers.profile import (
     UserProfileUpdateSerializer,
 )
 
+from pathlib import PurePosixPath
+from urllib.parse import quote
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
+
 # permet d erépondre automatiquement à une requete GET en chechant un user par son id
 # consultation du profil public d'un user
 class UserProfileView(generics.RetrieveAPIView):
@@ -52,3 +59,41 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
             context=self.get_serializer_context(),
         )
         return Response(response_serializer.data)
+
+
+class UserAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, id):
+        # récupère le joueur dont on souhaite consulter l'avatar
+        user = get_object_or_404(User, pk=id)
+
+        if not user.avatar:
+            return HttpResponse(status=404)
+
+        # on autorise uniquement les fichiers du dossier avatars/
+        avatar_path = PurePosixPath(user.avatar.name)
+
+        if (
+            avatar_path.is_absolute()
+            or ".." in avatar_path.parts
+            or not user.avatar.name.startswith("avatars/")
+            or avatar_path.suffix.lower()
+            not in {".png", ".jpg", ".jpeg", ".webp"}
+        ):
+            return HttpResponse(status=404)
+
+        # vérifie que le fichier existe réellement dans le volume
+        if not user.avatar.storage.exists(user.avatar.name):
+            return HttpResponse(status=404)
+
+        # django autorise l'accès, nginx transmettra le fichier
+        response = HttpResponse(status=200)
+        response["X-Accel-Redirect"] = (
+            "/_protected_media/"
+            + quote(user.avatar.name, safe="/")
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+
+        return response
