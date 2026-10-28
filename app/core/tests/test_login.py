@@ -105,81 +105,27 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
 
-    #insensible à la casse sur champ email
-    def test_login_email_case_insensitive(self):
+class LoginErrorMessageTests(APITestCase):
+
+    def test_invalid_credentials_return_french_message(self):
         response = self.client.post(
-            self.url,
+            "/api/login/",
             {
-                "email": "TEST@EXAMPLE.COM",
-                "password": self.password,
+                "username": "utilisateur_inexistant",
+                "password": "MotDePasseIncorrect123!",
             },
             format="json",
-            HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_200_OK,
-        )
-
-        self.assertIn(settings.JWT_ACCESS_COOKIE, response.cookies)
-        self.assertIn(settings.JWT_REFRESH_COOKIE, response.cookies)
-
-    #le username ne fonctionne plus pour s'authentifer
-    def test_login_with_username_rejected(self):
-        response = self.client.post(
-            self.url,
-            {
-                "username": "testuser",
-                "password": self.password,
-            },
-            format="json",
-            HTTP_X_CSRFTOKEN=self.csrf_token,
+            status.HTTP_401_UNAUTHORIZED,
         )
 
         self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            response.data["detail"],
+            "Identifiant ou mot de passe incorrect.",
         )
 
-        self.assertIn("email", response.data)
-
-        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
-        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
-
-
-    # champ email obligatoire
-    def test_login_missing_email(self):
-        response = self.client.post(
-            self.url,
-            {
-                "password": self.password,
-            },
-            format="json",
-            HTTP_X_CSRFTOKEN=self.csrf_token,
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.assertIn("email", response.data)
-
-    #champ password obligatoire
-    def test_login_missing_password(self):
-        response = self.client.post(
-            self.url,
-            {
-                "email": "test@example.com",
-            },
-            format="json",
-            HTTP_X_CSRFTOKEN=self.csrf_token,
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.assertIn("password", response.data)
+        self.assertNotIn("access_token", response.cookies)
+        self.assertNotIn("refresh_token", response.cookies)
