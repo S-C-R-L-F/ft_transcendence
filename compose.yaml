@@ -144,13 +144,12 @@ services:
     container_name: mailpit
     image: docker.io/axllent/mailpit:v1.31.0
     environment:
-      MP_AUTH_UI: ${MAILPIT_AUTH_UI}
+      MP_UI_AUTH: ${MAILPIT_AUTH_UI}
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: "500"
     volumes:
       - mailpit_data:/data
     ports:
-      - "1025:1025" #SMTP
       - "8025:8025" # Web UI
     networks:
       - mail
@@ -171,7 +170,12 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
-    volume:
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 30s
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PLUGIN_ADMIN_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro,Z
       - grafana_data:/var/lib/grafana
     ports:
@@ -219,7 +223,6 @@ services:
     userns_mode: "keep-id:uid=65534"
     security_opt:
       - label=type:container_runtime_t
-    privileged: true
     volumes:
       - '$XDG_RUNTIME_DIR/podman/podman.sock:/run/podman/podman.sock'
     environment:
