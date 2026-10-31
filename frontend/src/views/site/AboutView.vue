@@ -4,22 +4,22 @@ import aboutWallpaper from '@/assets/site/AboutViewWallpaper.png'
 
 <template>
   <div class="team-page py-5 d-flex flex-column align-items-center justify-content-center">
-    <BContainer class="text-center">
-      <!-- Titre de la page -->
-      <div class="mb-4">
-        <h1 class="display-5 fw-bold text-white">L'Équipe</h1>
-        <p class="lead fw-bold text-white">Découvrez les créateurs du projet.</p>
-      </div>
+	<BContainer class="text-center">
+	  <!-- Titre de la page -->
+	  <div class="mb-4">
+	    <h1 class="display-5 fw-bold text-white">L'Équipe</h1>
+	    <p class="lead fw-bold text-white">Découvrez les créateurs du projet.</p>
+	  </div>
 
-      <!-- Affichage de l'image -->
-      <div class="image-container">
-        <img
-          :src="aboutWallpaper"
-          alt="Créateurs du projet"
-          class="img-fluid rounded-4 shadow-lg team-logo"
-        />
-      </div>
-    </BContainer>
+	  <!-- Affichage de l'image -->
+	  <div class="image-container">
+	    <img
+	      :src="aboutWallpaper"
+	      alt="Créateurs du projet"
+	      class="img-fluid rounded-4 shadow-lg team-logo"
+	    />
+	  </div>
+	</BContainer>
   </div>
 </template>
 
