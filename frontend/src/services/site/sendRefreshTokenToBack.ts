@@ -6,13 +6,13 @@ import { getCookie } from '@/services/site/getCookie'
 
 export async function sendRefreshTokenToBack()
 {
-    // 1. On demande au back de poser le cookie CSRF(jeton)
-    await fetch('https://localhost:8443/api/csrf/', { credentials: 'include' })
-    const response = await fetch('https://localhost:8443/api/token/refresh/',
-    {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'X-CSRFToken': getCookie('csrfToken') ?? ''}
-    })
-    return response.ok
+	// 1. On demande au back de poser le cookie CSRF(jeton)
+	await fetch('https://localhost:8443/api/csrf/', { credentials: 'include' })
+	const response = await fetch('https://localhost:8443/api/token/refresh/',
+	{
+	    method: 'POST',
+	    credentials: 'include',
+	    headers: { 'X-CSRFToken': getCookie('csrftoken') ?? ''}
+	})
+	return response.ok
 }

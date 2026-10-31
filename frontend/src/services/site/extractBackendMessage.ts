@@ -9,13 +9,13 @@ export function extractBackendMessage (data : unknown) : string | null
 {
   //si l'objet reçu n'est pas un objet ou est null
   if (typeof data !== 'object' || data === null) 
-    return null
+	return null
 
   // Certaines réponses d'API placent les erreurs de champs sous une clé `errors`.
   // Le format DRF direct ({ username: [...], email: [...] }) reste supporté.
   const responseData = 'errors' in data && typeof data.errors === 'object' && data.errors !== null
-    ? data.errors
-    : data
+	? data.errors
+	: data
 
   //on crée un tableau de string pour recuperer les message
   const message: string[] = []
@@ -23,15 +23,15 @@ export function extractBackendMessage (data : unknown) : string | null
   // pour chaque element du tableau Object.values(data)mis dans la var dataMessage(recrée a chaque tour)
   for (const dataMessage of Object.values(responseData))
   {
-    // si c'est un tableau, on parcours chaque message du tableau et on le push dans message
-    // DRF : Django REST Framework pour les erreurs de champs(Statut 400)(ex: username, email, password)
-    if (Array.isArray(dataMessage))
-      message.push(...dataMessage.map(String))    // .map fonction qui prend un tableau et retourne un nouveau tableau avec les éléments convertis en texte
-                                                  // String = fonction qui convertit en texte
-    // si c'est un texte seul pour les erreurs générales(erreur de de la requête, statut 401 403 404 405 ...)
-    //on push le message dans la variable message
-    else if (typeof dataMessage === 'string')
-      message.push(dataMessage)
+	// si c'est un tableau, on parcours chaque message du tableau et on le push dans message
+	// DRF : Django REST Framework pour les erreurs de champs(Statut 400)(ex: username, email, password)
+	if (Array.isArray(dataMessage))
+	  message.push(...dataMessage.map(String))    // .map fonction qui prend un tableau et retourne un nouveau tableau avec les éléments convertis en texte
+	                                              // String = fonction qui convertit en texte
+	// si c'est un texte seul pour les erreurs générales(erreur de de la requête, statut 401 403 404 405 ...)
+	//on push le message dans la variable message
+	else if (typeof dataMessage === 'string')
+	  message.push(dataMessage)
   }
   return message.length > 0 ? message.join(' ') : null
 }

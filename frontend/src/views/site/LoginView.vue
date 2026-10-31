@@ -6,6 +6,9 @@ import { sendLogInToBack } from '@/services/site/sendLogInToBack'
 
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
+import { MAIL_REGEX } from '@/services/site/regex'
+import { PASSWORD_REGEX } from '@/services/site/regex'
+
 // Importe les icones depuis src/assets/site/icons/ 
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 import eyeIcon from '@/assets/site/icons/eye.svg?raw'
@@ -15,10 +18,6 @@ const router = useRouter()
 
 const userName = ref('')
 const userPassword = ref('')
-
-// regles de validation des inputs
-const USERNAME_REGEX = /^[a-zA-Z0-9]{6,15}$/
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,40}$/
 
 // États pour savoir si l'utilisateur a quitté le champ (blur)
 const userNameTouched = ref(false)

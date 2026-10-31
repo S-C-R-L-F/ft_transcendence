@@ -34,29 +34,39 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 	const authentificationStore = useAuthentificationStore()
 	const request = { ...options, credentials: 'include' as const }
 
-	// On inclut les cookies dans la 1ere requête pour envoyer l'access token
-	let response = await fetch(url, request)
+	// try : si fetch échoue (back éteint, réseau coupé...), il lance une erreur au lieu de renvoyer une réponse
+	// catch : on attrape cette erreur et on renvoie une réponse 503 (service indisponible) :
+	// les appelants gèrent déjà les réponses non-OK, ils n'ont pas de cas supplémentaire à écrire
+	try
+	{
+		// On inclut les cookies dans la 1ere requête pour envoyer l'access token
+		let response = await fetch(url, request)
 // si la reponse n'est pas 401 = l'acces token est valide, on retourne la reponse 200(OK) ou autre (403, 404, 500...)
-	if (response.status !== 401)
-	return response
-
-// access token expiré(reponse 401) : on tente le refresh pour un nouveau acces token
-	console.log('Statut 401 : access token expiré ou invalide, on demande un refresh token')
-	const isRefreshTokenValid = await sendRefreshTokenToBack()
+		if (response.status !== 401)
+			return response
+		console.log('DEBUG: Statut 401 : access token expiré ou invalide, on demande un refresh token')
+		const isRefreshTokenValid = await sendRefreshTokenToBack()
 
 // Si le refresh token est invalide, on deconnecte l'utilisateur et on le renvoie sur la page de login
-	if (!isRefreshTokenValid) 
-	{
-		console.log('Statut 401 : refresh token expiré ou invalide, Deconnexion user et redirection vers la page de login')
-		authentificationStore.setLogOut()
-		// Redirection vers la page de login
-		// await attend que la redirection soit effective pour continuer
-		await router.push('/login')
-		// response 401(KO)
+		if (!isRefreshTokenValid)
+		{
+			console.log('DEBUG: Statut 401 : refresh token expiré ou invalide, Deconnexion user et redirection vers la page de login')
+			authentificationStore.setLogOut()
+			// Redirection vers la page de login
+			// await attend que la redirection soit effective pour continuer
+			await router.push('/login')
+			// response 401(KO)
+			return response
+		}
+// Si refresh token est valide, on refait la requete initiale avec le nouveau acces token
+		response = await fetch(url, request)
+		// response 200(OK) 401(KO) ou autre (403, 404, 500...)
 		return response
 	}
-// Si refresh token est valide, on refait la requete initiale avec le nouveau acces token
-	response = await fetch(url, request)
-	// response 200(OK) 401(KO) ou autre (403, 404, 500...)
-	return response
+	catch (error)
+	{
+		// back injoignable : ce n'est pas un problème de session, donc ni déconnexion ni redirection vers /login
+		console.log('DEBUG: back injoignable, on renvoie une réponse 503 :', error)
+		return new Response(null, { status: 503 })
+	}
 }
