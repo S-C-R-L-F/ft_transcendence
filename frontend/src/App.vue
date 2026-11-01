@@ -38,7 +38,7 @@
 
 <!-- BODY : la page choisie par le routeur s'affiche ici.
 	  flex-grow-1 : prend toute la place disponible entre header et footer -->
-	  <main class="flex-grow-1">
+	  <main class="flex-grow-1 d-flex flex-column">
 <!-- menu burger -->
 	    <!-- <div class="d-flex justify-content= 'flex-end'">
 	      <Comp />
