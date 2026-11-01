@@ -19,12 +19,16 @@ export async function getCookieInfoFromBack()
 		//si 401: l'acces token est expiré(ou absent), le back renvoie 401 Unauthorized
 		if (response.status === 401)
 		{
-			console.error('DEBUG: statut 401 acces token expiré, on demande un refresh token :', response.status)
+			console.error('DEBUG: statut 401 acces token expiré, Demande d\'un refresh token :', response.status)
 			// On demande un refresh token pour renvoyer un nouveau acces token(si refresh toujours valable/ existant)
 			const isRefreshTokenValid = await sendRefreshTokenToBack()
 			// Si refresh impossible (expiré, absent...)
 			if (!isRefreshTokenValid)
+			{
+
+				console.error('DEBUG: refresh token est invalide, on ne peut pas renouveler l\'acces token :', response.status)
 				return null
+			}
 			// Si le refresh token est valide, on recommence la requête d'acces token
 			console.error('DEBUG: refresh token est valide, on recommence la requête d\'acces token :', response.status)
 			response = await fetch(url, {credentials: 'include'})
@@ -32,10 +36,12 @@ export async function getCookieInfoFromBack()
 		// si response reste null (erreur: user non connecté, refresh token expiré...)
 		if (!response.ok)
 		{
+			console.error('DEBUG: statut 401 refresh token refusé -> erreur :', response.status)
 			return null
 		}
 
 		// Sinon on renvoie la reponse de django {username: 'machintruc'}
+		console.error('DEBUG: refresh token acceppté -> envoie d\'un nouveau acces token', response.status)
 		return await response.json().catch(() => null)
 	}
 	catch (error)

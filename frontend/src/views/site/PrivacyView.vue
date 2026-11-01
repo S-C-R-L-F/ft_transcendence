@@ -1,7 +1,10 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
+</script>
 
 <template>
   <div class="privacy-page py-5 container">
+	<BackToHomeLink />
 	<h1>Politique de confidentialité</h1>
 
 	<p>
@@ -43,6 +46,7 @@
 	  https://www.rocketlawyer.com/fr/fr/entreprise/respecter-le-rgpd/document/mentions-legales-et-politique-de-confidentialite
 	</p>
 	<p></p>
+	<BackToHomeLink />
   </div>
 </template>
 

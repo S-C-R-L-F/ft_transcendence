@@ -9,9 +9,7 @@ const isLogged = ref<boolean>(false)
 
 
 <template>
-  <!-- Bouton TEST pour basculer l'état de connexion -->
-  <button @click="isLogged = !isLogged">Bouton TEST pour basculer l'état de connexion on/off</button>
-	<BContainer v-if="!isLogged" class="py-5">
+	<BContainer v-if="!isLogged" class="py-5 my-auto">
 	  <!-- Titre de bienvenue -->
 	  <div class="text-center mb-5">
 	    <h1 class="display-5 fw-bold">Bienvenue</h1>

@@ -19,8 +19,3 @@ Les **mocks** sont des fausses versions d'éléments utilisés par le code
 **fetchMock** simule les appels réseau
 
 
-Peux tu me donner un commentaire de debut expliquant tout les test fait dans ce fichier, puis des commentaires a chaque test
-et voit tu d'autre test à faire?
-ne fini pas tes ligne de commentaire ni avec ";" ni avec "."
-ajoute les nouveau test dans le commentaire de debut
-ajoute it('\x1b[36m au test

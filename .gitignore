@@ -69,7 +69,13 @@ A_moi/
 
 # Dossier dist
 frontend/dist/
+# Dossier node_modules
+node_modules/
+# Autre fihiers
 frontend/components.d.ts
-
-# MailHog/Mailer
-mailhog_data
+frontend/src/main_ex.ts
+frontend/src/services/site/exemple_pour_Wrapper.ts
+frontend/package-lock.json
+frontend/package.json
+frontend/src/jeux/CelTicTacToe.vue
+frontend/src/components/jeux/CelTicTacToeBoard.vue

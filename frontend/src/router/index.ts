@@ -25,7 +25,10 @@ const router = createRouter({
 	// A supprimer quand vrai lien seront ajouté
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/CelTicTacToe.vue'), meta: { requiresAuth: true } },
 	{ path: '/tchat', name: 'tchat', component: () => import('../views/chat/TchatView.vue'),	meta: { requiresAuth: true } },
-  ],
+	
+	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
+	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },
+	],
 })
 
 // Appelée automatiquement par Vue Router avant chaque navigation(renvoie sur la homepage si la page demandée est protégée et que le user n'est pas connecté)
