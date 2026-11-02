@@ -20,6 +20,9 @@ django-%:
 vault-%:
 	$(MAKE) -C vault $*
 
+check-prom:
+	podman run --rm --security-opt label=disable -v $(CURDIR)/prometheus/config:/etc/prometheus:ro --entrypoint promtool docker.io/prom/prometheus:v3.13.3 check config /etc/prometheus/prometheus.yml
+
 help:
 	@echo "Common Commands :"
 	@echo ""
@@ -31,5 +34,6 @@ help:
 	@echo ""
 	@echo "make django-help    CMDs Django"
 	@echo "make vault-help     CMDs Vault"
+	@echo "make check-prom	   Apply Promtool to check prometheus.yml file"
 
-.PHONY: all ps logs down re help
+.PHONY: all ps logs down re help check-prom

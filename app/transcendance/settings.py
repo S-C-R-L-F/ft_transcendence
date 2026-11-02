@@ -12,6 +12,16 @@ from pathlib import Path
 import os
 import hvac
 
+# Envoi d'e-mails (Service Mailpit)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "mailpit")
+EMAIL_PORT = int(os.environ.get("EMAIL_HOST", "1025"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "0") == "1"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Trance <no-reply@trance.local>")
+
 # Racine du projet Django (dossier contenant manage.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
 

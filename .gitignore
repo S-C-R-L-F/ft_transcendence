@@ -69,3 +69,6 @@ A_moi/
 
 # Dossier dist
 frontend/dist/
+
+# MailHog/Mailer
+mailhog_data
