@@ -17,6 +17,8 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from core.serializers.login import EmailTokenObtainPairSerializer
+
 @require_GET
 @ensure_csrf_cookie
 def csrf_cookie(request):
@@ -36,8 +38,7 @@ def set_jwt_cookie(response, name, token, lifetime):
 
 # documentation : https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simplejwt
-
-
+    serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)
