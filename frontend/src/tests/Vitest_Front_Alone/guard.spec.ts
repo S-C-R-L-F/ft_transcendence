@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du guard de navigation Vue Router
+ * Tests unitaires du guard de navigation Vue Router(index.ts)
  *
  * Ces tests vérifient que le guard
  * - redirige un utilisateur non connecté vers l'accueil lorsqu'il demande une page protégée
