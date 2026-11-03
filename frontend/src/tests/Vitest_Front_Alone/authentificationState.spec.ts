@@ -130,4 +130,4 @@ describe('useAuthentificationStore', () => {
 		expect(storeB.isLoggedIn).toBe(true)
 		expect(storeB.currentUserName).toBe('machintruc')
 	})
-
+})

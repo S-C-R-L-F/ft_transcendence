@@ -122,7 +122,7 @@ try
 	        <span>Mot de passe</span>
 	        <span v-html="infoIcon" 
 	              class="info-icone"
-	              v-b-tooltip.hover="'Un petit rappel: au minimum 8 caractéres, avec une lettre majuscule, une minuscule, un chiffre, un caractère spécial, et au maximum 40 caractères.'"
+	              v-b-tooltip.hover="'Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.'"
 	              style="cursor: pointer; ">
 	        </span>
 	      </label>

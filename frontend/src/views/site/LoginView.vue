@@ -111,10 +111,10 @@ try
         	<div class="mt-4">
 	<!-- Label avec icône d'information des regles-->
         	  <label for="userName" class="form-label d-flex align-items-center gap-1">
-            	<span>pseudo</span>
+            	<span>nom d'utilisateur</span>
             	<span v-html="infoIcon" 
                   class="info-icone"
-                  v-b-tooltip.hover="'Un petit rappel: des chiffres, des lettres(majuscules/minuscules), un minimum 6 caractères, et un maximum 15 caractères.'"
+                  v-b-tooltip.hover="'Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères.'"
                   style="cursor: pointer; ">
             	</span>
 					<!-- v-b-tooltip = Directive Bootstrap-Vue-next pour rattacher une info-bulle au composant -->
@@ -135,7 +135,7 @@ try
 					<!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
 					<!-- condition userNameTouched && !isUserNameValid = champ rouge uniquement si l'utilisateur a quitté le champ ET que le pseudo est invalide -->
     	<!-- Message d'erreur en cas d'invalidation -->
-          	  <div class="invalid-feedback">Le pseudo ne respecte pas les critères requis.</div>
+          	  <div class="invalid-feedback">Le nom d'utilisateur ne respecte pas les critères requis.</div>
       	 	</div>
 <!-- INPUT PASSWORD --> 
         	<div class="mt-4">
@@ -143,7 +143,7 @@ try
 				<span>Mot de passe</span>
 				<span v-html="infoIcon" 
 				  class="info-icone"
-				  v-b-tooltip.hover="'Un petit rappel: au minimum 8 caractéres, avec une lettre majuscule, une minuscule, un chiffre, un caractère spécial, et au maximum 40 caractères.'"
+				  v-b-tooltip.hover="'Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.'"
 				  style="cursor: pointer; ">
 				</span>
 			  </label>

@@ -18,7 +18,7 @@
  * L'environnement jsdom simule le document.cookie du navigateur
  */
 
-// @cible: src/services/site/getCookie.ts
+// @cible: ../services/site/getCookie.ts
 // @vitest-environment jsdom
 
 import { describe, it, expect, afterEach } from 'vitest'

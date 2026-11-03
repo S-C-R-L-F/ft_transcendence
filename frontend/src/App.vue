@@ -11,10 +11,10 @@
 	<!-- d-flex flex-column min-vh-100 : la page fait au moins la hauteur de l'écran,
 	ce qui permet de coller le footer en bas -->
 	<div class="d-flex flex-column min-vh-100">
-	
 <!-- HEADER : logo + titre du site -->
 	  <header>
-	    <BNavbar variant="dark" class="bg-dark py-0">
+	    <!-- <BNavbar variant="dark" class="bg-dark py-0"> -->
+		<BNavbar :style="{ backgroundColor: '#000000' }" class="py-0">
 	      <!-- py-0 : Padding-y (espacement vertical) de niveau 0. Cela supprime l'espacement vertical par défaut du navbar. -->
 	      <BContainer>
 	        <!-- RouterLink : un lien interne qui ne recharge pas la page -->

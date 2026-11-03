@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 // racine du projet = 2 dossiers au-dessus de ce fichier (src/TEST/ -> racine)
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const cyan = text => `\x1b[36m${text}\x1b[0m`
 const green = text => `\x1b[32m${text}\x1b[0m`
 const red = text => `\x1b[31m${text}\x1b[0m`

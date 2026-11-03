@@ -1,7 +1,16 @@
+<script setup lang="ts">
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
+
+const authentificationStore = useAuthentificationStore()
+</script>
+
 <template>
   <div class="d-flex justify-content-end mb-2">
-    <RouterLink to="/" class="btn btn-outline-primary back-link">
-       ← Retour à l'accueil
+    <RouterLink
+      :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'"
+      class="btn btn-outline-primary back-link"
+    >
+      {{ authentificationStore.isLoggedIn ? '← Retour au dashboard' : "← Retour à l'accueil" }}
     </RouterLink>
   </div>
 </template>
