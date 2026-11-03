@@ -15,7 +15,7 @@ const router = createRouter({
     // A AJOUTER + src/DashboardView.vue
     { path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue') },
 // A Decommenter par Lyes quand il aura ajouté sa page TicTacToeView.vue(nom de page modifiable)
-    // { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/site/TicTacToeView.vue') },
+    { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue') },
 // A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
     // { path: '/tchat', name: 'tchat', component: () => import('../views/site/Tchat.vue') },
   ],
