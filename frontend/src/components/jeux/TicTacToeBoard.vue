@@ -7,15 +7,26 @@ import { ref, computed } from 'vue'
 // computed est un calcul dynamique, càd que si un variable du calcul est changé le resultat est recalculé directement
 type Player = 'X' | 'O'
 type Cell = Player | null
+type MatchResult = {
+  winner: Player | null
+  winnerName: string | null
+  isDraw: boolean
+}
+
+const emit = defineEmits<{
+  finished: [result: MatchResult]
+}>()
 
 const board = ref<Cell[]>(Array(9).fill(null))
 const currentPlayer = ref<Player>('X')
 
+// les noms des joueurs sont changable directement depuis la page pour l'instant, il seront recuperer directement du back a la fin
 const playerNames = ref<Record<Player, string>>({
   X: 'Toto',
   O: 'Jojo',
 })
 
+//toutes les combinaisons de victoire hardcodé
 const winningLines = [
   [0, 1, 2],
   [3, 4, 5],
@@ -27,21 +38,38 @@ const winningLines = [
   [2, 4, 6],
 ]
 
-// fonction pour def le gagnant
-const winner = computed<Player | null>(() => {
+// Find the winning combination
+const winningLine = computed<number[] | null>(() => {
   for (const line of winningLines) {
     const [a, b, c] = line
     const mark = board.value[a]
 
     if (mark !== null) {
       if (mark === board.value[b] && mark === board.value[c]) {
-        return mark
+        return line
       }
     }
   }
 
   return null
 })
+
+// fonction pour def le gagnant
+const winner = computed<Player | null>(() => {
+  if (winningLine.value === null) {
+    return null
+  }
+
+  return board.value[winningLine.value[0]]
+})
+
+function isWinningCell(index: number): boolean {
+  if (winningLine.value === null) {
+    return false
+  }
+
+  return winningLine.value.includes(index)
+}
 
 // fonction de check de match nul
 const isDraw = computed(() => {
@@ -65,17 +93,17 @@ const gameOver = computed(() => {
   return false
 })
 
-// message de victoire ou de draw
+// message de victoire, de match nul ou du tour actuel.
 const status = computed(() => {
   if (winner.value !== null) {
-    return `${playerNames.value[winner.value]} wins!`
+    return `${playerNames.value[winner.value]} a gagné !`
   }
 
   if (isDraw.value) {
-    return "It's a draw!"
+    return 'Match nul !'
   }
 
-  return `${playerNames.value[currentPlayer.value]}'s turn`
+  return `Au tour de ${playerNames.value[currentPlayer.value]}`
 })
 
 // fonction pour basculer d'un joueur à l'autre => cette responsabilité sera peut etre laissé au back in fine
@@ -89,90 +117,101 @@ function switchPlayer() {
 
 // fonction principale un fois la partie en cours
 function play(index: number) {
-  // check de la validité du move => peut etre gerer par le back à voir
+  // ignore les cases occupées
   if (board.value[index] !== null) {
     return
   }
 
-  // Empeche l'interactivité si la partie est terminée
+  // ignore les tentative de jouer lorsque la partie est terminée
   if (gameOver.value) {
     return
   }
 
-  // Place le jeton attibué au joueur sur le board
+  // place le symbole du joueur dont c'est le tour
   board.value[index] = currentPlayer.value
 
-  // Si la partie est toujours en cours, donne le tour au prochain joueur
-  if (winner.value === null) {
-    if (!isDraw.value) {
-      switchPlayer()
-    }
-  }
-}
+  // vérifie si le coup est un coup gagnant
+  if (winner.value !== null) {
+    emit('finished', {
+      winner: winner.value,
+      winnerName: playerNames.value[winner.value],
+      isDraw: false,
+    })
 
-// Relance une partie avec le meme adversaire => peut etre gerer pas le back avec un affichage de fin de partie
-function restart() {
-  board.value = Array(9).fill(null)
-  currentPlayer.value = 'X'
+    return
+  }
+
+  // vérifie si le coup donne sur un match nul
+  if (isDraw.value) {
+    emit('finished', {
+      winner: null,
+      winnerName: null,
+      isDraw: true,
+    })
+
+    return
+  }
+
+  // donne le tour au prochain joueur
+  switchPlayer()
 }
 
 // donne l'accesibilité au label pour le template html
 function getCellLabel(index: number, cell: Cell): string {
   if (cell === null) {
-    return `Cell ${index + 1}, empty`
+    return `Case ${index + 1}, vide`
   }
 
-  return `Cell ${index + 1}, ${cell}`
+  return `Case ${index + 1}, ${cell}`
 }
 </script>
 
 <template>
   <section class="game">
-    <h1>Tic-Tac-Toe</h1>
+  <h1>Morpion</h1>
 
-    <div class="players">
-      <label for="player-x">
-        Player X
-        <input
-          id="player-x"
-          v-model="playerNames.X"
-          placeholder="Player 1"
-        />
-      </label>
+  <div class="players">
+    <label for="player-x">
+      Joueur X
+      <input
+        id="player-x"
+        v-model="playerNames.X"
+        placeholder="Joueur 1"
+      />
+    </label>
 
-      <label for="player-o">
-        Player O
-        <input
-          id="player-o"
-          v-model="playerNames.O"
-          placeholder="Player 2"
-        />
-      </label>
-    </div>
+    <label for="player-o">
+      Joueur O
+      <input
+        id="player-o"
+        v-model="playerNames.O"
+        placeholder="Joueur 2"
+      />
+    </label>
+  </div>
 
-    <p class="status" aria-live="polite">{{ status }}</p>
+  <p v-if="!gameOver" class="status" aria-live="polite">
+  {{ status }}
+</p>
 
-    <div class="board" role="group" aria-label="Tic-Tac-Toe board">
-      <button
-        v-for="(cell, index) in board"
-        :key="index"
-        class="cell"
-        :class="{
-          'cell-x': cell === 'X',
-          'cell-o': cell === 'O'
-        }"
-        :aria-label="getCellLabel(index, cell)"
-        :disabled="cell !== null || gameOver"
-        @click="play(index)"
-      >
-        {{ cell }}
-      </button>
-    </div>
-
-    <button class="restart" @click="restart">
-      Restart game
+  <div class="board" role="group" aria-label="Grille de morpion">
+    <button
+      v-for="(cell, index) in board"
+      :key="index"
+      class="cell"
+      :class="{
+        'cell-x': cell === 'X',
+        'cell-o': cell === 'O',
+        'winning-cell': isWinningCell(index)
+      }"
+      :aria-label="getCellLabel(index, cell)"
+      :disabled="cell !== null || gameOver"
+      @click="play(index)"
+    >
+      {{ cell }}
     </button>
-  </section>
+  </div>
+</section>
 </template>
 
 <style scoped>
@@ -248,6 +287,12 @@ function getCellLabel(index: number, cell: Cell): string {
 .restart:focus-visible {
   outline: 3px solid #64748b;
   outline-offset: 3px;
+}
+
+.cell.winning-cell {
+  background-color: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
 }
 
 .restart {
