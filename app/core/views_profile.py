@@ -2,6 +2,9 @@
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework import status
+from rest_framework.parsers import MultiPartParser
 
 from core.models.user import User
 from core.serializers.profile import (
@@ -9,13 +12,16 @@ from core.serializers.profile import (
     CurrentUserSerializer,
     UserProfileUpdateSerializer,
 )
+from core.serializers.avatar import AvatarUploadSerializer
 
 from pathlib import PurePosixPath
 from urllib.parse import quote
+from uuid import uuid4
+from PIL import Image
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from rest_framework.views import APIView
+from django.urls import reverse
 
 # permet d erépondre automatiquement à une requete GET en chechant un user par son id
 # consultation du profil public d'un user
@@ -97,3 +103,47 @@ class UserAvatarView(APIView):
         response["Cache-Control"] = "private, no-store"
 
         return response
+
+
+class CurrentUserAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser] # lit les fichiers envoyés en multipart/form-data
+
+    # ajout d'un avatar seulement (TODO: next : suppr et remplacement)
+    def put(self, request):
+        serializer = AvatarUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = request.user
+        image = serializer.validated_data["avatar"]
+
+        if user.avatar:
+            return Response(
+                {"detail": "Un avatar existe déjà."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        #vérification de l'extension du fichier
+        image.seek(0)
+        with Image.open(image) as img:
+            extension = {
+                "PNG": ".png",
+                "JPEG": ".jpg",
+                "WEBP": ".webp",
+            }[img.format]
+        image.seek(0)
+
+        filename = f"{uuid4().hex}{extension}" #génère un nom unique
+
+        user.avatar.save(filename, image, save=True)
+
+        return Response(
+            {
+                "detail": "Avatar ajouté.",
+                "avatar": reverse(
+                    "user-avatar",
+                    kwargs={"id": user.id},
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )

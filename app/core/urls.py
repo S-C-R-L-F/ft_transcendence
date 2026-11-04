@@ -16,6 +16,7 @@ from core.views_profile import (
     UserProfileView,
     CurrentUserView,
     UserAvatarView,
+    CurrentUserAvatarView,
 )
 
 
@@ -52,5 +53,10 @@ urlpatterns = [
         "profile/<int:id>/avatar/",
         UserAvatarView.as_view(),
         name="user-avatar",
+    ),
+    path(
+        "me/avatar",
+        CurrentUserAvatarView.asview(),
+        name="current-user-avatar",
     ),
 ]
