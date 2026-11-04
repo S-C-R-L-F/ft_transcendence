@@ -55,7 +55,7 @@ urlpatterns = [
         name="user-avatar",
     ),
     path(
-        "me/avatar",
+        "me/avatar/",
         CurrentUserAvatarView.as_view(),
         name="current-user-avatar",
     ),
