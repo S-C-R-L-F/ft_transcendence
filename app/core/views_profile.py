@@ -23,7 +23,9 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 
-# permet d erépondre automatiquement à une requete GET en chechant un user par son id
+import logging
+
+# permet de répondre automatiquement à une requete GET en chechant un user par son id
 # consultation du profil public d'un user
 class UserProfileView(generics.RetrieveAPIView):
     queryset = User.objects.all()
@@ -104,6 +106,8 @@ class UserAvatarView(APIView):
 
         return response
 
+logger = logging.getLogger(__name__)
+# permet de conserver trace de l'erreur dans les logs server
 
 class CurrentUserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
@@ -117,11 +121,11 @@ class CurrentUserAvatarView(APIView):
         user = request.user
         image = serializer.validated_data["avatar"]
 
-        if user.avatar:
-            return Response(
-                {"detail": "Un avatar existe déjà."},
-                status=status.HTTP_409_CONFLICT,
-            )
+        # if user.avatar:
+        #     return Response(
+        #         {"detail": "Un avatar existe déjà."},
+        #         status=status.HTTP_409_CONFLICT,
+        #     )
 
         #vérification de l'extension du fichier
         image.seek(0)
@@ -135,11 +139,49 @@ class CurrentUserAvatarView(APIView):
 
         filename = f"{uuid4().hex}{extension}" #génère un nom unique
 
-        user.avatar.save(filename, image, save=True)
+        # conserver l'ancien avant modification, enregistrer nouveau si pas d'erreur puis delete ancien
+        old_avatar = user.avatar.name if user.avatar else None
+        storage = user.avatar.storage
+
+        user.avatar.save(filename, image, save=False) # save = false : on prend la main pour save en bdd manuellement
+        new_avatar = user.avatar.name
+
+        # try catch sur màj avatar
+        try:
+            user.save(update_fields=["avatar"]) # quand màj partielle, utiliser update_fields
+        except Exception:
+            # echec bdd, clean du nouveau fichier
+            user.avatar.name = old_avatar or ""
+            try:
+                storage.delete(new_avatar)
+            except Exception:
+                logger.exception(
+                    "catch : erreur sur le cleanup de l'avatar %s",
+                    new_avatar,
+                )
+            raise
+
+        # suppression ancien fichier
+        if old_avatar and old_avatar != new_avatar:
+            path = PurePosixPath(old_avatar)
+
+            #delete dans /avatars uniquement, vérification du path
+            if (
+                not path.is_absolute()
+                and ".." not in path.parts
+                and old_avatar.startswith("avatars/")
+            ):
+                try:
+                    storage.delete(old_avatar)
+                except Exception:
+                    logger.exception(
+                        "impossible de supprimer l'ancien avatar %s",
+                        old_avatar,
+                    )
 
         return Response(
             {
-                "detail": "Avatar ajouté.",
+                "detail": "Avatar mis à jour.",
                 "avatar": reverse(
                     "user-avatar",
                     kwargs={"id": user.id},
