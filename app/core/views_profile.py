@@ -113,7 +113,6 @@ class CurrentUserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser] # lit les fichiers envoyés en multipart/form-data
 
-    # ajout d'un avatar seulement (TODO: next : suppr et remplacement)
     def put(self, request):
         serializer = AvatarUploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -189,3 +188,44 @@ class CurrentUserAvatarView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+    
+    def delete(self, request):
+        user = request.user
+
+        if not user.avatar:
+            return Response(
+                {"detail": "Avatar supprimé."},
+                status=status.HTTP_200_OK,
+            )
+
+        old_avatar = user.avatar.name
+        storage = user.avatar.storage
+
+        user.avatar = ""
+
+        try:
+            user.save(update_fields=["avatar"])
+        except Exception:
+            user.avatar = old_avatar
+            raise
+
+        path = PurePosixPath(old_avatar)
+
+        if (
+            not path.is_absolute()
+            and ".." not in path.parts
+            and old_avatar.startswith("avatars/")
+        ):
+            try:
+                storage.delete(old_avatar)
+            except Exception:
+                logger.exception(
+                    "Impossible de supprimer l'avatar %s",
+                    old_avatar,
+                )
+
+        return Response(
+            {"detail": "Avatar supprimé."},
+            status=status.HTTP_200_OK,
+        )
+    

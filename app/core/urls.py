@@ -55,7 +55,7 @@ urlpatterns = [
         name="user-avatar",
     ),
     path(
-        "me/avatar/",
+        "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
         CurrentUserAvatarView.as_view(),
         name="current-user-avatar",
     ),

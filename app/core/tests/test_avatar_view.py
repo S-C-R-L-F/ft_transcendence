@@ -207,3 +207,85 @@ class CurrentUserAvatarTests(APITestCase):
             storage.listdir("avatars")[1],
             [old_avatar.split("/")[-1]],
         )
+
+    
+    # DELETE : supprime la référence en BDD et le fichier
+    def test_delete_avatar_success(self):
+        self.upload_avatar()
+
+        self.user.refresh_from_db()
+        old_avatar = self.user.avatar.name
+        storage = self.user.avatar.storage
+
+        response = self.client.delete(
+            self.url,
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(storage.exists(old_avatar))
+
+    # DELETE répété : doit toujours fonctionner
+    def test_delete_avatar_twice(self):
+        self.upload_avatar()
+
+        for _ in range(2):
+            response = self.client.delete(
+                self.url,
+                HTTP_X_CSRFTOKEN=self.csrf_token,
+            )
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+
+    # DELETE sans authentification
+    def test_delete_without_authentication(self):
+        self.client.cookies.pop(settings.JWT_ACCESS_COOKIE, None)
+
+        response = self.client.delete(
+            self.url,
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    # DELETE sans CSRF
+    def test_delete_without_csrf(self):
+        self.upload_avatar()
+
+        response = self.client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.avatar)
+
+    # Erreur en BDD : l'ancien fichier doit être conservé
+    def test_delete_database_error(self):
+        self.upload_avatar()
+
+        self.user.refresh_from_db()
+        old_avatar = self.user.avatar.name
+        storage = self.user.avatar.storage
+
+        with patch.object(User, "save", side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                self.client.delete(
+                    self.url,
+                    HTTP_X_CSRFTOKEN=self.csrf_token,
+                )
+
+        self.user.refresh_from_db()
+
+        self.assertEqual(self.user.avatar.name, old_avatar)
+        self.assertTrue(storage.exists(old_avatar))
