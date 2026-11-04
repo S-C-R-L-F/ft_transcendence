@@ -78,8 +78,17 @@ try
       // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
       else if (receivedError instanceof Error) 
       {
-        console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
-        errorMessage.value =  receivedError.message
+        // Si le message contient des termes techniques ou un statut brut, 
+        // on force un message générique propre
+        if (receivedError.message.includes('500') || receivedError.message.includes('Internal')) 
+        {
+          errorMessage.value = 'Une erreur technique est survenue. Réessaie plus tard.';
+        } 
+        //  sinon on affiche le message du back.
+        else 
+        {
+          errorMessage.value = receivedError.message;
+        }
       }
       else
       {

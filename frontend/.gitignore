@@ -45,3 +45,24 @@ A_moi/
 
 # Fichier changeant a chaque build
 components.d.ts
+
+# Dossier dist
+dist/
+
+# Dossier node_modules
+node_modules/
+
+# Save des user crées sur mon PC
+test-users.jsonl
+
+# Autre fihiers
+src/main_ex.ts
+src/services/site/exemple_pour_Wrapper.ts
+src/views/jeux/CelTicTacToe.vue
+src/components/jeux/CelTicTacToeBoard.vue
+test-results/
+src/tests/test_authentication2.py
+
+package-lock.json
+package.json
+vite.config.ts 

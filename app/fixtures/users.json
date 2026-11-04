@@ -1,0 +1,65 @@
+[
+{
+  "model": "core.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$Mn3SfjEPMQ4UE3uXEY4Qeu$aaMIUlVdqJHQOL3jTiGQJKyM0gKB3UjZIk2iBCgeuaE=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-22T09:41:45.013Z",
+    "username": "hello67",
+    "email": "clerouzo@yahoo.fr",
+    "avatar": "",
+    "created_at": "2026-10-22T09:41:45.173Z",
+    "updated_at": "2026-10-22T09:41:45.173Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$LJb3XbwB9UsgkcpRPANyRA$zb5VJFXFyR0VL3/UQ9g7KFcstbNeokRQciYUGHXDv/M=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-22T10:19:38.515Z",
+    "username": "hello66",
+    "email": "hello66@yahoo.fr",
+    "avatar": "",
+    "created_at": "2026-10-22T10:19:38.664Z",
+    "updated_at": "2026-10-22T10:19:38.664Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$JKIOZ1QDa53Fvcv6IrQQHZ$cFkqfoGHXDtpJemntSs5gT7odK9EKw5ctRaN1qKG1rc=",
+    "last_login": "2026-10-26T10:52:01.454Z",
+    "is_superuser": true,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-10-26T10:51:43.324Z",
+    "username": "celine",
+    "email": "celine@hello.fr",
+    "avatar": "",
+    "created_at": "2026-10-26T10:51:43.472Z",
+    "updated_at": "2026-10-26T10:51:43.472Z",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]
