@@ -81,3 +81,4 @@ frontend/package-lock.json
 frontend/package.json
 frontend/src/views/jeux/CelTicTacToe.vue
 frontend/src/components/jeux/CelTicTacToeBoard.vue
+frontend/test-results/

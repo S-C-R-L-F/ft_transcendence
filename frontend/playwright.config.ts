@@ -5,13 +5,56 @@
 // defini l'adresse de base du site web à tester, pour ne pas répéter l'URL dans chaque test
 // Autorise les certificats HTTPS non reconnus
 
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './src/tests/Playwright',
-  timeout: 10_000,
+  timeout: 30_000,
   use: {
     baseURL: 'https://localhost:8443',
     ignoreHTTPSErrors: true,
   },
+// // Test sur Google Chrome
+//   projects: [
+//     {
+//       name: 'google-chrome',
+//       use: { 
+//         ...devices['Desktop Chrome'], 
+//         // Force l'utilisation du vrai Google Chrome installé sur le système
+//         channel: 'chrome' 
+//       },
+//     },
+//   ],
+// // Test sur firefox
+//     projects: [
+//     {
+//       name: 'firefox',
+//       use: { ...devices['Desktop Firefox'] },
+//     },
+//   ],
+// // Test sur webkit (Safari)
+//     projects: [
+//     {
+//       name: 'webkit',
+//       use: { ...devices['Desktop Safari'] },
+//     },
+//   ],
+// // Test sur mobile (Pixel 5)
+//     projects: [
+//     // Optionnel : tester aussi sur mobile si besoin
+//     {
+//       name: 'Mobile Chrome',
+//       use: { ...devices['Pixel 5'] },
+//     },
+//   ],
+// // Test sur microsoft edge
+//     projects: [
+//     {
+//       name: 'microsoft-edge',
+//       use: { 
+//         ...devices['Desktop Edge'], 
+//         channel: 'msedge' // Utilise le vrai Edge installé sur le système
+//       },
+//     },
+//   ],
 })

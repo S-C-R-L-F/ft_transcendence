@@ -198,12 +198,16 @@ try
 				@blur="passwordTouched = true"
 				:class="{ 'is-invalid': passwordTouched && !isPasswordValid }" />
 				<!-- :type rend l'attribut dynamique -->
-				<button type="button"
-				class="btn btn-outline-secondary"
-				@click="showPassword = !showPassword"
-				v-html="showPassword ? eyeSlashIcon : eyeIcon">
+				<!-- selecteur aria = sélecteur qui trouve un élément par ce qu’il est(son rôle) et comment on le nomme -->
+				<button
+					type="button"
+					class="btn btn-outline-secondary"
+					:aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+					aria-controls="userPassword"
+					:aria-pressed="showPassword"
+					@click="showPassword = !showPassword"
+					v-html="showPassword ? eyeSlashIcon : eyeIcon">
 				</button>
-				<!-- :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" -->
 				<!-- input-group : classe Bootstrap qui aligne l’input et le bouton sur la même ligne -->
 				<!-- has-validation : classe Bootstrap pour afficher les messages de validation sinon coins non arrondis-->
 		<!-- Message d'erreur en cas d'invalidation -->
@@ -219,11 +223,15 @@ try
 				class="form-control"
 				@blur="password2Touched = true"
 				:class="{ 'is-invalid': password2Touched && !isPassword2Valid }" />
-				<button type="button"
-				class="btn btn-outline-secondary"
-				@click="showPassword2 = !showPassword2"
-				v-html="showPassword2 ? eyeSlashIcon : eyeIcon">
-				</button>
+					<button
+						type="button"
+						class="btn btn-outline-secondary"
+						:aria-label="showPassword2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+						aria-controls="userPassword2"
+						:aria-pressed="showPassword2"
+						@click="showPassword2 = !showPassword2"
+						v-html="showPassword2 ? eyeSlashIcon : eyeIcon">
+					</button>
 				<div class="invalid-feedback">Les mots de passe ne correspondent pas.</div>
 			  </div>
 			</div>

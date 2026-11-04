@@ -1,23 +1,25 @@
 /*
  * Tests d'inscription :
  *
- * 1. Navigation vers la page d'inscription.
- * 2. Vérification de l'infobulle du nom d'utilisateur.
- * 3. Vérification de l'infobulle du mot de passe.
- * 4. Verification à chaque étapes de la désactivation du bouton envoyer(submit) si un champ est invalide.
- * 5. Saisie d'un nom d'utilisateur invalide et vérification du message d'erreur.
- * 6. Saisie d'un nom d'utilisateur valide.
- * 7. Saisie d'une adresse e-mail invalide et vérification du message d'erreur.
- * 8. Saisie d'une adresse e-mail valide.
- * 9. Saisie d'un mot de passe invalide et vérification du message d'erreur.
- * 10. Saisie d'un mot de passe valide.
- * 11. Saisie d'un mot de passe de confirmation différent et vérification du message d'erreur.
- * 12. Saisie d'un mot de passe de confirmation valide.
- * 13. Envoi du formulaire d'inscription.
- * 14. Vérification de la redirection vers la page de connexion.
- * 15. Connexion avec le nom d'utilisateur créé.
- * 16. Vérification de la redirection vers le dashboard.
- * 17. Enregistrement des identifiants de test dans un fichier JSONL.
+ * 1. Navigation vers la page d'inscription
+ * 2. Vérification de l'infobulle du nom d'utilisateur
+ * 3. Vérification de l'infobulle du mot de passe
+ * 4. Verification à chaque étapes de la désactivation du bouton envoyer(submit) si un champ est invalide
+ * 5. Saisie d'un nom d'utilisateur invalide et vérification du message d'erreur
+ * 6. Saisie d'un nom d'utilisateur valide
+ * 7. Saisie d'une adresse e-mail invalide et vérification du message d'erreur
+ * 8. Saisie d'une adresse e-mail valide
+ * 9. Saisie d'un mot de passe invalide et vérification du message d'erreur
+ * 10. Saisie d'un mot de passe valide
+ * 11. Verification du boutton eyeButton pour afficher/masquer le mot de passe
+ * 12. Saisie d'un mot de passe de confirmation différent et vérification du message d'erreur
+ * 13. Saisie d'un mot de passe de confirmation valide
+ * 14. Verification du boutton eyeButton pour afficher/masquer le mot de passe
+ * 15. Envoi du formulaire d'inscription
+ * 16. Vérification de la redirection vers la page de connexion
+ * 17. Connexion avec le nom d'utilisateur créé
+ * 18. Vérification de la redirection vers le dashboard
+ * 19. Enregistrement des identifiants de test dans src/tests/test-users.jsonl
  */
 
 //print les retour du backend dans le terminal
@@ -42,10 +44,22 @@ test('test', async ({ page }) => {
   const badPassword = 'aaaaaa0&';
 
   await page.goto('https://localhost:8443/');
+console.log('URL directe :', page.url());
+
+// console.log( await page.getByText('Créer un compte').evaluate(element => element.outerHTML));
   await page.getByRole('button', { name: 'Créer un compte' }).click();
   await expect(page).toHaveURL(/register/);
+console.log('URL directe 2 :', page.url());
 
-// Test de l'infobulle "Nom d'utilisateur"
+// await page.locator('a[href="/register"]').click();
+// console.log('URL après clic :', page.url());
+// await expect(page).toHaveURL(/register/, { timeout: 10000 });
+
+  await expect(page.getByText('Bienvenue sur notre site')).toBeVisible();
+  await expect(page.getByText("Créez votre compte")).toBeVisible();
+
+
+  // Test de l'infobulle "Nom d'utilisateur"
   const usernameInfoIcon = page.locator('label[for="userName"] .info-icone');
   await usernameInfoIcon.hover();
   await expect(page.getByRole('tooltip')).toContainText(
@@ -69,7 +83,7 @@ test('test', async ({ page }) => {
   await expect(usernameInput).toHaveClass(/is-invalid/);
   await expect(page.getByText("Le nom d'utilisateur ne respecte pas les critères requis.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-// click input username + fill username
+// click input username + fill username OK
   await usernameInput.click();
   await usernameInput.fill(username);
 
@@ -80,7 +94,7 @@ test('test', async ({ page }) => {
   await expect(emailInput).toHaveClass(/is-invalid/);
   await expect(page.getByText("l'e-mail n'est pas une adresse mail valide.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-  // click input mail + fill mail
+  // click input mail + fill mail OK
   await emailInput.click();
   await emailInput.fill(email);
 
@@ -91,9 +105,26 @@ test('test', async ({ page }) => {
   await expect(passwordInput).toHaveClass(/is-invalid/);
   await expect(page.getByText("Le mot de passe ne respecte pas les critères requis.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-  // click input password + fill password
+  // click input password + fill password OK
   await passwordInput.click();
   await passwordInput.fill(password);
+  // test icone oeil
+
+
+  // const passwordInput2 = page.getByRole('textbox', { name: 'Mot de passe' });
+  const eyeButton = page.locator('button[aria-controls="userPassword"]');
+  // const eyeButton = page.getByRole('button', { name: 'Afficher le mot de passe' });
+  await expect(passwordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
+  await eyeButton.click();
+  await expect(eyeButton).toHaveAccessibleName('Masquer le mot de passe');
+  await expect(passwordInput).toHaveAttribute('type', 'text');
+  await expect(passwordInput).toHaveValue(password);
+  await eyeButton.click();
+  await expect(passwordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
+
+
 
 // message pour input confirmation password KO
   const confPasswordInput = page.getByRole('textbox', { name: 'Confirmer le mot de passe', exact: true });
@@ -102,7 +133,7 @@ test('test', async ({ page }) => {
   await expect(confPasswordInput).toHaveClass(/is-invalid/);
   await expect(page.getByText("Les mots de passe ne correspondent pas.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-  // click input password + fill password
+  // click input password + fill password OK
   await confPasswordInput.click();
   await confPasswordInput.fill(password);
 
@@ -136,7 +167,7 @@ test('test', async ({ page }) => {
 
   // Enregistre le nouvel utilisateur dans le fichier test-users.jsonl
   await appendFile(
-    'test-users.jsonl',
+    'src/tests/test-users.jsonl',
     JSON.stringify({ username, email, password }) + '\n'
   );
 });

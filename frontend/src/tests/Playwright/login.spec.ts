@@ -46,6 +46,8 @@ test('Acceuil -> login correct -> /dashboard', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(/login/);
+  await expect(page.getByText('Heureux de te revoir')).toBeVisible();
+  await expect(page.getByText("Connecte-toi à ton compte")).toBeVisible();
 
   // Test de l'infobulle "Nom d'utilisateur" ==> A SUPPRIMER
   const usernameInfoIcon = page.locator('label[for="userName"] .info-icone');
