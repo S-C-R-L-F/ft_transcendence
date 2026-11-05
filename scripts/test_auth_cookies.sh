@@ -9,16 +9,16 @@ COOKIE_JAR="$TMP_DIR/cookies.txt"
 trap 'rm -rf "$TMP_DIR"' EXIT #netoyage en fin de script
 
 
-read -r -p "Username: " USERNAME
+read -r -p "Email: " EMAIL
 read -r -s -p "Password: " PASSWORD
 echo
 
 # création du json, inclut des caractères spéciaux
-LOGIN_JSON=$(USERNAME="$USERNAME" PASSWORD="$PASSWORD" python3 -c '
+LOGIN_JSON=$(EMAIL="$EMAIL" PASSWORD="$PASSWORD" python3 -c '
 import json
 import os
 print(json.dumps({
-    "username": os.environ["USERNAME"],
+    "email": os.environ["EMAIL"],
     "password": os.environ["PASSWORD"]
 }))
 ')

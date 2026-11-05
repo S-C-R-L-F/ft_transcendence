@@ -134,4 +134,7 @@ dump-chatmessage:
 retest:
 	cd .. && $(MAKE) re && $(MAKE) -C "$(CURDIR)" test
 
+logs-avatar:
+	$(COMPOSE) logs --tail=100 web | grep -E "avatar|Avatar|ERROR|Traceback"
+
 .PHONY: help install freeze checkmigrations makemigrations migrate build check superuser shell test clean fclean precommit fixtures dump-fixtures

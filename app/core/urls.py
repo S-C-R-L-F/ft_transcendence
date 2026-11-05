@@ -15,6 +15,8 @@ from core.views_auth import (
 from core.views_profile import (
     UserProfileView,
     CurrentUserView,
+    UserAvatarView,
+    CurrentUserAvatarView,
 )
 
 
@@ -33,11 +35,28 @@ urlpatterns = [
         name="token_refresh",
     ),
     path(
-		"logout/", csrf_protected_view(CookieLogoutView.as_view()),
+		"logout/",
+        csrf_protected_view(CookieLogoutView.as_view()),
 		name="logout",
 	),
     path(
-        "profile/<int:id>/", UserProfileView.as_view(), name="user-profile"
+        "profile/<int:id>/",
+        UserProfileView.as_view(),
+        name="user-profile"
     ),
-    path("me/", CurrentUserView.as_view(), name="current-user")
+    path(
+        "me/",
+        CurrentUserView.as_view(),
+        name="current-user",
+    ),
+    path(
+        "profile/<int:id>/avatar/",
+        UserAvatarView.as_view(),
+        name="user-avatar",
+    ),
+    path(
+        "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
+        CurrentUserAvatarView.as_view(),
+        name="current-user-avatar",
+    ),
 ]

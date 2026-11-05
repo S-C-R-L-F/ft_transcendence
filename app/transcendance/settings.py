@@ -145,12 +145,14 @@ STATIC_ROOT = '/static'
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-#cette config indique à django que les endpoints protégés pourront authentifier les user grâce à un jwt
-# comportement standard de simple jwt : le frontend devra envoyer un access token dans le header :
-# Authorization: Bearer <access_token> (https://django-rest-framework-simplejwt.readthedocs.io/en/stable/getting_started.html)
-
-#endpoints privés par défaut
-#auth jwt par cookie httponly
+# Authentification personnalisée :
+# SimpleJWT génère et vérifie les JWT.
+# Les tokens sont transmis via des cookies HttpOnly,
+# et non via le header Authorization.
+#
+# CookieJWTAuthentication récupère le cookie access_token,
+# valide le JWT et authentifie l'utilisateur.
+# Les requêtes non sûres sont également soumises au contrôle CSRF.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "core.authentication.CookieJWTAuthentication",

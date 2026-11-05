@@ -43,6 +43,7 @@ services:
     volumes:
       - static_files:/static
       - vault_creds:/run/vault:ro
+      - media_data:/app/media:rw,z #lecture & ecriture, z pour autoriser le partage entre multiples containers
     networks:
       - monitoring
       - backend
@@ -102,6 +103,7 @@ services:
       - ./nginx/10-resolvers.envsh:/docker-entrypoint.d/10-resolvers.envsh:ro,Z
       - certs:/certs:ro,Z
       - static_files:/static:ro
+      - media_data:/srv/private-media:ro,z #lecture seule
     networks:
       - frontend
     restart: unless-stopped
@@ -244,6 +246,7 @@ volumes:
   vault_creds:
   vault_keys:
   certs:
+  media_data:
 
 networks:
   frontend:

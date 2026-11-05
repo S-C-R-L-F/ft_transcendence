@@ -1,5 +1,5 @@
-
 from django.conf import settings
+from django.urls import reverse
 from rest_framework import serializers
 
 from core.models.user import User
@@ -19,12 +19,11 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_avatar(self, obj):
-        if obj.avatar:
-            return obj.avatar
+        if not obj.avatar:
+            return None
 
         # return f"{settings.STATIC_URL}images/default-avatar.png"
-        return None # voir par la suite gestion images, containre à part, stockage en dur, etc etc pareil pour upload, protection check img etc
-        #mais pour l'instant pas d'avatar, on return null
+        return reverse("user-avatar", kwargs={"id": obj.id})
 
 class CurrentUserSerializer(UserProfileSerializer):
     class Meta(UserProfileSerializer.Meta):

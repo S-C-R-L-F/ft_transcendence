@@ -2,6 +2,9 @@
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework import status
+from rest_framework.parsers import MultiPartParser
 
 from core.models.user import User
 from core.serializers.profile import (
@@ -9,8 +12,20 @@ from core.serializers.profile import (
     CurrentUserSerializer,
     UserProfileUpdateSerializer,
 )
+from core.serializers.avatar import AvatarUploadSerializer
 
-# permet d erépondre automatiquement à une requete GET en chechant un user par son id
+from pathlib import PurePosixPath
+from urllib.parse import quote
+from uuid import uuid4
+from PIL import Image
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
+
+import logging
+
+# permet de répondre automatiquement à une requete GET en chechant un user par son id
 # consultation du profil public d'un user
 class UserProfileView(generics.RetrieveAPIView):
     queryset = User.objects.all()
@@ -52,3 +67,165 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
             context=self.get_serializer_context(),
         )
         return Response(response_serializer.data)
+
+
+class UserAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, id):
+        # récupère le joueur dont on souhaite consulter l'avatar
+        user = get_object_or_404(User, pk=id)
+
+        if not user.avatar:
+            return HttpResponse(status=404)
+
+        # on autorise uniquement les fichiers du dossier avatars/
+        avatar_path = PurePosixPath(user.avatar.name)
+
+        if (
+            avatar_path.is_absolute()
+            or ".." in avatar_path.parts
+            or not user.avatar.name.startswith("avatars/")
+            or avatar_path.suffix.lower()
+            not in {".png", ".jpg", ".jpeg", ".webp"}
+        ):
+            return HttpResponse(status=404)
+
+        # vérifie que le fichier existe réellement dans le volume
+        if not user.avatar.storage.exists(user.avatar.name):
+            return HttpResponse(status=404)
+
+        # django autorise l'accès, nginx transmettra le fichier
+        response = HttpResponse(status=200)
+        response["X-Accel-Redirect"] = (
+            "/_protected_media/"
+            + quote(user.avatar.name, safe="/")
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+
+        return response
+
+logger = logging.getLogger(__name__)
+# permet de conserver trace de l'erreur dans les logs server
+
+class CurrentUserAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser] # lit les fichiers envoyés en multipart/form-data
+
+    def put(self, request):
+        serializer = AvatarUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = request.user
+        image = serializer.validated_data["avatar"]
+
+        # if user.avatar:
+        #     return Response(
+        #         {"detail": "Un avatar existe déjà."},
+        #         status=status.HTTP_409_CONFLICT,
+        #     )
+
+        #vérification de l'extension du fichier
+        image.seek(0)
+        with Image.open(image) as img:
+            extension = {
+                "PNG": ".png",
+                "JPEG": ".jpg",
+                "WEBP": ".webp",
+            }[img.format]
+        image.seek(0)
+
+        filename = f"{uuid4().hex}{extension}" #génère un nom unique
+
+        # conserver l'ancien avant modification, enregistrer nouveau si pas d'erreur puis delete ancien
+        old_avatar = user.avatar.name if user.avatar else None
+        storage = user.avatar.storage
+
+        user.avatar.save(filename, image, save=False) # save = false : on prend la main pour save en bdd manuellement
+        new_avatar = user.avatar.name
+
+        # try catch sur màj avatar
+        try:
+            user.save(update_fields=["avatar"]) # quand màj partielle, utiliser update_fields
+        except Exception:
+            # echec bdd, clean du nouveau fichier
+            user.avatar.name = old_avatar or ""
+            try:
+                storage.delete(new_avatar)
+            except Exception:
+                logger.exception(
+                    "catch : erreur sur le cleanup de l'avatar %s",
+                    new_avatar,
+                )
+            raise
+
+        # suppression ancien fichier
+        if old_avatar and old_avatar != new_avatar:
+            path = PurePosixPath(old_avatar)
+
+            #delete dans /avatars uniquement, vérification du path
+            if (
+                not path.is_absolute()
+                and ".." not in path.parts
+                and old_avatar.startswith("avatars/")
+            ):
+                try:
+                    storage.delete(old_avatar)
+                except Exception:
+                    logger.exception(
+                        "impossible de supprimer l'ancien avatar %s",
+                        old_avatar,
+                    )
+
+        return Response(
+            {
+                "detail": "Avatar mis à jour.",
+                "avatar": reverse(
+                    "user-avatar",
+                    kwargs={"id": user.id},
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )
+    
+    def delete(self, request):
+        user = request.user
+
+        if not user.avatar:
+            return Response(
+                {"detail": "Avatar supprimé."},
+                status=status.HTTP_200_OK,
+            )
+
+        old_avatar = user.avatar.name
+        storage = user.avatar.storage
+
+        user.avatar = ""
+
+        try:
+            user.save(update_fields=["avatar"])
+        except Exception:
+            user.avatar = old_avatar
+            raise
+
+        path = PurePosixPath(old_avatar)
+
+        if (
+            not path.is_absolute()
+            and ".." not in path.parts
+            and old_avatar.startswith("avatars/")
+        ):
+            try:
+                storage.delete(old_avatar)
+            except Exception:
+                logger.exception(
+                    "Impossible de supprimer l'avatar %s",
+                    old_avatar,
+                )
+
+        return Response(
+            {"detail": "Avatar supprimé."},
+            status=status.HTTP_200_OK,
+        )
+    

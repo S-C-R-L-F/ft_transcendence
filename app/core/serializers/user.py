@@ -1,14 +1,33 @@
+import re
+import string
 
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from core.models.user import User
 
 
 class UserRegisterSerializer(serializers.ModelSerializer):
+
+    username = serializers.RegexField(
+        regex=r"^[a-zA-Z0-9]{6,15}\Z",
+        min_length=6,
+        max_length=15,
+        error_messages={
+            "invalid": "Le pseudo doit contenir uniquement des lettres et des chiffres.",
+            "min_length": "Le pseudo doit contenir au moins 6 caractères.",
+            "max_length": "Le pseudo ne doit pas dépasser 15 caractères.",
+        },
+    )
+
     password = serializers.CharField(
         write_only=True, #write only ne renvoie jamais 	ce champ dans une réposne sérialisée (on passera par le manager de django)
-        validators=[validate_password],
+        # validators=[validate_password],
+        max_length=40,
+        error_messages={
+            "max_length": "Le mot de passe ne doit pas dépasser 40 caractères.",
+        },
     )
 
     password_confirm = serializers.CharField(
@@ -29,7 +48,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         # sans supprimer les contraintes de bdd ni les autres verif de format
         # => force les méthodes custom à prendre le relai
         extra_kwargs = {
-            "username": {"validators": []},
+            # "username": {"validators": []},
             "email": {"validators": []},
         }
 
@@ -53,9 +72,33 @@ class UserRegisterSerializer(serializers.ModelSerializer):
 
     # DRF appelle validate() après les validations individuelles des champs.
     def validate(self, attrs):
-        if attrs["password"] != attrs["password_confirm"]:
+        password = attrs["password"]
+
+        if password != attrs["password_confirm"]:
             raise serializers.ValidationError({
                 "password_confirm": "Les mots de passe doivent être identiques."
+            })
+
+        errors = []
+
+        if not any(char in string.punctuation for char in password):
+            errors.append(
+                "Le mot de passe doit contenir au moins un caractère spécial."
+            )
+
+        user = User(
+            username=attrs["username"],
+            email=attrs["email"],
+        )
+
+        try:
+            validate_password(password, user=user)
+        except DjangoValidationError as exc:
+            errors.extend(exc.messages)
+
+        if errors:
+            raise serializers.ValidationError({
+                "password": errors
             })
 
         return attrs
