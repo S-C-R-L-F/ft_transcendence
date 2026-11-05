@@ -28,6 +28,7 @@ import { test, expect } from './fixtures_Log_Back';
 import { appendFile } from 'node:fs/promises';
 
 test('test', async ({ page }) => {
+  console.log('Test d\'une inscription vaide avec check de tous les composants');
   //renvoie nombre de millisecondes écoulées depuis le 01/01/1970(13 caractere)
   const id = Date.now();
 
@@ -45,21 +46,16 @@ test('test', async ({ page }) => {
 
   await page.goto('https://localhost:8443/');
 console.log('URL directe :', page.url());
-
-// console.log( await page.getByText('Créer un compte').evaluate(element => element.outerHTML));
   await page.getByRole('button', { name: 'Créer un compte' }).click();
+//ARRIVE SUR LA PAGE REGISTER
   await expect(page).toHaveURL(/register/);
-console.log('URL directe 2 :', page.url());
-
-// await page.locator('a[href="/register"]').click();
-// console.log('URL après clic :', page.url());
-// await expect(page).toHaveURL(/register/, { timeout: 10000 });
+  // console.log('URL directe 2 :', page.url());
 
   await expect(page.getByText('Bienvenue sur notre site')).toBeVisible();
   await expect(page.getByText("Créez votre compte")).toBeVisible();
 
 
-  // Test de l'infobulle "Nom d'utilisateur"
+// Test de l'infobulle "Nom d'utilisateur"
   const usernameInfoIcon = page.locator('label[for="userName"] .info-icone');
   await usernameInfoIcon.hover();
   await expect(page.getByRole('tooltip')).toContainText(
@@ -110,7 +106,7 @@ console.log('URL directe 2 :', page.url());
   await passwordInput.fill(password);
   // test icone oeil
 
-
+// Test de l'icône "oeil" pour afficher/masquer le mot de passe
   // const passwordInput2 = page.getByRole('textbox', { name: 'Mot de passe' });
   const eyeButton = page.locator('button[aria-controls="userPassword"]');
   // const eyeButton = page.getByRole('button', { name: 'Afficher le mot de passe' });
@@ -136,6 +132,21 @@ console.log('URL directe 2 :', page.url());
   // click input password + fill password OK
   await confPasswordInput.click();
   await confPasswordInput.fill(password);
+
+// Test de l'icône "oeil" pour afficher/masquer le mot de passe
+  // const passwordInput2 = page.getByRole('textbox', { name: 'Mot de passe' });
+  const eyeButton2 = page.locator('button[aria-controls="userPassword2"]');
+  // const eyeButton2 = page.getByRole('button', { name: 'Afficher le mot de passe' });
+  await expect(confPasswordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton2).toHaveAccessibleName('Afficher le mot de passe');
+  await eyeButton2.click();
+  await expect(eyeButton2).toHaveAccessibleName('Masquer le mot de passe');
+  await expect(confPasswordInput).toHaveAttribute('type', 'text');
+  await expect(confPasswordInput).toHaveValue(password);
+  await eyeButton2.click();
+  await expect(confPasswordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton2).toHaveAccessibleName('Afficher le mot de passe');
+
 
 //     console.log({
 //   username: await page
