@@ -19,7 +19,11 @@ from core.views_profile import (
     CurrentUserAvatarView,
 )
 
-from core.views_friendship import FriendshipRequestView
+from core.views_friendship import (
+    FriendshipRequestView,
+    FriendshipReceivedView,
+    FriendshipSentView,
+)
 
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
@@ -64,5 +68,15 @@ urlpatterns = [
         "friendships/",
         FriendshipRequestView.as_view(),
         name="friendship-request"
+    ),
+    path(
+        "friendships/received/",
+        FriendshipReceivedView.as_view(),
+        name="friendship-received",
+    ),
+    path(
+        "friendships/sent/",
+        FriendshipSentView.as_view(),
+        name="friendship-sent",
     ),
 ]
