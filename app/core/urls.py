@@ -19,6 +19,7 @@ from core.views_profile import (
     CurrentUserAvatarView,
 )
 
+from core.views_friendship import FriendshipRequestView
 
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
@@ -58,5 +59,10 @@ urlpatterns = [
         "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
         CurrentUserAvatarView.as_view(),
         name="current-user-avatar",
+    ),
+    path(
+        "friendships/",
+        FriendshipRequestView.as_view(),
+        name="friendship-request"
     ),
 ]
