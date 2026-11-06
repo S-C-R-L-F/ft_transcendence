@@ -7,31 +7,25 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-const userName = 'hello000';
-const userMail = 'hello000@hello.fr';
+const userName = 'hello66';
+const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
 export async function handleLogin(page: Page, userName: string, userPassword: string) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Se connecter' }).click()
-  await expect(page).toHaveURL(/login/);
-  await expect(page.getByText('Heureux de te revoir')).toBeVisible();
-  await expect(page.getByText("Connecte-toi à ton compte")).toBeVisible();
+   const submitButton = page.locator('#submitBtnLogin');
+  await submitButton.click()
+  // await expect(page).toHaveURL(/login/);
 // click input mail + fill mail 
-  const usernameInput = page.getByRole('textbox', { name: 'nom d\'utilisateur' });
-  await usernameInput.click();
-  await usernameInput.fill(userName);
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton2 = page.locator('#submitBtn');
 
-  // const userMailInput = page.getByRole('textbox', { name: 'e-mail' });
-  // await userMailInput.click();
-  // await userMailInput.fill(userMail);
-
-  const userPasswordInput = page.getByRole('textbox', { name: 'Mot de passe' });
-  await userPasswordInput.click();
-  await userPasswordInput.fill(userPassword);
+  await emailInput.fill(userMail);
+  await passwordInput.fill(userPassword);
 
 // click submit button
-  await page.getByRole('button', { name: 'Envoyer' }).click()
-  await expect(page).toHaveURL(/dashboard/)
+  await submitButton2.click();
+  await expect(page).toHaveURL(/dashboard/);
 }
 

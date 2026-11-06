@@ -156,6 +156,50 @@ Le rapport HTML est également utile :
 npx playwright show-report
 ```
 
+## Étape 5 : si ralentissement test
+**1. Verifier si processus fantome playwright avec info**
+```
+ps aux | grep -i playwright
+```
+si oui kill procesuus
+```
+pkill -f playwright
+```
+pour check le navigateur chromium ou autre de playwright
+```
+ps aux | grep -i chromium
+```
+**2. Verifier présence d'artefacts des tests locaux**
+```
+du -sh test-results/ playwright-report/ 2>/dev/null || echo "Dossiers absents ou vides"
+```
+Nettoyer les artefacts de tests
+```
+rm -rf test-results/ playwright-report/
+```
+
+**3.  Verifier le cache global de Playwright**
+1.3Go == normal
+```
+du -sh ~/.cache/ms-playwright 2>/dev/null
+```
+Nettoyer le cache + réitérer l'installation propre des navigateurs
+```
+npx playwright install --force
+```
+**4. Verifier le cache npm / node_modules**
+vérifier l'espace pris par les modules locaux du projet
+```
+du -sh node_modules
+```
+vérifier le cache global de npm
+```
+npm cache verify
+```
+Nettoyer le cache npm / node_modules
+```
+npm cache clean --force
+```
 # 4. Explication diverse
 
 **@vitest-environment jsdom**

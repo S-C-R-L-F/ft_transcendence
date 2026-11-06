@@ -13,18 +13,19 @@ export default defineConfig({
   use: {
     baseURL: 'https://localhost:8443',
     ignoreHTTPSErrors: true,
+    trace: 'off', // Désactive enregistrement  traces pour accélérer tests et économiser espace disque
   },
-// // Test sur Google Chrome
-//   projects: [
-//     {
-//       name: 'google-chrome',
-//       use: { 
-//         ...devices['Desktop Chrome'], 
-//         // Force l'utilisation du vrai Google Chrome installé sur le système
-//         channel: 'chrome' 
-//       },
-//     },
-//   ],
+// Test sur Google Chrome
+  // projects: [
+  //   {
+  //     name: 'google-chrome',
+  //     use: { 
+  //       ...devices['Desktop Chrome'], 
+  //       // Force l'utilisation du vrai Google Chrome installé sur le système
+  //       channel: 'chrome' 
+  //     },
+  //   },
+  // ],
 // // Test sur firefox
 //     projects: [
 //     {

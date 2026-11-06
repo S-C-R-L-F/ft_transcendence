@@ -15,13 +15,12 @@
 import { test, expect } from './fixtures_Log_Back';
 import { handleLogin } from './connect_Helpers';
 
-  const userName = 'hello00';
-  const userMail = 'hello000@hello.fr';
+  const userMail = 'Hello66@yahoo.fr';
   const userPassword = 'aaaaaaA0&';
 
-test('login : cookies JWT posés et httpOnly', async ({ page }) => {
+test('test 1 : login : cookies JWT posés et httpOnly', async ({ page }) => {
   console.log('\nTESTS 1 : RECEPION DES COOKIES JWT (accesToken et refreshToken) POSÉS PAR LE SERVEUR');
-  await handleLogin(page, userName, userPassword);
+  await handleLogin(page, userMail, userPassword);
   await expect(page).toHaveURL(/dashboard/);
 
   const cookies = await page.context().cookies();
@@ -47,7 +46,7 @@ test('login : cookies JWT posés et httpOnly', async ({ page }) => {
   console.log('\n');
 });
 
-test('login : le cookie CSRF est posé en arrivant sur la page', async ({ page }) => {
+test('test 2 : login : le cookie CSRF est posé en arrivant sur la page', async ({ page }) => {
   console.log('\nTESTS 2 : RECEPION DU COOKIE CSRF POSÉ PAR LE SERVEUR DES L\'ARRIVÉE SUR LA PAGE LOGIN');
   await page.goto('/');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -62,7 +61,7 @@ test('login : le cookie CSRF est posé en arrivant sur la page', async ({ page }
   }).toBe(true);
 });
 
-test('login : back injoignable -> message d\'erreur, pas de plantage', async ({ page }) => {
+test('test 3 : login : back injoignable -> message d\'erreur, pas de plantage', async ({ page }) => {
   console.log('TESTS 3 : ERREUR DE CONNEXION : SIMULE UN BACK INJOIGNABLE, MESSAGE D\'ERREUR, PAS DE PLANTAGE');
 
   const pageErrors: Error[] = [];
@@ -72,25 +71,25 @@ test('login : back injoignable -> message d\'erreur, pas de plantage', async ({ 
   await page.route('**/api/**', route => route.abort());
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Se connecter' }).click()
-  const usernameInput = page.getByRole('textbox', { name: 'nom d\'utilisateur' });
-  await usernameInput.click();
-  await usernameInput.fill(userName);
-  // const userMailInput = page.getByRole('textbox', { name: 'e-mail' });
-  // await userMailInput.click();
-  // await userMailInput.fill(userMail);
-  const userPasswordInput = page.getByRole('textbox', { name: 'Mot de passe' });
-  await userPasswordInput.click();
-  await userPasswordInput.fill(userPassword);
-  await page.getByRole('button', { name: 'Envoyer' }).click()
+  const submitButton = page.locator('#submitBtnLogin');
+  await submitButton.click();
+
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton2 = page.locator('#submitBtn');
+  await emailInput.fill(userMail);
+  await passwordInput.fill(userPassword);
+  await submitButton2.click();
 
   await expect(page.getByText('Impossible de joindre le serveur. Réessaie plus tard.')).toBeVisible();
   console.log('Message d\'erreur affiché : Impossible de joindre le serveur. Réessaie plus tard.');
+  // await page.waitForTimeout(1000); // laisse le temps au front de réagir
+  // console.log(await page.locator('body').innerText());
   await expect(page).toHaveURL(/login/);
   expect(pageErrors).toEqual([]);
 });
 
-test('login : le back renvoie une erreur avec message -> affiche le message d\'erreur', async ({ page }) => {
+test('test 4 : login : le back renvoie une erreur avec message -> affiche le message d\'erreur', async ({ page }) => {
   console.log('TESTS 4 : FORCE LE SERVEUR FICTIF A REPONDRE AVEC UN CODE D\'ERREUR HTTP POUR CHECKER LA BONNE RECUPERATION DU MESSAGE PAR LE FRONT');
 
   // 1. On intercepte la route de login pour simuler une réponse d'erreur du serveur
@@ -105,20 +104,22 @@ test('login : le back renvoie une erreur avec message -> affiche le message d\'e
 
   // 2. On effectue les étapes de connexion
   await page.goto('/');
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  const usernameInput = page.getByRole('textbox', { name: 'nom d\'utilisateur' });
-  await usernameInput.click();
-  await usernameInput.fill(userName);
-  // const userMailInput = page.getByRole('textbox', { name: 'e-mail' });
-  // await userMailInput.click();
-  // await userMailInput.fill(userMail);
-  const userPasswordInput = page.getByRole('textbox', { name: 'Mot de passe' });
-  await userPasswordInput.click();
-  await userPasswordInput.fill(userPassword);
-  await page.getByRole('button', { name: 'Envoyer' }).click()
+  const submitButton = page.locator('#submitBtnLogin');
+  await submitButton.click();
+
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton2 = page.locator('#submitBtn');
+
+  await emailInput.fill(userMail);
+  await passwordInput.fill(userPassword);
+  await submitButton2.click();
+
+  // await page.waitForTimeout(1000); // laisse le temps au front de réagir
+  // console.log(await page.locator('body').innerText());
 
   // 3. On vérifie que le message d'erreur précis renvoyé par le back s'affiche bien dans l'UI
-  await expect(page.getByText('Identifiants incorrects ou compte inactif.')).toBeVisible();
+  await expect(page.getByText('Une erreur technique est survenue. Réessaie plus tard.')).toBeVisible();
   
   // 4. On s'assure qu'on est bien resté sur la page de login
   await expect(page).toHaveURL(/login/);

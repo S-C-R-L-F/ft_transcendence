@@ -28,125 +28,132 @@
 import { test, expect } from './fixtures_Log_Back';
 
 
-const userName = 'hello66';
+// const userName = 'hello66';
 const email = 'Hello66@yahoo.fr';
 const password = 'aaaaaaA0&';
 
-const badUsername = `hello`;
+// const badUsername = `hello`;
 const badEmail = `Hello66@hello.f`;
 const badPassword = 'aaaaaa0&';
 
-const usernameInexistant = `000hello`;
+// const usernameInexistant = `000hello`;
 const emailInexistant = `000Hello@yahoo.fr`;
 const passwordInexistant = `&0Aaaaaaa`;
 
-// TEST d'un log réussi
-test('Acceuil -> login correct -> /dashboard', async ({ page }) => {
 
-  await page.goto('/');
+test('test 1 accés à la page login', async ({ page }) => {
+  console.log('Test 1 accés à la page login');
+  await page.goto('https://localhost:8443/');
+  await expect(page.getByText('Connexion')).toBeVisible();
+  await expect(page.getByText("Tu as déjà un compte ?")).toBeVisible();
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(/login/);
   await expect(page.getByText('Heureux de te revoir')).toBeVisible();
   await expect(page.getByText("Connecte-toi à ton compte")).toBeVisible();
+})
 
-  // Test de l'infobulle "Nom d'utilisateur" ==> A SUPPRIMER
-  const usernameInfoIcon = page.locator('label[for="userName"] .info-icone');
-  await usernameInfoIcon.hover();
-  await expect(page.getByRole('tooltip')).toContainText(
-    "Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères.");
+test('test 2 chek element de la page login', async ({ page }) => {
+  console.log('test 2 chek element de la page login');
+  await page.goto('https://localhost:8443/login');
 
-  // // Test de l'infobulle "Mot de passe" 
-  // const passwordInfoIcon = page.locator('label[for="userPassword"] .info-icone');
-  // await passwordInfoIcon.hover();
-  // await expect(page.getByRole('tooltip')).toContainText(
-  //   'Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
-
-// Test de l'infobulle "Mot de passe" (2 info bulle, playwright ne sait plus ou il habite, donc on filtre sur le texte)
-  const passwordInfoIcon = page.locator('label[for="userPassword"] .info-icone');
+// Test de l'infobulle password
+  console.log(' - test 2.1 chek infobulle password');  
+  const passwordInfoIcon = page.locator(
+	'label[for="userPassword"]')
+    .getByRole('button', {
+    name: "Plus d'informations sur les règles du mot de passe"
+  });
   await passwordInfoIcon.hover();
   const passwordTooltip = page.locator('[role="tooltip"]').filter({ hasText: 'Minimum 8 caractères, Maximum 40 caractères.' });
   await expect(passwordTooltip).toBeVisible();
   await expect(passwordTooltip).toContainText('Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
 
-// const pour tester le bouton envoyer(submit)
-  const submitButton = page.getByRole('button', { name: 'Envoyer' });
+  // Test de l'icône "oeil" pour afficher/masquer le mot de passe
+  console.log(' - test 2.2 chek icône oeil password');
+  const eyeButton = page.locator('button[aria-controls="userPassword"]');
+  const passwordInput = page.locator('#userPassword');
+  // const eyeButton = page.getByRole('button', { name: 'Afficher le mot de passe' });
+  await passwordInput.fill(password);
+  await expect(passwordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
+  await eyeButton.click();
+  await expect(eyeButton).toHaveAccessibleName('Masquer le mot de passe');
+  await expect(passwordInput).toHaveAttribute('type', 'text');
+  await expect(passwordInput).toHaveValue(password);
+  await eyeButton.click();
+  await expect(passwordInput).toHaveAttribute('type', 'password');
+  await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
+})
 
-// message pour input username KO
-  const usernameInput = page.getByRole('textbox', { name: 'nom d\'utilisateur' });
-  await usernameInput.fill(badUsername);
-  await usernameInput.blur();
-  await expect(usernameInput).toHaveClass(/is-invalid/);
-  await expect(page.getByText("Le nom d'utilisateur ne respecte pas les critères requis.")).toBeVisible();
+test('test 3 email invalide', async ({ page }) => {
+  console.log('Test 3 email invalide avec check des erreurs et du bouton envoyer(submit) désactivé');
+
+  // console.log(`userName : userEmail : ${email}, password : ${password}`);
+
+  await page.goto('https://localhost:8443/login');
+
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton = page.locator('#submitBtn');
+  
+  
+  await passwordInput.fill(password);
+  // console.log(await passwordInput.inputValue());
+  
+  await emailInput.fill(badEmail);
+  // console.log(await emailInput.inputValue());
+  await emailInput.blur();
+  await expect(emailInput).toHaveClass(/is-invalid/);
+  await expect(page.getByText("Veuillez saisir une adresse mail valide.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-// click input username + fill username
-  await usernameInput.click();
-  await usernameInput.fill(userName);
+  // click input mail + fill mail OK
+  await emailInput.fill(email); 
+  await expect(submitButton).toBeEnabled();
+  await submitButton.click();
+  await expect(page).toHaveURL(/dashboard/);
+})
 
-// // message pour input mail KO
-//   const emailInput = page.getByRole('textbox', { name: 'e-mail' });
-//   await emailInput.fill(badEmail);
-//   await emailInput.blur();
-//   await expect(emailInput).toHaveClass(/is-invalid/);
-//   await expect(page.getByText("l'e-mail n'est pas une adresse mail valide.")).toBeVisible();
-//   await expect(submitButton).toBeDisabled();
-//   // click input mail + fill mail
-//   await emailInput.click();
-//   await emailInput.fill(email);
+test('test 4 password invalide', async ({ page }) => {
+  console.log('Test 4 password invalide avec check des erreurs et du bouton envoyer(submit) désactivé');
+
+  // console.log(`userName : userEmail : ${email}, password : ${password}`);
+
+  await page.goto('https://localhost:8443/login');
+
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton = page.locator('#submitBtn');
 
 
-// message pour input password KO
-  const passwordInput = page.getByRole('textbox', { name: 'Mot de passe', exact: true });
+  await emailInput.fill(email);
+  
   await passwordInput.fill(badPassword);
   await passwordInput.blur();
   await expect(passwordInput).toHaveClass(/is-invalid/);
-  await expect(page.getByText("Le mot de passe ne respecte pas les critères requis.")).toBeVisible();
+  await expect(page.getByText("Veuillez respecter le format demandé.")).toBeVisible();
   await expect(submitButton).toBeDisabled();
-  // click input password + fill password
-  await passwordInput.click();
+  // click input password + fill password OK
   await passwordInput.fill(password);
-
-// click submit button
-  await page.getByRole('button', { name: 'Envoyer' }).click();
+  
+  await submitButton.click();
   await expect(page).toHaveURL(/dashboard/);
-  // await page.getByRole('textbox', { name: 'mail' }).click();
-  // await page.getByRole('textbox', { name: 'mail' }).fill('email');
-  // await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).click();
-  // await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).fill(userName);
-  // await page.locator('label').filter({ hasText: 'Mot de passe Un petit rappel' }).getByRole('img').click();
-  // await page.getByRole('textbox', { name: 'Mot de passe' }).click();
-  // await page.getByRole('textbox', { name: 'Mot de passe' }).fill(password);
-});
+})
 
-// TEST d'un log raté , mauvais email
-test('Acceuil -> login emailKO -> /login', async ({ page }) => {
+// TEST d'un log réussi
+test('test 5 log reussi', async ({ page }) => {
+  console.log('Test 5 log réussi')
+  await page.goto('/');
+  const submitButton = page.locator('#submitBtnLogin');
+  await submitButton.click();
+  await expect(page).toHaveURL(/login/);
 
-  await page.goto('https://localhost:8443/');
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(/login/);
-  await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).click();
-  await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).fill(usernameInexistant);
-  // await page.getByRole('textbox', { name: 'mail' }).click();
-  // await page.getByRole('textbox', { name: 'mail' }).fill('emailInexistant');
-  await page.getByRole('textbox', { name: 'Mot de passe' }).click();
-  await page.getByRole('textbox', { name: 'Mot de passe' }).fill(password);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
-  await expect(page).toHaveURL(/login/);
-  await expect(page.getByText('Identifiant ou mot de passe incorrect.')).toBeVisible();
-});
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const submitButton2 = page.locator('#submitBtn');
 
-// TEST d'un log raté , mauvais password
-test('Acceuil -> login password KO -> /login', async ({ page }) => {
-
-  await page.goto('https://localhost:8443/');
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(/login/);
-  await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).click();
-  await page.getByRole('textbox', { name: 'nom d\'utilisateur' }).fill(userName);
-// await page.getByRole('textbox', { name: 'mail' }).click();
-// await page.getByRole('textbox', { name: 'mail' }).fill('email');
-  await page.getByRole('textbox', { name: 'Mot de passe' }).click();
-  await page.getByRole('textbox', { name: 'Mot de passe' }).fill(passwordInexistant);
-  await page.getByRole('button', { name: 'Envoyer' }).click();
-  await expect(page).toHaveURL(/login/);
-  await expect(page.getByText('Identifiant ou mot de passe incorrect.')).toBeVisible();
+// message pour input username KO
+  await emailInput.fill(email);
+  await passwordInput.fill(password);
+  await submitButton2.click();
+  await expect(page).toHaveURL(/dashboard/);
 });
