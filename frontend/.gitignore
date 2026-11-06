@@ -48,6 +48,7 @@ components.d.ts
 
 # Dossier dist
 dist/
+frontend/dist/
 
 # Dossier node_modules
 node_modules/
@@ -56,8 +57,13 @@ node_modules/
 test-users.jsonl
 
 # Autre fihiers
-src/views/jeux/CelTicTacToe.vue
+src/services/site/exemple_pour_Wrapper.ts
 src/components/jeux/CelTicTacToeBoard.vue
+src/views/jeux/CelTicTacToe.vue
 test-results/
 src/tests/test_authentication2.py
+frontend/test-results/
+frontend/components.d.ts
 
+# Save des user crées sur mon PC
+frontend/test-users.jsonl
