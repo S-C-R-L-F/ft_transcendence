@@ -73,3 +73,6 @@ frontend/components.d.ts
 
 # MailHog/Mailer
 mailhog_data
+
+# frontend
+frontend/components.d.ts
