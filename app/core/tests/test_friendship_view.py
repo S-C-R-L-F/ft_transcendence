@@ -64,4 +64,80 @@ class FriendshipRequestViewTests(TestCase):
         )
 
 
-#TODO test spécifique avec apiclient et csrf enforced
+class FriendshipListViewTests(TestCase):
+
+    def setUp(self):
+        self.karadoc = User.objects.create_user(
+            username="Karadoc",
+            email="karadoc@example.com",
+            password="TestPassword123!",
+        )
+        self.perceval = User.objects.create_user(
+            username="Perceval",
+            email="perceval@example.com",
+            password="TestPassword123!",
+        )
+        self.other = User.objects.create_user(
+            username="OtherUser",
+            email="other@example.com",
+            password="TestPassword123!",
+        )
+
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.karadoc)
+
+    def test_received_requests(self):
+        Friendship.objects.create(
+            requester=self.perceval,
+            addressee=self.karadoc,
+        )
+        Friendship.objects.create(
+            requester=self.other,
+            addressee=self.perceval,
+        )
+
+        response = self.client.get(reverse("friendship-received"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(
+            response.data[0]["requester_username"],
+            "Perceval",
+        )
+
+    def test_sent_requests(self):
+        Friendship.objects.create(
+            requester=self.karadoc,
+            addressee=self.perceval,
+        )
+
+        response = self.client.get(reverse("friendship-sent"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(
+            response.data[0]["addressee_username"],
+            "Perceval",
+        )
+
+    def test_accepted_friendships_are_excluded(self):
+        Friendship.objects.create(
+            requester=self.perceval,
+            addressee=self.karadoc,
+            status=FriendshipStatus.ACCEPTED,
+        )
+
+        response = self.client.get(reverse("friendship-received"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+
+    def test_lists_require_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        for name in ("friendship-received", "friendship-sent"):
+            response = self.client.get(reverse(name))
+            self.assertEqual(
+                response.status_code,
+                status.HTTP_401_UNAUTHORIZED,
+            )
