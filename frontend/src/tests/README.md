@@ -4,6 +4,10 @@
 3. test Playwright
 4. explication diverse**
 
+!! POUR LES TEST PLAYWRIGHT ETEINDRE LES CONTAINERS INUTILES(chez moi plante car pas assez de ram)
+```
+podman stop grafana prometheus exporter-nginx exporter-podman vault vault-init
+```
 ---
 
 # 1 : Vitest 
@@ -157,6 +161,10 @@ npx playwright show-report
 ```
 
 ## Étape 5 : si ralentissement test
+**0 supprimer les containeur inutile**
+```
+podman stop grafana prometheus exporter-nginx exporter-podman vault vault-init
+```
 **1. Verifier si processus fantome playwright avec info**
 ```
 ps aux | grep -i playwright

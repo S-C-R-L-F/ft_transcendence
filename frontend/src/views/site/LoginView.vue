@@ -99,8 +99,11 @@ try
 
 
 <template>
-  <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column align-items-center">
-		<BackToHomeLink class="w-100 px-4" />
+	<div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column align-items-center">
+		<!-- <BackToHomeLink class="w-100 px-4" /> -->
+		<nav aria-label="Return-home" class="d-flex justify-content-end  mb-2">
+			<BackToHomeLink data-testid="toplink" />
+		</nav>
 	  <!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
 	  <div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
 	    <BContainer class="mb-0">

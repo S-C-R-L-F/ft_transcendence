@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import headerLogo from '@/assets/site/headerLogo.png'
   import { useAuthentificationStore } from '@/stores/site/authentificationState'
+  import { useRoute } from 'vue-router'
 
   const authentificationStore = useAuthentificationStore()
+  const route = useRoute();
 </script>
 
 <template>
@@ -12,7 +14,7 @@
 	ce qui permet de coller le footer en bas -->
 	<div class="d-flex flex-column min-vh-100">
 <!-- HEADER : logo + titre du site -->
-	  <header>
+	  <header v-if="route.name != 'not-found'">
 	    <!-- <BNavbar variant="dark" class="bg-dark py-0"> -->
 		<BNavbar :style="{ backgroundColor: '#000000' }" class="py-0">
 	      <!-- py-0 : Padding-y (espacement vertical) de niveau 0. Cela supprime l'espacement vertical par défaut du navbar. -->
@@ -32,7 +34,7 @@
 	        </BNavbarBrand>
 	      </BContainer>
 	      <!-- Ajout du menu burger -->
-	      <DropDownMenu v-if="authentificationStore.isLoggedIn" />
+	      <DropDownMenu v-if="authentificationStore.isLoggedIn && route.name != 'not-found'" />
 	    </BNavbar>
 	  </header>
 
@@ -50,7 +52,7 @@
 	  </main>
 
 	  <!-- FOOTER : liens vers les conditions d'utilisation et la confidentialité -->
-	  <footer class="bg-light border-top py-3 mt-auto">
+	  <footer class="bg-light border-top py-3 mt-auto" v-if="route.name != 'not-found'">
 	    <BContainer
 	      class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center"
 	    >
@@ -59,12 +61,12 @@
 	      <!-- flex-sm-row : Sur les écrans moyens et plus grands, les éléments enfants sont disposés horizontalement -->
 	      <!-- justify-content-center : Centre les éléments horizontalement -->
 	      <!-- align-items-center : Centre les éléments verticalement -->
-	      <RouterLink to="/terms" class="text-muted me-3">Conditions d'utilisation</RouterLink>
+	      <RouterLink to="/terms" id='link-terms' class="text-muted me-3">Conditions d'utilisation</RouterLink>
 	      <!-- me-3 : Margin-end (à droite) de niveau 3. Cela crée un espace entre les liens. -->
-	      <RouterLink to="/privacy" class="text-muted me-3"
+	      <RouterLink to="/privacy" id='link-privacy' class="text-muted me-3"
 	        >Politique de confidentialité</RouterLink
 	      >
-	      <RouterLink to="/about" class="text-muted">À propos</RouterLink>
+	      <RouterLink to="/about" id='link-about' class="text-muted">À propos</RouterLink>
 	    </BContainer>
 	  </footer>
 	</div>

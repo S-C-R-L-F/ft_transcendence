@@ -34,5 +34,6 @@ export async function handleLogOut(): Promise<string | null>
 			return 'Impossible de joindre le serveur. Réessaie plus tard.'
 		// Refus du back (Error) ou valeur inattendue : même message pour les deux
 		return 'Déconnexion impossible. Réessaie plus tard.'
+		return 'Impossible de joindre le serveur. Réessaie plus tard.'
 	}
 }

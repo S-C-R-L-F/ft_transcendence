@@ -12,6 +12,11 @@
 import { test, expect } from './fixtures_Log_Back';
 import { type APIRequestContext } from '@playwright/test';
 
+
+// Force l'exécution séquentielle des tests de ce fichier un par un
+test.describe.configure({ mode: 'serial' });
+
+
 // Récupére le jeton de sécurité CSRF indispensable pour que le backend Django accepte la requête POST.
 async function getCsrfToken(request: APIRequestContext) {
   await request.get('/api/csrf/');

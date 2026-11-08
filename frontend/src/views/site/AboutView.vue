@@ -5,7 +5,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 
 <template>
 	<div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
-		<BackToHomeLink class="w-100 px-4" />
+		<nav aria-label="Return-home" class="d-flex justify-content-end px-4 mb-2">
+			<BackToHomeLink data-testid="toplink" />
+		</nav>
 		<div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center mb-5">
 			<BContainer class="text-center">
 				<!-- Titre de la page -->

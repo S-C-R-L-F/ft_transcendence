@@ -4,7 +4,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 
 <template>
   <div class="privacy-page py-5 container">
-	<BackToHomeLink />
+	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end mb-2">
+  	  <BackToHomeLink data-testid="toplink" />
+	</nav>
 	<h1>Politique de confidentialité</h1>
 
 	<p>
@@ -46,7 +48,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 	  https://www.rocketlawyer.com/fr/fr/entreprise/respecter-le-rgpd/document/mentions-legales-et-politique-de-confidentialite
 	</p>
 	<p></p>
-	<BackToHomeLink />
+	<nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-2">
+	  <BackToHomeLink data-testid="bottomlink" />
+	</nav>
   </div>
 </template>
 

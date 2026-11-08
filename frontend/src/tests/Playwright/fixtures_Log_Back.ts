@@ -15,7 +15,15 @@ export const test = base.extend({
     page.on('response', async response => {
       if (
         response.url().includes('/api/register/') ||
-        response.url().includes('/api/login/')
+        response.url().includes('/api/login/') ||
+        response.url().includes('/api/dashboard/') ||
+        response.url().includes('/api/profil/') ||
+        response.url().includes('/api/tictactoe/') ||
+        response.url().includes('/api/tchat/') ||
+        response.url().includes('/api/privacy/') ||
+        response.url().includes('/api/terms/') ||
+        response.url().includes('/api/about/') ||
+        response.url().includes('/api/:pathMatch(.*)*/')
       ) {
         console.log(
           'BACKEND',

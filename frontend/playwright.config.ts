@@ -10,11 +10,16 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './src/tests/Playwright',
   timeout: 30_000,
+  // reporter: 'dot', // 'dot' affiche juste des points, ultra léger
+  // outputDir: 'test-results/',// empéche d'écrir dans le dossier test-results (crée par défaut)
   use: {
     baseURL: 'https://localhost:8443',
     ignoreHTTPSErrors: true,
     trace: 'off', // Désactive enregistrement  traces pour accélérer tests et économiser espace disque
+    screenshot: 'off', // Désactive les captures d'écran automatiques
+    video: 'off', // Désactive l'enregistrement des vidéos
   },
+
 // Test sur Google Chrome
   // projects: [
   //   {

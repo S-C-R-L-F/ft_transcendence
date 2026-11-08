@@ -125,10 +125,12 @@ try
 }
 </script>
 
-
+<!-- <BackToHomeLink class="w-100 px-4" /> -->
 <template>
+	<nav aria-label="Return-home" class="d-flex justify-content-end mb-2">
+  	  <BackToHomeLink data-testid="toplink" />
+	</nav>
   <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
-		<BackToHomeLink class="w-100 px-4" />
 		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
 		<div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
 			<BContainer class="mb-0">
@@ -149,7 +151,7 @@ try
 										<span>nom d'utilisateur</span>
 										<IconButton
 											:iconHtml="infoIcon"
-											ariaLabel="Plus d'informations sur les règles du mot de passe"
+											ariaLabel="Plus d'informations sur les règles du nom d'utilisateur"
 											tooltipText="Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères."
 										/>
 											<!-- aria-label = Attribut pour synthèses vocales pour les personnes malvoyantes, cet attribut donne un texte explicite à lire à voix haute. -->
@@ -170,7 +172,7 @@ try
 											<!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
 											<!-- condition userName.length >= 6 && !isUserNameValid = champ devient rouge uniquement si les deux conditions sont vraies en même temps -->
 		<!-- Message d'erreur en cas d'invalidation -->
-										<div class="invalid-feedback1" :class="{ 'is-visible': userNameTouched && !isUserNameValid }">
+										<div data-testid="invalid-feedback1" class="invalid-feedback" :class="{ 'is-visible': userNameTouched && !isUserNameValid }">
 											 Veuillez respecter le format demandé.
 										</div>	
 									</div>
@@ -189,7 +191,7 @@ try
 										:class="{ 'is-invalid': mailTouched && !isMailValid }"
 									/>
 		<!-- Message d'erreur en cas d'invalidation -->
-									<div class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
+									<div data-testid="invalid-feedback2" class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
 										Veuillez saisir une adresse mail valide.
 									</div>
 								</div>
@@ -231,7 +233,7 @@ try
 										@click="showPassword = !showPassword"
 									/>
 					<!-- Message d'erreur en cas d'invalidation -->
-									<div class="invalid-feedback2" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
+									<div data-testid="invalid-feedback3" class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
 										Veuillez respecter le format demandé.
 									</div>
 								</div>
@@ -260,7 +262,7 @@ try
 										@click="showPassword2 = !showPassword2"
 									/>
 			<!-- Message d'erreur en cas d'invalidation -->
-									<div class="invalid-feedback" :class="{ 'is-visible': password2Touched && !isPassword2Valid }">
+									<div data-testid="invalid-feedback4" class="invalid-feedback" :class="{ 'is-visible': password2Touched && !isPassword2Valid }">
 										Les mots de passe ne correspondent pas.
 									</div>
 								</div>

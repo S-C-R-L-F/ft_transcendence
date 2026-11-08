@@ -4,7 +4,10 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 
 <template>
   <div class="terms-page py-5 container">
-	<BackToHomeLink />
+	<!-- <BackToHomeLink  title='topLinkTop'/> -->
+	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end mb-2">
+  	  <BackToHomeLink data-testid="toplink" />
+	</nav>
 	<h1>Conditions d'utilisation</h1>
 	<p>
 	  En utilisant notre site web, vous acceptez les présentes conditions d'utilisation. Veuillez
@@ -157,7 +160,10 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 	<p></p>
 
 
-	<BackToHomeLink />
+	<!-- <BackToHomeLink title='bottomLinkBottom'/> -->
+	<nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-2">
+	  <BackToHomeLink data-testid="bottomlink" />
+	</nav>
   </div>
 </template>
 
