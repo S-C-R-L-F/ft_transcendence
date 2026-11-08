@@ -194,7 +194,6 @@ test('test 5 : Simule, lors d\'un logout, le serveur qui rejette la requête', a
 * TEST LES COOKIES AVANT/PENDANT/APRES LOGIN & LOGOUT *
 ***********************************************************************************/
 // // dashboard
-
 // test('test 5 : login : le cookie CSRF est posé en arrivant sur la page Dashboard', async ({ page }) => {
 //   console.log('\nTESTS 5 : RECEPION DU COOKIE CSRF POSÉ PAR LE SERVEUR A L\'ARRIVÉE SUR /dashboard');
 

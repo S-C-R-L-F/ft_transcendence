@@ -7,7 +7,7 @@ import error404Image from '@/assets/site/Erreur_404.png'
 		class="not-found-page"
 		:style="{ backgroundImage: `url(${error404Image})` }"
 	>
-		<div class="not-found-content">
+		<div class="not-found-content ">
 			<p>Cette page n'existe pas.</p>
 			<!-- Retour à l'accueil ou sur /dashboard si utilisateur connecté  -->
 			<nav aria-label="Return-home" class="d-flex justify-content-center">
