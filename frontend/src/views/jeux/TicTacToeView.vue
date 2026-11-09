@@ -2,22 +2,18 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
-	import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
+import type { MatchResult } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
 type Screen = 'lobby' | 'queue' | 'playing' | 'results'
 
-type Player = 'X' | 'O'
-
-type MatchResult = {
-  winner: Player | null
-  winnerName: string | null
-  isDraw: boolean
-}
-
 // utilisé pour la fonction de retour au dashboard
 const router = useRouter()
 const authentificationStore = useAuthentificationStore()
+
+const ticTacToe = useTicTacToeStore()
 
 const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
@@ -36,6 +32,7 @@ function findMatch() {
 // démarrer une partie démo -> fonction temporaire avant le branchement back
 function startDemoMatch() {
   matchResult.value = null
+  ticTacToe.resetGame()
   screen.value = 'playing'
 }
 
