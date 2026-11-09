@@ -19,6 +19,14 @@ from core.views_profile import (
     CurrentUserAvatarView,
 )
 
+from core.views_friendship import (
+    FriendshipRequestView,
+    FriendshipReceivedView,
+    FriendshipSentView,
+    FriendshipDecisionView,
+    FriendshipDeleteView,
+    FriendshipFriendsView,
+)
 
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
@@ -58,5 +66,42 @@ urlpatterns = [
         "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
         CurrentUserAvatarView.as_view(),
         name="current-user-avatar",
+    ),
+    path(
+        "friendships/",
+        FriendshipRequestView.as_view(),
+        name="friendship-request"
+    ),
+    path(
+        "friendships/received/",
+        FriendshipReceivedView.as_view(),
+        name="friendship-received",
+    ),
+    path(
+        "friendships/sent/",
+        FriendshipSentView.as_view(),
+        name="friendship-sent",
+    ),
+    path(
+        "friendships/<int:id>/accept/",
+        FriendshipDecisionView.as_view(),
+        {"decision": "accept"},
+        name="friendship-accept",
+    ),
+    path(
+        "friendships/<int:id>/reject/",
+        FriendshipDecisionView.as_view(),
+        {"decision": "reject"},
+        name="friendship-reject",
+    ),
+    path(
+        "friendships/<int:id>/",
+        FriendshipDeleteView.as_view(),
+        name="friendship-delete",
+    ),
+    path(
+        "friendships/friends/",
+        FriendshipFriendsView.as_view(),
+        name="friendship-friends",
     ),
 ]

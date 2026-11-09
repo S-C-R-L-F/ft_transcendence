@@ -1,7 +1,7 @@
 #import des modèles
 
 from .user import User
-from .friendship import Friendship
+from .friendship import Friendship, FriendshipStatus
 from .game import Game
 from .party import Party, PartyMember
 from .matchmaking import MatchmakingQueue
