@@ -21,8 +21,11 @@ declare module 'vue' {
     BRow: typeof import('bootstrap-vue-next/components/BContainer')['BRow']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+<<<<<<< Updated upstream
     TheWelcome: typeof import('./src/components/TheWelcome.vue')['default']
     TicTacToeBoard: typeof import('./src/components/jeux/TicTacToeBoard.vue')['default']
     WelcomeItem: typeof import('./src/components/WelcomeItem.vue')['default']
+=======
+>>>>>>> Stashed changes
   }
 }
