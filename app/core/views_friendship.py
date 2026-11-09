@@ -11,6 +11,7 @@ from core.models.friendship import Friendship, FriendshipStatus
 from core.serializers.friendship import FriendshipRequestSerializer, FriendshipListSerializer
 
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 
 
 # createAPIView fait le café tout seul :
@@ -71,3 +72,39 @@ class FriendshipDecisionView(APIView):
             {"detail": message},
             status=status.HTTP_200_OK,
         )
+
+
+# endpoint delete pour à la fois cancel une request et supprimer une friendship
+class FriendshipDeleteView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    # queryset = Friendship.objects.all()
+    lookup_url_kwarg = "id"
+
+    def get_queryset(self): #la suppression dépend du rôle du user
+        user = self.request.user
+        # pending = uniquement requester autorisé
+        # accepted = les 2 sont autorisés
+        pending_sent = Q(
+            requester=user,
+            status=FriendshipStatus.PENDING,
+        )
+
+        accepted = Q(
+            status=FriendshipStatus.ACCEPTED,
+        ) & (
+            Q(requester=user) | Q(addressee=user)
+        )
+
+        return Friendship.objects.filter(pending_sent | accepted)
+
+class FriendshipFriendsView(generics.ListAPIView):
+    serializer_class = FriendshipListSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        return Friendship.objects.filter(
+            Q(requester=user) | Q(addressee=user),
+            status=FriendshipStatus.ACCEPTED,
+        ).select_related("requester", "addressee")

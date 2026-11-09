@@ -23,7 +23,9 @@ from core.views_friendship import (
     FriendshipRequestView,
     FriendshipReceivedView,
     FriendshipSentView,
-    FriendshipDecisionView
+    FriendshipDecisionView,
+    FriendshipDeleteView,
+    FriendshipFriendsView,
 )
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -91,5 +93,15 @@ urlpatterns = [
         FriendshipDecisionView.as_view(),
         {"decision": "reject"},
         name="friendship-reject",
+    ),
+    path(
+        "friendships/<int:id>/",
+        FriendshipDeleteView.as_view(),
+        name="friendship-delete",
+    ),
+    path(
+        "friendships/friends/",
+        FriendshipFriendsView.as_view(),
+        name="friendship-friends",
     ),
 ]
