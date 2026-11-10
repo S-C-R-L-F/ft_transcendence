@@ -12,20 +12,24 @@ from django.test import TestCase
 
 from core.models import User, Party, GameSession
 
+def create_test_players():
+    player_1 = User.objects.create_user(
+        username="Karadoc",
+        email="karadoc@example.com",
+        password="TestPassword123!",
+    )
+
+    player_2 = User.objects.create_user(
+        username="Perceval",
+        email="provencal@example.com",
+        password="TestPassword123!",
+    )
+
+    return player_1, player_2
 
 class GameTestBase(TestCase):
     def setUp(self):
-        self.player_1 = User.objects.create_user(
-            username="Karadoc",
-            email="karadoc@example.com",
-            password="TestPassword123!",
-        )
-
-        self.player_2 = User.objects.create_user(
-            username="Perceval",
-            email="provencal@example.com",
-            password="TestPassword123!",
-        )
+        self.player_1, self.player_2 = create_test_players()
 
 
 class PartyModelTest(GameTestBase):
