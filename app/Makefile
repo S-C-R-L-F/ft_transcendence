@@ -34,6 +34,7 @@ checkmigrations:
 
 makemigrations:
 	$(DJANGO) makemigrations
+	podman cp web:/app/core/migrations/. ./core/migrations/
 
 migrate:
 	$(DJANGO) migrate

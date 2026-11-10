@@ -6,12 +6,8 @@ from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin #rename de l'
 from .models import (
     User,
     Friendship,
-    Game,
     Party,
-    PartyMember,
-    MatchmakingQueue,
     GameSession,
-    GameSessionParticipant,
     ChatConversation,
     ChatConversationMember,
     ChatMessage,
@@ -84,100 +80,37 @@ class FriendshipAdmin(admin.ModelAdmin):
     )
 
 
-@admin.register(Game)
-class GameAdmin(admin.ModelAdmin):
-    list_display = (
-        "name",
-        "slug",
-        "is_active",
-        "created_at",
-    )
-    list_filter = ("is_active",)
-    search_fields = (
-        "name",
-        "slug",
-    )
-
-
 @admin.register(Party)
 class PartyAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "leader",
-        "game",
+        "player_1",
+        "player_2",
         "status",
         "created_at",
     )
+
     list_filter = (
         "status",
-        "game",
     )
+
     search_fields = (
-        "leader__username",
+        "player_1__username",
+        "player_2__username",
     )
-
-
-@admin.register(PartyMember)
-class PartyMemberAdmin(admin.ModelAdmin):
-    list_display = (
-        "party",
-        "user",
-        "joined_at",
-    )
-    search_fields = (
-        "user__username",
-        "party__id",
-    )
-
-
-@admin.register(MatchmakingQueue)
-class MatchmakingQueueAdmin(admin.ModelAdmin):
-    list_display = (
-        "id",
-        "user",
-        "game",
-        "party",
-        "status",
-        "joined_at",
-    )
-    list_filter = (
-        "status",
-        "game",
-    )
-    search_fields = (
-        "user__username",
-    )
-
 
 @admin.register(GameSession)
 class GameSessionAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "game",
+        "party",
         "status",
-        "created_at",
-        "started_at",
-        "ended_at",
-    )
-    list_filter = (
-        "status",
-        "game",
-    )
-
-
-@admin.register(GameSessionParticipant)
-class GameSessionParticipantAdmin(admin.ModelAdmin):
-    list_display = (
-        "session",
-        "user",
-        "score",
         "result",
-        "joined_at",
+        "started_at",
     )
-    search_fields = (
-        "user__username",
-    )
+
     list_filter = (
+        "status",
         "result",
     )
 
