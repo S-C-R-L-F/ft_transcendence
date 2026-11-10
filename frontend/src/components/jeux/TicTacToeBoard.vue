@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import type { Cell, MatchResult } from '../../services/jeux/TicTacToeTypes'
+import type { Cell, MatchResult, Player } from '../../services/jeux/TicTacToeTypes'
+
+// Joueur contrôlé par cet utilisateur (temporaire)
+const myPlayer: Player = 'X'
 
 const game = useTicTacToeStore()
 
@@ -17,6 +20,15 @@ function play(index: number) {
   }
 }
 
+// Récupère la première lettre du pseudo
+function getInitial(name: string): string {
+  if (name.length === 0) {
+    return '?'
+  }
+
+  return name.charAt(0).toUpperCase()
+}
+
 // Définit le label d'accessibilité de chaque case
 function getCellLabel(index: number, cell: Cell): string {
   if (cell === null) {
@@ -29,32 +41,57 @@ function getCellLabel(index: number, cell: Cell): string {
 
 <template>
   <section class="game">
-    <h1>Morpion</h1>
-
+    <!-- Informations des joueurs -->
     <div class="players">
-      <label for="player-x">
-        Joueur X
-        <input
-          id="player-x"
-          v-model="game.playerNames.X"
-          placeholder="Joueur 1"
-        />
-      </label>
+      <div
+  class="player-card player-x"
+  :class="{ active: game.currentPlayer === 'X' && !game.gameOver }"
+>
+  <div class="avatar">
+    {{ getInitial(game.playerNames.X) }}
+  </div>
 
-      <label for="player-o">
-        Joueur O
-        <input
-          id="player-o"
-          v-model="game.playerNames.O"
-          placeholder="Joueur 2"
-        />
-      </label>
+  <span class="player-name">{{ game.playerNames.X }}</span>
+</div>
+
+<div
+  class="player-card player-o"
+  :class="{ active: game.currentPlayer === 'O' && !game.gameOver }"
+>
+  <div class="avatar">
+    {{ getInitial(game.playerNames.O) }}
+  </div>
+
+  <span class="player-name">{{ game.playerNames.O }}</span>
+</div>
     </div>
 
-    <p v-if="!game.gameOver" class="status" aria-live="polite">
-      {{ game.status }}
-    </p>
+    <!-- Tour et compte à rebours -->
+    <div class="turn-info">
+  <p v-if="!game.gameOver" class="status">
+    <span v-if="game.currentPlayer === myPlayer">
+      Votre tour
+    </span>
 
+    <span v-else>
+      Au tour de l'adversaire
+    </span>
+  </p>
+
+  <p v-else class="status">
+    Partie terminée
+  </p>
+
+  <p class="timer-label">
+    Temps restant
+  </p>
+
+  <p class="timer">
+    {{ game.remainingTime }} secondes
+  </p>
+</div>
+
+    <!-- Plateau -->
     <div class="board" role="group" aria-label="Grille de morpion">
       <button
         v-for="(cell, index) in game.board"
@@ -84,33 +121,82 @@ function getCellLabel(index: number, cell: Cell): string {
 }
 
 .players {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.players label {
+.player-card {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 0.4rem;
-  text-align: left;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 2px solid #d1d5db;
+  border-radius: 0.75rem;
+  background: #f9fafb;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.player-card.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.player-card.player-o.active {
+  border-color: #db2777;
+  background: #fdf2f8;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.player-o .avatar {
+  background: #db2777;
+}
+
+.player-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.player-card span:last-child {
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
-.players input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: 0.6rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font: inherit;
+.turn-info {
+  margin-bottom: 1.5rem;
+  text-align: center;
 }
 
 .status {
-  min-height: 1.5rem;
-  margin-bottom: 1.25rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.timer {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.status {
+  margin: 0 0 0.5rem;
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -153,6 +239,19 @@ function getCellLabel(index: number, cell: Cell): string {
   background-color: #dcfce7;
   border-color: #16a34a;
   box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
+}
+
+.timer-label {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.timer {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 </style>
