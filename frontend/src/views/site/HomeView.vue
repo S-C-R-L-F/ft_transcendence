@@ -23,7 +23,7 @@ const isLogged = ref<boolean>(false)
 	        <h2 class="h4">Connexion</h2>
 	        <p class="text-muted">Tu as déjà un compte ?</p>
 	        <!-- to="/login" : BButton se comporte comme un RouterLink -->
-	        <BButton to="/login" variant="primary" class="w-100">Se connecter</BButton>
+	        <BButton to="/login" id="submitBtnLogin" variant="primary" class="w-100">Se connecter</BButton>
 	      </BCard>
 	    </BCol>
 
@@ -32,7 +32,7 @@ const isLogged = ref<boolean>(false)
 	        <h2 class="h4">Inscription</h2>
 	        <p class="text-muted">Nouveau ici ?</p>
 	        <!-- to="/login" : BButton se comporte comme un RouterLink -->
-	        <BButton to="/register" variant="outline-primary" class="w-100">Créer un compte</BButton>
+	        <BButton to="/register" id="submitBtnRegister" variant="outline-primary" class="w-100">Créer un compte</BButton>
 	      </BCard>
 	    </BCol>
 	  </BRow>

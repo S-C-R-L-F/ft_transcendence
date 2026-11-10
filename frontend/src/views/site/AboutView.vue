@@ -4,8 +4,10 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 </script>
 
 <template>
-	<div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
-		<BackToHomeLink class="w-100 px-4" />
+	<nav aria-label="Return-home" class="team d-flex justify-content-end py-5 px-5">
+		<BackToHomeLink data-testid="toplink" />
+	</nav>
+	<div class="team-page flex-grow-1  pb-5 d-flex flex-column">
 		<div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center mb-5">
 			<BContainer class="text-center">
 				<!-- Titre de la page -->
@@ -41,5 +43,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 .team-logo {
   width: 100%;
   height: auto;
+}
+
+.team {
+  background-color: #070b16;	
 }
 </style>

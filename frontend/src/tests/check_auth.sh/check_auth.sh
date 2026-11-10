@@ -23,7 +23,8 @@
 # Usage :
 #	check_auth.sh à mettre à la racine du projet (frontend/)avec le makefile
 #   Le rendre executable : chmod +x check_auth.sh
-#   CHECK_USER=monpseudo CHECK_PASSWORD='MonMotDePasse1!' ./check_auth.sh
+#   CHECK_MAIL=monmail@xxcom CHECK_PASSWORD='MonMotDePasse1!' ./check_auth.sh
+#   CHECK_MAIL='hello66@yahoo.fr' CHECK_PASSWORD='aaaaaaA0&' ./check_auth.sh
 # L'utilisateur doit déjà exister. Le mot de passe ne doit contenir ni " ni \
 
 BASE="${BASE_URL:-https://localhost:8443/api}"
@@ -34,8 +35,8 @@ REFRESH_COOKIE="${REFRESH_COOKIE:-refresh_token}"   # nom du cookie du refresh t
 
 
 
-if [ -z "$CHECK_USER" ] || [ -z "$CHECK_PASSWORD" ]; then
-	echo "Usage : CHECK_USER=monpseudo CHECK_PASSWORD='...' ./check_auth.sh"
+if [ -z "$CHECK_MAIL" ] || [ -z "$CHECK_PASSWORD" ]; then
+	echo "Usage : CHECK_MAIL=monmail@xx.com CHECK_PASSWORD='...' ./check_auth.sh"
 	exit 2
 fi
 
@@ -59,7 +60,7 @@ http_name() {
 		*) echo "" ;;
 	esac
 }
-\x1b[36m 
+
 # check "description" attendu reçu : affiche ✓ ou ✗, avec TOUJOURS l'état attendu
 #   ✓ description -> attendu
 #   ✗ description -> reçu (attendu : ..., reçu : ...)
@@ -119,14 +120,14 @@ check "GET /me/ avec un faux token -> 401" 401 "$STATUS"
 
 echo
 echo "== 3. Login =="
-GOOD_LOGIN="{\"username\":\"$CHECK_USER\",\"password\":\"$CHECK_PASSWORD\"}"
+GOOD_LOGIN="{\"email\":\"$CHECK_MAIL\",\"password\":\"$CHECK_PASSWORD\"}"
 request POST /login/ no "$GOOD_LOGIN"
 check "login sans jeton CSRF -> 403" 403 "$STATUS"
-request POST /login/ csrf "{\"username\":\"$CHECK_USER\",\"password\":\"mauvais-mot-de-passe\"}"
+request POST /login/ csrf "{\"email\":\"$CHECK_MAIL\",\"password\":\"mauvais-mot-de-passe\"}"
 check "mauvais mot de passe -> 401" 401 "$STATUS"
-request POST /login/ csrf '{"username":"pseudo-inconnu-xyz","password":"Whatever1!"}'
-check "pseudo inconnu -> 401 (même statut : on ne révèle pas si le pseudo existe)" 401 "$STATUS"
-request POST /login/ csrf "{\"username\":\"$CHECK_USER\"}"
+request POST /login/ csrf '{"email":"mail-inconnu-xyz@xx.com","password":"Whatever1!"}'
+check "mail inconnu -> 401 (même statut : on ne révèle pas si le mail existe)" 401 "$STATUS"
+request POST /login/ csrf "{\"email\":\"$CHECK_MAIL\"}"
 check "mot de passe manquant -> 400" 400 "$STATUS"
 request POST /login/ csrf "$GOOD_LOGIN"
 check "identifiants corrects -> 200" 200 "$STATUS"
@@ -152,7 +153,7 @@ echo
 echo "== 4. Utilisateur connecté =="
 request GET /me/ no
 check "GET /me/ -> 200" 200 "$STATUS"
-check "/me/ renvoie le pseudo" oui "$(grep -q "$CHECK_USER" "$BODY" && echo oui || echo non)"
+check "/me/ renvoie l'email" oui "$(grep -q "$CHECK_MAIL" "$BODY" && echo oui || echo non)"
 
 echo
 echo "== 5. Refresh =="

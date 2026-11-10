@@ -13,8 +13,7 @@ const router = createRouter({
 
 	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
 	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true } },
-	// A Decommenter par Lyes quand il aura ajouté sa page TicTacToeView.vue(nom de page modifiable)
-	// { path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToe.vue'), meta: { requiresAuth: true } },
+	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true } },
 	// A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
 	// { path: '/tchat', name: 'tchat', component: () => import('../views/chat/chat.vue'),	meta: { requiresAuth: true } },
 
@@ -23,8 +22,7 @@ const router = createRouter({
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
 
 	// A supprimer quand vrai lien seront ajouté
-	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/CelTicTacToe.vue'), meta: { requiresAuth: true } },
-	{ path: '/tchat', name: 'tchat', component: () => import('../views/chat/TchatView.vue'),	meta: { requiresAuth: true } },
+	{ path: '/tchat', name: 'tchat', component: () => import('../views/chat/CelTchatView.vue'),	meta: { requiresAuth: true } },
 	
 	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },

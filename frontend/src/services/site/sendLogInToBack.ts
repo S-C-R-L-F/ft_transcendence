@@ -3,7 +3,7 @@ import { getCookie } from '@/services/site/getCookie'
 
 
 // Fonction qui envoie les identifiants au back, récupére et renvoie sa réponse (ou lance une erreur)
-export async function sendLogInToBack(userName: string, userPassword: string) 
+export async function sendLogInToBack(userMail: string, userPassword: string) 
 {
 	const url = 'https://localhost:8443/api/login/'
 	// 1. On demande au back de poser le cookie CSRF(jeton)
@@ -19,7 +19,7 @@ export async function sendLogInToBack(userName: string, userPassword: string)
 	  // et que le cookie CSRF doit être envoyé dans l'en-tête X-CSRFToken
 	  headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') ?? '' },
 	  // on fournit les données dans body de la requête, on les convertit en JSON avec JSON.stringify
-	  body: JSON.stringify({ username: userName,  password: userPassword })
+	  body: JSON.stringify({ email: userMail,  password: userPassword })
 	})
 	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
 	// si n'est pas du JSON valide, donne null à la place d'une exception

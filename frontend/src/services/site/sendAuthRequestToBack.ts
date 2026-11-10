@@ -1,3 +1,10 @@
+/*****************************************************************
+ *     Wrapper ou intercepteur fetch                             *
+ * pour gérer l’expiration de l’access token                     *
+ * 	- refresh token OK -> renvoie un nouvel acces token          *
+ *  - refresh token KO -> déconnexion et redirection vers /login *
+ *****************************************************************/
+
 //Pour toute les requêtes fetch(poser un pion, envoyer un message, charger le profil, etc)
 // on utilise cette fonction fetchWithAuth qui vérifie si l'access token est valide, 
 // et tente un refresh si nécessaire

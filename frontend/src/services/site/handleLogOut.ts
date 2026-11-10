@@ -28,11 +28,14 @@ export async function handleLogOut(): Promise<string | null>
 	}
 	catch (receivedError)
 	{
+		// le front va recevoir un message du back mais renverra pour l'interface utilisateur
 		console.error('DEBUG: Déconnexion impossible :', receivedError)
 		// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
 		if (receivedError instanceof TypeError)
 			return 'Impossible de joindre le serveur. Réessaie plus tard.'
 		// Refus du back (Error) ou valeur inattendue : même message pour les deux
 		return 'Déconnexion impossible. Réessaie plus tard.'
+	// ou
+		// return 'Impossible de joindre le serveur. Réessaie plus tard.'
 	}
 }

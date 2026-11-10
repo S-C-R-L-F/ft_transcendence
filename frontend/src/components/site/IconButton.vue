@@ -1,3 +1,8 @@
+<!-- utilisé dans RegisterView.vue et LoginView.vue pour 
+ - l'infobulle "i" du username
+ - password et pour le eyeIcon du password 
+-->
+ 
 <script setup lang="ts">
 defineProps<{
   iconHtml: string;

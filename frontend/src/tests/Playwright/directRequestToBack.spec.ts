@@ -1,16 +1,29 @@
 /*
- * Tests du retour du back quand erreur d'input sur login ou registration
- * Envoie directement des requetes via playwright sans passer par les verification du front
+ * Tests directs de l'API backend avec l'API request de Playwright.
  *
- * -Test 1: Vérifie que le back refuse les tentatives de connexion avec des inputs invalides et renvoie un code d'erreur HTTP 4xx.
- * -Test 2: Vérifie que le back refuse les tentatives d'inscription avec des inputs invalides et renvoie un code d'erreur HTTP 4xx.
- * 
+ * Ces tests n'utilisent pas l'interface graphique.
+ *
+ * 1. Connexion :
+ *    - teste 13 combinaisons d'emails et de mots de passe invalides ;
+ *    - vérifie que le backend renvoie un statut HTTP 4xx.
+ *
+ * 2. Inscription :
+ *    - teste les champs invalides ;
+ *    - teste les champs vides ;
+ *    - teste les doublons username/email ;
+ *    - teste plusieurs erreurs simultanées ;
+ *    - vérifie que le backend renvoie un statut HTTP 4xx.
  */
 
 // fixture { request } == objet natif de Playwright pour faire des requêtes HTTP pures (sans lancer de navigateur).
 
 import { test, expect } from './fixtures_Log_Back';
 import { type APIRequestContext } from '@playwright/test';
+
+
+// Force l'exécution séquentielle des tests de ce fichier un par un
+test.describe.configure({ mode: 'serial' });
+
 
 // Récupére le jeton de sécurité CSRF indispensable pour que le backend Django accepte la requête POST.
 async function getCsrfToken(request: APIRequestContext) {
@@ -21,22 +34,27 @@ async function getCsrfToken(request: APIRequestContext) {
 
 // Tableau de cas d'erreur pour tester les différentes réponses du backend lors d'une tentative de connexion.
 const badLogins = [
-  { label: '1 -> pseudo trop court', userName: 'Hello', password: 'Motdepasse1&' },
-  { label: '2 -> pseudo syntaxe invalide', userName: 'Hello000&', password: 'Motdepasse1&' },
+  { label: '1 -> mail syntaxe invalide', mail: 'hello000@hello.f', password: 'Motdepasse1&' },
+  { label: '2 -> mail syntaxe invalide', mail: 'hello000hello.fr', password: 'Motdepasse1&' },
+  { label: '3 -> mail syntaxe invalide', mail: '@hello.f', password: 'Motdepasse1&' },
+  { label: '4 -> mail syntaxe invalide', mail: 'hello 000@hello.fr', password: 'Motdepasse1&' },
+  { label: '5 -> mail syntaxe invalide', mail: 'hello000@he llo.fr', password: 'Motdepasse1&' },
 
-  // { label: '3 -> mail syntaxe invalide', mail: 'hello000@hello.f', password: 'Motdepasse1&' },
-
-  { label: '4 -> mot de passe trop court', userName: 'hello', password: 'Mdp1!' },
-  { label: '5 -> mot de passe syntaxe invalide', userName: 'hello000', password: 'Motdepasse1' },
-
-  { label: '6 -> pseudo vides', userName: '', password: 'Motdepasse1&' },
-  { label: '7 -> mdp vides', userName: 'Hello000&', password: '' },
+  { label: '6 -> mot de passe syntaxe invalide', mail: 'hello000@hello.fr', password: 'Motdepasse1' },
+  { label: '7 -> mot de passe syntaxe invalide', mail: 'hello000@hello.fr', password: 'Motdepasse&' },
+  { label: '8 -> mot de passe syntaxe invalide', mail: 'hello000@hello.fr', password: 'motdepasse1&' },
+  { label: '9 -> mot de passe syntaxe invalide', mail: 'hello000@hello.fr', password: 'MOTDEPASSE1&' },
+  { label: '10 -> mot de passe trop court(7)', mail: 'hello000@hello.fr', password: 'hdujZ7#' },
+  { label: '11 -> mot de passe trop long(41)', mail: 'hello000@hello.fr', password: 'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@' },
+  
+  { label: '12 -> mail vide', mail: '', password: 'Motdepasse1&' },
+  { label: '13 -> mdp vides', mail: 'hello000@hello.fr', password: '' },
 ];
 
 for (const badLogin of badLogins) {
-  test(`back direct : refuse ${badLogin.label}`, async ({ request }) => {
+  test(`back direct : refuse Log ${badLogin.label}`, async ({ request }) => {
 	console.log(`\nTest Connexion : ${badLogin.label}`);
-  console.log(`userName : ${badLogin.userName}, userPassword : ${badLogin.password}`);
+  console.log(`userMail : ${badLogin.mail}, userPassword : ${badLogin.password}`);
     const csrfToken = await getCsrfToken(request);
 	// Appel POST direct à l'API
     const response = await request.post('/api/login/', {
@@ -45,8 +63,7 @@ for (const badLogin of badLogins) {
         Referer: 'https://localhost:8443/',
       },
       data: { 
-		username: badLogin.userName, 
-		// email: badLogin.mail,
+		email: badLogin.mail,
 		password: badLogin.password },
     });
 
@@ -55,8 +72,7 @@ for (const badLogin of badLogins) {
 
 	console.log('Statut HTTP :', status);
 	console.log('Message Django :', body);
-  console.log('\n');
-
+    console.log('\n');
 	// Verifie que le serveur renvoie bien un code d'erreur HTTP 4xx pour les tentatives de connexion incorrectes.
     expect(response.status()).toBeGreaterThanOrEqual(400);
     expect(response.status()).toBeLessThan(500);
@@ -73,20 +89,35 @@ const badRegistrations = [
 
   { label: '4 -> email invalide @', userName: 'hAllo000', mail: 'hAllo000.hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
   { label: '5 -> email invalide', userName: 'hAllo0000', mail: 'hAllo000@hello.f', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
+  { label: '5 -> email invalide2', userName: 'hAllo0000', mail: '@hello.f', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
 
   { label: '6 -> mot de passe invalide', userName: 'hAllo000', mail: '000hAllo@hello.fr', password: 'jehudkjf', passwordConfirmation: 'jehudkjf' },
   { label: '7 -> mot de passe trop court', userName: 'hAllo100', mail: '100hAllo@hello.fr', password: 'Motdp1!', passwordConfirmation: 'Motdp1!' },
   { label: '8 -> mot de passe trop long', userName: 'hAllo200', mail: '200hAllo@hello.fr', password: 'MotdepasseMotdepasseMotdepasseMotdepass1!aa', passwordConfirmation: 'MotdepasseMotdepasseMotdepasseMotdepass1!aa' },
   { label: '9 -> mot de passe different', userName: 'hAllo300', mail: '300hAllo@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse2!' },
 
-  { label: '10 -> userName vides', userName: '', mail: '0000hAllo@hello.fr', password: 'Motdepasse1', passwordConfirmation: 'Motdepasse1' },
-  { label: '11 -> email vides', userName: 'hAllo010', mail: '', password: 'Motdepasse1', passwordConfirmation: 'Motdepasse1' },
-  { label: '12 -> mot de passe 1 vides', userName: 'hAllo020', mail: '010hAllo@hello.fr', password: '', passwordConfirmation: 'Motdepasse1' },
-  { label: '13 -> mot de passe 2 vides', userName: 'hAllo030', mail: '020hAllo@hello.fr', password: 'Motdepasse1', passwordConfirmation: '' },
+  { label: '10 -> userName vides', userName: '', mail: '0000hAllo@hello.fr', password: 'Motdepasse1&', passwordConfirmation: 'Motdepasse1&' },
+  { label: '11 -> email vides', userName: 'hAllo010', mail: '', password: 'Motdepasse1&', passwordConfirmation: 'Motdepasse1&' },
+  { label: '12 -> mot de passe 1 vides', userName: 'hAllo020', mail: '010hAllo@hello.fr', password: '', passwordConfirmation: 'Motdepasse1&' },
+  { label: '13 -> mot de passe 2 vides', userName: 'hAllo030', mail: '020hAllo@hello.fr', password: 'Motdepasse1&', passwordConfirmation: '' },
 
   // input déjà utilisé par un autre utilisateur pour le formulaire d'inscription
   { label: '14 -> userName déjà utilisé', userName: 'hello000', mail: 'hAllo000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
-  { label: '15 -> email déjà utilisé', userName: '000Hello&', mail: 'hello000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
+  { label: '15 -> email déjà utilisé', userName: '000Hello', mail: 'hello000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
+
+  { label: '16 -> plusieurs erreurs userName/email', userName: 'hello000&', mail: 'hAllo 000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
+  { label: '17 -> plusieurs erreurs userName/password', userName: 'hello000&', mail: 'hAllo000@hello.fr', password: 'Motdepasse1', passwordConfirmation: 'Motdepasse1!' },
+  { label: '18 -> plusieurs erreurs userName/password_conf', userName: 'hello000&', mail: 'hAllo000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse!' },
+  { label: '19 -> plusieurs erreurs email/password', userName: 'hello000', mail: 'hAllo 000@hello.fr', password: 'Motdepasse!', passwordConfirmation: 'Motdepasse1!' },
+  { label: '20 -> plusieurs erreurs email/password_conf', userName: 'hello000', mail: 'hAllo 000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'otdepasse1!' },
+  { label: '21 -> plusieurs erreurs password/password_conf', userName: 'hello000', mail: 'hAllo000@hello.fr', password: 'Motdepasse!', passwordConfirmation: 'Motdepasse!' },
+  
+  { label: '22 -> plusieurs erreurs userName/email/password', userName: 'hello000&', mail: 'hAllo 000@hello.fr', password: 'Mot0&', passwordConfirmation: 'Motdepasse1!' },
+  { label: '23 -> plusieurs erreurs userName/email/password_conf', userName: 'hello000&', mail: 'hAllo 000@hello.fr', password: 'Motdepasse1!', passwordConfirmation: 'Mot0' },
+  { label: '24 -> plusieurs erreurs userName/Password/password_conf', userName: 'hello000&', mail: 'hAllo000@hello.fr', password: 'Mot1!', passwordConfirmation: 'Mot1!' },
+  { label: '25 -> plusieurs erreurs email/Password/password_conf', userName: 'hello000', mail: 'hAllo000hello.fr', password: 'Mot1!', passwordConfirmation: 'Mot1!' },
+  { label: '26 -> plusieurs erreurs email/Password/password_conf', userName: 'hello000', mail: 'hAllo000hello.fr', password: 'Mot1!', passwordConfirmation: 'Motdepass1' },
+
 ];
 
 for (const badRegistration of badRegistrations) {
