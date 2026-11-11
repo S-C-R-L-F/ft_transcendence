@@ -24,7 +24,6 @@ import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 // fonction qui verifie au demarrage si un user est deja connecté (cookie de session valide) et met à jour le store en conséquence
 // important si un F5 est fait ou si une adresse est directement tapé dans la barre de recherche du navigateur,
 // car le store est réinitialisé et on perd l'information de connexion
-git commit
 
 // pas de check si le user est deja connecté resultat erreur 401
 async function AtStartInitStore()
