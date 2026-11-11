@@ -10,6 +10,7 @@ from .game_session import (
     GameSession,
     GameSessionStatus,
     GameSessionResult,
+    GameSymbol,
 )
 from .chat import (
     ChatConversation,

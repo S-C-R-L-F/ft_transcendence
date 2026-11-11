@@ -1,3 +1,4 @@
+# règles du jeu
 
 # vue index :              in game :
 
