@@ -69,11 +69,7 @@ A_moi/
 
 # Dossier dist
 frontend/dist/
+frontend/components.d.ts
 
-# Dossier node_modules
-frontend/node_modules/
-
-# Celine Save des user crées sur mon PC
-frontend/test-users.jsonl
-# Celine dossier de log des tests
-test-results/
+# MailHog/Mailer
+mailhog_data
