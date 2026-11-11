@@ -7,3 +7,8 @@ export type MatchResult = {
   winnerName: string | null
   isDraw: boolean
 }
+
+export type RematchStatus =
+  | 'idle'
+  | 'pending'
+  | 'opponent-left'

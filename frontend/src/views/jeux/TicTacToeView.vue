@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import type { MatchResult } from '../../services/jeux/TicTacToeTypes'
+import type { MatchResult, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
 type Screen = 'lobby' | 'queue' | 'playing' | 'results'
@@ -17,6 +17,7 @@ const ticTacToe = useTicTacToeStore()
 
 const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
+const rematchStatus = ref<RematchStatus>('idle')
 
 // retourner au dashboard
 function backToDashboard() {
@@ -26,12 +27,14 @@ function backToDashboard() {
 // entrer dans la file d'attente
 function findMatch() {
   matchResult.value = null
+  rematchStatus.value = 'idle'
   screen.value = 'queue'
 }
 
 // démarrer une partie démo -> fonction temporaire avant le branchement back
 function startDemoMatch() {
   matchResult.value = null
+  rematchStatus.value = 'idle'
   ticTacToe.resetGame()
   screen.value = 'playing'
 }
@@ -39,17 +42,18 @@ function startDemoMatch() {
 // afficher le résultat de la partie
 function finishMatch(result: MatchResult) {
   matchResult.value = result
+  rematchStatus.value = 'idle'
 }
 
 // demander une revanche
 function requestRematch() {
-  matchResult.value = null
-  screen.value = 'queue'
+  rematchStatus.value = 'pending'
 }
 
 // retourner au menu principal
 function backToLobby() {
   matchResult.value = null
+  rematchStatus.value = 'idle'
   screen.value = 'lobby'
 }
 
@@ -114,37 +118,15 @@ function cancelSearch() {
 
     <!-- Écran 3 : Partie en cours ou terminée -->
     <section v-else-if="screen === 'playing'" class="panel game-panel">
-      <!-- Le plateau reste affiché même après la fin de la partie -->
-      <TicTacToeBoard @finished="finishMatch" />
+      
+    <TicTacToeBoard
+      :match-result="matchResult"
+      :rematch-status="rematchStatus"
+      @finished="finishMatch"
+      @request-rematch="requestRematch"
+      @back-to-lobby="backToLobby"
+    />
 
-      <!-- Afficher le résultat sous le plateau -->
-      <div
-        v-if="matchResult !== null"
-        class="match-result"
-        aria-live="polite"
-      >
-        <h2>Partie terminée</h2>
-
-        <p v-if="matchResult.isDraw" class="result">
-          Match nul !
-        </p>
-
-        <p v-else class="result">
-          {{ matchResult.winnerName }} a gagné !
-        </p>
-
-        <p class="intro">
-          Envie de rejouer une partie ?
-        </p>
-
-        <button class="primary-button" @click="requestRematch">
-          Demander une revanche
-        </button>
-
-        <button class="secondary-button" @click="backToLobby">
-          Retour au menu
-        </button>
-      </div>
     </section>
   </main>
 </template>

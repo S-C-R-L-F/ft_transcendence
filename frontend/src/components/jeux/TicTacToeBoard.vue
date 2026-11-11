@@ -1,11 +1,26 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import type { Cell, MatchResult, Player } from '../../services/jeux/TicTacToeTypes'
+import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
 // Joueur contrôlé par cet utilisateur (temporaire)
 const myPlayer: Player = 'X'
 
 const game = useTicTacToeStore()
+
+// Résultat de la partie transmis par le composant parent
+const props = defineProps<{
+  matchResult: MatchResult | null
+  rematchStatus: RematchStatus
+}>()
+
+const opponentName = computed(() => {
+  if (myPlayer === 'X') {
+    return game.playerNames.O
+  }
+
+  return game.playerNames.X
+})
 
 const emit = defineEmits<{
   finished: [result: MatchResult]
@@ -18,6 +33,16 @@ function play(index: number) {
   if (result !== null) {
     emit('finished', result)
   }
+}
+
+// Demande une revanche
+function requestRematch() {
+  emit('requestRematch')
+}
+
+// Retourne au menu principal
+function backToLobby() {
+  emit('backToLobby')
 }
 
 // Récupère la première lettre du pseudo
@@ -66,9 +91,47 @@ function getCellLabel(index: number, cell: Cell): string {
 </div>
     </div>
 
+   <!-- Résultat de la partie -->
+  <div
+    v-if="props.matchResult !== null"
+    class="match-result"
+    aria-live="polite"
+  >
+    <h2>Partie terminée</h2>
+    <p v-if="props.matchResult.isDraw" class="result">
+      Match nul !
+    </p>
+    <p v-else class="result">
+      {{ props.matchResult.winnerName }} a gagné !
+    </p>
+    <!-- En attente de la réponse de l'adversaire -->
+    <p v-if="props.rematchStatus === 'pending'" class="rematch-message">
+      En attente de la réponse de {{ opponentName }}...
+    </p>
+
+    <!-- L'adversaire a quitté la partie -->
+    <p v-else-if="props.rematchStatus === 'opponent-left'" class="rematch-message">
+      Votre adversaire a quitté la partie.
+    </p>
+
+    <!-- Actions disponibles tant qu'aucune demande n'est en attente -->
+    <template v-else>
+    <p class="intro">
+      Envie de rejouer une partie ?
+    </p>
+    <button class="primary-button" @click="requestRematch">
+      Demander une revanche
+    </button>
+  </template>
+
+    <button class="secondary-button" @click="backToLobby">
+      Retour au menu
+    </button>
+  </div>
+
     <!-- Tour et compte à rebours -->
-    <div class="turn-info">
-  <p v-if="!game.gameOver" class="status">
+    <div v-if="!game.gameOver" class="turn-info">
+  <p class="status">
     <span v-if="game.currentPlayer === myPlayer">
       Votre tour
     </span>
@@ -76,10 +139,6 @@ function getCellLabel(index: number, cell: Cell): string {
     <span v-else>
       Au tour de l'adversaire
     </span>
-  </p>
-
-  <p v-else class="status">
-    Partie terminée
   </p>
 
   <p class="timer-label">
@@ -176,12 +235,72 @@ function getCellLabel(index: number, cell: Cell): string {
   font-weight: 600;
 }
 
+.match-result {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f3f4f6;
+  text-align: center;
+}
+
+.match-result h2 {
+  margin: 0 0 0.5rem;
+}
+
+.result {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.intro {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+.primary-button,
+.secondary-button {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: #374151;
+}
+
+.secondary-button {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.secondary-button:hover {
+  background: #d1d5db;
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 3px solid #64748b;
+  outline-offset: 3px;
+}
+
 .turn-info {
   margin-bottom: 1.5rem;
   text-align: center;
 }
 
-.status {
+/*.status {
   margin: 0 0 0.4rem;
   font-size: 1.1rem;
   font-weight: 600;
@@ -192,7 +311,7 @@ function getCellLabel(index: number, cell: Cell): string {
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
+}*/
 
 
 .status {
@@ -252,6 +371,13 @@ function getCellLabel(index: number, cell: Cell): string {
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.rematch-message {
+  margin: 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 </style>
