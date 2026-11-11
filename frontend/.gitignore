@@ -38,7 +38,34 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+.env
 
+# Dossier A_moi
+A_moi/
 
-
+# Fichier changeant a chaque build
 components.d.ts
+
+# Dossier dist
+dist/
+frontend/dist/
+
+# Dossier node_modules
+node_modules/
+/node_modules/
+
+# Céline Save des user crées sur mon PC
+test-users.jsonl
+
+# Autre fihiers
+src/components/jeux/CelTicTacToeBoard.vue
+src/views/jeux/CelTicTacToe.vue
+test-results/
+src/tests/test_authentication2.py
+frontend/test-results/
+frontend/components.d.ts
+
+# Save des user crées sur mon PC
+frontend/test-users.jsonl
+
+frontend/tests/test_authentication2.py
