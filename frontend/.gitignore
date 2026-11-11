@@ -42,3 +42,30 @@ __screenshots__/
 
 
 components.d.ts
+
+# Dossier dist
+dist/
+frontend/dist/
+
+# Dossier node_modules
+node_modfrontend/src/services/siteules/
+/node_modules/
+
+# Céline Save des user crées sur mon PC
+test-users.jsonl
+
+# Autre fihiers
+src/components/jeux/CelTicTacToeBoard.vue
+src/views/jeux/CelTicTacToe.vue
+test-results/
+src/tests/test_authentication2.py
+frontend/test-results/
+frontend/components.d.ts
+
+# Save des user crées sur mon PC
+frontend/test-users.jsonl
+
+frontend/tests/test_authentication2.py
+
+frontend/src/tests/Playwright/ResultatOK.txt
+frontend/src/tests/Playwright/Resultat_partiellement_OK.txt
