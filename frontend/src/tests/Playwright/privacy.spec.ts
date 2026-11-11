@@ -47,10 +47,10 @@ test('test 1 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 	//si non connecté
 	await goToPrivacy(page);
 
-	const bottomLink =  await page.getByTestId('toplink');
-	await expect(bottomLink).toBeVisible();
-	await expect(bottomLink).toContainText("Retour à l'accueil")
-	await bottomLink.click();
+	const toplink =  await page.getByTestId('toplink');
+	await expect(toplink).toBeVisible();
+	await expect(toplink).toContainText("Retour à l'accueil")
+	await toplink.click();
 	await expect(page).toHaveURL('/');
 	console.log('Test 1: Si non connecté: bouton du haut affiche "retour à l\'accueil" et redirige vers /');
 	
@@ -58,7 +58,7 @@ test('test 1 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 	await handleLogin(page, userMail, userPassword);
 	await goToPrivacy(page);
 	
-	const bottomLink2 =  await page.getByTestId('toplink');
+	const bottomLink2 =  await page.getByTestId('bottomlink');
 	await expect(bottomLink2).toBeVisible();
 	await expect(bottomLink2).toContainText("Retour au dashboard");
 	// console.log(await bottomLink.evaluate(el => el.outerHTML));

@@ -57,7 +57,6 @@ node_modules/
 test-users.jsonl
 
 # Autre fihiers
-src/services/site/exemple_pour_Wrapper.ts
 src/components/jeux/CelTicTacToeBoard.vue
 src/views/jeux/CelTicTacToe.vue
 test-results/
@@ -67,3 +66,5 @@ frontend/components.d.ts
 
 # Save des user crées sur mon PC
 frontend/test-users.jsonl
+
+frontend/tests/test_authentication2.py

@@ -64,48 +64,6 @@
 },
 {
   "model": "core.user",
-  "pk": 5,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$8OIaoz8GUMvb57CBPx5cUD$2qSwwVtU9ddltZ4bu6LTb88h5VbzXgbOmQjefEpPRPM=",
-    "last_login": "2026-09-30T10:28:18Z",
-    "is_superuser": false,
-    "first_name": "",
-    "last_name": "",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-09-30T10:28:00Z",
-    "username": "Karadoc",
-    "email": "karadoc@gmail.com",
-    "avatar": "",
-    "created_at": "2026-09-30T10:29:18.945Z",
-    "updated_at": "2026-11-09T09:28:06.761Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "core.user",
-  "pk": 6,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$IkqQXpKjiygKqkHavg5XKD$U02Ux22VwzipSUBAXfPaj3DeeX7PF3/nohYkFywRpxg=",
-    "last_login": null,
-    "is_superuser": false,
-    "first_name": "",
-    "last_name": "",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-09-30T10:29:19Z",
-    "username": "Perceval",
-    "email": "provencal@gmail.com",
-    "avatar": "",
-    "created_at": "2026-09-30T10:29:35.366Z",
-    "updated_at": "2026-11-09T09:31:18.442Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "core.user",
   "pk": 8,
   "fields": {
     "password": "pbkdf2_sha256$1000000$xBEfroanknuK3BwN0smusr$L9IoPiYGphF/csW/zRaMM29myn7/4KHEEnMNUv0X29M=",
@@ -121,6 +79,27 @@
     "avatar": "",
     "created_at": "2026-10-21T21:55:30.406Z",
     "updated_at": "2026-11-06T13:35:30.471Z",
+    "groups": [],
+    "user_permissions": []
+  }
+  },
+{
+  "model": "core.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$LJb3XbwB9UsgkcpRPANyRA$zb5VJFXFyR0VL3/UQ9g7KFcstbNeokRQciYUGHXDv/M=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-22T10:19:38.515Z",
+    "username": "hello66",
+    "email": "hello66@yahoo.fr",
+    "avatar": "",
+    "created_at": "2026-10-22T10:19:38.664Z",
+    "updated_at": "2026-10-22T10:19:38.664Z",
     "groups": [],
     "user_permissions": []
   }

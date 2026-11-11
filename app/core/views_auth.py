@@ -6,7 +6,6 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from django.views.decorators.csrf import csrf_protect
-from core.serializers.token import CustomTokenObtainPairSerializer
 
 from rest_framework import status
 from rest_framework_simplejwt.settings import api_settings
@@ -39,9 +38,7 @@ def set_jwt_cookie(response, name, token, lifetime):
 
 # documentation : https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simplejwt
-
-    serializer_class = CustomTokenObtainPairSerializer
-
+    serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)

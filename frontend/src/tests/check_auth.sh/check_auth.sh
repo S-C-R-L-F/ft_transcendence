@@ -183,5 +183,3 @@ check "refresh après logout -> 401" 401 "$STATUS"
 echo
 echo "Résultat : $PASS réussis, $FAIL échoués"
 exit $((FAIL > 0))
-
-$CHECK_MAIL

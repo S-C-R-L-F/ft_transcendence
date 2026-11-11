@@ -24,7 +24,9 @@ import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 // fonction qui verifie au demarrage si un user est deja connecté (cookie de session valide) et met à jour le store en conséquence
 // important si un F5 est fait ou si une adresse est directement tapé dans la barre de recherche du navigateur,
 // car le store est réinitialisé et on perd l'information de connexion
+git commit
 
+// pas de check si le user est deja connecté resultat erreur 401
 async function AtStartInitStore()
 {
     const app = createApp(App)
@@ -52,3 +54,67 @@ async function AtStartInitStore()
 }
 
 AtStartInitStore()
+
+// //avec modif du back pas fini , getAuthStatusFromBack() n'existe pas
+// async function AtStartInitStore()
+// {
+//     const app = createApp(App)
+//     app.use(createPinia())
+
+//     // on appelle la route api
+//     const status = await getAuthStatusFromBack() // appelle /api/auth/status/
+// if (status.authenticated) {
+//   await getCookieInfoFromBack()
+// }
+//     // On récupère le store d'authentification
+//     const authentificationStore = useAuthentificationStore()
+
+//     try
+//     {
+//         // On demande a django qui est connecté (si acces token ou refresh token est valide) et on met à jour le store en conséquence
+//         const backendResponse = await getCookieInfoFromBack()
+//         // Si django répond un pseudo, on met à jour le store pour dire que l'utilisateur est connecté
+//         if (backendResponse && backendResponse.username)
+//             authentificationStore.setLogIn(backendResponse.username)
+//     }
+//     catch(receivedErrror)
+//     {
+//         //si erreur alors le serveur est injoignable: on demarre avec un store vide
+//         console.log('DEBUG: impossible de vérifier la session- Erreur lors de la récupération de l’utilisateur connecté depuis le back :', receivedErrror)
+//     }
+//     // On démarre Le router aprés avoir mis à jour le store : isLoggedIn(var de authentificationState.ts) est déjà correct
+//     app.use(router)
+//     app.mount('#app')
+// }
+
+
+
+// // avec modif du front
+// async function AtStartInitStore()
+// {
+//     const app = createApp(App)
+//     app.use(createPinia())
+
+//     // On récupère le store d'authentification
+//     const authentificationStore = useAuthentificationStore()
+
+//     try
+//     {
+//         // Si le user est deja connecté
+//         if (localStorage.getItem('isLogged') === 'true') {
+//             const backendResponse = await getCookieInfoFromBack()
+//             // On demande a django qui est connecté (si acces token ou refresh token est valide) et on met à jour le store en conséquence
+//             // Si django répond un pseudo, on met à jour le store pour dire que l'utilisateur est connecté
+//             if (backendResponse && backendResponse.username)
+//                 authentificationStore.setLogIn(backendResponse.username)
+//         }
+//     }
+//     catch(receivedErrror)
+//     {
+//         //si erreur alors le serveur est injoignable: on demarre avec un store vide
+//         console.log('DEBUG: impossible de vérifier la session- Erreur lors de la récupération de l’utilisateur connecté depuis le back :', receivedErrror)
+//     }
+//     // On démarre Le router aprés avoir mis à jour le store : isLoggedIn(var de authentificationState.ts) est déjà correct
+//     app.use(router)
+//     app.mount('#app')
+// }

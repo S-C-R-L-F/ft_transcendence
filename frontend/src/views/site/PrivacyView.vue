@@ -7,9 +7,6 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
     <BackToHomeLink data-testid="toplink" />
   </nav>
   <div class="privacy-page py-5 container">
-	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end mb-2">
-  	  <BackToHomeLink data-testid="toplink" />
-	</nav>
 	<h1>Politique de confidentialité</h1>
 
 	<p>
