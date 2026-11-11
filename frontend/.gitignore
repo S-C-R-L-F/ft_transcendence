@@ -52,6 +52,7 @@ frontend/dist/
 
 # Dossier node_modules
 node_modules/
+/node_modules/
 
 # Céline Save des user crées sur mon PC
 test-users.jsonl
