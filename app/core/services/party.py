@@ -33,6 +33,8 @@ from core.models import (
     Party,
     PartyStatus,
     GameSession,
+    GameSessionStatus,
+    GameSessionResult,
 )
 
 from contextlib import contextmanager
@@ -144,12 +146,6 @@ def join_matchmaking(user):
 
             return party
 
-# TODO: cancel
-
-#cas à gérer :
-# que se passe-t-il quand player 2 join 
-# mais player 1 cancel en même temps
-# refacto le lock
 
 
 def cancel_matchmaking(user, party_id):
@@ -178,3 +174,64 @@ def cancel_matchmaking(user, party_id):
                 )
             party.delete()
 
+# TODO: abandon : 
+# cas à gérer en fonction du status
+# - waiting : cancel matchmaking
+# - playing : fin de manche par abandon
+# - rematch : fermer lobby sans modifier manche terminée
+# - closed : refus
+@transaction.atomic
+def leave_party(user, party_id):
+    party = Party.objects.select_for_update().get(pk=party_id)
+    # user externe
+    if user.pk not in (party.player_1_id, party.player_2_id):
+        raise ValidationError(
+            "Vous ne participez pas à ce lobby."
+        )
+    # case waiting
+    if party.status == PartyStatus.WAITING:
+        raise ValidationError(
+            "Annuler d'abord le matchmaking."
+        )
+
+    #case lobby déjà fermé
+    if party.status == PartyStatus.CLOSED:
+        raise ValidationError(
+            "Ce lobby est déjà fermé."
+        )
+
+    # case partie en cours
+    if party.status == PartyStatus.PLAYING:
+        # lock de la manche
+        session = (
+            GameSession.objects.select_for_update().get(
+                party=party,
+                status=GameSessionStatus.RUNNING,
+            )
+        )
+        # set l'adversaire comme winner
+        session.winner_slot = (
+            2 if user.pk == party.player_1_id else 1
+        )
+        session.status = GameSessionStatus.FINISHED
+        session.result = GameSessionResult.FORFEIT
+        session.ended_at = timezone.now()
+        session.save(update_fields=[
+            "winner_slot",
+            "status",
+            "result",
+            "ended_at",
+            "updated_at",
+        ])
+
+    # case rematch comme playing, on delete le lobby ensuite
+    party.status = PartyStatus.CLOSED
+    party.player_1_wants_rematch = False
+    party.player_2_wants_rematch = False
+    party.save(update_fields=[
+        "status",
+        "player_1_wants_rematch",
+        "player_2_wants_rematch",
+        "updated_at",
+    ])
+    return party

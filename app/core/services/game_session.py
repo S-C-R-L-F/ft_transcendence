@@ -19,6 +19,7 @@ from core.models import (
     GameSessionResult,
     GameSymbol,
     PartyStatus,
+    Party
 )
 from core.services.tic_tac_toe import (
     apply_move,
@@ -29,17 +30,14 @@ from core.services.tic_tac_toe import (
 
 @transaction.atomic
 def play_move(session_id, user, position):
-    # on récupère et verrouille la manche pendant le coup
-    session = (
-        GameSession.objects
-        .select_related("party") # vérouille la Party
-        .select_for_update() # vérouille les lignes d'une transaction, protège contre 2 coups simultanés,
-        # on peut voir ça un ppeu comme un mutex, 
-        # mais au niveau base de données plutôt que threads
-        .get(pk=session_id)
-    )
+    party_id = GameSession.objects.values_list(
+        "party_id",
+        flat=True,
+    ).get(pk=session_id)
 
-    party = session.party
+    party = Party.objects.select_for_update().get(pk=party_id)
+
+    session = GameSession.objects.select_for_update().get(pk=session_id)
 
     # check que le user appartient au lobby
     if user.pk not in (party.player_1_id, party.player_2_id):
