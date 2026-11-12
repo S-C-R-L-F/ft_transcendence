@@ -34,6 +34,7 @@ from core.views_game import (
     GameMoveView,
     MatchmakingCancelView,
     PartyLeaveView,
+    PartyHeartbeatView,
 )
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -136,5 +137,10 @@ urlpatterns = [
         "parties/<int:pk>/leave/",
         PartyLeaveView.as_view(),
         name="party-leave",
+    ),
+    path(
+        "parties/<int:pk>/heartbeat/",
+        PartyHeartbeatView.as_view(),
+        name="party-heartbeat",
     ),
 ]

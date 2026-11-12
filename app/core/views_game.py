@@ -25,6 +25,7 @@ from core.services.party import (
     join_matchmaking,
     cancel_matchmaking,
     leave_party,
+    update_player_presence,
 )
 from core.serializers.game_session import GameMoveSerializer
 from core.services.game_session import play_move
@@ -148,3 +149,22 @@ class PartyLeaveView(APIView):
             serializer.data,
             status=status.HTTP_200_OK,
         )
+
+class PartyHeartbeatView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            update_player_presence(request.user, pk)
+
+        except Party.DoesNotExist:
+            raise NotFound("Lobby introuvable.")
+
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT,
+        )
+
+    
