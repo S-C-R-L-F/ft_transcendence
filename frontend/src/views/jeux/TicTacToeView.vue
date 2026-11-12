@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import type { MatchResult, RematchStatus } from '../../services/jeux/TicTacToeTypes'
+import { joinMatchmaking } from '../../services/jeux/TicTacToeRequests'
+import type { MatchResult, RematchStatus, Party } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
 type Screen = 'lobby' | 'queue' | 'playing' | 'results'
@@ -18,6 +19,7 @@ const ticTacToe = useTicTacToeStore()
 const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
+const party = ref<Party | null>(null)
 
 // retourner au dashboard
 function backToDashboard() {
@@ -25,10 +27,19 @@ function backToDashboard() {
 }
 
 // entrer dans la file d'attente
-function findMatch() {
+async function findMatch() {
   matchResult.value = null
   rematchStatus.value = 'idle'
+  party.value = null
   screen.value = 'queue'
+
+  try {
+    party.value = await joinMatchmaking()
+    console.log('Party received:', party.value)
+  } catch (error) {
+    console.error('Erreur matchmaking:', error)
+    screen.value = 'lobby'
+  }
 }
 
 // démarrer une partie démo -> fonction temporaire avant le branchement back
