@@ -14,6 +14,7 @@ from core.services.party import (
     create_waiting_party,
     join_waiting_party,
     join_matchmaking,
+    cancel_matchmaking,
 )
 
 from concurrent.futures import ThreadPoolExecutor
@@ -190,7 +191,48 @@ class PartyServiceTest(TestCase):
             first_party.pk,
         )
 
+    #annulation d'un lobby en attente
+    def test_cancel_waiting_matchmaking(self):
+        party = join_matchmaking(self.player_1)
+        party_id = party.pk
 
+        cancel_matchmaking(self.player_1, party_id)
+
+        self.assertFalse(
+            Party.objects.filter(pk=party_id).exists()
+        )
+        self.assertEqual(GameSession.objects.count(), 0)
+
+    #un user ne petu pas annuler la recherche d'un autre
+    def test_cannot_cancel_other_player_matchmaking(self):
+        party = join_matchmaking(self.player_1)
+
+        with self.assertRaises(ValidationError):
+            cancel_matchmaking(self.player_2, party.pk)
+
+        party.refresh_from_db()
+
+        self.assertEqual(party.status, PartyStatus.WAITING)
+        self.assertEqual(party.player_1, self.player_1)
+
+    #impossible d'annuler si une manche a déjà commencé
+    def test_cannot_cancel_started_matchmaking(self):
+        party = join_matchmaking(self.player_1)
+        join_matchmaking(self.player_2)
+
+        with self.assertRaises(ValidationError):
+            cancel_matchmaking(self.player_1, party.pk)
+
+        party.refresh_from_db()
+
+        self.assertEqual(party.status, PartyStatus.PLAYING)
+        self.assertEqual(party.player_2, self.player_2)
+        self.assertEqual(
+            GameSession.objects.filter(party=party).count(),
+            1,
+        )
+
+################################################################
 
 class MatchmakingConcurrencyTest(TransactionTestCase):
 
@@ -268,3 +310,65 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
 
         second_party.refresh_from_db()
         self.assertEqual(second_party.status, PartyStatus.WAITING)
+
+    def test_cancel_and_join_simultaneously(self):
+        party = join_matchmaking(self.player_1)
+        party_id = party.pk
+
+        barrier = Barrier(2)
+
+        def cancel():
+            close_old_connections()
+            try:
+                barrier.wait(timeout=5)
+
+                try:
+                    cancel_matchmaking(self.player_1, party_id)
+                    return "cancelled"
+                except ValidationError:
+                    return "already_started"
+            finally:
+                connections.close_all()
+
+        def join():
+            close_old_connections()
+            try:
+                barrier.wait(timeout=5)
+
+                matched_party = join_matchmaking(self.player_2)
+                return matched_party.pk
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            cancel_future = executor.submit(cancel)
+            join_future = executor.submit(join)
+
+            cancel_result = cancel_future.result(timeout=15)
+            joined_party_id = join_future.result(timeout=15)
+
+        if cancel_result == "cancelled":
+            self.assertFalse(
+                Party.objects.filter(pk=party_id).exists()
+            )
+            self.assertNotEqual(joined_party_id, party_id)
+
+            new_party = Party.objects.get(pk=joined_party_id)
+            self.assertEqual(new_party.status, PartyStatus.WAITING)
+            self.assertEqual(new_party.player_1, self.player_2)
+
+            self.assertEqual(GameSession.objects.count(), 0)
+
+        else:
+            self.assertEqual(cancel_result, "already_started")
+            self.assertEqual(joined_party_id, party_id)
+
+            party.refresh_from_db()
+
+            self.assertEqual(party.status, PartyStatus.PLAYING)
+            self.assertEqual(party.player_2, self.player_2)
+
+            self.assertEqual(
+                GameSession.objects.filter(party=party).count(),
+                1,
+            )

@@ -1,0 +1,132 @@
+# IsAuthenticated pour garantir que 
+# seuls les users connectés peuvent accéder aux endpoints
+# réutilisation du auth jwt en cookie 
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
+
+from rest_framework import status
+from rest_framework.exceptions import (
+    ValidationError,
+    NotFound,
+)
+from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+
+from core.models import (
+    Party,
+    GameSession,
+)
+from core.serializers.party import PartySerializer
+from core.services.party import (
+    join_matchmaking,
+    cancel_matchmaking,
+)
+from core.serializers.game_session import GameMoveSerializer
+from core.services.game_session import play_move
+
+class MatchmakingJoinView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            party = join_matchmaking(request.user)#aucun user donné depuis le frontend, on récupère le user django authentifié
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+        except TimeoutError:
+            return Response(
+                {"detail": "Matchmaking occupé. Réessayez."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        serializer = PartySerializer(party)
+
+        #200 si OK pour matchmaking
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class PartyDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        # on empêche un user extérieur de consulter le lobby d'autres joueurs
+        party = get_object_or_404(
+            Party.objects.select_related(
+                "player_1",
+                "player_2",
+            ).filter(
+                Q(player_1=request.user)
+                | Q(player_2=request.user)
+            ),
+            pk=pk,
+        )
+
+        serializer = PartySerializer(party)
+
+        return Response(serializer.data)
+
+
+class GameMoveView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        # validation du JSON envoyé par le frontend
+        serializer = GameMoveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # seuls les participants peuvent accéder à cette manche
+        session = get_object_or_404(
+            GameSession.objects.filter(
+                Q(party__player_1=request.user)
+                | Q(party__player_2=request.user)
+            ),
+            pk=pk,
+        )
+
+        try:
+            # vérification du tour et enregistrer le coup
+            session = play_move(
+                session.pk,
+                request.user,
+                serializer.validated_data["position"],
+            )
+        except ValueError as exc:
+            raise ValidationError({
+                "detail": str(exc),
+            })
+
+        # return le lobby avec son état de jeu actualisé
+        return Response(
+            PartySerializer(session.party).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class MatchmakingCancelView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        try:
+            cancel_matchmaking(request.user, pk)
+
+        except Party.DoesNotExist:
+            raise NotFound("Lobby introuvable.")
+
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages)
+
+        except TimeoutError:
+            return Response(
+                {"detail": "Matchmaking occupé. Réessayez."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT,
+        )

@@ -35,6 +35,30 @@ from core.models import (
     GameSession,
 )
 
+from contextlib import contextmanager
+MATCHMAKING_LOCK = "ft_lock"
+
+@contextmanager
+def matchmaking_lock():
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT GET_LOCK(%s, %s)",
+            [MATCHMAKING_LOCK, 5],
+        )
+        acquired = cursor.fetchone()[0]
+
+    if acquired != 1:
+        raise TimeoutError("Le matchmaking est occupé. Réessayez.")
+
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT RELEASE_LOCK(%s)",
+                [MATCHMAKING_LOCK],
+            )
+
 
 def create_waiting_party(user):
     # on vérifie si l'utilisateur participe déjà
@@ -111,38 +135,46 @@ def join_waiting_party(user):
 
 
 def join_matchmaking(user):
-    # verrou commun à toutes les recherches de parties
-    lock_name = "ft_transcendence_matchmaking"
-
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT GET_LOCK(%s, %s)",
-            [lock_name, 5],
-        )
-        lock_acquired = cursor.fetchone()[0]
-
-    if lock_acquired != 1:
-        raise TimeoutError(
-            "Le matchmaking est occupé. Réessayez."
-        )
-
-    try:
-        # toutes les opérations doivent réussir ensemble
+    with matchmaking_lock():
         with transaction.atomic():
-            # Rejoindre le plus ancien lobby disponible
+            #get lobby or create
             party = join_waiting_party(user)
-
-            # sinon créer un nouveau lobby
             if party is None:
                 party = create_waiting_party(user)
 
             return party
 
-    finally:
-        # release le verrou
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT RELEASE_LOCK(%s)",
-                [lock_name],
+# TODO: cancel
+
+#cas à gérer :
+# que se passe-t-il quand player 2 join 
+# mais player 1 cancel en même temps
+# refacto le lock
+
+
+def cancel_matchmaking(user, party_id):
+    with matchmaking_lock():
+        with transaction.atomic():
+            #lock sql
+            party = (
+                Party.objects
+                .select_for_update()
+                .get(pk=party_id)
             )
+
+            if party.player_1_id != user.pk:
+                raise ValidationError(
+                    "Vous ne pouvez pas annuler ce matchmaking."
+                )
+
+            # si pas de player 2 on delete, sinon la party se lance 
+            # et on rentre dans le cas de "un user qui quitte = abandon"
+            if (
+                party.status != PartyStatus.WAITING
+                or party.player_2_id is not None
+            ):
+                raise ValidationError(
+                    "Le matchmaking est déjà terminé."
+                )
+            party.delete()
 

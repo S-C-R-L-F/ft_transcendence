@@ -28,6 +28,13 @@ from core.views_friendship import (
     FriendshipFriendsView,
 )
 
+from core.views_game import (
+    MatchmakingJoinView,
+    PartyDetailView,
+    GameMoveView,
+    MatchmakingCancelView,
+)
+
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
@@ -103,5 +110,25 @@ urlpatterns = [
         "friendships/friends/",
         FriendshipFriendsView.as_view(),
         name="friendship-friends",
+    ),
+    path(
+        "matchmaking/join/",
+        MatchmakingJoinView.as_view(),
+        name="matchmaking-join",
+    ),
+        path(
+        "parties/<int:pk>/",
+        PartyDetailView.as_view(),
+        name="party-detail",
+    ),
+    path(
+        "sessions/<int:pk>/move/",
+        GameMoveView.as_view(),
+        name="game-move",
+    ),
+    path(
+        "matchmaking/<int:pk>/",
+        MatchmakingCancelView.as_view(),
+        name="matchmaking-cancel",
     ),
 ]
