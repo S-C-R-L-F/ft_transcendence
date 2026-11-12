@@ -24,6 +24,7 @@ from core.serializers.party import PartySerializer
 from core.services.party import (
     join_matchmaking,
     cancel_matchmaking,
+    leave_party,
 )
 from core.serializers.game_session import GameMoveSerializer
 from core.services.game_session import play_move
@@ -129,4 +130,21 @@ class MatchmakingCancelView(APIView):
 
         return Response(
             status=status.HTTP_204_NO_CONTENT,
+        )
+
+class PartyLeaveView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            party = leave_party(request.user, pk)
+
+        except Party.DoesNotExist:
+            raise NotFound("Lobby introuvable.")
+        except DjangoValidationError as if_other_exc:
+            raise ValidationError(if_other_exc.messages)
+        serializer = PartySerializer(party)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
         )
