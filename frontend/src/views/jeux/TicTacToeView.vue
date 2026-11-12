@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import { joinMatchmaking } from '../../services/jeux/TicTacToeRequests'
-import type { MatchResult, RematchStatus, Party } from '../../services/jeux/TicTacToeTypes'
+import { getCurrentUser, joinMatchmaking, getParty, cancelMatchmaking, playMove } from '../../services/jeux/TicTacToeRequests'
+import type { MatchResult, RematchStatus, Party, CurrentUser, Player } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
 type Screen = 'lobby' | 'queue' | 'playing' | 'results'
@@ -20,6 +20,98 @@ const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
 const party = ref<Party | null>(null)
+const currentUser = ref<CurrentUser | null>(null)
+
+const myPlayer = computed<Player | null>(() => {
+  if (currentUser.value === null || party.value === null || party.value.session === null) {
+    return null
+  }
+
+  let mySlot: number | null = null
+
+  if (party.value.player_1.id === currentUser.value.id) {
+    mySlot = 1
+  } else if (
+    party.value.player_2 !== null &&
+    party.value.player_2.id === currentUser.value.id
+  ) {
+    mySlot = 2
+  }
+
+  if (mySlot === null) {
+    return null
+  }
+
+  if (party.value.session.x_player_slot === mySlot) {
+    return 'X'
+  }
+
+  return 'O'
+})
+
+let pollingTimer: ReturnType<typeof setTimeout> | null = null
+let pollingActive = false
+
+async function pollParty(partyId: number) {
+  if (!pollingActive) {
+    return
+  }
+
+  try {
+    const updatedParty = await getParty(partyId)
+
+    if (!pollingActive) {
+      return
+    }
+
+    party.value = updatedParty
+
+    if (updatedParty.status === 'WAITING') {
+      pollingTimer = setTimeout(() => {
+        pollParty(partyId)
+      }, 2000)
+
+      return
+    }
+
+    if (updatedParty.status === 'PLAYING' && updatedParty.session !== null) {
+      stopPartyPolling()
+
+      ticTacToe.initializeGame(updatedParty)
+      screen.value = 'playing'
+
+      return
+    }
+
+    if (updatedParty.status === 'CLOSED') {
+      stopPartyPolling()
+      party.value = null
+      screen.value = 'lobby'
+    }
+  } catch (error) {
+    console.error('Erreur pendant le matchmaking:', error)
+
+    stopPartyPolling()
+    party.value = null
+    screen.value = 'lobby'
+  }
+}
+
+function stopPartyPolling() {
+  pollingActive = false
+
+  if (pollingTimer !== null) {
+    clearTimeout(pollingTimer)
+    pollingTimer = null
+  }
+}
+
+function startPartyPolling(partyId: number) {
+  stopPartyPolling()
+  pollingActive = true
+
+  pollParty(partyId)
+}
 
 // retourner au dashboard
 function backToDashboard() {
@@ -28,26 +120,64 @@ function backToDashboard() {
 
 // entrer dans la file d'attente
 async function findMatch() {
+  stopPartyPolling()
+
   matchResult.value = null
   rematchStatus.value = 'idle'
   party.value = null
+  currentUser.value = null
   screen.value = 'queue'
 
   try {
+    currentUser.value = await getCurrentUser()
     party.value = await joinMatchmaking()
     console.log('Party received:', party.value)
+
+    startPartyPolling(party.value.id)
   } catch (error) {
     console.error('Erreur matchmaking:', error)
+    party.value = null
+    currentUser.value = null
     screen.value = 'lobby'
   }
 }
 
 // démarrer une partie démo -> fonction temporaire avant le branchement back
-function startDemoMatch() {
-  matchResult.value = null
-  rematchStatus.value = 'idle'
-  ticTacToe.resetGame()
-  screen.value = 'playing'
+// function startDemoMatch() {
+//   matchResult.value = null
+//   rematchStatus.value = 'idle'
+//   ticTacToe.resetGame()
+//   screen.value = 'playing'
+// }
+
+async function handlePlayMove(position: number) {
+  if (party.value === null || party.value.session === null) {
+    return
+  }
+
+  const sessionId = party.value.session.id
+
+  try {
+    const updatedParty = await playMove(sessionId, position)
+
+    party.value = updatedParty
+
+    if (updatedParty.session !== null) {
+      ticTacToe.initializeGame(updatedParty)
+
+      if (updatedParty.session.status === 'FINISHED') {
+        const result: MatchResult = {
+          winner: ticTacToe.winner,
+          winnerName: ticTacToe.winnerName,
+          isDraw: ticTacToe.isDraw,
+        }
+
+        finishMatch(result)
+      }
+    }
+  } catch (error) {
+    console.error('Erreur pendant le coup:', error)
+  }
 }
 
 // afficher le résultat de la partie
@@ -69,9 +199,24 @@ function backToLobby() {
 }
 
 // quitter la file d'attente
-function cancelSearch() {
+async function cancelSearch() {
+  stopPartyPolling()
+
+  try {
+    await cancelMatchmaking()
+  } catch (error) {
+    console.error('Erreur pendant l’annulation:', error)
+  }
+  party.value = null
+  currentUser.value = null
   screen.value = 'lobby'
 }
+
+// Arrête le polling quand on quitte la page
+onUnmounted(() => {
+  stopPartyPolling()
+})
+
 </script>
 
 <template>
@@ -115,12 +260,12 @@ function cancelSearch() {
       </p>
 
       <p class="notice">
-        Ne fait rien pour le moment, il faut lancer la partie démo pour tester le jeu
+        En attente d'un adversaire...
       </p>
 
-      <button class="primary-button" @click="startDemoMatch">
+      <!-- <button class="primary-button" @click="startDemoMatch">
         lancer partie démo
-      </button>
+      </button> -->
 
       <button class="secondary-button" @click="cancelSearch">
         Annuler la recherche
@@ -131,9 +276,11 @@ function cancelSearch() {
     <section v-else-if="screen === 'playing'" class="panel game-panel">
       
     <TicTacToeBoard
+      v-if="myPlayer !== null"
+      :my-player="myPlayer"
       :match-result="matchResult"
       :rematch-status="rematchStatus"
-      @finished="finishMatch"
+      @play-move="handlePlayMove"
       @request-rematch="requestRematch"
       @back-to-lobby="backToLobby"
     />

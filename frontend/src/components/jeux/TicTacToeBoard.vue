@@ -4,18 +4,19 @@ import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
 import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
 // Joueur contrôlé par cet utilisateur (temporaire)
-const myPlayer: Player = 'X'
+// const myPlayer: Player = 'X'
 
 const game = useTicTacToeStore()
 
 // Résultat de la partie transmis par le composant parent
 const props = defineProps<{
+  myPlayer: Player
   matchResult: MatchResult | null
   rematchStatus: RematchStatus
 }>()
 
 const opponentName = computed(() => {
-  if (myPlayer === 'X') {
+  if (props.myPlayer === 'X') {
     return game.playerNames.O
   }
 
@@ -24,15 +25,22 @@ const opponentName = computed(() => {
 
 const emit = defineEmits<{
   finished: [result: MatchResult]
+  playMove: [position: number]
+  requestRematch: []
+  backToLobby: []
 }>()
 
 // Transmet le coup au store et informe le parent si la partie est terminée
 function play(index: number) {
-  const result = game.play(index)
-
-  if (result !== null) {
-    emit('finished', result)
+  if (game.board[index] !== null || game.gameOver) {
+    return
   }
+
+   if (game.currentPlayer !== props.myPlayer) {
+    return
+  }
+
+  emit('playMove', index)
 }
 
 // Demande une revanche
@@ -132,7 +140,7 @@ function getCellLabel(index: number, cell: Cell): string {
     <!-- Tour et compte à rebours -->
     <div v-if="!game.gameOver" class="turn-info">
   <p class="status">
-    <span v-if="game.currentPlayer === myPlayer">
+    <span v-if="game.currentPlayer === props.myPlayer">
       Votre tour
     </span>
 

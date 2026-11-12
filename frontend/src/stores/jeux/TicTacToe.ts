@@ -1,9 +1,10 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { Player, Cell, MatchResult } from '../../services/jeux/TicTacToeTypes'
+import type { Player, Cell, MatchResult, Party } from '../../services/jeux/TicTacToeTypes'
 
 export const useTicTacToeStore = defineStore('ticTacToe', () => {
   // État de la partie
+const activeSessionId = ref<number | null>(null)
 const board = ref<Cell[]>(Array(9).fill(null))
 const currentPlayer = ref<Player>('X')
 const playerNames = ref<Record<Player, string>>({
@@ -43,6 +44,14 @@ const winner = computed<Player | null>(() => {
     return null
   }
   return board.value[winningLine.value[0]]
+})
+
+const winnerName = computed(() => {
+  if (winner.value === null) {
+    return null
+  }
+
+  return playerNames.value[winner.value]
 })
 
 // duree temporaire pour test
@@ -148,11 +157,64 @@ function startTurnTimer() {
   }, 1000)
 }
 
+// Initialise une partie avec les données reçues du backend
+function initializeGame(party: Party) {
+  if (party.session === null || party.player_2 === null) {
+    return
+  }
+
+  const session = party.session
+
+  // Récupérer les cases du plateau envoyé par le backend
+  const newBoard: Cell[] = []
+
+  for (const cell of session.board) {
+    if (cell === '.') {
+      newBoard.push(null)
+    } else {
+      newBoard.push(cell as Player)
+    }
+  }
+
+  board.value = newBoard
+
+  // Déterminer quel joueur possède X et quel joueur possède O
+  if (session.x_player_slot === 1) {
+    playerNames.value = {
+      X: party.player_1.username,
+      O: party.player_2.username,
+    }
+  } else {
+    playerNames.value = {
+      X: party.player_2.username,
+      O: party.player_1.username,
+    }
+  }
+
+  const isNewSession = activeSessionId.value !== session.id
+  const isNewTurn = currentPlayer.value !== session.current_turn
+  // Récupérer le joueur dont c'est le tour
+  currentPlayer.value = session.current_turn
+
+  // Démarrer le timer
+  currentPlayer.value = session.current_turn
+  activeSessionId.value = session.id
+
+  if (session.status === 'RUNNING') {
+    if (isNewSession || isNewTurn) {
+      startTurnTimer()
+    }
+  } else {
+    stopTurnTimer()
+  }
+}
+
 // Réinitialise le plateau pour une nouvelle partie
 function resetGame() {
   stopTurnTimer()
   board.value = Array(9).fill(null)
   currentPlayer.value = 'X'
+  activeSessionId.value = null
   startTurnTimer()
 }
 
@@ -162,12 +224,14 @@ return {
   playerNames,
   winningLine,
   winner,
+  winnerName,
   isDraw,
   gameOver,
   status,
   isWinningCell,
   play,
   resetGame,
+  initializeGame,
   turnDuration,
   remainingTime,
 }

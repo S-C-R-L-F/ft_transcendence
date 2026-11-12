@@ -46,3 +46,11 @@ export type Party = {
   session: GameSession | null
   created_at: string
 }
+
+export type CurrentUser = {
+  id: number
+  username: string
+  avatar: string | null
+  date_joined: string
+  email: string
+}
