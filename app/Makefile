@@ -39,6 +39,9 @@ makemigrations:
 migrate:
 	$(DJANGO) migrate
 
+showmigrations:
+	$(DJANGO) showmigrations core
+
 build:
 	$(COMPOSE) up -d --build
 
@@ -74,13 +77,9 @@ fixtures:
 	@echo "Loading fixtures..."
 	$(DJANGO) loaddata \
 		fixtures/users.json \
-		fixtures/games.json \
 		fixtures/friendships.json \
 		fixtures/parties.json \
-		fixtures/party_members.json \
-		fixtures/matchmaking_queues.json \
 		fixtures/game_sessions.json \
-		fixtures/game_session_participants.json \
 		fixtures/chat_conversations.json \
 		fixtures/chat_conversation_members.json \
 		fixtures/chat_messages.json
@@ -88,13 +87,9 @@ fixtures:
 dump-fixtures:
 	@echo "Dumping fixtures..."
 	make dump-users
-	make dump-games
 	make dump-friendships
 	make dump-party
-	make dump-partymembers
-	make dump-matchmakingqueues
 	make dump-gamesession
-	make dump-gamesessionparticipants
 	make dump-chatconversations
 	make dump-chatconversationmembers
 	make dump-chatmessage
@@ -102,26 +97,14 @@ dump-fixtures:
 dump-users:
 	$(DJANGO) dumpdata core.User --indent 2 > fixtures/users.json
 
-dump-games:
-	$(DJANGO) dumpdata core.Game --indent 2 > fixtures/games.json
-
 dump-friendships:
 	$(DJANGO) dumpdata core.Friendship --indent 2 > fixtures/friendships.json
 
 dump-party:
 	$(DJANGO) dumpdata core.Party --indent 2 > fixtures/parties.json
 
-dump-partymembers:
-	$(DJANGO) dumpdata core.PartyMember --indent 2 > fixtures/party_members.json
-
-dump-matchmakinqueues:
-	$(DJANGO) dumpdata core.MatchmakingQueue --indent 2 > fixtures/matchmaking_queues.json
-
 dump-gamesession:
 	$(DJANGO) dumpdata core.GameSession --indent 2 > fixtures/game_sessions.json
-
-dump-gamesessionparticipants:
-	$(DJANGO) dumpdata core.GameSessionParticipant --indent 2 > fixtures/game_session_participants.json
 
 dump-chatconversations:
 	$(DJANGO) dumpdata core.ChatConversation --indent 2 > fixtures/chat_conversations.json
