@@ -15,8 +15,8 @@ jobs:
         env:
           DB_DATABASE: test_trance
           DB_USER:  django
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-          DB_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_PASSWORD: db_password_test
+          DB_ROOT_PASSWORD: db_root_password_test
         ports:
           - 3306:3306
         options: >-
