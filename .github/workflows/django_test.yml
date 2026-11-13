@@ -47,3 +47,20 @@ jobs:
       - name: Launch Django's tests
         working-directory: app
         run: python manage.py test
+  
+  vite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Launch Vitest test
+        working-directory: frontend
+        run: npx vitest run
