@@ -13,10 +13,10 @@ jobs:
       mariadb:
         image: mariadb:11
         env:
-          DB_DATABASE: test_trance
-          DB_USER:  django
-          DB_PASSWORD: db_password_test
-          DB_ROOT_PASSWORD: db_root_password_test
+          MARIADB_DATABASE: test_trance
+          MARIADB_USER:  django
+          MARIADB_PASSWORD: db_password_test
+          MARIADB_ROOT_PASSWORD: db_root_password_test
         ports:
           - 3306:3306
         options: >-
