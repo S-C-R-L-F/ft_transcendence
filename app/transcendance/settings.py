@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 import hvac
+from datetime import timedelta
 
 # Envoi d'e-mails (Service Mailpit)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -172,9 +173,12 @@ JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le f
 JWT_COOKIE_HTTPONLY = True
 JWT_COOKIE_PATH = "/api/"
 
-#TODO: finir/revoir le refresh pour um03 (blacklist, refresh)
+# si besoin de changer une config simpleJWT, voir
+# https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": False,
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
 
 # signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 
