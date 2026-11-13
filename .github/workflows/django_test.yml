@@ -1,0 +1,51 @@
+name: Tests Django
+
+on: # A quel moment les tests sont executes
+  push:   # a un push sur branch
+  pull_request: # a la requete d'une pull request
+  workflow_dispatch: # Manuellement si desiree
+
+jobs:
+  django:
+    runs-on: fedora-latest
+    
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          DB_DATABASE: test_trance
+          DB_USER:  django
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        ports:
+          - 3306:3306
+        options: >~
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    
+    env:
+      USE_VAULT: "0"
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      DB_NAME: test_trance
+      DB_USER: django
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install depedencies
+        working-directory: app
+        run: pip install -r requirements.txt
+
+      - name: Launch Django's tests
+        working-directory: app
+        run: python manage.py test
