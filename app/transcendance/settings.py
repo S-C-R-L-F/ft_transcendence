@@ -30,6 +30,10 @@ def _read(path):
     with open(path) as f:
         return f.read().strip()
 
+# Gestion Vault par defaut (conteneur) et de secours pour les tests
+# Dans le 'else' les secret_key et db_password, ne seront pas presentes
+#   dans notre .env mais dans un coffre github action dedies (no problem pour la securite, c'est chiffre)
+USE_VAULT= os.environ.get("USE_VAULT", "1") == "1"
 
 def _vault_secrets():
     client = hvac.Client(url="http://vault:8200")
@@ -41,8 +45,13 @@ def _vault_secrets():
         path="django", mount_point="secret"
     )["data"]["data"]
 
-
-_secrets = _vault_secrets()
+if USE_VAULT:
+    _secrets = _vault_secrets()
+else:
+    _secrets = {
+            "secret_key": os.environ["SECRET_KEY"],
+            "db_password": os.environ["DB_PASSWORD"],
+    }
 
 SECRET_KEY = _secrets["secret_key"]
 
