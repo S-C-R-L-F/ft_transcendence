@@ -308,3 +308,12 @@
 .invalid-feedback.is-visible { display: block; }
 </style>
 
+
+
+
+<!-- <Avatar_Essai
+  v-if="currentUser"
+  :user-id="currentUser.id"
+  :is-current-user="true"
+  @avatar-updated="loadCurrentUser"
+/> -->
