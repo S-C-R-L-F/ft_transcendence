@@ -14,8 +14,6 @@ jobs:
         image: mariadb:11
         env:
           MARIADB_DATABASE: test_trance
-          MARIADB_USER:  django
-          MARIADB_PASSWORD: db_password_test
           MARIADB_ROOT_PASSWORD: db_root_password_test
         ports:
           - 3306:3306
@@ -29,8 +27,8 @@ jobs:
       USE_VAULT: "0"
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
       DB_NAME: test_trance
-      DB_USER: django
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_USER: root
+      DB_PASSWORD: db_root_password_test 
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
