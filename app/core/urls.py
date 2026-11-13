@@ -11,6 +11,7 @@ from core.views_auth import (
     CookieLogoutView,
     csrf_cookie,
     csrf_protected_view,
+    AuthSessionView,
 )
 from core.views_profile import (
     UserProfileView,
@@ -142,5 +143,10 @@ urlpatterns = [
         "parties/<int:pk>/heartbeat/",
         PartyHeartbeatView.as_view(),
         name="party-heartbeat",
+    ),
+    path(
+        "auth/session/",
+        AuthSessionView.as_view(),
+        name="auth-session",
     ),
 ]
