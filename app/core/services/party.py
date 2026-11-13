@@ -140,6 +140,8 @@ def join_waiting_party(user):
 def join_matchmaking(user):
     with matchmaking_lock():
         with transaction.atomic():
+            #on nettoie avant de chercher un adversaire 
+            cleanup_expired_waiting_parties()
             #get lobby or create
             party = join_waiting_party(user)
             if party is None:
@@ -362,3 +364,29 @@ def expire_inactive_party(party_id, now=None):
             ])
 
             return "closed"
+
+
+def cleanup_expired_waiting_parties():
+    cutoff = timezone.now() - PRESENCE_TIMEOUT
+
+    # récupération des lobbies en attente ayant un joueur AFK
+    expired_parties = (
+        Party.objects
+        .select_for_update()
+        .filter(
+            status=PartyStatus.WAITING,
+            player_2__isnull=True,#django ORM __isnull permet de vérifier 
+            # si un champ contient une aleur sql NULL
+        )
+        .filter(
+            Q(player_1_last_seen_at__lte=cutoff) # __lte pour signifier "less than or equal"
+            | Q(
+                player_1_last_seen_at__isnull=True,
+                created_at__lte=cutoff,
+            )
+        )
+    )
+
+    # clean les lobbies avec AFK confirmé, et les lobbies sans user_1
+    for party in expired_parties:
+        party.delete()

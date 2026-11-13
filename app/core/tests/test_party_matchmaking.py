@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.core.exceptions import ValidationError 
 from django.test import TestCase
+from django.utils import timezone
 
 from core.models import (
     User,
@@ -222,3 +225,73 @@ class MatchmakingServiceTest(TestCase):
             GameSession.objects.filter(party=party).count(),
             1,
         )
+
+    def test_matchmaking_removes_expired_waiting_party(self):
+        old_party = create_waiting_party(self.player_1)
+
+        # Karadoc AFK 90s
+        old_time = timezone.now() - timedelta(seconds=90)
+
+        Party.objects.filter(pk=old_party.pk).update(
+            player_1_last_seen_at=old_time
+        )
+
+        # Perceval lance une recherche
+        new_party = join_matchmaking(self.player_2)
+
+        # ancien lobby supprimé
+        self.assertFalse(
+            Party.objects.filter(pk=old_party.pk).exists()
+        )
+
+        # Perceval se retrouve dans un nouveau lobby, en attente
+        self.assertEqual(new_party.player_1, self.player_2)
+        self.assertIsNone(new_party.player_2)
+        self.assertEqual(new_party.status, PartyStatus.WAITING)
+
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertEqual(GameSession.objects.count(), 0)
+
+
+    def test_matchmaking_keeps_active_waiting_party(self):
+        waiting_party = create_waiting_party(self.player_1)
+
+        # Karadoc toujours présent
+        joined_party = join_matchmaking(self.player_2)
+
+        self.assertEqual(joined_party.pk, waiting_party.pk)
+        self.assertEqual(joined_party.status, PartyStatus.PLAYING)
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertEqual(GameSession.objects.count(), 1)
+
+
+    def test_matchmaking_fifo_skips_expired_party(self):
+        player_3 = User.objects.create_user(
+            username="Arthur",
+            email="arthur@example.com",
+            password="TestPassword123!",
+        )
+
+        first_party = create_waiting_party(self.player_1)
+        second_party = create_waiting_party(self.player_2)
+
+        # le premier lobby est expiré
+        old_time = timezone.now() - timedelta(seconds=90)
+
+        Party.objects.filter(pk=first_party.pk).update(
+            player_1_last_seen_at=old_time
+        )
+
+        # Arthur doit rejoindre le deuxième lobby
+        joined_party = join_matchmaking(player_3)
+
+        self.assertEqual(joined_party.pk, second_party.pk)
+        self.assertEqual(joined_party.player_2, player_3)
+        self.assertEqual(joined_party.status, PartyStatus.PLAYING)
+
+        self.assertFalse(
+            Party.objects.filter(pk=first_party.pk).exists()
+        )
+
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertEqual(GameSession.objects.count(), 1)
