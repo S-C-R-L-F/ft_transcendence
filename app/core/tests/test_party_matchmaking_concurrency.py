@@ -1,5 +1,6 @@
 from threading import Barrier
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import (
@@ -7,6 +8,8 @@ from django.db import (
     connections,
 )
 from django.test import TransactionTestCase
+from django.utils import timezone
+
 
 from core.models import (
     User,
@@ -18,6 +21,7 @@ from core.services.party import (
     join_matchmaking,
     create_waiting_party,
     cancel_matchmaking,
+    expire_inactive_party,
 )
 
 class MatchmakingConcurrencyTest(TransactionTestCase):
@@ -158,3 +162,82 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
                 GameSession.objects.filter(party=party).count(),
                 1,
             )
+
+    def test_matchmaking_and_expiration_simultaneously(self):
+        # lobby créé en attente par karadoc
+        party = Party.objects.create(
+            player_1=self.player_1,
+            status=PartyStatus.WAITING,
+            player_1_last_seen_at=(
+                timezone.now() - timedelta(seconds=90)
+            ),
+        )
+
+        old_party_id = party.pk
+        barrier = Barrier(2)
+
+        # perceval recherche un adversaire
+        def join():
+            close_old_connections()
+
+            try:
+                player = User.objects.get(pk=self.player_2.pk)
+
+                # tempo until cleanup is ready
+                barrier.wait(timeout=5)
+
+                new_party = join_matchmaking(player)
+                return new_party.pk
+
+            finally:
+                connections.close_all()
+
+        # 2e thread -> le serveur cleanup l'ancien lobby
+        def expire():
+            close_old_connections()
+
+            try:
+                # patienter jusqu'à avoir le matchmaking prêt
+                barrier.wait(timeout=5)
+
+                return expire_inactive_party(old_party_id)
+
+            finally:
+                connections.close_all()
+
+        # les deux opérations vont s'effecturer dans des threads séparés
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            join_future = executor.submit(join)
+            expire_future = executor.submit(expire)
+
+            new_party_id = join_future.result(timeout=15)
+            expiration_result = expire_future.result(timeout=15)
+
+        # le lobby expiré ne doit plus être présent
+        self.assertFalse(
+            Party.objects.filter(pk=old_party_id).exists()
+        )
+
+        # perceval n'est pas dans l'ancien lobby
+        self.assertNotEqual(new_party_id, old_party_id)
+
+        # mais doit avoir créé sa propre recherche
+        new_party = Party.objects.get(pk=new_party_id)
+
+        self.assertEqual(new_party.player_1, self.player_2)
+        self.assertIsNone(new_party.player_2)
+        self.assertEqual(new_party.status, PartyStatus.WAITING)
+
+        # donc là on a qu'une party
+        self.assertEqual(Party.objects.count(), 1)
+
+        # et 0 manche démarrée
+        self.assertEqual(GameSession.objects.count(), 0)
+
+        # dépendant de l'ordre des threads :
+        # - "deleted" : le nettoyage a supprimé le lobby
+        # - "unchanged" : le matchmaking l'avait déjà supprimé
+        self.assertIn(
+            expiration_result,
+            ("deleted", "unchanged"),
+        )
