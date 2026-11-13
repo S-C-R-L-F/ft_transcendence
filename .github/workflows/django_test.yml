@@ -7,7 +7,7 @@ on: # A quel moment les tests sont executes
 
 jobs:
   django:
-    runs-on: fedora-latest
+    runs-on: ubuntu-latest
     
     services:
       mariadb:
