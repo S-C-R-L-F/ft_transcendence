@@ -46,7 +46,7 @@ jobs:
               exit 0
             fi
             echo "Tries $i : code $code, waiting..."
-            sleep 5
+            sleep 15
           done
           echo "Website isn't answering"
           podman-compose logs
