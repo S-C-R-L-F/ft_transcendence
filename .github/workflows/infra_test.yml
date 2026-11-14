@@ -44,7 +44,7 @@ jobs:
           echo "===> Crul verbose, HTTP/1.1"
           curl -v -k --http1.1 https://localhost:8443/ -o /dev/null || echo "EXIT CODE: $?"
           echo "===> Curl with code, HTTP/1.1"
-          curl -sk -http1.1 -o /dev/null -w CODE=[%{http_code}]\n" https://localhost:8443/ || echo "EXIT CODE: $?"
+          curl -sk -http1.1 -o /dev/null -w "CODE=[%{http_code}]\n" https://localhost:8443/ || echo "EXIT CODE: $?"
           echo "===> Curl without -s to check error"
           curl -k --http1.1 -o /dev/null -w "CODE=[%{http_code}]\n" https://localhost:8443 || echo "EXIT CODE: $?"
           echo "===> Test HTTP on 8080 no TLS"
