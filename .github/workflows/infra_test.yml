@@ -35,7 +35,7 @@ jobs:
           EOF
 
       - name: Starting partial stack
-        run: podman-compose up -d --build db web nginx vite
+        run: podman-compose up -d --build db certs web nginx vite
 
       - name: Waiting website to answer
         run: |
@@ -51,6 +51,12 @@ jobs:
           echo "Website isn't answering"
           podman-compose logs
           exit 1
+
+      - name: Diagnostic stack
+        run: |
+          podman-compose ps
+          podman-compose logs nginx | tail -30
+          podman-compose logs web | tail -30
 
       - name: Launch WAF tests
         run: bash scripts/nginx.sh
