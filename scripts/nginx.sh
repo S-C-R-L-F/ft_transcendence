@@ -33,9 +33,9 @@ JSON_REASON="not checked"
 
 # --- TLS option ---
 if [[ -n "${CA_CERT:-}" ]]; then
-		TLS_OPTS=(--cacert "$CA_CERT")
+		TLS_OPTS=(--http1.1 --cacert "$CA_CERT")
 else
-		TLS_OPTS=(-k) # if certificate auto-signed
+		TLS_OPTS=(--http1.1 -k) # if certificate auto-signed
 fi
 
 # Color (used only in terminal)
