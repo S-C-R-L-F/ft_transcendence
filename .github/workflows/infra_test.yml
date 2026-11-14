@@ -48,7 +48,7 @@ jobs:
           echo "===> Test IPv6"
           curl -sk --http1.1 -o /dev/null -w "ipv6 code=%{http_code}\n" https://[::1]:8443/ || echo "fail ipv6"
           echo "===>Test from nginx container"
-        podman exec nginx curl -sk --http1.1 - /dev/null -w "inside code=%{http_code}\n" https://localhost:8443/ || echo "intern failure"
+          podman exec nginx curl -sk --http1.1 - /dev/null -w "inside code=%{http_code}\n" https://localhost:8443/ || echo "intern failure"
 
 
     
