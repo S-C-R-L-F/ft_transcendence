@@ -36,7 +36,19 @@ jobs:
 
       - name: Starting partial stack
         run: podman-compose up -d --build db certs web nginx vite
-
+    
+      - name: Check Version Curl on Runner
+        run: |
+          echo "===> Wait 60s stack start"
+          sleep 60
+          echo "===> Crul verbose, HTTP/1.1"
+          curl -v -k --http1.1 https://localhost:8443/ -o /dev/null || echo "EXIT CODE: $?"
+          echo "===> Curl with code, HTTP/1.1"
+          curl -sk -http1.1 -o /dev/null -w CODE=[%{http_code}]\n" https://localhost:8443/ || echo "EXIT CODE: $?"
+          echo "===> Curl without -s to check error"
+          curl -k --http1.1 -o /dev/null -w "CODE=[%{http_code}]\n" https://localhost:8443 || echo "EXIT CODE: $?"
+          echo "===> Test HTTP on 8080 no TLS"
+          curl -v http://localhost:8080/ -o /dev/null || echo "EXIT CODE: $?"
       - name: Waiting website to answer
         run: |
           for i in $(seq 1 60); do
@@ -48,7 +60,7 @@ jobs:
               ;;
             esac
             echo "Tries $i : code $code, waiting..."
-            sleep 15
+            sleep 5
           done
           echo "Website isn't answering"
           podman-compose logs
