@@ -1,0 +1,57 @@
+# Infrastructure tests
+#
+
+name: Tests Infrastructure (WAF)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  waf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install podman-compose
+        run: pip install podman-compose
+
+      - name: Create file .env of testing
+        run: |
+          cat > .env <<EOF
+          DB_NAME=test_trance
+          DB_USER=django
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DJANGO_DEBUG=0
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          USE_VAULT=0
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          MAILPIT_AUTH_UI=test:tests
+          GRAFANA_ADMIN_USER=admin
+          GRAFANA_ADMIN_PASSWORD=admin
+          EOF
+
+      - name: Starting partial stack
+        run: podman-compose up -d --build db web nginx vite
+
+      - name: Waiting website to answer
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -sk -o /dev/null -w "${http_code}" https://localhost:8443/ || true)
+            if [ "$code" != "502" ] && [ "$code" != "000" ]; then
+              echo "Website ready (code $code) after $i tries"
+              exit 0
+            fi
+            echo "Tries $i : code $code, waiting..."
+            sleep 5
+          done
+          echo "Website isn't answering"
+          podman-compose logs
+          exit 1
+
+      - name: Launch WAF tests
+        run: bash scripts/nginx.sh
+

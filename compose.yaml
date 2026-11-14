@@ -33,9 +33,12 @@ services:
     environment:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
       DJANGO_DEBUG: ${DJANGO_DEBUG}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
       DJANGO_CSRF_TRUSTED_ORIGINS: https://localhost:8443
+      USE_VAULT: ${USE_VAULT:-1}
+      SECRET_KEY: ${SECRET_KEY:-}
     command: >
       sh -c "python manage.py migrate && 
               python manage.py collectstatic --noinput &&
