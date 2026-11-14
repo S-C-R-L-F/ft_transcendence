@@ -1,3 +1,4 @@
+# Test Django (only init)
 name: Tests Django
 
 on: # A quel moment les tests sont executes
