@@ -49,22 +49,9 @@ jobs:
           curl -k --http1.1 -o /dev/null -w "CODE=[%{http_code}]\n" https://localhost:8443 || echo "EXIT CODE: $?"
           echo "===> Test HTTP on 8080 no TLS"
           curl -v http://localhost:8080/ -o /dev/null || echo "EXIT CODE: $?"
+
       - name: Waiting website to answer
-        run: |
-          for i in $(seq 1 60); do
-            code=$(curl -sk -o /dev/null -w "${http_code}" https://localhost:8443/ 2>/dev/null || echo "000")
-            case "$code" in 
-              200|301|302|400|403|404)
-              echo "Website ready (code $code) after $i tries"
-              exit 0
-              ;;
-            esac
-            echo "Tries $i : code $code, waiting..."
-            sleep 5
-          done
-          echo "Website isn't answering"
-          podman-compose logs
-          exit 1
+        run: bash scripts/waiting_website.sh
 
       - name: Diagnostic stack
         run: |
