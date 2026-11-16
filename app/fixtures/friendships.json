@@ -1,46 +1,13 @@
 [
 {
   "model": "core.friendship",
-  "pk": 1,
+  "pk": 6,
   "fields": {
-    "requester": 2,
-    "addressee": 3,
-    "status": "PENDING",
-    "created_at": "2026-09-30T10:25:12.879Z",
-    "updated_at": "2026-09-30T10:25:12.879Z"
-  }
-},
-{
-  "model": "core.friendship",
-  "pk": 2,
-  "fields": {
-    "requester": 2,
-    "addressee": 4,
-    "status": "ACCEPTED",
-    "created_at": "2026-09-30T10:25:26.162Z",
-    "updated_at": "2026-09-30T10:25:26.162Z"
-  }
-},
-{
-  "model": "core.friendship",
-  "pk": 3,
-  "fields": {
-    "requester": 4,
-    "addressee": 2,
+    "requester": 5,
+    "addressee": 6,
     "status": "REJECTED",
-    "created_at": "2026-09-30T10:25:40.247Z",
-    "updated_at": "2026-09-30T10:25:40.247Z"
-  }
-},
-{
-  "model": "core.friendship",
-  "pk": 4,
-  "fields": {
-    "requester": 4,
-    "addressee": 3,
-    "status": "BLOCKED",
-    "created_at": "2026-09-30T10:25:52.299Z",
-    "updated_at": "2026-09-30T10:25:52.299Z"
+    "created_at": "2026-11-09T10:25:00.103Z",
+    "updated_at": "2026-11-09T10:26:16.906Z"
   }
 }
 ]

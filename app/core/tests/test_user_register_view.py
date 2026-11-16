@@ -222,3 +222,35 @@ class UserRegisterViewTest(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("email", response.data)
         self.assertEqual(User.objects.count(), 1)
+
+
+    def test_register_normalizes_email(self):
+        data = {
+            "username": "TestUser",
+            "email": "TEST@EXAMPLE.COM",
+            "password": "StrongPassword123!",
+            "password_confirm": "StrongPassword123!",
+        }
+
+        response = self.client.post(
+            "/api/register/",
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        user = User.objects.get(username="TestUser")
+
+        self.assertEqual(
+            user.email,
+            "test@example.com",
+        )
+
+        self.assertEqual(
+            response.data["email"],
+            "test@example.com",
+        )
