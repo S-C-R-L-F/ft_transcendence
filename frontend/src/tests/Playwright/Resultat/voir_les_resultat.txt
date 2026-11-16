@@ -1,0 +1,7 @@
+npx playwright show-report
+
+pour le detail cliqué sur le test
+
+
+pour ouvrir dans le nav direct
+file:///home/celine/Bureau/NewWEB0_T/frontend/src/tests/Playwright/Resultat/playwright-report_Dimanche_1/index.html

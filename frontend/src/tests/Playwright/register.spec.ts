@@ -464,6 +464,82 @@ test('Test 9 inscription avec connexion', async ({ page }) => {
   );
 });
 
+
+test('Test 10 register avec email deja utilisé', async ({ page }) => {
+  const id = Date.now();
+  console.log('\x1b[36m Test 10 log avec email inconnu');
+  const username = `${id}F`;
+
+  await goToLocalhost(page);
+
+  const submitButton = page.locator('#submitBtnRegister');
+  await submitButton.click();
+  await expect(page).toHaveURL(/register/);
+
+  const usernameInput = page.locator('#userName');
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const confPasswordInput = page.locator('#userPassword2');
+  const acceptTermsCheckbox = page.locator('#acceptTerms');
+  const submitButton2 = page.locator('#submitBtn');
+
+  // message pour input username KO
+  await usernameInput.fill(username);
+  await emailInput.fill(alreadyUsedEmail);
+  await passwordInput.fill(password);
+  await confPasswordInput.fill(password);
+  await acceptTermsCheckbox.check();
+
+  // message pour input username KO
+  await submitButton2.click();
+
+//Verifie message du backend pour email deja utilisé
+  const errorElement = page.locator('.alert.alert-danger');
+  await errorElement.waitFor({ state: 'visible' });
+  await expect(errorElement).toBeVisible();
+  const errorMessage = await errorElement.textContent();
+
+  console.log('\x1b[33m Message du back récupéré :\x1b[0m', errorMessage?.trim());
+});
+
+test('Test 11 register avec username deja utilisé', async ({ page }) => {
+  const id = Date.now();
+  console.log('\x1b[36m Test 11 log avec mauvais mot de passe')
+  const email = `${id}G@hello.fr`;
+
+  await goToLocalhost(page);
+  const submitButton = page.locator('#submitBtnRegister');
+  await submitButton.click();
+  await expect(page).toHaveURL(/register/);
+
+  const usernameInput = page.locator('#userName');
+  const emailInput = page.locator('#userMail');
+  const passwordInput = page.locator('#userPassword');
+  const confPasswordInput = page.locator('#userPassword2');
+  const acceptTermsCheckbox = page.locator('#acceptTerms');
+  const submitButton2 = page.locator('#submitBtn');
+
+  // message pour input username KO
+  await usernameInput.fill(alreadyUsedname);
+  await emailInput.fill(email);
+  await passwordInput.fill(password);
+  await confPasswordInput.fill(password);
+  await acceptTermsCheckbox.check();
+
+  await submitButton2.click();
+
+//Verifie message du backend pour email inconnu
+  const errorElement = page.locator('.alert.alert-danger');
+  await errorElement.waitFor({ state: 'visible' });
+  await expect(errorElement).toBeVisible();
+  const errorMessage = await errorElement.textContent();
+
+  // await expect(page.getByText("Email ou mot de passe incorrect.")).toBeVisible();
+  console.log('\x1b[33m Message du back récupéré :\x1b[0m', errorMessage?.trim());
+  
+});
+
+
 test('Test 10 register avec email déjà utilisé', async ({ page }) => {
 	console.log('\x1b[36m Test 10 register avec email déjà utilisé');
 	await goToRegister(page);

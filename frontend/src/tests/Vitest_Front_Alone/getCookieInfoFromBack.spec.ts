@@ -41,7 +41,6 @@ beforeEach(() => {
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
 })
-
 afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()

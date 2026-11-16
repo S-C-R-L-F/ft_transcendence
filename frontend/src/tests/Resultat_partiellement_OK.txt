@@ -1,0 +1,511 @@
+************************************
+* TEST directRequestToBack.spec.ts *
+* TEST check_auth.sh               *
+************************************
+
+********************************
+* directRequestToBack.spec.ts  *
+********************************
+Il s'agit des test sans passer par le front, cela permet d'envoyer des erreurs d'input(pseudo mail password password_confiramtion)
+A voir si tout necessite d'^etre corrigé
+
+**********************
+* Test d'inscritpion *
+**********************
+Test Registration : [2 -> userName trop court]
+reponse trompeuse
+
+Test Registration : [3 -> userName trop long]
+reponse trompeuse
+
+Test Registration : [7 -> mot de passe trop court]
+Test Registration : [10 -> userName vides]
+Test Registration : [11 -> email vides]
+Test Registration : [12 -> mot de passe 1 vides]
+Test Registration : [13 -> mot de passe 2 vides]
+reponse anglais
+
+Test 30 à 40 Test de plusieurs erreurs
+certain remonte une erreurs
+d'autre remonte plusieurs erruer
+
+**********************
+* Test de connexion  *
+**********************
+ 
+Running 15 tests using 1 worker
+
+  ✓   1 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 1 -> mail syntaxe invalide (650ms)
+ 
+Test Connexion : 1 -> mail syntaxe invalide
+userMail : hello000@hello.f, userPassword : Motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   2 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 2 -> mail syntaxe invalide (419ms)
+ 
+Test Connexion : 2 -> mail syntaxe invalide
+userMail : hello000hello.fr, userPassword : Motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   3 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 3 -> mail syntaxe invalide (203ms)
+ 
+Test Connexion : 3 -> mail syntaxe invalide
+userMail : @hello.f, userPassword : Motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   4 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 4 -> mail syntaxe invalide (244ms)
+ 
+Test Connexion : 4 -> mail syntaxe invalide
+userMail : hello 000@hello.fr, userPassword : Motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   5 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 5 -> mail syntaxe invalide (221ms)
+ 
+Test Connexion : 5 -> mail syntaxe invalide
+userMail : hello000@he llo.fr, userPassword : Motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   6 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 6 -> mot de passe syntaxe invalide (233ms)
+ 
+Test Connexion : 6 -> mot de passe syntaxe invalide
+userMail : hello000@hello.fr, userPassword : Motdepasse1
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   7 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 7 -> mot de passe syntaxe invalide (193ms)
+ 
+Test Connexion : 7 -> mot de passe syntaxe invalide
+userMail : hello000@hello.fr, userPassword : Motdepasse&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   8 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 8 -> mot de passe syntaxe invalide (291ms)
+ 
+Test Connexion : 8 -> mot de passe syntaxe invalide
+userMail : hello000@hello.fr, userPassword : motdepasse1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓   9 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 9 -> mot de passe syntaxe invalide (195ms)
+ 
+Test Connexion : 9 -> mot de passe syntaxe invalide
+userMail : hello000@hello.fr, userPassword : MOTDEPASSE1&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓  10 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 10 -> mot de passe trop court(7) (199ms)
+ 
+Test Connexion : 10 -> mot de passe trop court(7)
+userMail : hello000@hello.fr, userPassword : hdujZ7#
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓  11 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 11 -> mot de passe trop long(41) (192ms)
+ 
+Test Connexion : 11 -> mot de passe trop long(41)
+userMail : hello000@hello.fr, userPassword : ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓  12 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 12 -> mail vide (38ms)
+ 
+Test Connexion : 12 -> mail vide
+userMail : , userPassword : Motdepasse1&
+ Statut HTTP : 400
+ Message Django : { email: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  13 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 13 -> mdp vides (72ms)
+ 
+Test Connexion : 13 -> mdp vides
+userMail : hello000@hello.fr, userPassword : 
+ Statut HTTP : 400
+ Message Django : { password: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  14 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 6 -> userMail inexistant (235ms)
+ 
+Test Connexion : 6 -> userMail inexistant
+userMail : zztop@yahoo.fr, userPassword : Motdepasse1
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+  ✓  15 src/tests/Playwright/directRequestToBack.spec.ts:63:3 › back direct : refuse Log 7 -> mauvais mot de passe (213ms)
+ 
+Test Connexion : 7 -> mauvais mot de passe
+userMail : hello@yahoo.fr, userPassword : ZZtop00&
+ Statut HTTP : 401
+ Message Django : { detail: 'No active account found with the given credentials' }
+ 
+
+**********************
+* Test d'inscritpion *
+**********************
+Running 26 tests using 1 worker
+
+  ✓  16 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 1 -> userName invalide (33ms)
+ 
+Test Registration : [1 -> userName invalide]
+ userName : 000He llo, userMail : hello@yahoo.fr@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  17 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 2 -> userName trop court (69ms)
+ 
+Test Registration : [2 -> userName trop court]
+ userName : H, userMail : 0002hAllo@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [
+    'Le pseudo doit contenir au moins 6 caractères.',
+    'Le pseudo doit contenir uniquement des lettres et des chiffres.'
+  ]
+}
+ 
+
+  ✓  18 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 3 -> userName trop long (31ms)
+ 
+Test Registration : [3 -> userName trop long]
+ userName : Hello01234567890, userMail : 0003hAllo@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [
+    'Le pseudo ne doit pas dépasser 15 caractères.',
+    'Le pseudo doit contenir uniquement des lettres et des chiffres.'
+  ]
+}
+ 
+
+  ✓  19 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 4 -> email invalide @ (32ms)
+ 
+Test Registration : [4 -> email invalide @]
+ userName : hAllo000, userMail : hAllo000.hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : { email: [ 'Enter a valid email address.' ] }
+ 
+
+  ✓  20 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 5 -> email invalide (28ms)
+ 
+Test Registration : [5 -> email invalide]
+ userName : hAllo0000, userMail : hAllo000@hello.f, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : { email: [ 'Enter a valid email address.' ] }
+ 
+
+  ✓  21 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 5 -> email invalide2 (24ms)
+ 
+Test Registration : [5 -> email invalide2]
+ userName : hAllo0000, userMail : @hello.f, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : { email: [ 'Enter a valid email address.' ] }
+ 
+
+  ✓  22 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 6 -> mot de passe invalide (22ms)
+ 
+Test Registration : [6 -> mot de passe invalide]
+ userName : hAllo000, userMail : 000hAllo@hello.fr, userPassword : jehudkjf, userPasswordConfirmation : jehudkjf
+ Statut HTTP : 400
+ Message Django : {
+  password: [ 'Le mot de passe doit contenir au moins un caractère spécial.' ]
+}
+ 
+
+  ✓  23 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 7 -> mot de passe trop court (67ms)
+ 
+Test Registration : [7 -> mot de passe trop court]
+ userName : hAllo100, userMail : 100hAllo@hello.fr, userPassword : Motdp1!, userPasswordConfirmation : Motdp1!
+ Statut HTTP : 400
+ Message Django : {
+  password: [
+    'This password is too short. It must contain at least 8 characters.'
+  ]
+}
+ 
+
+  ✓  24 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 8 -> mot de passe trop long (28ms)
+ 
+Test Registration : [8 -> mot de passe trop long]
+ userName : hAllo200, userMail : 200hAllo@hello.fr, userPassword : MotdepasseMotdepasseMotdepasseMotdepass1!aa, userPasswordConfirmation : MotdepasseMotdepasseMotdepasseMotdepass1!aa
+ Statut HTTP : 400
+ Message Django : { password: [ 'Le mot de passe ne doit pas dépasser 40 caractères.' ] }
+ 
+
+  ✓  25 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 9 -> mot de passe different (34ms)
+ 
+Test Registration : [9 -> mot de passe different]
+ userName : hAllo300, userMail : 300hAllo@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse2!
+ Statut HTTP : 400
+ Message Django : { password_confirm: [ 'Les mots de passe doivent être identiques.' ] }
+ 
+
+  ✓  26 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 10 -> userName vides (31ms)
+ 
+Test Registration : [10 -> userName vides]
+ userName : , userMail : 0000hAllo@hello.fr, userPassword : Motdepasse1&, userPasswordConfirmation : Motdepasse1&
+ Statut HTTP : 400
+ Message Django : { username: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  27 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 11 -> email vides (35ms)
+ 
+Test Registration : [11 -> email vides]
+ userName : hAllo010, userMail : , userPassword : Motdepasse1&, userPasswordConfirmation : Motdepasse1&
+ Statut HTTP : 400
+ Message Django : { email: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  28 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 12 -> mot de passe 1 vides (25ms)
+ 
+Test Registration : [12 -> mot de passe 1 vides]
+ userName : hAllo020, userMail : 010hAllo@hello.fr, userPassword : , userPasswordConfirmation : Motdepasse1&
+ Statut HTTP : 400
+ Message Django : { password: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  29 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 13 -> mot de passe 2 vides (36ms)
+ 
+Test Registration : [13 -> mot de passe 2 vides]
+ userName : hAllo030, userMail : 020hAllo@hello.fr, userPassword : Motdepasse1&, userPasswordConfirmation : 
+ Statut HTTP : 400
+ Message Django : { password_confirm: [ 'This field may not be blank.' ] }
+ 
+
+  ✓  30 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 14 -> userName déjà utilisé (26ms)
+ 
+Test Registration : [14 -> userName déjà utilisé]
+ userName : hello, userMail : hAllo000@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [
+    'Le pseudo doit contenir au moins 6 caractères.',
+    'Le pseudo doit contenir uniquement des lettres et des chiffres.'
+  ]
+}
+ 
+
+  ✓  31 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 15 -> email déjà utilisé (26ms)
+ 
+Test Registration : [15 -> email déjà utilisé]
+ userName : 000Hello, userMail : hello@yahoo.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : { email: [ 'Cette adresse email est déjà utilisée.' ] }
+ 
+
+  ✓  32 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 16 -> plusieurs erreurs userName/email (27ms)
+ 
+Test Registration : [16 -> plusieurs erreurs userName/email]
+ userName : hello000&, userMail : hAllo 000@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  33 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 17 -> plusieurs erreurs userName/password (36ms)
+ 
+Test Registration : [17 -> plusieurs erreurs userName/password]
+ userName : hello000&, userMail : hAllo000@hello.fr, userPassword : Motdepasse1, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ]
+}
+ 
+
+  ✓  34 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 18 -> plusieurs erreurs userName/password_conf (28ms)
+ 
+Test Registration : [18 -> plusieurs erreurs userName/password_conf]
+ userName : hello000&, userMail : hAllo000@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Motdepasse!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ]
+}
+ 
+
+  ✓  35 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 19 -> plusieurs erreurs email/password (34ms)
+ 
+Test Registration : [19 -> plusieurs erreurs email/password]
+ userName : hello000, userMail : hAllo 000@hello.fr, userPassword : Motdepasse!, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ "Ce nom d'utilisateur est déjà utilisé." ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  36 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 20 -> plusieurs erreurs email/password_conf (31ms)
+ 
+Test Registration : [20 -> plusieurs erreurs email/password_conf]
+ userName : hello000, userMail : hAllo 000@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : otdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ "Ce nom d'utilisateur est déjà utilisé." ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  37 src/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 21 -> plusieurs erreurs password/password_conf (28ms)
+ 
+Test Registration : [21 -> plusieurs erreurs password/password_conf]
+ userName : hello000, userMail : hAllo000@hello.fr, userPassword : Motdepasse!, userPasswordConfirmation : Motdepasse!
+ Statut HTTP : 400
+ Message Django : { username: [ "Ce nom d'utilisateur est déjà utilisé." ] }
+ 
+
+  ✓  38 …c/tests/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 22 -> plusieurs erreurs userName/email/password (26ms)
+ 
+Test Registration : [22 -> plusieurs erreurs userName/email/password]
+ userName : hello000&, userMail : hAllo 000@hello.fr, userPassword : Mot0&, userPasswordConfirmation : Motdepasse1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  39 …ts/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 23 -> plusieurs erreurs userName/email/password_conf (25ms)
+ 
+Test Registration : [23 -> plusieurs erreurs userName/email/password_conf]
+ userName : hello000&, userMail : hAllo 000@hello.fr, userPassword : Motdepasse1!, userPasswordConfirmation : Mot0
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  40 …Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 24 -> plusieurs erreurs userName/Password/password_conf (59ms)
+ 
+Test Registration : [24 -> plusieurs erreurs userName/Password/password_conf]
+ userName : hello000&, userMail : hAllo000@hello.fr, userPassword : Mot1!, userPasswordConfirmation : Mot1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ 'Le pseudo doit contenir uniquement des lettres et des chiffres.' ]
+}
+ 
+
+  ✓  41 …ts/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 25 -> plusieurs erreurs email/Password/password_conf (37ms)
+ 
+Test Registration : [25 -> plusieurs erreurs email/Password/password_conf]
+ userName : hello000, userMail : hAllo000hello.fr, userPassword : Mot1!, userPasswordConfirmation : Mot1!
+ Statut HTTP : 400
+ Message Django : {
+  username: [ "Ce nom d'utilisateur est déjà utilisé." ],
+  email: [ 'Enter a valid email address.' ]
+}
+ 
+
+  ✓  42 …ts/Playwright/directRequestToBack.spec.ts:133:3 › back direct : refuse registration - 26 -> plusieurs erreurs email/Password/password_conf (53ms)
+ 
+Test Registration : [26 -> plusieurs erreurs email/Password/password_conf]
+ userName : hello000, userMail : hAllo000hello.fr, userPassword : Mot1!, userPasswordConfirmation : Motdepass1
+ Statut HTTP : 400
+ Message Django : {
+  username: [ "Ce nom d'utilisateur est déjà utilisé." ],
+  email: [ 'Enter a valid email address.' ]
+}
+
+ 
+-------------------------------------------------------------------------------------------------------------------------
+
+**********************
+* TEST check_auth.sh *
+**********************
+si j'ai bien compris l'erreur pour
+ refresh sans cookie refresh -> 401 -> 400 (attendu : 401 (non authentifié), reçu : 400 (requête invalide))
+refresh etant vide, le serializer la rejette avec une erreur de validation (“ce champ est obligatoire”), soit un 400
+le back ne va pas jusqu'à la verif du token qui donnerai un 401
+
+les  ✗ de 3. Login reprennent les erreur du test precedent
+besoin que tu catch l'erreur et me renvoie un etat false/true pour que le front sache si on relance ou acccepte l'inscription/login/modif profil
+
+
+CHECK_MAIL='hello@yahoo.fr' CHECK_PASSWORD='aaaaaaA0&' ./check_auth.sh
+== 1. Cookie CSRF ==
+  ✓ GET /csrf/ répond 200 -> 200 (OK)
+  ✓ le cookie csrftoken est posé -> oui
+
+== 2. Sans connexion ==
+  ✓ GET /me/ sans cookie JWT -> 401 -> 401 (non authentifié)
+  ✓ GET /me/ avec un faux token -> 401 -> 401 (non authentifié)
+  ✓ auth/session/ sans jeton CSRF -> 403 -> 403 (interdit)
+  ✓ auth/session/ sans cookie JWT -> 200 (jamais 401) -> 200 (OK)
+  ✓   ...et authenticated: false -> oui
+  ✓ auth/session/ avec de faux tokens -> 200 (jamais 401) -> 200 (OK)
+  ✓   ...et authenticated: false -> oui
+
+== 3. Login ==
+  ✓ login sans jeton CSRF -> 403 -> 403 (interdit)
+  ✗ mauvais mot de passe -> 200 (pas de 401 dans la console) -> 401 (attendu : 200 (OK), reçu : 401 (non authentifié))
+  ✗   ...et success: false -> non (attendu : oui, reçu : non)
+  ✗ mail inconnu -> 200, même réponse (on ne révèle pas si le mail existe) -> 401 (attendu : 200 (OK), reçu : 401 (non authentifié))
+  ✗   ...et success: false -> non (attendu : oui, reçu : non)
+  ✗ mot de passe manquant -> 200 (pas de 400 dans la console) -> 400 (attendu : 200 (OK), reçu : 400 (requête invalide))
+  ✗   ...et success: false -> non (attendu : oui, reçu : non)
+  ✓ identifiants corrects -> 200 -> 200 (OK)
+  ✗   ...et success: true -> non (attendu : oui, reçu : non)
+  ✓ aucun token dans le corps de la réponse -> non
+  ✓ cookie access_token posé -> oui
+  ✓ cookie access_token HttpOnly (illisible par JavaScript) -> oui
+  ✓ cookie access_token Secure (HTTPS uniquement) -> TRUE
+  ✓ cookie refresh_token posé -> oui
+  ✓ cookie refresh_token HttpOnly (illisible par JavaScript) -> oui
+  ✓ cookie refresh_token Secure (HTTPS uniquement) -> TRUE
+
+== 4. Utilisateur connecté ==
+  ✓ GET /me/ -> 200 -> 200 (OK)
+  ✓ /me/ renvoie l'email -> oui
+
+== 5. Refresh ==
+  ✓ refresh sans jeton CSRF -> 403 -> 403 (interdit)
+  ✓ refresh avec un faux refresh token -> 401 -> 401 (non authentifié)
+  ✓ refresh sans cookie refresh -> 400 -> 400 (requête invalide)
+  ✓ access token envoyé à la place du refresh token -> 401 -> 401 (non authentifié)
+  ✓ refresh avec jeton CSRF -> 200 -> 200 (OK)
+  ✓ GET /me/ après le refresh -> 200 -> 200 (OK)
+
+== 6. Session au démarrage (auth/session/) ==
+  ✓ access + refresh valides -> 200 -> 200 (OK)
+  ✓   ...et authenticated: true -> oui
+  ✓   ...et renvoie l'email -> oui
+  ✓ access seul valide -> 200 -> 200 (OK)
+  ✓   ...et authenticated: true -> oui
+  ✓ refresh valide sans access -> 200 -> 200 (OK)
+  ✓   ...et authenticated: true -> oui
+  ✓   ...et un nouveau cookie access_token est posé par le back -> oui
+
+== 7. Logout ==
+  ✓ logout sans jeton CSRF -> 403 -> 403 (interdit)
+  ✓ logout avec jeton CSRF -> 200 -> 200 (OK)
+  ✓ cookie access_token supprimé -> non
+  ✓ cookie refresh_token supprimé -> non
+  ✓ GET /me/ après logout -> 401 -> 401 (non authentifié)
+  ✓ refresh après logout -> 400 -> 400 (requête invalide)
+  ✓ auth/session/ après logout -> 200 (jamais 401) -> 200 (OK)
+  ✓   ...et authenticated: false -> oui
+  ✓ ancien refresh rejoué sur auth/session/ -> 200 -> 200 (OK)
+  ✓   ...et authenticated: false (token blacklisté) -> oui
+  ✓ ancien refresh rejoué sur token/refresh/ -> 401 (token blacklisté) -> 401 (non authentifié)
+
+Résultat : 45 réussis, 7 échoués

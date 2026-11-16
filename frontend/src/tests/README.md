@@ -71,7 +71,7 @@ handleLogOut.spec.ts
 sendAuthRequestToBack.spec.ts
 sendLogInToBack.spec.ts
 sendLogOutToBack.spec.ts :
-sendRefreshTokenToBack.spec.ts
+(supprimé sendRefreshTokenToBack.spec.ts)
 **TEST qui lance tous les *.spec.ts du projet**
 run_tests_Front.mjs
 
@@ -87,13 +87,18 @@ npm install -D jsdom
 script shell (basé sur requêtes curl) qu'on lances directement depuis le terminal
 	- Test rapido la tuyauterie HTTP de mon API sans ouvrir de navigateur
 	- Vérifie par ex que si on fais une requête avec ou sans token (ou cookie de session), le serveur répond correctement (200 OK si authentifié, 401 Unauthorized si non authentifié). C'est ultra rapide pour valider les règles de sécurité du back-end
+	-test les retour du back sans lien avec le code du front
 ### Étape 1 : 
 Mettre check_auth.sh à la racine (là où est le Makefile)
 ### Étape 2 :
 si manque les autorisations du fichier
 `chmod +x check_auth.sh`
 ### Étape 3 : Lancer le test
-`CHECK_USER='monpseudo' CHECK_PASSWORD='MonMotDePasse1!' ./check_auth.sh`
+se mettre  a la racine, avec de vrais identifiant
+
+`CHECK_MAIL='monmail' CHECK_PASSWORD='MonMotDePasse1!' ./check_auth.sh`
+
+`CHECK_MAIL='hello@yahoo.fr' CHECK_PASSWORD='aaaaaaA0&' ./check_auth.sh`
 
 ---
 
@@ -134,6 +139,10 @@ Lancer 1 test
 ```
 	cd frontend
 npx playwright test src/tests/Playwright/register.spec.ts
+```
+option avec navigateur
+```
+ --ui
 ```
 **Depuis la racine du projet**
 ```

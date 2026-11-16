@@ -13,17 +13,27 @@
 import { test, expect } from '../fixtures_Log_Back';
 import { type Page } from '@playwright/test'
 
-import { openDropDownMenu, goToTerms } from '../helpers'
+import { handleLogin, openDropDownMenu, goToTerms } from '../helpers'
 
 // Force l'exécution séquentielle des tests de ce fichier un par un
-// test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'serial' });
 
+const userMail = 'Hello66@yahoo.fr';
+const userPassword = 'aaaaaaA0&';
 
-//Test 0 : Vérifie que la page /profil n'est pas accessible avant connexion
-test('test 0 : Vérifie que la page /profil est accessible avant connexion', async ({ page }) =>
+//Test 0 : Vérifie que la page /404 n'est pas accessible avant connexion
+test('test 1 : Vérifie que la page /404 est accessible avant connexion', async ({ page }) =>
 {
 	await page.goto('/cette-page-n-existe-pas');
 	await expect(page).toHaveURL('/cette-page-n-existe-pas');
 	await expect(page.locator('.not-found-content')).toBeVisible(); 
 })
 
+//Test 0 : Vérifie que la page /404 n'est pas accessible avant connexion
+test('test 2 : Vérifie que la page /404 est accessible apres connexion', async ({ page }) =>
+{
+	await handleLogin(page, userMail, userPassword);
+	await page.goto('/cette-page-n-existe-pas');
+	await expect(page).toHaveURL('/cette-page-n-existe-pas');
+	await expect(page.locator('.not-found-content')).toBeVisible(); 
+})

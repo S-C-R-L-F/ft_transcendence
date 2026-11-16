@@ -21,7 +21,7 @@ Verification de la connexion aux item du menu burger (DropDownMenu.vue)
 
 Déconnexion (handleLogOut.ts + sendLogOutToBack.ts)
   - déconnexion réussie                          → /login, menu burger disparu
-  - back qui refuse (erreur 500 simulée)         → message d'erreur, reste sur /dashboard
+  - back qui refuse (erreur 599 simulée)         → message d'erreur, reste sur /dashboard
   - serveur injoignable (réseau coupé simulé)    → message d'erreur, reste sur /dashboard
 */
 
@@ -153,7 +153,7 @@ const menuLinks = [
 ]
 menuLinks.forEach((menuLink, index) => 
 {
-	const currentI = 7 + index;
+	let currentI = 7 + index;
 	test(`menu : ${menuLink.name}`, async ({ page }) =>
 		{
 	await handleLogin(page, userMail, userPassword)
@@ -162,6 +162,7 @@ menuLinks.forEach((menuLink, index) =>
 	const menuItem = findmenuItem(page, menuLink.name)
 	await menuItem.click()
 	await expect(page).toHaveURL(menuLink.url)
+	currentI++;
 	})
 })
 
@@ -192,13 +193,13 @@ test('test 10 déconnexion réussie via menu burger → /login', async ({ page }
 test('test 11  déconnexion refusée par le back → message + reste sur /tictactoe', async ({ page }) =>
 {
 	console.log('test 11  déconnexion refusée par le back → message + reste sur /tictactoe')
-	console.log(`simulation d\'une erreur 500`)
+	console.log(`simulation d\'une erreur 599`)
 	await handleLogin(page, userMail, userPassword)
 	goToTictactoe(page);
 	await openDropDownMenu(page)
-	// On simule une erreur 500 du back
+	// On simule une erreur 599 du back
 	await page.route('**/api/logout/', (route) =>
-		route.fulfill({ status: 500, json: { detail: 'erreur' } })
+		route.fulfill({ status: 599, json: { detail: 'erreur' } })
 	)
 	const menuItem = page.locator('#out');
 	await menuItem.click()
