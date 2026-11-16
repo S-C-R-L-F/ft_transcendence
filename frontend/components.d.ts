@@ -36,4 +36,7 @@ declare module 'vue' {
     TicTacToeBoard: typeof import('./src/components/jeux/TicTacToeBoard.vue')['default']
     WelcomeItem: typeof import('./src/components/WelcomeItem.vue')['default']
   }
+  export interface GlobalDirectives {
+    vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
+  }
 }
