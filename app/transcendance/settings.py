@@ -11,6 +11,17 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 import hvac
+from datetime import timedelta
+
+# Envoi d'e-mails (Service Mailpit)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "mailpit")
+EMAIL_PORT = int(os.environ.get("EMAIL_HOST", "1025"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "0") == "1"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Trance <no-reply@trance.local>")
 
 # Racine du projet Django (dossier contenant manage.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -125,7 +136,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
@@ -135,12 +146,14 @@ STATIC_ROOT = '/static'
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-#cette config indique à django que les endpoints protégés pourront authentifier les user grâce à un jwt
-# comportement standard de simple jwt : le frontend devra envoyer un access token dans le header :
-# Authorization: Bearer <access_token> (https://django-rest-framework-simplejwt.readthedocs.io/en/stable/getting_started.html)
-
-#endpoints privés par défaut
-#auth jwt par cookie httponly
+# Authentification personnalisée :
+# SimpleJWT génère et vérifie les JWT.
+# Les tokens sont transmis via des cookies HttpOnly,
+# et non via le header Authorization.
+#
+# CookieJWTAuthentication récupère le cookie access_token,
+# valide le JWT et authentifie l'utilisateur.
+# Les requêtes non sûres sont également soumises au contrôle CSRF.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "core.authentication.CookieJWTAuthentication",
@@ -160,9 +173,18 @@ JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le f
 JWT_COOKIE_HTTPONLY = True
 JWT_COOKIE_PATH = "/api/"
 
-#TODO: finir/revoir le refresh pour um03 (blacklist, refresh)
+# si besoin de changer une config simpleJWT, voir
+# https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": False,
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
 
 # signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+# => file /app/media/avatars/img.png
+# bdd path : avatars/img.png
+# url : /media/avatars/img.png

@@ -41,7 +41,7 @@ class LogoutTests(APITestCase):
         response = self.client.post(
             "/api/login/",
             {
-                "username": "testlogout",
+                "email": "testlogout@example.com",
                 "password": "TestPassword123!",
             },
             format="json",

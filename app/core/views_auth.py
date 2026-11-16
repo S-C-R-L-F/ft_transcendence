@@ -6,16 +6,23 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from django.views.decorators.csrf import csrf_protect
+from django.utils.decorators import method_decorator
 
 from rest_framework import status
+
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.exceptions import AuthenticationFailed
+
+from core.serializers.login import EmailTokenObtainPairSerializer
 
 @require_GET
 @ensure_csrf_cookie
@@ -36,8 +43,7 @@ def set_jwt_cookie(response, name, token, lifetime):
 
 # documentation : https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simplejwt
-
-
+    serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)
@@ -153,3 +159,79 @@ class CookieLogoutView(APIView):
             delete_jwt_cookie(response, cookie_name)
 
         return response
+
+
+
+@method_decorator(csrf_protect, name="dispatch") #protection csrf explicite
+class AuthSessionView(APIView):
+    authentication_classes = [] #auth DRF auto désactivée sur cette vue
+    permission_classes = [AllowAny] #autorise user non connectés sur cet endpoint
+
+    def post(self, request):
+        jwt_auth = JWTAuthentication()
+
+        #d'abord vérifier si l'access token est encore valide
+        access_cookie = request.COOKIES.get("access_token")
+
+        if access_cookie:
+            try:
+                #méthodes de validation simpleJWT
+                token = jwt_auth.get_validated_token(access_cookie) # token valide ?
+                user = jwt_auth.get_user(token) # user associé si authentifiable
+
+                return Response({
+                    "authenticated": True,
+                    "user": {
+                        "id": user.pk,
+                        "username": user.username,
+                        "email": user.email,
+                    },
+                })
+
+            except (InvalidToken, AuthenticationFailed, TokenError):
+                # cas access token expiré ou invalide
+                # on va taper sur le refresh token
+                pass
+
+        # ensuite essayer de restaurer la session avec le refresh token
+        refresh_cookie = request.COOKIES.get("refresh_token")
+
+        if refresh_cookie:
+            try:
+                refresh = RefreshToken(refresh_cookie) #vérif si valide et si non blacklisé
+                user = jwt_auth.get_user(refresh)
+
+            except (InvalidToken, AuthenticationFailed, TokenError):
+                # cas où refresh expiré, invalide, blacklisté
+                # ou cas où utilisateur non autorisé
+                pass
+
+            else:
+                # refresh valide : généreration d'un nouvel access token
+                new_access = refresh.access_token
+
+                #contrat disponible ici
+                response = Response({
+                    "authenticated": True,
+                    "user": {
+                        "id": user.pk,
+                        "username": user.username,
+                        "email": user.email,
+                    },
+                })
+
+                # update configuration existante
+                set_jwt_cookie(
+                    response,
+                    "access_token",
+                    str(new_access),
+                    api_settings.ACCESS_TOKEN_LIFETIME,
+                )
+
+                return response
+
+        # cas où aucun token ne peut restaurer la session
+        return Response({
+            "authenticated": False,
+            "user": None,
+        })

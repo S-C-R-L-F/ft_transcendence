@@ -69,3 +69,10 @@ A_moi/
 
 # Dossier dist
 frontend/dist/
+frontend/components.d.ts
+components.d.ts
+# MailHog/Mailer
+mailhog_data
+
+# Dossier Rapport d'echec
+frontend/test-results

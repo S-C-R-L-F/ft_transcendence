@@ -1,11 +1,17 @@
 #import des modèles
 
 from .user import User
-from .friendship import Friendship
-from .game import Game
-from .party import Party, PartyMember
-from .matchmaking import MatchmakingQueue
-from .game_session import GameSession, GameSessionParticipant
+from .friendship import Friendship, FriendshipStatus
+from .party import (
+    Party,
+    PartyStatus,
+)
+from .game_session import (
+    GameSession,
+    GameSessionStatus,
+    GameSessionResult,
+    GameSymbol,
+)
 from .chat import (
     ChatConversation,
     ChatConversationMember,
