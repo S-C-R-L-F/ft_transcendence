@@ -50,7 +50,4 @@ declare module 'vue' {
     vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
     WelcomeItem: typeof import('./src/components/WelcomeItem.vue')['default']
   }
-  export interface GlobalDirectives {
-    vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
-  }
 }

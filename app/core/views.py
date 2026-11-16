@@ -128,13 +128,17 @@ class ChatConversationListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        conversations = ChatConversation.objects.filter(
+        general_conversation, _ = ChatConversation.objects.get_or_create(
             type="GENERAL",
-            members__user=request.user,
+            defaults={"name": "General Chat"},
+        )
+        ChatConversationMember.objects.get_or_create(
+            conversation=general_conversation,
+            user=request.user,
         )
 
         serializer = ChatConversationSerializer(
-            conversations,
+            [general_conversation],
             many=True,
         )
 
