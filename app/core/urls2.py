@@ -1,0 +1,107 @@
+from django.urls import path
+
+#utilise l'auth django pour vérifier les identifiants, puis génère 2 tokens : access token et refresh token
+# access token : permet de s'authentifier auprès des endpoints protégés
+# refresh token : demande un nouvel access token sans redemander le password
+
+from core.views import UserRegisterView
+from core.views_auth import (
+    CookieTokenObtainPairView,
+    CookieTokenRefreshView,
+    CookieLogoutView,
+    csrf_cookie,
+    csrf_protected_view,
+)
+from core.views_profile import (
+    UserProfileView,
+    CurrentUserView,
+    UserAvatarView,
+    CurrentUserAvatarView,
+)
+
+from core.views_friendship import (
+    FriendshipRequestView,
+    FriendshipReceivedView,
+    FriendshipSentView,
+    FriendshipDecisionView,
+    FriendshipDeleteView,
+    FriendshipFriendsView,
+)
+
+# toutes les routes qui commencent par api/ seront traitées par ici
+urlpatterns = [
+    path("register/", UserRegisterView.as_view(), name="register"),
+    path("csrf/", csrf_cookie, name="csrf"),
+    path(
+        "login/",
+        csrf_protected_view(CookieTokenObtainPairView.as_view()),
+        name="login",
+    ),
+    path(
+        "token/refresh/",
+        csrf_protected_view(CookieTokenRefreshView.as_view()),
+        name="token_refresh",
+    ),
+    path(
+		"logout/",
+        csrf_protected_view(CookieLogoutView.as_view()),
+		name="logout",
+	),
+    path(
+        "profile/<int:id>/",
+        UserProfileView.as_view(),
+        name="user-profile"
+    ),
+    path(
+        "me/",
+        CurrentUserView.as_view(),
+        name="current-user",
+    ),
+    path(
+        "profile/<int:id>/avatar/",
+        UserAvatarView.as_view(),
+        name="user-avatar",
+    ),
+    path(
+        "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
+        CurrentUserAvatarView.as_view(),
+        name="current-user-avatar",
+    ),
+    path(
+        "friendships/",
+        FriendshipRequestView.as_view(),
+        name="friendship-request"
+    ),
+    path(
+        "friendships/received/",
+        FriendshipReceivedView.as_view(),
+        name="friendship-received",
+    ),
+    path(
+        "friendships/sent/",
+        FriendshipSentView.as_view(),
+        name="friendship-sent",
+    ),
+    path(
+        "friendships/<int:id>/accept/",
+        FriendshipDecisionView.as_view(),
+        {"decision": "accept"},
+        name="friendship-accept",
+    ),
+    path(
+        "friendships/<int:id>/reject/",
+        FriendshipDecisionView.as_view(),
+        {"decision": "reject"},
+        name="friendship-reject",
+    ),
+    path(
+        "friendships/<int:id>/",
+        FriendshipDeleteView.as_view(),
+        name="friendship-delete",
+    ),
+    path(
+        "friendships/friends/",
+        FriendshipFriendsView.as_view(),
+        name="friendship-friends",
+    ),
+]
