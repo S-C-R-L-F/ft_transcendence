@@ -11,6 +11,7 @@ from core.views_auth import (
     CookieLogoutView,
     csrf_cookie,
     csrf_protected_view,
+    AuthSessionView,
 )
 from core.views_profile import (
     UserProfileView,
@@ -26,6 +27,15 @@ from core.views_friendship import (
     FriendshipDecisionView,
     FriendshipDeleteView,
     FriendshipFriendsView,
+)
+
+from core.views_game import (
+    MatchmakingJoinView,
+    PartyDetailView,
+    GameMoveView,
+    MatchmakingCancelView,
+    PartyLeaveView,
+    PartyHeartbeatView,
 )
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -103,5 +113,40 @@ urlpatterns = [
         "friendships/friends/",
         FriendshipFriendsView.as_view(),
         name="friendship-friends",
+    ),
+    path(
+        "matchmaking/join/",
+        MatchmakingJoinView.as_view(),
+        name="matchmaking-join",
+    ),
+        path(
+        "parties/<int:pk>/",
+        PartyDetailView.as_view(),
+        name="party-detail",
+    ),
+    path(
+        "sessions/<int:pk>/move/",
+        GameMoveView.as_view(),
+        name="game-move",
+    ),
+    path(
+        "matchmaking/<int:pk>/",
+        MatchmakingCancelView.as_view(),
+        name="matchmaking-cancel",
+    ),
+    path(
+        "parties/<int:pk>/leave/",
+        PartyLeaveView.as_view(),
+        name="party-leave",
+    ),
+    path(
+        "parties/<int:pk>/heartbeat/",
+        PartyHeartbeatView.as_view(),
+        name="party-heartbeat",
+    ),
+    path(
+        "auth/session/",
+        AuthSessionView.as_view(),
+        name="auth-session",
     ),
 ]
