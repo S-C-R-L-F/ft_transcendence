@@ -1,0 +1,222 @@
+from django.contrib.auth import get_user_model
+from django.test import SimpleTestCase, TestCase
+from core.serializers.chat import ChatMessageSerializer
+from rest_framework.test import APIClient
+
+from core.models.chat import (
+    ChatConversation,
+    ChatConversationMember,
+    ChatMessage,
+    ConversationType,
+)
+
+User = get_user_model()
+
+class ChatMessageSerializerTest(SimpleTestCase):
+    def test_message(self):
+        serializer = ChatMessageSerializer(data={
+            "content":"Hello everyone"
+        })
+
+        self.assertTrue(serializer.is_valid())
+        self.assertEqual(serializer.validated_data["content"], "Hello everyone")
+
+    def test_empty_message_is_invalid(self):
+        serializer = ChatMessageSerializer(data={"content": " "})
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("content", serializer.errors)
+
+class ChatMessageApiTest(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+        self.users = [
+            User.objects.create_user(
+                username=f"chatuser{index}",
+                email=f"chatuser{index}@example.com",
+                password="TestPassword123!",
+            )
+            for index in range(1, 6)
+        ]
+        self.user = self.users[0]
+
+        self.conversation = ChatConversation.objects.create(
+            type=ConversationType.GENERAL,
+            name="General Chat",
+        )
+
+        ChatConversationMember.objects.bulk_create(
+            ChatConversationMember(
+                conversation=self.conversation,
+                user=user,
+            )
+            for user in self.users
+        )
+
+        self.client.force_authenticate(user=self.user)
+
+    def test_list_messages(self):
+        response = self.client.get(
+            f"/api/chat/conversations/{self.conversation.id}/messages/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_create_message(self):
+        response = self.client.post(
+            f"/api/chat/conversations/{self.conversation.id}/messages/",
+            {"content": "Hello"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["content"], "Hello")
+
+    def test_five_members_can_send_and_read_three_messages(self):
+        contents = ["First message", "Second message", "Third message"]
+
+        for user, content in zip(self.users[:3], contents):
+            self.client.force_authenticate(user=user)
+            response = self.client.post(
+                f"/api/chat/conversations/{self.conversation.id}/messages/",
+                {"content": content},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 201)
+
+        self.client.force_authenticate(user=self.users[4])
+        response = self.client.get(
+            f"/api/chat/conversations/{self.conversation.id}/messages/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 3)
+        self.assertEqual(
+            [message["content"] for message in response.data],
+            contents,
+        )
+        self.assertEqual(
+            [message["sender"]["username"] for message in response.data],
+            [user.username for user in self.users[:3]],
+        )
+
+    def test_non_member_cannot_read_or_send_messages(self):
+        outsider = User.objects.create_user(
+            username="outsider",
+            email="outsider@example.com",
+            password="TestPassword123!",
+        )
+        self.client.force_authenticate(user=outsider)
+
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                url,
+                {"content": "Not allowed"},
+                format="json",
+            ).status_code,
+            403,
+        )
+    
+    def test_ten_account_hundred_messages(self):
+        extra_users = [
+            User.objects.create_user(
+                username=f"extrauser{index}",
+                email=f"extrauser{index}@example.com",
+                password="TestPassword123!",
+            )
+            for index in range(1, 6)
+        ]
+        ChatConversationMember.objects.bulk_create(
+            ChatConversationMember(
+                conversation=self.conversation,
+                user=user,
+            )
+            for user in extra_users
+        )
+        users = self.users + extra_users
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+
+        for index in range(100):
+            self.client.force_authenticate(user=users[index % len(users)])
+            response = self.client.post(
+                url,
+                {"content": f"Message {index}"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 201)
+
+        self.client.force_authenticate(user=self.users[0])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 100)
+        self.assertEqual(response.data[0]["content"], "Message 0")
+        self.assertEqual(response.data[-1]["content"], "Message 99")
+
+    def test_one_account_thousand_messages_with_other_account(self):
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+
+        for index in range(1000):
+            response = self.client.post(
+                url,
+                {"content": f"Message {index}"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 201)
+
+        self.client.force_authenticate(user=self.users[1])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1000)
+        self.assertEqual(response.data[0]["content"], "Message 0")
+        self.assertEqual(response.data[-1]["content"], "Message 999")
+
+    def test_account_send_messages_alone(self):
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+
+        response = self.client.post(
+            url,
+            {"content": "Only my message"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ChatMessage.objects.filter(
+            conversation=self.conversation,
+        ).count(), 1)
+
+    def test_disconnected_account_cannot_send_msg(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.post(
+            f"/api/chat/conversations/{self.conversation.id}/messages/",
+            {"content": "Should not be sent"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(ChatMessage.objects.count(), 0)
+
+    def test_account_reconnecting_still_see_old_msg(self):
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+
+        self.client.post(
+            url,
+            {"content": "Message before reconnect"},
+            format="json",
+        )
+        self.client.force_authenticate(user=None)
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(
+            response.data[0]["content"],
+            "Message before reconnect",
+        )
+
