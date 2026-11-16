@@ -5,15 +5,16 @@ import ConversationList from '../../components/chat/ConversationList.vue'
 import MessageList from '../../components/chat/MessageList.vue'
 import MessageInput from '../../components/chat/MessageInput.vue'
 import type { Conversation, Message } from '../../types/chat'
+import { getCookie } from '@/services/site/getCookie'
+import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 
 const conversations = ref<Conversation[]>([])
 const selectedConversationId = ref<number | null>(null)
 const messages = ref<Message[]>([])
 
 async function loadMessages(conversationId: number) {
-  const response = await fetch(
+  const response = await sendAuthRequestToBack(
     `https://localhost:8443/api/chat/conversations/${conversationId}/messages/`,
-    { credentials: 'include' },
   )
 
   if (!response.ok) {
@@ -37,9 +38,8 @@ async function loadMessages(conversationId: number) {
 }
 
 onMounted(async () => {
-  const response = await fetch(
+  const response = await sendAuthRequestToBack(
     'https://localhost:8443/api/chat/conversations/',
-    { credentials: 'include' },
   )
 
   if (!response.ok) {
@@ -72,12 +72,14 @@ async function sendMessage(content: string) {
     return
   }
 
-  const response = await fetch(
+  const response = await sendAuthRequestToBack(
     `https://localhost:8443/api/chat/conversations/${selectedConversationId.value}/messages/`,
     {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken') ?? '',
+      },
       body: JSON.stringify({ content }),
     },
   )
