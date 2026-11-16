@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import headerLogo from '@/assets/site/headerLogo.png'
+  import avatar from '@/assets/site/avatar.png'
   import { useAuthentificationStore } from '@/stores/site/authentificationState'
   import { useRoute } from 'vue-router'
 
@@ -23,12 +24,25 @@
 	        <BNavbarBrand tag="div">
 	          <!-- <RouterLink to="/" class="d-flex align-items-center text-white text-decoration-none"> -->
 	          <div class="d-flex align-items-center text-white text-decoration-none">
-	            <!-- <img src="/assets/site/headerLogo.png" alt="headerLogo" width="50" height="50" class="me-5" /> -->
-	            <img
+	            <!-- <img
 	            :src="headerLogo"
 	            alt="headerLogo"
 	            style="height: 70px; width: auto"
-	            class="me-5" />
+	            class="me-5" /> -->
+				<div v-if="!authentificationStore.isLoggedIn">
+					<img 
+					:src="headerLogo"
+					alt="headerLogo"
+					style="height: 70px; width: auto"
+					class="me-5" />
+				</div>
+				<div v-if="authentificationStore.isLoggedIn">
+					<img
+					:src="avatar"
+					alt="avatar"
+					style="height: 70px; width: auto"
+					class="ms-3" />
+				</div>
 	            <span class="fs-4 fw-bold">SRCLF</span>
 	          </div>
 	        </BNavbarBrand>
