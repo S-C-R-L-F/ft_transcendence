@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { sendLogInToBack } from '@/services/site/sendLogInToBack'
-
+import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 import { USERNAME_REGEX } from '@/services/site/regex'
@@ -58,8 +58,14 @@ try
 	const backendResponse = await sendLogInToBack(userMail.value, userPassword.value)
 	//si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLogInToBack()
 	
-	// si le back a accepté : on enregistre dans le store que l'utilisateur est connecté
-	authentificationStore.setLogIn(userMail.value)
+	// si le back a accepté : 
+	// on lui demande le  pseudo et mail et on met à jour le store
+	const userInfo = await getCookieInfoFromBack()
+	if (userInfo)
+		authentificationStore.setLogIn(userInfo.name, userInfo.email)
+	console.log('Mail \'utilisateur :', authentificationStore.currentUserMail);
+	console.log('Nom d\'utilisateur :', authentificationStore.currentUserName);
+	console.log('Est connecté ? :', authentificationStore.isLoggedIn);
 
 	console.log('Connexion réussie :', backendResponse)
 	// si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard

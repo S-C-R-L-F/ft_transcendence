@@ -23,6 +23,7 @@ const userName = ref('')
 const userMail = ref('')
 const userPassword = ref('')
 const userPassword2 = ref('')
+const acceptTerms = ref(false)
 
 // États pour savoir si l'utilisateur a quitté le champ (blur)
 const userNameTouched = ref(false)
@@ -35,7 +36,17 @@ const isUserNameValid = computed(() => USERNAME_REGEX.test(userName.value))
 const isMailValid = computed(() => MAIL_REGEX.test(userMail.value))
 const isPasswordValid = computed(() => PASSWORD_REGEX.test(userPassword.value))
 const isPassword2Valid = computed(() => userPassword.value === userPassword2.value)
-const isFormValid = computed(() => isUserNameValid.value && isMailValid.value && isPasswordValid.value && isPassword2Valid.value)
+const isFormValid = computed(() => isUserNameValid.value && 
+									isMailValid.value && 
+									isPasswordValid.value && 
+									isPassword2Valid.value &&
+									acceptTerms.value)
+const showTermsError = computed(() => !acceptTerms.value && 
+										isUserNameValid.value && 
+										isMailValid.value && 
+										isPasswordValid.value && 
+										isPassword2Valid.value
+);								
 
 // Etat d'affichage du password (masqué par defaut)
 const showPassword = ref(false)
@@ -267,7 +278,26 @@ try
 									</div>
 								</div>
 							</div>
-		<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
+			<!-- Case validation des CGU -->
+							<div class="form-check mt-2 mb-3">
+								<input
+									id="acceptTerms"
+									v-model="acceptTerms"
+									class="form-check-input"
+									type="checkbox"
+									required
+								/>
+									<label for="acceptTerms" class="form-check-label">
+									<p> Je reconnais avoir lu et compris les
+									<RouterLink to="/terms" target="_blank" rel="noopener noreferrer">conditions générales d'utilisation</RouterLink>
+									et je les accepte.</p>
+								</label>
+			<!-- Message d'erreur en cas d'invalidation -->
+								<div data-testid="invalid-feedback5" class="invalid-feedback" :class="{ 'is-visible': showTermsError }">
+									Veuillez accepter les CGU.
+								</div>
+							</div>
+			<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
 							<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
 							<div v-if="errorMessage" class="alert alert-danger mt-3">
 								{{ errorMessage }}

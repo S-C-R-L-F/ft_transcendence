@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// import {ref} from 'vue'
+	import { useAuthentificationStore } from '@/stores/site/authentificationState'
+	// recupere le store d'authentification pour l'utiliser dans le composant
+	const authentificationStore = useAuthentificationStore()
 </script>
 
 
@@ -7,7 +9,7 @@
   <BContainer class="py-5">
 	  <!-- Titre de bienvenue -->
 	  <div class="text-center mb-5">
-	    <h1 class="display-5 fw-bold">DASHBOARD</h1>
+	    <h1 class="display-5 fw-bold">Bienvenue sur ta session {{ authentificationStore.currentUserName }}</h1>
 	  </div>
 
 	  <!-- Deux cartes côte à côte (empilées sur mobile) -->
