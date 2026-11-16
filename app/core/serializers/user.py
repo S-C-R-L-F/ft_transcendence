@@ -11,7 +11,7 @@ from core.models.user import User
 class UserRegisterSerializer(serializers.ModelSerializer):
 
     username = serializers.RegexField(
-        regex=r"^[a-zA-Z0-9]{6,15}\Z",
+        regex=r"^[a-zA-Z0-9]+\Z",
         min_length=6,
         max_length=15,
         error_messages={
@@ -48,7 +48,6 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         # sans supprimer les contraintes de bdd ni les autres verif de format
         # => force les méthodes custom à prendre le relai
         extra_kwargs = {
-            # "username": {"validators": []},
             "email": {"validators": []},
         }
 
