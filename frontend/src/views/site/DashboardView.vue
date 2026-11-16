@@ -22,9 +22,9 @@ import {ref} from 'vue'
 
         <BCol md="5" lg="4">
           <BCard class="text-center h-100 shadow-sm">
-            <h2 class="h4">Chat</h2>
+            <h2 class="h4">Tchat</h2>
             <!-- to="/login" : BButton se comporte comme un RouterLink -->
-            <BButton to="/chat" variant="outline-primary" class="w-100">Discuter</BButton>
+            <BButton to="/tchat" variant="outline-primary" class="w-100">Discuter</BButton>
           </BCard>
         </BCol>
       </BRow>
