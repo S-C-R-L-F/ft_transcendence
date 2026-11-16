@@ -39,7 +39,6 @@ async function AtStartInitStore()
 
     try
     {
-        // Appel backend pour vérifier validité des cookies de session(acces/refresf)
         const backendResponse = await getCookieInfoFromBack()
         // Si django répond un pseudo, on met à jour le store pour dire que l'utilisateur est connecté
         // - Si connecté : back renvoie un objet JSON (username/email/avatar)
