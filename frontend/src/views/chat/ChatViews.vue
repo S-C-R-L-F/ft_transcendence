@@ -1,34 +1,58 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { Message } from '../../types/chat'
-import { onMounted, ref} from 'vue'
-
+import { computed, onMounted, ref } from 'vue'
 
 import ConversationList from '../../components/chat/ConversationList.vue'
 import MessageList from '../../components/chat/MessageList.vue'
 import MessageInput from '../../components/chat/MessageInput.vue'
-import type {Conversation, Message} from '../../types/chat'
-// import { currentUser, mockConversations } from '../../mocks/chatMock'
+import type { Conversation, Message } from '../../types/chat'
 
 const conversations = ref<Conversation[]>([])
 const selectedConversationId = ref<number | null>(null)
 const messages = ref<Message[]>([])
- //j'utilise la premiere conversation dispo dans mon mockConversations
- // si il est vide on passe a la conv 1
 
+async function loadMessages(conversationId: number) {
+  const response = await fetch(
+    `https://localhost:8443/api/chat/conversations/${conversationId}/messages/`,
+    { credentials: 'include' },
+  )
 
-onMounted(async ()=> {
-  const response = await fetch ('https://localhost:8443/api/conversations')
+  if (!response.ok) {
+    throw new Error('Unable to load messages')
+  }
 
-  if (!response.ok){
+  const data = await response.json()
+  messages.value = data.map((message: {
+    id: number
+    conversation: number
+    sender: { username: string }
+    content: string
+    created_at: string
+  }) => ({
+    id: message.id,
+    conversationId: message.conversation,
+    sender: message.sender.username,
+    content: message.content,
+    createdAt: message.created_at,
+  }))
+}
+
+onMounted(async () => {
+  const response = await fetch(
+    'https://localhost:8443/api/chat/conversations/',
+    { credentials: 'include' },
+  )
+
+  if (!response.ok) {
     throw new Error('Unable to load conversations')
   }
 
   conversations.value = await response.json()
 
-  
-}
-)
+  const firstConversation = conversations.value[0]
+  if (firstConversation) {
+    await selectConversation(firstConversation.id)
+  }
+})
 
 const displayedMessages = computed(() => {
   return messages.value.filter(
@@ -38,18 +62,31 @@ const displayedMessages = computed(() => {
 
 
 
-function selectConversation(conversationId: number) {
+async function selectConversation(conversationId: number) {
   selectedConversationId.value = conversationId
+  await loadMessages(conversationId)
 }
 
-function sendMessage(content: string) {
-  messages.value.push({
-    id: messages.value.length + 1,
-    conversationId: selectedConversationId.value,
-    sender: currentUser.name,
-    content,
-    createdAt: new Date().toISOString(),
-  })
+async function sendMessage(content: string) {
+  if (selectedConversationId.value === null) {
+    return
+  }
+
+  const response = await fetch(
+    `https://localhost:8443/api/chat/conversations/${selectedConversationId.value}/messages/`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error('Unable to send message')
+  }
+
+  await loadMessages(selectedConversationId.value)
 }
 
 
@@ -57,7 +94,7 @@ function sendMessage(content: string) {
 <template>
 	<main class="chat-page">
     <ConversationList
-      :conversations="Conversations"
+      :conversations="conversations"
       :active-id="selectedConversationId ?? 0"
       @select="selectConversation"
     />
