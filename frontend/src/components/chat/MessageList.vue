@@ -17,9 +17,6 @@ defineProps<{
 	</section>
 </template>
 
-// espace qui recoit les messages
-//a changer
-
 <style scoped>
 .message-list {
   display: flex;
@@ -62,6 +59,10 @@ defineProps<{
 }
 
 .message-list > p {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  place-items: center;
   margin: auto;
   color: #6c757d;
 }

@@ -4,7 +4,13 @@ from django.urls import path
 # access token : permet de s'authentifier auprès des endpoints protégés
 # refresh token : demande un nouvel access token sans redemander le password
 
-from core.views import UserRegisterView
+from core.views import (
+    UserRegisterView,
+    ChatConversationListView,
+    ChatMessageDetailView,
+    ChatMessageListView,
+)
+
 from core.views_auth import (
     CookieTokenObtainPairView,
     CookieTokenRefreshView,
@@ -190,5 +196,20 @@ urlpatterns = [
         "stats/leaderboard/",
         LeaderboardView.as_view(),
         name="leaderboard",
+    ),
+    path(
+        "chat/conversations/<int:conversation_id>/messages/",
+        ChatMessageListView.as_view(),
+    ),
+    
+    path(
+        "chat/messages/<int:message_id>/",
+        ChatMessageDetailView.as_view(),
+        name="chat-message-detail",
+    ),
+    path(
+    "chat/conversations/",
+    ChatConversationListView.as_view(),
+    name="chat-conversation-list",
     ),
 ]
