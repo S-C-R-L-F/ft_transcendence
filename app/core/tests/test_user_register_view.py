@@ -33,12 +33,13 @@ class UserRegisterViewTest(APITestCase):
             response.status_code,
             status.HTTP_201_CREATED,
         )
-
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["detail"], "Inscription réussie.")
+        self.assertIn("id", response.data)
         self.assertEqual(
             response.data["username"],
             "testuser",
         )
-
         self.assertEqual(
             response.data["email"],
             "test@example.com",
@@ -46,6 +47,7 @@ class UserRegisterViewTest(APITestCase):
 
         self.assertNotIn("password", response.data)
         self.assertNotIn("password_confirm", response.data)
+        self.assertNotIn("errors", response.data)
 
         self.assertTrue(
             User.objects.filter(
@@ -56,7 +58,7 @@ class UserRegisterViewTest(APITestCase):
 
 
     # check qu'une adresse mail invalide est refusé par l'api,
-    # retourne un 400 bad request,
+    # retourne une 202,
     # expose une erreur associée au champ email
     def test_register_user_invalid_email(self):
         data = {
@@ -77,13 +79,15 @@ class UserRegisterViewTest(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
         )
-
-        self.assertIn("email", response.data)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Les données d'inscription sont invalides.")
+        self.assertIn("email", response.data["errors"])
+        self.assertFalse(User.objects.filter(username="testuser").exists())
 
     # check que les 2 mots de passe différents empêchent la création de compte,
-    # return un 400, expose une erreur sur password_confirm
+    # return un 202, expose une erreur sur password_confirm
     def test_register_user_password_mismatch(self):
         data = {
             "username": "testuser",
@@ -100,13 +104,11 @@ class UserRegisterViewTest(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
         )
-
-        self.assertIn(
-            "password_confirm",
-            response.data,
-        )
+        self.assertIs(response.data["success"], False)
+        self.assertIn("password_confirm", response.data["errors"])
+        self.assertEqual(User.objects.count(), 0)
 
     # check qu'une adresse déjà utilisée bloque la création d'un second user
     def test_register_user_duplicate_email(self):
@@ -131,10 +133,17 @@ class UserRegisterViewTest(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
+        )
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
+        self.assertEqual(User.objects.count(), 1)
+        self.assertFalse(User.objects.filter(username="newuser").exists())
+        self.assertEqual(
+            str(response.data["errors"]["email"][0]),
+            "Cette adresse email est déjà utilisée.",
         )
 
-        self.assertIn("email", response.data)
 
     # check de l'endpoint sur autre méthod que post (ici get() correspond à la méthode GET) 
     def test_register_get_not_allowed(self):
@@ -168,59 +177,66 @@ class UserRegisterViewTest(APITestCase):
             format="json",
         )
 
-        #l4API doit refuser l'inscription
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
         )
-
+        self.assertIs(response.data["success"], False)
         # l'erreur doit être associée au champ username
-        self.assertIn("username", response.data)
-
+        self.assertIn("username", response.data["errors"])
         # le deuxième utilisateur ne doit pas avoir été créé : on ne doit avoir qu'un result à la querry
         self.assertEqual(
             User.objects.filter(username="existinguser").count(),
             1,
         )
-
         self.assertFalse(
             User.objects.filter(email="new@example.com").exists()
         )
 
     def test_register_duplicate_username_case_insensitive(self):
         User.objects.create_user(
-            username="Toto",
+            username="Toto123",
             email="toto@example.com",
-            password="Password123!"
+            password="Password123!",
         )
 
-        response = self.client.post("/api/register/", {
-            "username": "toto",
-            "email": "autre@example.com",
-            "password": "Password123!",
-            "password_confirm": "Password123!"
-        }, format="json")
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "toto123",
+                "email": "autre@example.com",
+                "password": "Password123!",
+                "password_confirm": "Password123!",
+            },
+            format="json",
+        )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("username", response.data)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("username", response.data["errors"])
         self.assertEqual(User.objects.count(), 1)
 
     def test_register_duplicate_email_case_insensitive(self):
         User.objects.create_user(
-            username="Toto",
+            username="Toto123",
             email="Toto@Example.com",
-            password="Password123!"
+            password="Password123!",
         )
 
-        response = self.client.post("/api/register/", {
-            "username": "AutreUser",
-            "email": "toto@example.com",
-            "password": "Password123!",
-            "password_confirm": "Password123!"
-        }, format="json")
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "AutreUser",
+                "email": "toto@example.com",
+                "password": "Password123!",
+                "password_confirm": "Password123!",
+            },
+            format="json",
+        )
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.data)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
         self.assertEqual(User.objects.count(), 1)
 
 
@@ -242,14 +258,12 @@ class UserRegisterViewTest(APITestCase):
             response.status_code,
             status.HTTP_201_CREATED,
         )
-
+        self.assertIs(response.data["success"], True)
         user = User.objects.get(username="TestUser")
-
         self.assertEqual(
             user.email,
             "test@example.com",
         )
-
         self.assertEqual(
             response.data["email"],
             "test@example.com",
