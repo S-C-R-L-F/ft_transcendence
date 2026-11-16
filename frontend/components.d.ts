@@ -39,4 +39,7 @@ declare module 'vue' {
   export interface GlobalDirectives {
     vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
   }
+  export interface GlobalDirectives {
+    vBTooltip: typeof import('bootstrap-vue-next/directives/BTooltip')['vBTooltip']
+  }
 }
