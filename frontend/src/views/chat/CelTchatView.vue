@@ -4,6 +4,9 @@
 
 
 <template>
+	  <nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
+		<BackToHomeLink data-testid="toplink" />
+	</nav>
   <BContainer class="py-5">
       <!-- Titre de bienvenue -->
       <div class="text-center mb-5">
