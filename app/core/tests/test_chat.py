@@ -26,6 +26,11 @@ class ChatMessageSerializerTest(SimpleTestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("content", serializer.errors)
 
+    def test_message_with_500_characters_is_invalid(self):
+        serializer = ChatMessageSerializer(data={"content": "a" * 500})
+        self.assertFalse(serializer.is_valid())
+        self.assertIn("content", serializer.errors)
+
 class ChatMessageApiTest(TestCase):
     def setUp(self):
         self.client = APIClient()

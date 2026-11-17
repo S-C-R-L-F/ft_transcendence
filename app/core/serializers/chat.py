@@ -27,6 +27,8 @@ class ChatConversationSerializer(serializers.ModelSerializer):
 class ChatMessageSerializer(serializers.ModelSerializer):
     sender = UserSerializer(read_only=True)
 
+    content = serializers.CharField(max_length=499)
+
     class Meta:
         model = ChatMessage
         fields = ("id", "conversation", "sender", "content", "created_at", "updated_at")
