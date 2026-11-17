@@ -115,7 +115,8 @@ async function sendMessage(content: string) {
   display: grid;
   grid-template-columns: 250px 1fr;
   width: min(1100px, calc(100% - 32px));
-  min-height: 650px;
+  height: min(650px, calc(100dvh - 180px));
+  min-height: 0;
   margin: 32px auto;
   overflow: hidden;
   border: 1px solid #dee2e6;
@@ -129,6 +130,7 @@ async function sendMessage(content: string) {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
+  overflow: hidden;
   background: #f8f9fa;
 }
 
@@ -136,7 +138,7 @@ async function sendMessage(content: string) {
   .chat-page{
     grid-template-columns: 1fr;
     width: calc(100% - 16px);
-    min-height: 600px;
+    height: calc(100dvh - 160px);
     margin: 16px auto;
   }
 }
