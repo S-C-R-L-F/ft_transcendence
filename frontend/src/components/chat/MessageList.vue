@@ -5,16 +5,19 @@ defineProps<{
 	messages: Message[]
 }>()
 
-const parisDateFormatter = new Intl.DateTimeFormat('fr-FR', {
-	timeZone: 'Europe/Paris',
-	day: '2-digit',
-	month: '2-digit',
-	year: 'numeric',
-	hour: '2-digit',
-	minute: '2-digit',
-	hour12: false,
-})
-
+function formatMessageDate(createdAt: string) {
+	return new Date(createdAt)
+		.toLocaleString('fr-FR', {
+			timeZone: 'Europe/Paris',
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit',
+			hour12: false,
+		})
+		.replace(',', '')
+}
 </script>
 <template>
 	<section class="message-list">
