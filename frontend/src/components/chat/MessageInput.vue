@@ -7,6 +7,7 @@ import { ref } from 'vue'
 // dans le template -> vue utilise content
 
 const content = ref('')
+const maxMessageLength = 499
 
 const emit = defineEmits<{
 	send: [content: string]
@@ -20,7 +21,7 @@ const emit = defineEmits<{
 
 function submitMessage() {
 	const message = content.value.trim()
-	if (!message) return
+	if (!message || message.length > maxMessageLength) return
 
 	emit('send', message)
 	content.value = ''
@@ -31,7 +32,13 @@ function submitMessage() {
 
 <template>
 	<form class="message-input" @submit.prevent="submitMessage">
-		<input v-model="content" type="text" placeholder="Write a message" />
+		<input
+			v-model="content"
+			type="text"
+			:maxlength="maxMessageLength"
+			@input="content = content.slice(0, maxMessageLength)"
+			placeholder="Write a message"
+		/>
 		<button type="submit">Send</button>
 	</form>
 </template>
