@@ -149,6 +149,27 @@ services:
     networks:
       - backend
     restart: unless-stopped
+  
+  # Cleaning periodic of inactives lobbies (expire_inactive_party)
+  # User : user MariaDB "cleanup", secrets Vault secret/cleanup
+  cleanup:
+    container_name: cleanup
+    build: ./app
+    init: true
+    command: ["python", "manage.py", "cleanup_inactive_parties", "--loop"]
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_CLEAN_USER}
+      VAULT_SECRET_PATH: cleanup
+    volumes:
+      - vault_creds_cleanup:/run/vault:ro
+    networks:
+      - backend
+    depends_on:
+      - db
+      - vault-init
+    restart: unless-stopped
+
 
   # Mailer | Mailpit
   mailpit:
