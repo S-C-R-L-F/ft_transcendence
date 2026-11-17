@@ -11,6 +11,7 @@ import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 const conversations = ref<Conversation[]>([])
 const selectedConversationId = ref<number | null>(null)
 const messages = ref<Message[]>([])
+const maxMessageLength = 499
 
 async function loadMessages(conversationId: number) {
   const response = await sendAuthRequestToBack(
@@ -68,7 +69,10 @@ async function selectConversation(conversationId: number) {
 }
 
 async function sendMessage(content: string) {
-  if (selectedConversationId.value === null) {
+  if (
+    selectedConversationId.value === null
+    || content.length > maxMessageLength
+  ) {
     return
   }
 
