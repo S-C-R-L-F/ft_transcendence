@@ -155,7 +155,7 @@ urlpatterns = [
         AuthSessionView.as_view(),
         name="auth-session",
     ),
-        path(
+    path(
         "chat/conversations/<int:conversation_id>/messages/",
         ChatMessageListView.as_view(),
     ),
