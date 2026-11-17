@@ -60,6 +60,59 @@ fi
 
 echo "OK : Cookie CSRF"
 
+echo "=== Connexion avec mauvais mot de passe ==="
+
+# Mot de passe volontairement incorrect.
+INVALID_LOGIN_JSON=$(EMAIL="$EMAIL" python3 -c '
+import json
+import os
+
+print(json.dumps({
+    "email": os.environ["EMAIL"],
+    "password": "__invalid_password_for_test__"
+}))
+')
+
+STATUS=$(curl -ksS \
+    -o "$TMP_DIR/login_invalid.json" \
+    -w "%{http_code}" \
+    -b "$COOKIE_JAR" \
+    -c "$COOKIE_JAR" \
+    -H "Content-Type: application/json" \
+    -H "X-CSRFToken: $CSRF_TOKEN" \
+    -H "Origin: $BASE_URL" \
+    -d "$INVALID_LOGIN_JSON" \
+    "$BASE_URL/api/login/")
+
+check_status "$STATUS" "202" "Login invalide"
+
+python3 - "$TMP_DIR/login_invalid.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    data = json.load(file)
+
+assert data.get("success") is False
+assert data.get("detail") == "Email ou mot de passe incorrect."
+
+print("OK : Login refusé avec success=false")
+PY
+
+# Aucun JWT ne doit être créé après un login invalide.
+for COOKIE in access_token refresh_token; do
+    if awk -v name="$COOKIE" \
+        '$6 == name {found=1} END {exit !found}' \
+        "$COOKIE_JAR"; then
+
+        echo "KO : Cookie $COOKIE créé après un login invalide"
+        exit 1
+    fi
+done
+
+echo "OK : Aucun JWT créé après login invalide"
+
+
 echo "=== 2. Connexion ==="
 
 #curl -b pour envoyer les cookies enregistrés avant
@@ -75,6 +128,24 @@ STATUS=$(curl -ksS -o "$TMP_DIR/login.json" -w "%{http_code}" \
     "$BASE_URL/api/login/")
 
 check_status "$STATUS" "200" "Login"
+
+
+# Vérification du JSON de connexion réussie.
+python3 - "$TMP_DIR/login.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    data = json.load(file)
+
+assert data.get("success") is True, "Login success attendu"
+assert data.get("detail") == "Connexion réussie."
+assert "access" not in data
+assert "refresh" not in data
+
+print("OK : Login success=true, aucun JWT dans le JSON")
+PY
+
 
 # check la présence des cookies sans afficher leur contenu
 for COOKIE in access_token refresh_token; do

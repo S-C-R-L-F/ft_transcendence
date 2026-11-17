@@ -10,12 +10,11 @@ from rest_framework.test import APIClient, APITestCase
 
 # - identifiants valides : HTTP 200, création des cookies access et refresh
 # - cookies sécurisés : vérification des attributs httpOnly, secure, sameSite et path
-# - identifiants invalides ou utilisateur inexistant : HTTP 401
-#  - protection CSRF : absence ou invalidité du jeton entraîne HTTP 403
-# - les JWT ne doivent jamais être exposés dans le corps JSON de la réponse
-# - username seul : refusé
-# - email insensible à la casse
-# - champ obligatoire manquant : 400
+
+# - identifiants invalides ou utilisateur inexistant : HTTP 202, success=False
+# - champs obligatoires manquants ou vides : HTTP 202, erreurs par champ
+# - protection CSRF : HTTP 403
+# - requête GET non autorisée : HTTP 405
 
 class UserLoginTests(APITestCase):
     def setUp(self):
@@ -39,7 +38,9 @@ class UserLoginTests(APITestCase):
             "password": self.password,
         }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)      
+        self.assertEqual(response.status_code, status.HTTP_200_OK) 
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["detail"], "Connexion réussie.")     
         self.assertIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertIn(settings.JWT_REFRESH_COOKIE, response.cookies)
         self.assertNotIn("access", response.data)
@@ -70,7 +71,9 @@ class UserLoginTests(APITestCase):
             "password": "WrongPassword123!",
         }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Email ou mot de passe incorrect.")
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
@@ -81,7 +84,11 @@ class UserLoginTests(APITestCase):
             "password": self.password,
         }, format="json", HTTP_X_CSRFTOKEN=self.csrf_token)
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Email ou mot de passe incorrect.")
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)  
 
     #connexion sans token refusée
     def test_login_without_csrf(self):
@@ -137,13 +144,10 @@ class UserLoginTests(APITestCase):
             HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.assertIn("email", response.data)
-
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
+        self.assertEqual(response.data["detail"], "Les données de connexion sont invalides.")
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
@@ -159,12 +163,9 @@ class UserLoginTests(APITestCase):
             HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
-
-        self.assertIn("email", response.data)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
 
     #champ password obligatoire
     def test_login_missing_password(self):
@@ -179,7 +180,36 @@ class UserLoginTests(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
+        )
+        self.assertIs(response.data["success"], False)
+        self.assertIn("password", response.data["errors"])
+
+    def test_login_blank_fields(self):
+        response = self.client.post(
+            self.url,
+            {
+                "email": "",
+                "password": "",
+            },
+            format="json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
-        self.assertIn("password", response.data)
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
+        self.assertIn("password", response.data["errors"])
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
+
+    # endpoint login accepte uniquement POST, GET refuse avec une 405
+    def test_login_get_not_allowed(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+        self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
+        self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)

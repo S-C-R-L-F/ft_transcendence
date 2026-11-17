@@ -20,8 +20,10 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
-from rest_framework.exceptions import AuthenticationFailed
-
+from rest_framework.exceptions import (
+    AuthenticationFailed,
+    ValidationError as DRFValidationError,
+)
 from core.serializers.login import EmailTokenObtainPairSerializer
 
 @require_GET
@@ -46,28 +48,50 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
     serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
-        response = super().post(request, *args, **kwargs)
-        #super.post appelle la methode post de la class parent, qui effectue la connexion et return les jwt
-        if response.status_code == status.HTTP_200_OK:
-            access = response.data["access"]
-            refresh = response.data["refresh"]
-
-            #django va placer les tokens dans les header set-cookie de la response http
-            set_jwt_cookie(
-                response,
-                settings.JWT_ACCESS_COOKIE,
-                access,
-                api_settings.ACCESS_TOKEN_LIFETIME,
-                )
-            set_jwt_cookie(
-                response,
-                settings.JWT_REFRESH_COOKIE,
-                refresh,
-                api_settings.REFRESH_TOKEN_LIFETIME,
+        try:
+            response = super().post(request, *args, **kwargs)
+        except AuthenticationFailed:
+            # identifiants incorrects, ou compte non autorisé, même message
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Email ou mot de passe incorrect.",
+                },
+                status=status.HTTP_202_ACCEPTED,
             )
+        except DRFValidationError as exc:
+            # form non valide
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Les données de connexion sont invalides.",
+                    "errors": exc.detail,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+        #sinon auth réussie : 200 OK
+        access = response.data["access"]
+        refresh = response.data["refresh"]
 
-            response.data = {"detail": "Connexion réussie."}
-            # on remplace les données renvoyées par simplejwt pour ne pas exposer les tokens dans le json
+        #django va placer les tokens dans les header set-cookie de la response http
+        set_jwt_cookie(
+            response,
+            settings.JWT_ACCESS_COOKIE,
+            access,
+            api_settings.ACCESS_TOKEN_LIFETIME,
+            )
+        set_jwt_cookie(
+            response,
+            settings.JWT_REFRESH_COOKIE,
+            refresh,
+            api_settings.REFRESH_TOKEN_LIFETIME,
+        )
+
+        response.data = {
+            "success": True,
+            "detail": "Connexion réussie."
+        }
+        # on remplace les données renvoyées par simplejwt pour ne pas exposer les tokens dans le json
         return response
 
 

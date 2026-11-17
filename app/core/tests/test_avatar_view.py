@@ -3,10 +3,10 @@
 
 # premier upload png : 200, fichier enregistré
 # remplacement avatar : 200, ancien fichier supprimé
-# image invalide : 400, avatar actuel conservé
+# image invalide : 202, success=False, avatar actuel conservé
 # upload sans jwt : 401
 # uplad sans csrf : 403
-# upload sans fichier : 400
+# upload sans fichier : 202, success=False
 # échec de sauvegarde en base : nouveau fichier delete, ancien conservé
 
 import shutil
@@ -85,7 +85,8 @@ class CurrentUserAvatarTests(APITestCase):
         response = self.upload_avatar()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["detail"], "Avatar mis à jour.")
         self.user.refresh_from_db() # recharge l'utilisateur depuis mariadb
 
         self.assertTrue(self.user.avatar)
@@ -135,10 +136,10 @@ class CurrentUserAvatarTests(APITestCase):
 
         response = self.upload_avatar(invalid_file)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Le fichier avatar est invalide.")
+        self.assertIn("avatar", response.data["errors"])
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.avatar.name, old_avatar)
@@ -157,7 +158,7 @@ class CurrentUserAvatarTests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-    # uplad sans csrf : 403
+    # upload sans csrf : 403
     def test_upload_without_csrf(self):
         response = self.client.put(
             self.url,
@@ -179,10 +180,9 @@ class CurrentUserAvatarTests(APITestCase):
             HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("avatar", response.data["errors"])
 
     # échec de sauvegarde en base : nouveau fichier delete, ancien conservé
     def test_database_error_keeps_old_avatar(self):
@@ -223,7 +223,8 @@ class CurrentUserAvatarTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["detail"], "Avatar supprimé.")
         self.user.refresh_from_db()
         self.assertFalse(self.user.avatar)
         self.assertFalse(storage.exists(old_avatar))
@@ -238,6 +239,8 @@ class CurrentUserAvatarTests(APITestCase):
                 HTTP_X_CSRFTOKEN=self.csrf_token,
             )
             self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertIs(response.data["success"], True)
+            self.assertEqual(response.data["detail"], "Avatar supprimé.")
 
         self.user.refresh_from_db()
         self.assertFalse(self.user.avatar)

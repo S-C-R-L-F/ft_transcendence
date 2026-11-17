@@ -27,6 +27,8 @@ class UserRegisterView(APIView):
 #on return la response http django , on lui passe les données python
             return Response(
                 {
+                    "success": True,
+                    "detail": "Inscription réussie.",
                     "id": user.id,
                     "username": user.username,
                     "email": user.email,
@@ -35,7 +37,11 @@ class UserRegisterView(APIView):
             )
 
         return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST,
+            {
+                "success": False,
+                "detail": "Les données d'inscription sont invalides.",
+                "errors": serializer.errors,
+            },
+            status=status.HTTP_202_ACCEPTED,
         )
 

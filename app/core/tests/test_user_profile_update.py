@@ -14,7 +14,7 @@ class UserProfileUpdateTests(APITestCase):
         self.client = APIClient(enforce_csrf_checks=True)
     
         self.user = User.objects.create_user(
-            username="Toto",
+            username="Toto123",
             email="toto@example.com",
             password="Password123!",
         )
@@ -69,7 +69,7 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"email": "nouveau@example.com"},
+            {"email": "NOUVEAU@EXAMPLE.COM"},
             csrf,
         )
 
@@ -86,11 +86,10 @@ class UserProfileUpdateTests(APITestCase):
         }, csrf)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["username"], "NouveauToto")
-        self.assertEqual(
-            response.data["email"],
-            "nouveau@example.com",
-        )
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["detail"], "Profil mis à jour.")
+        self.assertEqual(response.data["user"]["username"], "NouveauToto")
+        self.assertEqual(response.data["user"]["email"], "nouveau@example.com")
 
     def test_duplicate_username_case_insensitive(self):
         csrf = self.authenticate(self.user)
@@ -99,9 +98,10 @@ class UserProfileUpdateTests(APITestCase):
             {"username": "autreuser"},
             csrf,
         )
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("username", response.data["errors"])
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("username", response.data)
 
     def test_duplicate_email_case_insensitive(self):
         csrf = self.authenticate(self.user)
@@ -110,21 +110,22 @@ class UserProfileUpdateTests(APITestCase):
             {"email": "AUTRE@example.com"},
             csrf,
         )
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.data)
 
     def test_change_own_username_case(self):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "TOTO"},
+            {"username": "TOTO123"},
             csrf,
         )
 
         self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.username, "TOTO")
+        self.assertEqual(self.user.username, "TOTO123")
 
     def test_invalid_email(self):
         csrf = self.authenticate(self.user)
@@ -133,9 +134,10 @@ class UserProfileUpdateTests(APITestCase):
             {"email": "invalid-email"},
             csrf,
         )
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("email", response.data["errors"])
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("email", response.data)
 
     def test_update_unauthenticated(self):
         response = self.patch_profile(
@@ -157,7 +159,7 @@ class UserProfileUpdateTests(APITestCase):
         self.assertEqual(response.status_code, 403)
         #la requête étant refusée, rien ne doit être updaté en base
         self.user.refresh_from_db()
-        self.assertEqual(self.user.username, "Toto")
+        self.assertEqual(self.user.username, "Toto123")
 
     def test_cannot_edit_other_user(self):
         csrf = self.authenticate(self.user)
@@ -185,10 +187,12 @@ class UserProfileUpdateTests(APITestCase):
 
         self.assertFalse(self.user.is_staff)
         self.assertFalse(self.user.is_superuser)
-        self.assertTrue(
-            self.user.check_password("Password123!")
-        )
-        self.assertNotIn("password", response.data)
+        self.assertTrue(self.user.check_password("Password123!"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(response.data["success"], True)
+        self.assertNotIn("password", response.data["user"])
+        self.assertNotIn("is_staff", response.data["user"])
+        self.assertNotIn("is_superuser", response.data["user"])
 
     # tester un jeton csrf invalide
     def test_update_invalid_csrf(self):
@@ -214,3 +218,52 @@ class UserProfileUpdateTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+
+    def test_username_too_short(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile(
+            {"username": "Toto"},
+            csrf,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("username", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+
+
+    def test_username_too_long(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile(
+            {"username": "UsernameTooLong123"},
+            csrf,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("username", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+
+
+    def test_username_invalid_characters(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile(
+            {"username": "Toto_123"},
+            csrf,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("username", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+
