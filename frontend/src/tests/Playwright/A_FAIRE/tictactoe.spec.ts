@@ -87,7 +87,7 @@ test('test 0 : Vérifie que la page /tictactoe n\'est pas accessible avant conne
 test('test 3 : Verifie le lien du footer Conditions d\'utilisation', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	console.log('Test 3 : Le lien du footer redirige vers /terms')
 	const footerLink = page.locator('#link-terms');
 	await footerLink.click()
@@ -97,7 +97,7 @@ test('test 3 : Verifie le lien du footer Conditions d\'utilisation', async ({ pa
 test('test 4 : Verifie le lien du footer Politique de confidentialité', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	console.log('Test 4 : Le lien du footer redirige vers /privacy')
 	const footerLink = page.locator('#link-privacy');
 	await footerLink.click()
@@ -107,7 +107,7 @@ test('test 4 : Verifie le lien du footer Politique de confidentialité', async (
 test('test 5 : Verifie le lien du footer À propos', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	console.log('Test 5 : Le lien du footer redirige vers /about')
 	const footerLink = page.locator('#link-about');
 	await footerLink.click()
@@ -125,7 +125,7 @@ test("test 6 : menu burger: item Tictactoe est masquée sur /tictactoe", async (
 		{ name: 'out', text: 'Déconnexion' },
 	];
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	console.log('Test 9 : le lien Tic Tac Toe n\'existe pas dans le menu burger');
 	const DropDownMenu = page.locator('#menu');
 	await DropDownMenu.click();
@@ -157,7 +157,7 @@ menuLinks.forEach((menuLink, index) =>
 	test(`menu : ${menuLink.name}`, async ({ page }) =>
 		{
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	console.log(`Test ${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
 	const menuItem = findmenuItem(page, menuLink.name)
 	await menuItem.click()
@@ -171,7 +171,7 @@ test('test 10 déconnexion réussie via menu burger → /login', async ({ page }
 {
 	console.log('test 10 déconnexion réussie via menu burger + redirige vers /login')
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	// const DropDownMenu = page.locator('#menu');
 	// await DropDownMenu.waitFor({ state: 'visible' });
 	// await DropDownMenu.click()
@@ -195,7 +195,7 @@ test('test 11  déconnexion refusée par le back → message + reste sur /tictac
 	console.log('test 11  déconnexion refusée par le back → message + reste sur /tictactoe')
 	console.log(`simulation d\'une erreur 599`)
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	await openDropDownMenu(page)
 	// On simule une erreur 599 du back
 	await page.route('**/api/logout/', (route) =>
@@ -213,7 +213,7 @@ test('test 12 déconnexion avec serveur injoignable → message réseau + reste 
 {
 	console.log('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /tictactoe')
 	await handleLogin(page, userMail, userPassword)
-	goToTictactoe(page);
+	await goToTictactoe(page);
 	await openDropDownMenu(page)
 	// On simule une coupure réseau : fetch lève une TypeError
 	await page.route('**/api/logout/', (route) => route.abort())
