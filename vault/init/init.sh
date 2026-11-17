@@ -123,10 +123,16 @@ vault write auth/approle/role/django \
 # -----------------------------------------------------------------
 # Django credentials (atomic write: temp file + move)
 vault read -field=role_id auth/approle/role/django/role-id > "$CREDS/role_id.tmp"
-vault write -f -field=secret_id auth/approle/role/django/secret-id > "$CREDS/secret_id.tmp"
 mv "$CREDS/role_id.tmp" "$CREDS/role_id"
-mv "$CREDS/secret_id.tmp" "$CREDS/secret_id"
-echo "Django credentials ready"
+
+# secret_id: reused if existing if Vault still accept it, or create a new one
+if [ -s "$CREDS/secret_id" ] && vault write auth/approle/login role_id="$(cat "$CREDS/role_id")" secret_id=-< "$CREDS/secret_id" >/dev/null 2>&1; then
+		echo "Django credentials still valid"
+else
+		vault write -f -field=secret_id auth/approle/role/django/secret-id > "$CREDS/secret_id.tmp"
+		mv "$CREDS/secret_id.tmp" "$CREDS/secret_id"
+		echo "Django credentials ready"
+fi
 
 
 # -----------------------------------------------------------------
