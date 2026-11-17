@@ -34,6 +34,7 @@ def _read(path):
 # Dans le 'else' les secret_key et db_password, ne seront pas presentes
 #   dans notre .env mais dans un coffre github action dedies (no problem pour la securite, c'est chiffre)
 USE_VAULT= os.environ.get("USE_VAULT", "1") == "1"
+VAULT_SECRET_PATH = os.environ.get("VAULT_SECRET_PATH", "django")
 
 def _vault_secrets():
     client = hvac.Client(url="http://vault:8200")
@@ -42,7 +43,7 @@ def _vault_secrets():
         secret_id=_read("/run/vault/secret_id"),
     )
     return client.secrets.kv.v2.read_secret_version(
-        path="django", mount_point="secret"
+        path=VAULT_SECRET_PATH, mount_point="secret"
     )["data"]["data"]
 
 if USE_VAULT:
