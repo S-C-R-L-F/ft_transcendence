@@ -15,7 +15,6 @@ const router = createRouter({
 	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true } },
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true } },
   	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatViews.vue'),	meta: { requiresAuth: true } },
-
 	{ path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
 	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },

@@ -23,7 +23,7 @@
 		</template>
 
 		<BDropdownItem id="dash" v-if="route.path !== '/dashboard'" to="/dashboard">Dashboard</BDropdownItem>
-			<BDropdownItem id="tch" v-if="route.path !== '/tchat'" to="/tchat">Tchat</BDropdownItem>
+			<BDropdownItem id="tch" v-if="route.path !== '/chat'" to="/chat">Chat</BDropdownItem>
 			<BDropdownItem id="tic" v-if="route.path !== '/tictactoe'" to="/tictactoe">Tic Tac Toe</BDropdownItem>
 			<BDropdownItem id="prof" v-if="route.path !== '/profil'" to="/profil">Profil</BDropdownItem>
 			<BDropdownDivider />

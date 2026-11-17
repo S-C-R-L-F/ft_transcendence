@@ -12,6 +12,7 @@ const conversations = ref<Conversation[]>([])
 const selectedConversationId = ref<number | null>(null)
 const messages = ref<Message[]>([])
 const maxMessageLength = 499
+const chatError = ref('')
 
 async function loadMessages(conversationId: number) {
   const response = await sendAuthRequestToBack(
@@ -39,19 +40,25 @@ async function loadMessages(conversationId: number) {
 }
 
 onMounted(async () => {
-  const response = await sendAuthRequestToBack(
-    'https://localhost:8443/api/chat/conversations/',
-  )
+  try {
+    const response = await sendAuthRequestToBack(
+      'https://localhost:8443/api/chat/conversations/',
+    )
 
-  if (!response.ok) {
-    throw new Error('Unable to load conversations')
-  }
+    if (!response.ok) {
+      throw new Error(`Unable to load conversations (${response.status})`)
+    }
 
-  conversations.value = await response.json()
+    conversations.value = await response.json()
 
-  const firstConversation = conversations.value[0]
-  if (firstConversation) {
-    await selectConversation(firstConversation.id)
+    const firstConversation = conversations.value[0]
+    if (firstConversation) {
+      await selectConversation(firstConversation.id)
+    }
+  } catch (error) {
+    chatError.value = error instanceof Error
+      ? error.message
+      : 'Unable to load the chat.'
   }
 })
 
@@ -69,35 +76,45 @@ async function selectConversation(conversationId: number) {
 }
 
 async function sendMessage(content: string) {
-  if (
-    selectedConversationId.value === null
-    || content.length > maxMessageLength
-  ) {
+  if (content.length > maxMessageLength) {
+    chatError.value = 'Messages must contain fewer than 500 characters.'
     return
   }
 
-  const response = await sendAuthRequestToBack(
-    `https://localhost:8443/api/chat/conversations/${selectedConversationId.value}/messages/`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCookie('csrftoken') ?? '',
-      },
-      body: JSON.stringify({ content }),
-    },
-  )
-
-  if (!response.ok) {
-    throw new Error('Unable to send message')
+  if (selectedConversationId.value === null) {
+    chatError.value = 'No conversation is selected.'
+    return
   }
 
-  await loadMessages(selectedConversationId.value)
+  try {
+    const response = await sendAuthRequestToBack(
+      `https://localhost:8443/api/chat/conversations/${selectedConversationId.value}/messages/`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken') ?? '',
+        },
+        body: JSON.stringify({ content }),
+      },
+    )
+
+    if (!response.ok) {
+      throw new Error(`Unable to send message (${response.status})`)
+    }
+
+    await loadMessages(selectedConversationId.value)
+  } catch (error) {
+    chatError.value = error instanceof Error
+      ? error.message
+      : 'Unable to send the message.'
+  }
 }
 
 
 </script>
 <template>
+
 	<main class="chat-page">
     <ConversationList
       :conversations="conversations"
@@ -105,14 +122,13 @@ async function sendMessage(content: string) {
       @select="selectConversation"
     />
 		<section class="chat-content">
+      <p v-if="chatError" class="chat-error">{{ chatError }}</p>
       <MessageList :messages="displayedMessages" />
       <MessageInput @send="sendMessage" />
 		</section>
 	</main>
-</template>
 
-//on selectionne la conv mock conversations avec son id
-//on display les messages
+</template>
 
 <style scoped>
 .chat-page {
@@ -136,6 +152,14 @@ async function sendMessage(content: string) {
   flex-direction: column;
   overflow: hidden;
   background: #f8f9fa;
+}
+
+.chat-error {
+  margin: 0;
+  padding: 12px 24px;
+  color: #842029;
+  background: #f8d7da;
+  border-bottom: 1px solid #f1aeb5;
 }
 
 @media (max-width:700px) {
