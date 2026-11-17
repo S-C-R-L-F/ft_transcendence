@@ -7,6 +7,7 @@
 export VAULT_ADDR=http://vault:8200
 KEYS=/vault/keys/init.txt
 CREDS=/vault/creds
+CREDS_CLEANUP=/vault/creds-cleanup
 
 echo "Waiting response from Vault"
 while true; do
@@ -69,12 +70,13 @@ export VAULT_TOKEN=$(grep 'Initial Root Token' "$KEYS" | awk '{print $NF}')
 vault secrets list | grep -q '^secret/' \
 	|| vault secrets enable -path=secret kv-v2
 
-# Store one secret, value read from stdin (not on the command line)
+# Store one secret in secret/<path>, value read from stdin (not on the command line)
+# $1 = path, $2 = name
 store() {
-	if vault kv get secret/django >/dev/null 2>&1; then
-		vault kv patch secret/django "$1=-" >/dev/null
+	if vault kv get "secret/$1" >/dev/null 2>&1; then
+		vault kv patch "secret/$1" "$2=-" >/dev/null
 	else
-		vault kv put secret/django "$1=-" >/dev/null
+		vault kv put "secret/$1" "$2=-" >/dev/null
 	fi
 }
 
@@ -84,56 +86,67 @@ gen() {
 }
 
 # Create every missing secrets declared in secrets.list file
-grep -v '^[[:space:]]*#' /init/secrets.list | while read -r name source; do [ -z "$name" ] && continue
-	vault kv get -field="$name" secret/django >/dev/null 2>&1 && continue
+grep -v '^[[:space:]]*#' /init/secrets.list | while read -r name source path; do [ -z "$name" ] && continue
+	path=${path:-django}
+	case "$path" in *[!a-z0-9_-]*) echo "WARNING: invalid path '$path' for '$name'"; continue ;; esac
+	vault kv get -field="$name" "secret/$path" >/dev/null 2>&1 && continue
 	case "$source" in
 		generate:*)
-			gen "${source#generate:}" | store "$name"
-			echo "Secret '$name' generated"
+			gen "${source#generate:}" | store "$path" "$name"
+			echo "Secret '$path/$name' generated"
 			;;
 		env:*)
 			var=${source#env:}
 			case "$var" in *[!A-Za-z0-9_]*) echo "WARNING: invalid variable '$var'"; continue ;; esac
 			eval "val=\${$var:-}"
 			if [ -n "$val" ]; then
-				printf '%s' "$val" | store "$name"
-				echo "Secret '$name' copied fron \$$var"
+				printf '%s' "$val" | store "$path" "$name"
+				echo "Secret '$path/$name' copied from \$$var"
 			else
-				echo "WARNING: \$$var is empty, secret '$name' not set"
+				echo "WARNING: \$$var is empty, secret '$path/$name' not set"
 			fi
 			;;
 		manual)
-			echo "WARNING: manual secret '$name' missing -> make secret-set KEY=$name"
+			echo "WARNING: manual secret '$path/$name' missing -> make secret-set KEY=$name"
 			;;
 		*)
-			echo "WARNING: unknown source '$source' for '$name'"
+			echo "WARNING: unknown source '$source' for '$path/$name'"
 			;;
 	esac
 done
-			
 
-
-vault policy write django /vault/policies/django-policy.hcl
 vault auth list | grep -q '^approle/' \
 	|| vault auth enable approle
-vault write auth/approle/role/django \
-	token_policies=django token_ttl=1h token_max_ttl=4h
 
+# One policy + one AppRole per service: /vault/policies/<svc>-policy.hcl, role <svc>
+for svc in django cleanup; do
+	vault policy write "$svc" "/vault/policies/$svc-policy.hcl"
+	vault write "auth/approle/role/$svc" \
+		token_policies="$svc" token_ttl=1h token_max_ttl=4h
+done
 
 # -----------------------------------------------------------------
 # Django credentials (atomic write: temp file + move)
-vault read -field=role_id auth/approle/role/django/role-id > "$CREDS/role_id.tmp"
-mv "$CREDS/role_id.tmp" "$CREDS/role_id"
+# $1 = role name, $2 = credentials directory
+# role_id is stable -> always rewritten
+# secret_id: reused while Vault accept it, otherwise create a new one
+write_creds() {
+	vault read -field=role_id "auth/approle/role/$1/role-id" > "$2/role_id.tmp"
+	mv "$2/role_id.tmp" "$2/role_id"
 
-# secret_id: reused if existing if Vault still accept it, or create a new one
-if [ -s "$CREDS/secret_id" ] && vault write auth/approle/login role_id="$(cat "$CREDS/role_id")" secret_id=-< "$CREDS/secret_id" >/dev/null 2>&1; then
-		echo "Django credentials still valid"
-else
-		vault write -f -field=secret_id auth/approle/role/django/secret-id > "$CREDS/secret_id.tmp"
-		mv "$CREDS/secret_id.tmp" "$CREDS/secret_id"
-		echo "Django credentials ready"
-fi
+	if [ -s "$2/secret_id" ] \
+		&& vault write auth/approle/login role_id="$(cat "$2/role_id")" secret_id=- \
+			< "$2/secret_id" >/dev/null 2>&1; then
+		echo "Credentials of '$1' still valid"
+	else
+		vault write -f -field=secret_id "auth/approle/role/$1/secret-id" > "$2/secret_id.tmp"
+		mv "$2/secret_id.tmp" "$2/secret_id"
+		echo "Credentials of '$1' ready"
+	fi
+}
 
+write_creds django "$CREDS"
+write_creds cleanup "$CREDS_CLEANUP"
 
 # -----------------------------------------------------------------
 # Watch: unseal again if Vault restarts

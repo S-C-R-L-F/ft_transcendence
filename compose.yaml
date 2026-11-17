@@ -13,8 +13,11 @@ services:
       MARIADB_USER: ${DB_USER}
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_CLEAN_USER: ${DB_CLEAN_USER}
+      MARIADB_CLEAN_PASS: ${DB_CLEAN_PASS}
     volumes:
       - db_data:/var/lib/mysql
+      - ./mariadb/init:/docker-entrypoint-initdb.d:ro,Z
     networks:
       - backend
     healthcheck:
@@ -136,14 +139,37 @@ services:
     entrypoint: ["/bin/sh", "/init/init.sh"]
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_CLEAN_PASS: ${DB_CLEAN_PASS}
     volumes:
       - ./vault/init/:/init:ro,Z
       - ./vault/policies/:/vault/policies:ro,Z
       - vault_keys:/vault/keys
       - vault_creds:/vault/creds
+      - vault_creds_cleanup:/vault/creds-cleanup
     networks:
       - backend
     restart: unless-stopped
+  
+  # Cleaning periodic of inactives lobbies (expire_inactive_party)
+  # User : user MariaDB "cleanup", secrets Vault secret/cleanup
+  cleanup:
+    container_name: cleanup
+    build: ./app
+    init: true
+    command: ["python", "manage.py", "cleanup_inactive_parties", "--loop"]
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_CLEAN_USER}
+      VAULT_SECRET_PATH: cleanup
+    volumes:
+      - vault_creds_cleanup:/run/vault:ro
+    networks:
+      - backend
+    depends_on:
+      - db
+      - vault-init
+    restart: unless-stopped
+
 
   # Mailer | Mailpit
   mailpit:
@@ -249,6 +275,7 @@ volumes:
   vault_data:
   vault_creds:
   vault_keys:
+  vault_creds_cleanup:
   certs:
   media_data:
 
