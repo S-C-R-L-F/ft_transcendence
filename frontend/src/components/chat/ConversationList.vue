@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Conversation } from '../../types/chat'
 
+// on pourra ajouter les channels differents si besoin pour points bonus
 defineProps<{
 	conversations: Conversation[]
 	activeId: number
