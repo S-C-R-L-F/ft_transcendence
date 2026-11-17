@@ -139,11 +139,13 @@ services:
     entrypoint: ["/bin/sh", "/init/init.sh"]
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_CLEAN_PASS: ${DB_CLEAN_PASS}
     volumes:
       - ./vault/init/:/init:ro,Z
       - ./vault/policies/:/vault/policies:ro,Z
       - vault_keys:/vault/keys
       - vault_creds:/vault/creds
+      - vault_creds_cleanup:/vault/creds-cleanup
     networks:
       - backend
     restart: unless-stopped
@@ -252,6 +254,7 @@ volumes:
   vault_data:
   vault_creds:
   vault_keys:
+  vault_creds_cleanup:
   certs:
   media_data:
 
