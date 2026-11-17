@@ -4,14 +4,24 @@ import type { Message } from '../../types/chat'
 defineProps<{
 	messages: Message[]
 }>()
-</script>
 
+const parisDateFormatter = new Intl.DateTimeFormat('fr-FR', {
+	timeZone: 'Europe/Paris',
+	day: '2-digit',
+	month: '2-digit',
+	year: 'numeric',
+	hour: '2-digit',
+	minute: '2-digit',
+	hour12: false,
+})
+
+</script>
 <template>
 	<section class="message-list">
 		<p v-if="messages.length === 0">No messages yet.</p>
 		<article v-for="message in messages" :key="message.id">
 			<strong>{{ message.sender }}</strong>
-			<time>{{ message.createdAt }}</time>
+			<time :datetime="message.createdAt">{{ formatMessageDate(message.createdAt) }}</time>
 			<p>{{ message.content }}</p>
 		</article>
 	</section>
