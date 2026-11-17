@@ -61,5 +61,3 @@ const emit = defineEmits<{
   background: #0d6efd;
 }
 </style>
-
-//selection des convs
