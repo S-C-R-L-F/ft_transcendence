@@ -3,7 +3,7 @@ from django.urls import reverse
 from rest_framework import serializers
 
 from core.models.user import User
-
+from core.serializers.fields import username_field
 
 class UserProfileSerializer(serializers.ModelSerializer):
     avatar = serializers.SerializerMethodField()
@@ -33,6 +33,7 @@ class CurrentUserSerializer(UserProfileSerializer):
 
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
+    username = username_field()
     class Meta:
         model = User
         fields = [
@@ -40,7 +41,6 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
             "email",
         ]
         extra_kwargs = {
-            "username": {"validators": []},
             "email": {"validators": []},
         }
 
@@ -57,6 +57,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         # même logique pour l'adresse email
+        value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exclude(
             pk=self.instance.pk
         ).exists():

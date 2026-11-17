@@ -12,7 +12,7 @@ class UserProfileTests(APITestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(
-            username="Toto",
+            username="Toto123",
             email="toto@example.com",
             password="Password123!",
         )
@@ -35,10 +35,12 @@ class UserProfileTests(APITestCase):
         response = self.client.get(reverse("current-user"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["id"], self.user.id)
-        self.assertEqual(response.data["username"], "Toto")
-        self.assertEqual(response.data["email"], "toto@example.com")
-        self.assertIsNone(response.data["avatar"])
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["user"]["id"], self.user.id)
+        self.assertEqual(response.data["user"]["username"], "Toto123")
+        self.assertEqual(response.data["user"]["email"], "toto@example.com")
+        self.assertIsNone(response.data["user"]["avatar"])
+        self.assertNotIn("password", response.data["user"])
 
     def test_me_unauthenticated(self):
         response = self.client.get(reverse("current-user"))
@@ -82,5 +84,6 @@ class UserProfileTests(APITestCase):
         response = self.client.get(reverse("current-user"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["id"], self.other_user.id)
-        self.assertEqual(response.data["email"], self.other_user.email)
+        self.assertIs(response.data["success"], True)
+        self.assertEqual(response.data["user"]["id"], self.other_user.id)
+        self.assertEqual(response.data["user"]["email"], self.other_user.email)

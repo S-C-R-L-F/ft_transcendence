@@ -53,6 +53,17 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
         self.check_object_permissions(self.request, user)
         return user
 
+    def retrieve(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = self.get_serializer(user)
+        return Response(
+            {
+                "success": True,
+                "user": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
     def partial_update(self, request, *args, **kwargs):
         user = self.get_object()
         serializer = UserProfileUpdateSerializer(
@@ -60,13 +71,29 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
             data=request.data,
             partial=True,
         )
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Les données du profil sont invalides.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+
         serializer.save()
         response_serializer = CurrentUserSerializer(
             user,
             context=self.get_serializer_context(),
         )
-        return Response(response_serializer.data)
+        return Response(
+            {
+                "success": True,
+                "detail": "Profil mis à jour.",
+                "user": response_serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class UserAvatarView(APIView):
@@ -115,8 +142,15 @@ class CurrentUserAvatarView(APIView):
 
     def put(self, request):
         serializer = AvatarUploadSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Le fichier avatar est invalide.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         user = request.user
         image = serializer.validated_data["avatar"]
 
@@ -180,6 +214,7 @@ class CurrentUserAvatarView(APIView):
 
         return Response(
             {
+                "success": True,
                 "detail": "Avatar mis à jour.",
                 "avatar": reverse(
                     "user-avatar",
@@ -194,7 +229,10 @@ class CurrentUserAvatarView(APIView):
 
         if not user.avatar:
             return Response(
-                {"detail": "Avatar supprimé."},
+                {
+                    "success": True,
+                    "detail": "Avatar supprimé."
+                },
                 status=status.HTTP_200_OK,
             )
 
@@ -225,7 +263,10 @@ class CurrentUserAvatarView(APIView):
                 )
 
         return Response(
-            {"detail": "Avatar supprimé."},
+            {
+                "success": True,
+                "detail": "Avatar supprimé.",
+            },
             status=status.HTTP_200_OK,
         )
     

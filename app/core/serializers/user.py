@@ -6,20 +6,11 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from core.models.user import User
-
+from core.serializers.fields import username_field
 
 class UserRegisterSerializer(serializers.ModelSerializer):
 
-    username = serializers.RegexField(
-        regex=r"^[a-zA-Z0-9]+\Z",
-        min_length=6,
-        max_length=15,
-        error_messages={
-            "invalid": "Le pseudo doit contenir uniquement des lettres et des chiffres.",
-            "min_length": "Le pseudo doit contenir au moins 6 caractères.",
-            "max_length": "Le pseudo ne doit pas dépasser 15 caractères.",
-        },
-    )
+    username = username_field()
 
     password = serializers.CharField(
         write_only=True, #write only ne renvoie jamais 	ce champ dans une réposne sérialisée (on passera par le manager de django)
