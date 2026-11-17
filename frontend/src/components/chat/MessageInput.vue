@@ -1,23 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-// permet de creer une donnee reactive
-// content => contient le texte ecrit par le user
-//  dans le script -> content.value
-// dans le template -> vue utilise content
-
 const content = ref('')
 const maxMessageLength = 499
 
 const emit = defineEmits<{
 	send: [content: string]
 }>()
-
-
-//-> message input previent son parent qu'un message doit etre envoye
-//(fonction send from ChatViews.vue)
-//fonction d'envoi de message
-//on recupere le message on enleve les espaces inutile(trim)
 
 function submitMessage() {
 	const message = content.value.trim()
