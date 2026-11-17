@@ -13,8 +13,11 @@ services:
       MARIADB_USER: ${DB_USER}
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_CLEAN_USER: ${DB_CLEAN_USER}
+      MARIADB_CLEAN_PASS: ${DB_CLEAN_PASS}
     volumes:
       - db_data:/var/lib/mysql
+      - ./mariadb/init:/docker-entrypoint-initdb.d:ro,Z
     networks:
       - backend
     healthcheck:
