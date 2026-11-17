@@ -7,7 +7,9 @@ import MessageInput from '../../components/chat/MessageInput.vue'
 import type { Conversation, Message } from '../../types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
+const authentificationStore = useAuthentificationStore()
 const conversations = ref<Conversation[]>([])
 const selectedConversationId = ref<number | null>(null)
 const messages = ref<Message[]>([])
@@ -111,6 +113,36 @@ async function sendMessage(content: string) {
   }
 }
 
+async function deleteMessage(messageId: number) {
+  if (!window.confirm('Delete this message?')) {
+    return
+  }
+
+  try {
+    const response = await sendAuthRequestToBack(
+      `https://localhost:8443/api/chat/messages/${messageId}/`,
+      {
+        method: 'DELETE',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken') ?? '',
+        },
+      },
+    )
+
+    if (!response.ok) {
+      throw new Error(`Unable to delete message (${response.status})`)
+    }
+
+    if (selectedConversationId.value !== null) {
+      await loadMessages(selectedConversationId.value)
+    }
+  } catch (error) {
+    chatError.value = error instanceof Error
+      ? error.message
+      : 'Unable to delete the message.'
+  }
+}
+
 
 </script>
 <template>
@@ -123,7 +155,11 @@ async function sendMessage(content: string) {
     />
 		<section class="chat-content">
       <p v-if="chatError" class="chat-error">{{ chatError }}</p>
-      <MessageList :messages="displayedMessages" />
+      <MessageList
+        :messages="displayedMessages"
+        :current-user-name="authentificationStore.currentUserName"
+        @delete="deleteMessage"
+      />
       <MessageInput @send="sendMessage" />
 		</section>
 	</main>

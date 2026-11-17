@@ -1,4 +1,3 @@
-// je declare mes types de donnees necessaire a la bonne utilisation du chat privee et general.
 
 
 export type ConversationType = 'GENERAL' | 'PRIVATE'
@@ -7,8 +6,6 @@ export interface Conversation {
     id: number
     type: ConversationType
     name: string
-    participantIds: number[]
-    lastMessage?: string
 }
 
 export interface Message{
@@ -19,6 +16,7 @@ export interface Message{
     createdAt: string
 }
 
+// si besoin d'ajout de conv privée
 export interface User{
     id: number
     name: string
