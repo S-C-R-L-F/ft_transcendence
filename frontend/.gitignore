@@ -48,7 +48,7 @@ dist/
 frontend/dist/
 
 # Dossier node_modules
-node_modfrontend/src/services/siteules/
+node_modules/
 /node_modules/
 
 # Céline Save des user crées sur mon PC
@@ -66,6 +66,3 @@ frontend/components.d.ts
 frontend/test-users.jsonl
 
 frontend/tests/test_authentication2.py
-
-frontend/src/tests/Playwright/ResultatOK.txt
-frontend/src/tests/Playwright/Resultat_partiellement_OK.txt

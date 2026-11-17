@@ -24,7 +24,7 @@
 #	check_auth.sh à mettre à la racine du projet (frontend/)avec le makefile
 #   Le rendre executable : chmod +x check_auth.sh
 #   CHECK_MAIL=monmail@xxcom CHECK_PASSWORD='MonMotDePasse1!' ./check_auth.sh
-#   CHECK_MAIL='Hello66@yahoo.fr' CHECK_PASSWORD='aaaaaaA0&' ./check_auth.sh
+#   CHECK_MAIL='hello66@yahoo.fr' CHECK_PASSWORD='aaaaaaA0&' ./check_auth.sh
 # L'utilisateur doit déjà exister. Le mot de passe ne doit contenir ni " ni \
 
 
