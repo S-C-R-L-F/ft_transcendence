@@ -3,6 +3,11 @@ import type { Message } from '../../types/chat'
 
 defineProps<{
 	messages: Message[]
+	currentUserName: string
+}>()
+
+const emit = defineEmits<{
+	delete: [messageId: number]
 }>()
 
 function formatMessageDate(createdAt: string) {
@@ -26,6 +31,14 @@ function formatMessageDate(createdAt: string) {
 			<strong>{{ message.sender }}</strong>
 			<time :datetime="message.createdAt">{{ formatMessageDate(message.createdAt) }}</time>
 			<p>{{ message.content }}</p>
+			<button
+				v-if="message.sender === currentUserName"
+				type="button"
+				class="delete-message"
+				@click="emit('delete', message.id)"
+			>
+				Delete
+			</button>
 		</article>
 	</section>
 </template>
@@ -69,6 +82,20 @@ function formatMessageDate(createdAt: string) {
   margin: 0;
   color: #343a40;
   overflow-wrap: anywhere;
+}
+
+.delete-message {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  color: #dc3545;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.delete-message:hover {
+  text-decoration: underline;
 }
 
 .message-list > p {
