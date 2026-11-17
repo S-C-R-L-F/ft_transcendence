@@ -77,6 +77,30 @@ class ChatMessageApiTest(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["content"], "Hello")
 
+    def test_sender_can_delete_message(self):
+        message = ChatMessage.objects.create(
+            conversation=self.conversation,
+            sender=self.user,
+            content="Message to delete",
+        )
+
+        response = self.client.delete(f"/api/chat/messages/{message.id}/")
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(ChatMessage.objects.filter(id=message.id).exists())
+
+    def test_user_cannot_delete_another_users_message(self):
+        message = ChatMessage.objects.create(
+            conversation=self.conversation,
+            sender=self.users[1],
+            content="Do not delete",
+        )
+
+        response = self.client.delete(f"/api/chat/messages/{message.id}/")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(ChatMessage.objects.filter(id=message.id).exists())
+
     def test_five_members_can_send_and_read_three_messages(self):
         contents = ["First message", "Second message", "Third message"]
 
