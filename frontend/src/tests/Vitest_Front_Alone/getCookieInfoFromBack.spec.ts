@@ -29,11 +29,15 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach, } from 'vitest'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
-import { sendRefreshTokenToBack } from '@/services/site/sendRefreshTokenToBack'
 
-// on remplace sendRefreshTokenToBack par une fausse fonction qu'on pilote
-vi.mock('@/services/site/sendRefreshTokenToBack')
 
+//simule getcookies
+vi.mock('@/services/site/getCookie', () => ({
+    getCookie: vi.fn(() => 'fake-csrf-token')
+}))
+
+const CSRF_URL = 'https://localhost:8443/api/csrf/'
+const SESSION_URL = 'https://localhost:8443/api/auth/session/'
 const fetchMock = vi.fn()
 
 // fabrique une fausse réponse du back
@@ -41,11 +45,18 @@ function fakeResponse(status: number, body: unknown = null) {
 	return new Response(body ? JSON.stringify(body) : null, { status })
 }
 
+// Simule le démarrage : le 1er fetch est csrf/ (toujours 200), le 2e est auth/session/
+// Plus de refresh côté front : c'est le back qui le fait dans auth/session/
+function mockSessionResponse(sessionResponse: Response) {
+    fetchMock
+        .mockResolvedValueOnce(fakeResponse(200))
+        .mockResolvedValueOnce(sessionResponse)
+}
+
 beforeEach(() => {
 	// supprime les console.error du code
 	vi.spyOn(console, 'error').mockImplementation(() => {})
 	fetchMock.mockReset()
-	vi.mocked(sendRefreshTokenToBack).mockReset()
 	vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -54,162 +65,91 @@ afterEach(() => {
 })
 
 describe('getCookieInfoFromBack', () => {
-	// Vérifie qu'un pseudo est renvoyé lorsque le backend répond correctement
-	it('\x1b[36m renvoie le pseudo quand me/ répond 200', async () => {
-	    fetchMock.mockResolvedValueOnce(fakeResponse(200, { username: 'machintruc' }))
-	    
+	// Vérifie que le nom d'utilisateur & le mail sont renvoyés lorsque lorsque l'utilisateur est authentifié
+	it('\x1b[36m  et le mail quand le back répond authenticated: true', async () => {
+	    mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: 'machintruc', email: 'machintruc@to.fr' } }))
 		const result = await getCookieInfoFromBack()
-		
-		// vérifie l'URL exacte appelée
-		expect(fetchMock).toHaveBeenCalledWith('https://localhost:8443/api/me/', { credentials: 'include' })
-		expect(fetchMock).toHaveBeenCalledTimes(1)
-		expect(result).toEqual({ username: 'machintruc' })
-		expect(sendRefreshTokenToBack).not.toHaveBeenCalled()
+    	expect(result).toEqual({ name: 'machintruc', email: 'machintruc@to.fr' })
 	})
-
-	// Vérifie que le token est renouvelé après une réponse 401
-	// Vérifie ensuite que la requête me/ est rejouée avec les mêmes paramètres
-	it('\x1b[36m renouvelle puis rejoue me/ quand le premier appel répond 401', async () => {
-		fetchMock
-		.mockResolvedValueOnce(fakeResponse(401))
-		.mockResolvedValueOnce(fakeResponse(200, { username: 'machintruc' }))
-		vi.mocked(sendRefreshTokenToBack).mockResolvedValue(true)
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toEqual({ username: 'machintruc' })
-		expect(sendRefreshTokenToBack).toHaveBeenCalledTimes(1)   // un seul refresh
-		expect(fetchMock).toHaveBeenCalledTimes(2)                // requête initiale + requête rejouée
-		// la 2e requête utilise la même URL et les mêmes paramètres que la 1re
-		expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://localhost:8443/api/me/', { credentials: 'include' })
-	})
-
-	// Vérifie que la fonction renvoie null lorsque le renouvellement du token échoue
-	// Vérifie également qu'aucune nouvelle requête me/ n'est effectuée
-	it('\x1b[36m renvoie null quand le refresh échoue', async () => {
-		fetchMock.mockResolvedValueOnce(fakeResponse(401))
-		vi.mocked(sendRefreshTokenToBack).mockResolvedValue(false)
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(sendRefreshTokenToBack).toHaveBeenCalledTimes(1)
-		expect(fetchMock).toHaveBeenCalledTimes(1)                // pas de requête rejouée
-	})
-
-	// Vérifie que les erreurs 403, 404 et 500 ne déclenchent pas de renouvellement du token
-	it.each([403, 404, 500])('\x1b[36m renvoie null sans tenter de refresh pour une autre erreur (%i)', async (status) => {
-		fetchMock.mockResolvedValueOnce(fakeResponse(status))
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(sendRefreshTokenToBack).not.toHaveBeenCalled()
-		expect(fetchMock).toHaveBeenCalledTimes(1)
-	})
-
-	// Vérifie qu'une erreur lors de la seconde requête renvoie null
-	// Vérifie également qu'un seul renouvellement du token est effectué
-	it.each([401, 500])('\x1b[36m renvoie null si le second appel répond %i après un refresh réussi', async (status) => {
-		fetchMock
-			.mockResolvedValueOnce(fakeResponse(401))
-			.mockResolvedValueOnce(fakeResponse(status))
-		vi.mocked(sendRefreshTokenToBack).mockResolvedValue(true)
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(sendRefreshTokenToBack).toHaveBeenCalledTimes(1)   // pas de 2e refresh : pas de boucle
-		expect(fetchMock).toHaveBeenCalledTimes(2)
-	})
-
-	// Vérifie que la fonction renvoie null lorsque la réponse du backend n'est pas un JSON valide
-	it('\x1b[36m renvoie null si me/ répond 200 mais que le corps n\'est pas du JSON valide', async () => {
-		// response.json() échoue sur ce texte : le .catch(() => null) du code renvoie null
-		fetchMock.mockResolvedValueOnce(new Response('pas du json', { status: 200 }))
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-	})
-
-	// Vérifie que la fonction gère une erreur réseau lors de la première requête
-	it('\x1b[36m renvoie null si le back est injoignable (erreur réseau)', async () => {
-		// mockRejectedValueOnce : fetch lance une erreur, comme quand le back est éteint
-		fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(sendRefreshTokenToBack).not.toHaveBeenCalled()
-	})
-
-	// Vérifie qu'une erreur réseau pendant la requête rejouée renvoie null
-	it('\x1b[36m renvoie null si le back devient injoignable pendant la requête rejouée après refresh', async () => {
-		fetchMock
-			.mockResolvedValueOnce(fakeResponse(401))
-			.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-		vi.mocked(sendRefreshTokenToBack).mockResolvedValue(true)
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(fetchMock).toHaveBeenCalledTimes(2)
-	})
-
-	// Vérifie que la fonction renvoie null si le renouvellement du token provoque une erreur
-	it('\x1b[36m renvoie null si le refresh provoque une erreur', async () => {
-		fetchMock.mockResolvedValueOnce(fakeResponse(401))
-		vi.mocked(sendRefreshTokenToBack).mockRejectedValueOnce(new Error('Refresh failed'),)
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toBeNull()
-		expect(sendRefreshTokenToBack).toHaveBeenCalledTimes(1)
-		expect(fetchMock).toHaveBeenCalledTimes(1)
-	})
-
-	// Vérifie le comportement lorsque le backend répond 200 sans pseudo
-	it('\x1b[36m renvoie un objet vide lorsque la réponse ne contient pas de pseudo', async () => {
-		fetchMock.mockResolvedValueOnce(fakeResponse(200, {}))
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toEqual({})
-	})
-
-	// Vérifie le comportement lorsque le backend renvoie un pseudo vide
-	it('\x1b[36m gère une réponse contenant un pseudo vide', async () => {
-		fetchMock.mockResolvedValueOnce( fakeResponse(200, { username: '' }), )
-
-		const result = await getCookieInfoFromBack()
-
-		expect(result).toEqual({ username: '' })
-	})
-
-	// Vérifie que le refresh est effectué avant la requête rejouée
-	it('\x1b[36m effectue le refresh avant de rejouer la requête', async () => {
-		fetchMock
-		.mockResolvedValueOnce(fakeResponse(401))
-		.mockResolvedValueOnce(fakeResponse(200, { username: 'machintruc' }))
-
-		vi.mocked(sendRefreshTokenToBack).mockResolvedValueOnce(true)
-
-		await getCookieInfoFromBack()
-
-		// Vérifie que le refresh arrive après le premier fetch et avant le second
-		const firstFetchCall = fetchMock.mock.invocationCallOrder[0]
-		const refreshCall = vi.mocked(sendRefreshTokenToBack).mock.invocationCallOrder[0]
-		const secondFetchCall = fetchMock.mock.invocationCallOrder[1]
-
-		if (firstFetchCall === undefined || refreshCall === undefined || secondFetchCall === undefined)
-		{
-			throw new Error('Les appels attendus n ont pas tous été effectués')
-		}
-
-		expect(firstFetchCall).toBeLessThan(refreshCall)
-		expect(refreshCall).toBeLessThan(secondFetchCall)
-	})
-
-
 })
+
+// Vérifie le bon enchaînement séquentiel des requêtes (d'abord CSRF, puis la session en POST) sans appels superflus.
+    it('\x1b[36m appelle csrf/ puis auth/session/ en POST, et rien d\'autre', async () => {
+        mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: 'machintruc' } }))
+        await getCookieInfoFromBack()
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+        // 1er appel : création du cookie csrftoken (utile pour un nouveau visiteur)
+        expect(fetchMock).toHaveBeenNthCalledWith(1, CSRF_URL, { credentials: 'include' })
+        // 2e appel : POST avec les cookies (le header X-CSRFToken dépend de document.cookie, non vérifié ici)
+        expect(fetchMock).toHaveBeenNthCalledWith(2, SESSION_URL, expect.objectContaining({ 
+            method: 'POST', 
+            credentials: 'include',
+            headers: { 'X-CSRFToken': 'fake-csrf-token' }}))
+        // aucune autre route : ni me/ ni token/refresh/ (le back fait le refresh lui-même)
+        expect(fetchMock.mock.calls.map(call => call[0])).toEqual([CSRF_URL, SESSION_URL])
+    })
+
+    // Vérifie qu'un utilisateur non authentifié (nouveau visiteur ou session expirée) renvoie null.
+    it('\x1b[36m renvoie null quand le back répond authenticated: false (nouveau visiteur ou session morte)', async () => {
+        mockSessionResponse(fakeResponse(200, { authenticated: false, user: null }))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+        expect(fetchMock).toHaveBeenCalledTimes(2)   // pas de requête en plus
+    })
+
+    // Vérifie que les erreurs HTTP (403, 404, 500, 502) retournent null proprement sans boucler.
+    it.each([403, 404, 500, 502])('\x1b[36m renvoie null si auth/session/ répond %i', async (status) => {
+        // 403 = CSRF refusé, 502 = back éteint derrière nginx
+        mockSessionResponse(fakeResponse(status))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+        expect(fetchMock).toHaveBeenCalledTimes(2)   // pas de nouvel essai, pas de boucle
+    })
+
+    // Vérifie qu'un corps de réponse non-JSON ne fait pas crasher l'application et renvoie null.
+    it('\x1b[36m renvoie null si auth/session/ répond 200 mais que le corps n\'est pas du JSON valide', async () => {
+        mockSessionResponse(new Response('pas du json', { status: 200 }))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+    })
+
+    // Vérifie qu'une réponse sans la propriété 'authenticated' est considérée comme invalide (retourne null).
+    it('\x1b[36m renvoie null si la réponse ne contient pas authenticated', async () => {
+        mockSessionResponse(fakeResponse(200, {}))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+    })
+
+    // Vérifie la gestion de l'exception (try/catch) si l'objet 'user' est manquant alors que authenticated vaut true.
+    it('\x1b[36m renvoie null (sans planter) si authenticated: true mais user est absent', async () => {
+        // data.user.username lève une TypeError : le try/catch doit l'attraper
+        mockSessionResponse(fakeResponse(200, { authenticated: true, user: null }))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+    })
+
+    // Vérifie le comportement lorsque le mail est une chaîne vide.
+    it('gère une réponse contenant un pseudo vide', async () => {
+        mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: '', email: '' } }))
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({ name: '', email: '' })
+    })
+
+    // Vérifie qu'en cas d'échec réseau sur l'appel CSRF, la fonction s'arrête immédiatement et renvoie null.
+    it('\x1b[36m renvoie null et n\'appelle pas auth/session/ si csrf/ est injoignable', async () => {
+        // mockRejectedValueOnce : fetch lance une erreur, comme quand le back est éteint
+        fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    // Vérifie qu'une coupure réseau survenant pendant le second appel (auth/session/) est gérée proprement.
+    it('\x1b[36m renvoie null si le back devient injoignable pendant auth/session/', async () => {
+        fetchMock
+            .mockResolvedValueOnce(fakeResponse(200))
+            .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        const result = await getCookieInfoFromBack()
+        expect(result).toBeNull()
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+    })

@@ -5,6 +5,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
+import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
 import { USERNAME_REGEX } from '@/services/site/regex'
 import { MAIL_REGEX } from '@/services/site/regex'
@@ -71,62 +72,38 @@ async function handleRegister()
   submitState.value = true
 try 
   {
-	const url = 'https://localhost:8443/api/register/' // (l'URL dépend de l'API) '/api/register'
-	const response = await fetch(url, 
-	{
-	  // on precise un envoie au serveur avec POST
-	  method: 'POST',
-	  // on precise au serveur que le corps de la requête est en JSON(Content-Type)
-	  headers: { 'Content-Type': 'application/json' },
-	  // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
-	  body: JSON.stringify(
-	  {
-	    username: userName.value,
-	    email: userMail.value,
-	    password: userPassword.value,
-	    password_confirm: userPassword2.value
-	  })
-	})
-	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-	// si n'est pas du JSON valide, donne null à la place d'une exception
-	const backendResponse = await response.json().catch(() => null);
+	const backendResponse = await sendRegisterToBack(
+				userName.value, userMail.value, userPassword.value, userPassword2.value)
+
 	// si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
-	if (!response.ok) 
-	{
-	  // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-	  console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
-	  //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-	  // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
-	  const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
-	  throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
-	}
+	
 	console.log('Inscription réussie :', backendResponse)
 	// si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de login
 	await router.push('/login')
-  } 
-  catch (receivedError) 
-  {
-	  // console.error = console.log mais en rouge
-	  //ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
-	  console.error('DEBUG: Erreur reçue par le catch:', receivedError)
-	  // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
-	  if (receivedError instanceof TypeError) 
-	  {
-	    console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
-	    errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
-	  }
-	  // Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
-	  // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
-	  else if (receivedError instanceof Error) 
-	  {
-	    console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
-	    errorMessage.value =  receivedError.message
-	  }
-	  else
-	  {
-	    console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
-	    errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
-	  }
+	} 
+	catch (receivedError) 
+	{
+	// console.error = console.log mais en rouge
+	//ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
+	console.error('DEBUG: Erreur reçue par le catch:', receivedError)
+	// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+	if (receivedError instanceof TypeError) 
+	{
+		console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
+		errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
+	}
+	// Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
+	// instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+	else if (receivedError instanceof Error) 
+	{
+		console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
+		errorMessage.value = receivedError.message
+	}
+	else
+	{
+		console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
+		errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
+	}
   } 
   finally 
   {
