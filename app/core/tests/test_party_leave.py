@@ -1,4 +1,4 @@
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.test import TestCase
 
 from core.models import (
@@ -75,7 +75,7 @@ class LeavePartyServiceTest(TestCase):
         )
 
     def test_outsider_cannot_leave_party(self):
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(PermissionDenied, "Vous ne participez pas à ce lobby."):
             leave_party(self.outsider, self.party.pk)
 
         self.party.refresh_from_db()

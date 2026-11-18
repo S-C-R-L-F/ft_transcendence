@@ -191,7 +191,7 @@ def leave_party(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     # user externe
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous ne participez pas à ce lobby."
         )
     # case waiting
@@ -247,7 +247,7 @@ def leave_party(user, party_id):
 def update_player_presence(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous n'êtes pas dans ce lobby."
         )
     if party.status == PartyStatus.CLOSED:

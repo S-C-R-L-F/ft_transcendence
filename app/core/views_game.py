@@ -178,8 +178,21 @@ class PartyLeaveView(APIView):
 
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
-        except DjangoValidationError as if_other_exc:
-            raise ValidationError(if_other_exc.messages)
+        except DjangoPermissionDenied as exc:
+            return Response(
+                {
+                    "detail": str(exc),
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        except DjangoValidationError as exc:
+            return Response(
+                {
+                    "success":False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         serializer = PartySerializer(party)
         return Response(
             serializer.data,
@@ -195,9 +208,21 @@ class PartyHeartbeatView(APIView):
 
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
-
+        except DjangoPermissionDenied as exc:
+            return Response(
+                {
+                    "detail": str(exc),                    
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages)
+            return Response(
+                {
+                    "success": False,
+                    "detail":exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         return Response(
             status=status.HTTP_204_NO_CONTENT,
