@@ -25,6 +25,7 @@ from core.services.tic_tac_toe import (
     apply_move,
     check_winner,
     is_draw,
+    InvalidGameMove,
 )
 
 
@@ -45,7 +46,7 @@ def play_move(session_id, user, position):
 
     # check que la manche est active
     if party.status != PartyStatus.PLAYING or session.status != GameSessionStatus.RUNNING:
-        raise ValueError("La partie n'est pas en cours.")
+        raise InvalidGameMove("La partie n'est pas en cours.")
 
     # récupération du symbole du joueur connecté
     player_slot = 1 if user.pk == party.player_1_id else 2
@@ -58,7 +59,7 @@ def play_move(session_id, user, position):
 
     # on vérifie que c'est bien son tour
     if session.current_turn != symbol:
-        raise ValueError("Ce n'est pas votre tour.")
+        raise InvalidGameMove("Ce n'est pas votre tour.")
 
     # on effectue le coup
     session.board = apply_move(session.board, position, symbol)

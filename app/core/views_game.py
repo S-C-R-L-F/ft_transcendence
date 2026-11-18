@@ -32,6 +32,7 @@ from core.services.party import (
 )
 from core.serializers.game_session import GameMoveSerializer
 from core.services.game_session import play_move
+from core.services.tic_tac_toe import InvalidGameMove
 
 class MatchmakingJoinView(APIView):
     permission_classes = [IsAuthenticated]
@@ -90,7 +91,15 @@ class GameMoveView(APIView):
     def post(self, request, pk):
         # validation du JSON envoyé par le frontend
         serializer = GameMoveSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "La position envoyée est invalide.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # seuls les participants peuvent accéder à cette manche
         session = get_object_or_404(
@@ -108,10 +117,14 @@ class GameMoveView(APIView):
                 request.user,
                 serializer.validated_data["position"],
             )
-        except ValueError as exc:
-            raise ValidationError({
-                "detail": str(exc),
-            })
+        except InvalidGameMove as exc:
+            return Response(
+                {
+                    "success": False,
+                    "detail": str(exc),
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # return le lobby avec son état de jeu actualisé
         return Response(

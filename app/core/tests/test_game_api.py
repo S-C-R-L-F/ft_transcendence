@@ -251,10 +251,9 @@ class GameMoveApiTest(TestCase):
             format="json",
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Ce n'est pas votre tour.")
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, ".........")
@@ -269,11 +268,9 @@ class GameMoveApiTest(TestCase):
             {"position": 4},
             format="json",
         )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Coup invalide")
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, "....X....")
@@ -291,8 +288,14 @@ class GameMoveApiTest(TestCase):
 
                 self.assertEqual(
                     response.status_code,
-                    status.HTTP_400_BAD_REQUEST,
+                    status.HTTP_202_ACCEPTED,
                 )
+                self.assertIs(response.data["success"], False)
+                self.assertEqual(
+                    response.data["detail"],
+                    "La position envoyée est invalide."
+                )
+                self.assertIn("position", response.data["errors"])
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, ".........")
@@ -338,7 +341,6 @@ class GameMoveApiTest(TestCase):
             format="json",
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "La partie n'est pas en cours.")
