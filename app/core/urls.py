@@ -130,7 +130,7 @@ urlpatterns = [
         name="game-move",
     ),
     path(
-        "matchmaking/<int:pk>/",
+        "matchmaking/<int:pk>/cancel/",
         MatchmakingCancelView.as_view(),
         name="matchmaking-cancel",
     ),

@@ -112,7 +112,7 @@ class GameApiTest(TestCase):
         party_id = response.data["id"]
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
@@ -132,7 +132,7 @@ class GameApiTest(TestCase):
         self.client.force_authenticate(user=self.player_2)
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
@@ -159,7 +159,7 @@ class GameApiTest(TestCase):
         self.client.force_authenticate(user=self.player_1)
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
