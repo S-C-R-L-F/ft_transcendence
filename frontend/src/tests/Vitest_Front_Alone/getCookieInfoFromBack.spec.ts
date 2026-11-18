@@ -13,7 +13,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
-
 //simule getcookies
 vi.mock('@/services/site/getCookie', () => ({
     getCookie: vi.fn(() => 'fake-csrf-token')
@@ -41,6 +40,7 @@ beforeEach(() => {
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
 })
+
 afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
