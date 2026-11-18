@@ -245,6 +245,12 @@ async function handleLogin()
   min-height: 100px; /* Garantit une hauteur minimale confortable (ex: pour les textarea) */
 }
 
+/* .errorMessage {
+	visibility: visible;
+  	opacity: 1;
+	color: red;
+} */
+
 /* Zone d'affichage des messages d'erreur de validation (gestion de l'espace et des retours à la ligne) */
 .invalid-feedback {
   display: block;

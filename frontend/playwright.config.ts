@@ -16,7 +16,15 @@ export default defineConfig({
   reporter: [
     ['list'], // Affiche toujours les résultats dans le terminal
     // ['json', { outputFile: 'results.json' }], // Sauvegarde automatique en JSON _ A utiliser par un script 
-    ['html', { outputFolder: 'playwright-report' }], // Génère un rapport HTML interactif
+    // Sauvegarde dans le dossier classique de ton projet sur la VM
+    ['html', { 
+      outputFolder: '/home/celine/Bureau/NouveauNewWEB0_T_front/frontend/src/tests/resultats/playwright-report',
+      open: 'never' 
+    }],
+    // Sauvegarde simultanée dans ton dossier partagé (accessible sur ton PC)
+    ['html', { 
+      outputFolder: '/home/celine/Bureau/Dossier_Partage/resultats/playwright-report', 
+      open: 'never' }], // Génère un rapport HTML interactif
     // ['./src/tests/Playwright/Resultat/colored-reporter.ts']
   ],
 
