@@ -1,6 +1,9 @@
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError 
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
 from django.test import TestCase
 from django.utils import timezone
 
@@ -201,7 +204,10 @@ class MatchmakingServiceTest(TestCase):
     def test_cannot_cancel_other_player_matchmaking(self):
         party = join_matchmaking(self.player_1)
 
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(
+            PermissionDenied,
+            "Vous ne pouvez pas annuler ce matchmaking.",
+        ):
             cancel_matchmaking(self.player_2, party.pk)
 
         party.refresh_from_db()

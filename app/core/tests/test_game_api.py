@@ -54,6 +54,23 @@ class GameApiTest(TestCase):
         self.assertIsNone(response.data["player_2"])
         self.assertIsNone(response.data["session"])
 
+
+    def test_cannot_join_matchmaking_twice(self):
+        self.client.force_authenticate(user=self.player_1)
+
+        first = self.client.post("/api/matchmaking/join/")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        party_id = first.data["id"]
+        
+        second = self.client.post("/api/matchmaking/join/")
+        self.assertEqual(second.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(second.data["success"], False)
+        self.assertEqual(second.data["detail"], "Vous participez déjà à un lobby actif.")
+
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertTrue(Party.objects.filter(pk=party_id).exists())
+
+
     def test_second_player_starts_game(self):
         self.client.force_authenticate(user=self.player_1)
         first = self.client.post("/api/matchmaking/join/")
@@ -120,7 +137,11 @@ class GameApiTest(TestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(
+            response.data["detail"],
+            "Vous ne pouvez pas annuler ce matchmaking.",
         )
         self.assertTrue(
             Party.objects.filter(pk=party_id).exists()
@@ -143,8 +164,10 @@ class GameApiTest(TestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
         )
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Le matchmaking est déjà terminé.")
         self.assertEqual(
             GameSession.objects.filter(party_id=party_id).count(),
             1,

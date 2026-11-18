@@ -25,7 +25,10 @@
 import secrets
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
 from django.db.models import Q
 from django.db import connection, transaction
 from django.utils import timezone
@@ -162,7 +165,7 @@ def cancel_matchmaking(user, party_id):
             )
 
             if party.player_1_id != user.pk:
-                raise ValidationError(
+                raise PermissionDenied(
                     "Vous ne pouvez pas annuler ce matchmaking."
                 )
 

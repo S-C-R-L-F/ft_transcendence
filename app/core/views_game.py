@@ -2,7 +2,10 @@
 # seuls les users connectés peuvent accéder aux endpoints
 # réutilisation du auth jwt en cookie 
 
-from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.exceptions import (
+    ValidationError as DjangoValidationError,
+    PermissionDenied as DjangoPermissionDenied
+)
 from django.db.models import Q
 
 from rest_framework import status
@@ -37,7 +40,14 @@ class MatchmakingJoinView(APIView):
         try:
             party = join_matchmaking(request.user)#aucun user donné depuis le frontend, on récupère le user django authentifié
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+            #raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+            return Response(
+                {
+                    "success": False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         except TimeoutError:
             return Response(
                 {"detail": "Matchmaking occupé. Réessayez."},
@@ -120,9 +130,22 @@ class MatchmakingCancelView(APIView):
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
 
+        except DjangoPermissionDenied as exc:
+            # raise ValidationError(exc.messages)
+            return Response(
+                {
+                    "detail": str(exc),
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages)
-
+            return Response(
+                {
+                    "success": False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         except TimeoutError:
             return Response(
                 {"detail": "Matchmaking occupé. Réessayez."},
