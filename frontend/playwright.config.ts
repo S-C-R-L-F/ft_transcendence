@@ -18,12 +18,12 @@ export default defineConfig({
     // ['json', { outputFile: 'results.json' }], // Sauvegarde automatique en JSON _ A utiliser par un script 
     // Sauvegarde dans le dossier classique de ton projet sur la VM
     ['html', { 
-      outputFolder: '/home/celine/Bureau/NouveauNewWEB0_T_front/frontend/src/tests/resultats/playwright-report',
+      outputFolder: '/home/celine/Bureau/Dossier_Partage/resultats/playwright-report', 
       open: 'never' 
     }],
     // Sauvegarde simultanée dans ton dossier partagé (accessible sur ton PC)
     ['html', { 
-      outputFolder: '/home/celine/Bureau/Dossier_Partage/resultats/playwright-report', 
+      outputFolder: '/home/celine/Bureau/NouveauNewWEB0_T_front/frontend/src/tests/resultats/playwright-report',
       open: 'never' }], // Génère un rapport HTML interactif
     // ['./src/tests/Playwright/Resultat/colored-reporter.ts']
   ],
