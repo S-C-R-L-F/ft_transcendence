@@ -195,4 +195,4 @@ describe('sendAuthRequestToBack', () =>
 		expect(setLogOut).toHaveBeenCalledTimes(1)
 		expect(router.push).toHaveBeenCalledWith('/login')
 	})
-})a
+})
