@@ -131,10 +131,8 @@ class PartyLeaveApiTest(TestCase):
 
         response = self.client.post(self.url)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "Vous ne participez pas à ce lobby.")
 
         self.party.refresh_from_db()
         self.assertEqual(self.party.status, PartyStatus.PLAYING)
@@ -147,10 +145,9 @@ class PartyLeaveApiTest(TestCase):
 
         response = self.client.post(self.url)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Ce lobby est déjà fermé.")
 
     def test_leave_requires_authentication(self):
         response = self.client.post(self.url)

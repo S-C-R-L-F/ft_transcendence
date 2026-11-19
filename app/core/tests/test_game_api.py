@@ -54,6 +54,23 @@ class GameApiTest(TestCase):
         self.assertIsNone(response.data["player_2"])
         self.assertIsNone(response.data["session"])
 
+
+    def test_cannot_join_matchmaking_twice(self):
+        self.client.force_authenticate(user=self.player_1)
+
+        first = self.client.post("/api/matchmaking/join/")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        party_id = first.data["id"]
+        
+        second = self.client.post("/api/matchmaking/join/")
+        self.assertEqual(second.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(second.data["success"], False)
+        self.assertEqual(second.data["detail"], "Vous participez déjà à un lobby actif.")
+
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertTrue(Party.objects.filter(pk=party_id).exists())
+
+
     def test_second_player_starts_game(self):
         self.client.force_authenticate(user=self.player_1)
         first = self.client.post("/api/matchmaking/join/")
@@ -95,7 +112,7 @@ class GameApiTest(TestCase):
         party_id = response.data["id"]
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
@@ -115,12 +132,16 @@ class GameApiTest(TestCase):
         self.client.force_authenticate(user=self.player_2)
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertEqual(
+            response.data["detail"],
+            "Vous ne pouvez pas annuler ce matchmaking.",
         )
         self.assertTrue(
             Party.objects.filter(pk=party_id).exists()
@@ -138,13 +159,15 @@ class GameApiTest(TestCase):
         self.client.force_authenticate(user=self.player_1)
 
         response = self.client.delete(
-            f"/api/matchmaking/{party_id}/"
+            f"/api/matchmaking/{party_id}/cancel/"
         )
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_202_ACCEPTED,
         )
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Le matchmaking est déjà terminé.")
         self.assertEqual(
             GameSession.objects.filter(party_id=party_id).count(),
             1,
@@ -228,10 +251,9 @@ class GameMoveApiTest(TestCase):
             format="json",
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Ce n'est pas votre tour.")
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, ".........")
@@ -246,11 +268,9 @@ class GameMoveApiTest(TestCase):
             {"position": 4},
             format="json",
         )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Coup invalide")
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, "....X....")
@@ -268,8 +288,14 @@ class GameMoveApiTest(TestCase):
 
                 self.assertEqual(
                     response.status_code,
-                    status.HTTP_400_BAD_REQUEST,
+                    status.HTTP_202_ACCEPTED,
                 )
+                self.assertIs(response.data["success"], False)
+                self.assertEqual(
+                    response.data["detail"],
+                    "La position envoyée est invalide."
+                )
+                self.assertIn("position", response.data["errors"])
 
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, ".........")
@@ -315,7 +341,6 @@ class GameMoveApiTest(TestCase):
             format="json",
         )
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "La partie n'est pas en cours.")

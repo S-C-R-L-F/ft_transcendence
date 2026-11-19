@@ -2,7 +2,10 @@
 # seuls les users connectés peuvent accéder aux endpoints
 # réutilisation du auth jwt en cookie 
 
-from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.exceptions import (
+    ValidationError as DjangoValidationError,
+    PermissionDenied as DjangoPermissionDenied
+)
 from django.db.models import Q
 
 from rest_framework import status
@@ -29,6 +32,7 @@ from core.services.party import (
 )
 from core.serializers.game_session import GameMoveSerializer
 from core.services.game_session import play_move
+from core.services.tic_tac_toe import InvalidGameMove
 
 class MatchmakingJoinView(APIView):
     permission_classes = [IsAuthenticated]
@@ -37,7 +41,14 @@ class MatchmakingJoinView(APIView):
         try:
             party = join_matchmaking(request.user)#aucun user donné depuis le frontend, on récupère le user django authentifié
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+            #raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+            return Response(
+                {
+                    "success": False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         except TimeoutError:
             return Response(
                 {"detail": "Matchmaking occupé. Réessayez."},
@@ -80,7 +91,15 @@ class GameMoveView(APIView):
     def post(self, request, pk):
         # validation du JSON envoyé par le frontend
         serializer = GameMoveSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "La position envoyée est invalide.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # seuls les participants peuvent accéder à cette manche
         session = get_object_or_404(
@@ -98,10 +117,14 @@ class GameMoveView(APIView):
                 request.user,
                 serializer.validated_data["position"],
             )
-        except ValueError as exc:
-            raise ValidationError({
-                "detail": str(exc),
-            })
+        except InvalidGameMove as exc:
+            return Response(
+                {
+                    "success": False,
+                    "detail": str(exc),
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # return le lobby avec son état de jeu actualisé
         return Response(
@@ -120,9 +143,22 @@ class MatchmakingCancelView(APIView):
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
 
+        except DjangoPermissionDenied as exc:
+            # raise ValidationError(exc.messages)
+            return Response(
+                {
+                    "detail": str(exc),
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages)
-
+            return Response(
+                {
+                    "success": False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         except TimeoutError:
             return Response(
                 {"detail": "Matchmaking occupé. Réessayez."},
@@ -142,8 +178,21 @@ class PartyLeaveView(APIView):
 
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
-        except DjangoValidationError as if_other_exc:
-            raise ValidationError(if_other_exc.messages)
+        except DjangoPermissionDenied as exc:
+            return Response(
+                {
+                    "detail": str(exc),
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        except DjangoValidationError as exc:
+            return Response(
+                {
+                    "success":False,
+                    "detail": exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         serializer = PartySerializer(party)
         return Response(
             serializer.data,
@@ -159,9 +208,21 @@ class PartyHeartbeatView(APIView):
 
         except Party.DoesNotExist:
             raise NotFound("Lobby introuvable.")
-
+        except DjangoPermissionDenied as exc:
+            return Response(
+                {
+                    "detail": str(exc),                    
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         except DjangoValidationError as exc:
-            raise ValidationError(exc.messages)
+            return Response(
+                {
+                    "success": False,
+                    "detail":exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         return Response(
             status=status.HTTP_204_NO_CONTENT,

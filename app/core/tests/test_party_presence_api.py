@@ -52,10 +52,8 @@ class PartyPresenceApiTest(TestCase):
 
         response = self.client.post(self.url)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_400_BAD_REQUEST,
-        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "Vous n'êtes pas dans ce lobby.")
 
         self.party.refresh_from_db()
         self.assertIsNone(
@@ -84,3 +82,18 @@ class PartyPresenceApiTest(TestCase):
             response.status_code,
             status.HTTP_404_NOT_FOUND,
         )
+
+    def test_cannot_send_heartbeat_to_closed_party(self):
+        self.client.force_authenticate(user=self.player_1)
+
+        self.party.status = PartyStatus.CLOSED
+        self.party.save(update_fields=["status"])
+
+        response = self.client.post(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Ce lobby est fermé.")
+
+        self.party.refresh_from_db()
+        self.assertIsNone(self.party.player_1_last_seen_at)

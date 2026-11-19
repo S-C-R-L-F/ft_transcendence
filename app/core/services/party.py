@@ -25,7 +25,10 @@
 import secrets
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
 from django.db.models import Q
 from django.db import connection, transaction
 from django.utils import timezone
@@ -162,7 +165,7 @@ def cancel_matchmaking(user, party_id):
             )
 
             if party.player_1_id != user.pk:
-                raise ValidationError(
+                raise PermissionDenied(
                     "Vous ne pouvez pas annuler ce matchmaking."
                 )
 
@@ -188,7 +191,7 @@ def leave_party(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     # user externe
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous ne participez pas à ce lobby."
         )
     # case waiting
@@ -244,7 +247,7 @@ def leave_party(user, party_id):
 def update_player_presence(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous n'êtes pas dans ce lobby."
         )
     if party.status == PartyStatus.CLOSED:
