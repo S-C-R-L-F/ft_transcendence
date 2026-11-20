@@ -21,6 +21,7 @@
 | `POST` | `/api/sessions/<id>/move/` | `200` + `PartySerializer` actualisé | `202` position invalide, mauvais tour, case occupée ou manche inactive ; `404` session inexistante ou inaccessible |
 | `POST` | `/api/parties/<id>/leave/` | `200` + `PartySerializer` | `202` lobby en attente ou fermé ; `403` joueur extérieur ; `404` lobby introuvable |
 | `POST` | `/api/parties/<id>/heartbeat/` | `204` sans corps | `202` lobby fermé ; `403` joueur extérieur ; `404` lobby introuvable |
+| `POST` | `/api/parties/<id>/rematch/` | `200` + `PartySerializer actualsé | `202` lobby non éligible ; `403` joueur extérieur ; `404` lobby introuvable |
 
 Les réponses d'authentification et de CSRF (`401` / `403`) s'appliquent aussi à ces routes, même lorsqu'elles ne sont pas répétées dans le tableau.
 
@@ -36,6 +37,8 @@ Les endpoints `join`, détail de lobby, coup valide et abandon renvoient directe
 | `player_2` | objet ou `null` | Deuxième joueur ; `null` tant que personne n'a rejoint le lobby |
 | `status` | chaîne | État du lobby (valeur du modèle `Party.status`) |
 | `session` | objet ou `null` | **Dernière manche du lobby**, ou `null` s'il n'existe aucune manche |
+| `player_1_wants_rematch` | boolean | True si le joueur 1 a demandé une revanche |
+| `player_2_wants_rematch` | boolean | True si le joueur 2 a demandé une revanche |
 | `created_at` | chaîne date/heure | Date de création du lobby, sérialisée par DRF |
 
 Lorsque `session` est présente :
@@ -48,7 +51,7 @@ Lorsque `session` est présente :
 | `current_turn` | chaîne | Symbole dont c'est le tour (`X` ou `O`) |
 | `x_player_slot` | entier | Numéro du joueur (`1` ou `2`) qui joue les `X` |
 | `winner_slot` | entier ou `null` | Numéro du joueur gagnant, ou `null` sans gagnant |
-| `result` | chaîne ou `null` | Résultat de la manche, ou `null` tant qu'aucun résultat n'est enregistré |
+| `result` | chaîne (`X_WIN`, `O_WIN`, `DRAW`, `FORFEIT`) ou `""` | Résultat de la manche, ou `""` tant qu'aucun résultat n'est enregistré |
 
 **Exemple illustratif : lobby en attente, sans manche** (identifiants et date fictifs) :
 
@@ -59,6 +62,8 @@ Lorsque `session` est présente :
   "player_2": null,
   "status": "WAITING",
   "session": null,
+  "player_1_wants_rematch": false,
+  "player_2_wants_rematch": false,
   "created_at": "2026-11-18T19:00:00Z"
 }
 ```
@@ -80,6 +85,8 @@ Lorsque `session` est présente :
     "winner_slot": null,
     "result": null
   },
+  "player_1_wants_rematch": false,
+  "player_2_wants_rematch": false,
   "created_at": "2026-11-18T19:00:00Z"
 }
 ```
@@ -90,7 +97,7 @@ Lorsque `session` est présente :
 - `player_1` et `player_2` sont des objets `{ id, username }`, pas des identifiants seuls.
 - Le symbole (`X`/`O`) d'un joueur se déduit de `x_player_slot` et de sa place (`player_1` ou `player_2`).
 - Les valeurs exactes des choix de `status` et `result` proviennent des modèles ; les exemples ci-dessus illustrent des états connus du service et ne remplacent pas la définition des énumérations.
-- `PartySerializer` n'expose pas les champs de présence (`*_last_seen_at`), les souhaits de revanche ni l'historique des manches.
+- `PartySerializer` n'expose pas les champs de présence (`*_last_seen_at`), ni l'historique des manches.
 
 
 ### Jouer un coup
