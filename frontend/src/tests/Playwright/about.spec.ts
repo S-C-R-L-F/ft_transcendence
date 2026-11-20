@@ -76,6 +76,7 @@ test("test 5 : menu burger: aucun item masquée sur /about", async ({ page }) =>
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
+	{ name: 'sett', url: /settings/, text:  'Paramètres'},
 	{ name: 'out', text: 'Déconnexion' },
 	];
 
@@ -94,17 +95,18 @@ test("test 5 : menu burger: aucun item masquée sur /about", async ({ page }) =>
 	}
 })
 
-// Test 6 à 9 : test les liens du menu burger (DropDownMenu.vue) ---
+// Test 6 : test les liens du menu burger (DropDownMenu.vue) ---
 const menuLinks = [
 	{ name: 'tch', url: /tchat/, text: 'Tchat' },
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
+	{ name: 'sett', url: /settings/, text:  'Paramètres'},
 	// { name: 'out', text: 'Déconnexion' },
 ]
 menuLinks.forEach((menuLink, index) => 
 {
-	const currentI = 6 + index;
+	const currentI = 1 + index;
 	test(`menu : ${menuLink.name}`, async ({ page }) =>
 	{
 		await handleLogin(page, userMail, userPassword)
@@ -117,9 +119,9 @@ menuLinks.forEach((menuLink, index) =>
 })
 
 // --- Déconnexion (handleLogOut.ts + sendLogOutToBack.ts) ---
-test('test 10 déconnexion réussie via menu burger → /login', async ({ page }) =>
+test('test 7 déconnexion réussie via menu burger → /login', async ({ page }) =>
 {
-	console.log('\x1b[36m test 10 déconnexion réussie via menu burger + redirige vers /login')
+	console.log('\x1b[36m test 7 déconnexion réussie via menu burger + redirige vers /login')
 	await handleLogin(page, userMail, userPassword)
 	goToAbout(page);
 	// const DropDownMenu = page.locator('#menu');
@@ -140,9 +142,9 @@ test('test 10 déconnexion réussie via menu burger → /login', async ({ page }
 
 })
 
-test('test 11  déconnexion refusée par le back → message + reste sur /dashboard', async ({ page }) =>
+test('test 8  déconnexion refusée par le back → message + reste sur /dashboard', async ({ page }) =>
 {
-	console.log('\x1b[36m test 11  déconnexion refusée par le back → message + reste sur /dashboard')
+	console.log('\x1b[36m test 8  déconnexion refusée par le back → message + reste sur /dashboard')
 	console.log(`\x1b[36m simulation d\'une erreur 599`)
 	await handleLogin(page, userMail, userPassword)
 	goToAbout(page);
@@ -159,9 +161,9 @@ test('test 11  déconnexion refusée par le back → message + reste sur /dashbo
 	await expect(page).toHaveURL(/about/)
 })
 
-test('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard', async ({ page }) =>
+test('test 9 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard', async ({ page }) =>
 {
-	console.log('\x1b[36m test 12 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard')
+	console.log('\x1b[36m test 9 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard')
 	await handleLogin(page, userMail, userPassword)
 	goToAbout(page);
 	await openDropDownMenu(page)
