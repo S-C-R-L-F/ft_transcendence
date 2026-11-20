@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check Memory Runner | Before stack
+        run: |
+          free -h
+          podman stats --no-stream
+
       - name: Create file .env for tests
         run: |
           cat > .env <<EOF
@@ -39,9 +44,21 @@ jobs:
       - name: Waiting website to answer
         run: bash scripts/waiting_website.sh
 
+      - name: Check Memory Runner | Before user Creation
+        run: |
+          free -h
+          podman stats --no-stream
+
       - name: Create test user hello66
         run: |
-          podman exec -i web python manage.py shell -c "from django.contrib.auth import get_user_model; U = get_user_model(); U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')"
+          podman exec -i web python -c "
+          import.django, os
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
+          django.setup()
+          from django.contrib.auth import get_user_model
+          U = get_user_model()
+          U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
+          "
 
       - name: Setup Node
         uses: actions/setup-node@v4
