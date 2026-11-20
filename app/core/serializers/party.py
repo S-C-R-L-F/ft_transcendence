@@ -17,6 +17,8 @@ class PartySerializer(serializers.ModelSerializer):
             "player_2",
             "status",
             "session",
+            "player_1_wants_rematch",
+            "player_2_wants_rematch",
             "created_at",
         ]
 
