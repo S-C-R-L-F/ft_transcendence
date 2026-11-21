@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<!-- <script setup lang="ts">
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 const authentificationStore = useAuthentificationStore()
@@ -19,4 +19,19 @@ const authentificationStore = useAuthentificationStore()
   font-size: clamp(0.75rem, 2.5vw, 1rem);
   padding: 0.25rem 0.6rem;
 }
-</style>
+</style> -->
+
+
+
+<script setup lang="ts">
+  defineProps<{
+    to: string
+  }>()
+</script>
+
+<template>
+  <RouterLink :to="to" class="btn btn-outline-primary back-link">
+    <span aria-hidden="true">← </span>
+    <slot />
+  </RouterLink>
+</template>
