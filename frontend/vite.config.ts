@@ -33,7 +33,7 @@ export default defineConfig({
       clientPort: 8443,
     },
   },
-    test: {
+test: {
     // ... vos autres configurations existantes ...
     exclude: [
       '**/node_modules/**',
