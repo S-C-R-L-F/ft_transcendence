@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { sendLogInToBack } from '@/services/site/sendLogInToBack'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import BackLink from '@/components/site/BackLink.vue'
 
 import { USERNAME_REGEX } from '@/services/site/regex'
 import { MAIL_REGEX } from '@/services/site/regex'
@@ -62,12 +63,20 @@ try
 	// on lui demande le  pseudo et mail et on met à jour le store
 	const userInfo = await getCookieInfoFromBack()
 	if (userInfo)
-		authentificationStore.setLogIn(userInfo.name, userInfo.email)
-	console.log('Mail \'utilisateur :', authentificationStore.currentUserMail);
-	console.log('Nom d\'utilisateur :', authentificationStore.currentUserName);
-	console.log('Est connecté ? :', authentificationStore.isLoggedIn);
+		authentificationStore.setLogIn(
+			userInfo.id,
+            userInfo.name,
+            userInfo.email,
+            userInfo.avatar
+    	)
+	console.log('DEBUG: Informations enregistrées dans le store :', {
+        id: authentificationStore.currentUserId,
+        name: authentificationStore.currentUserName,
+        email: authentificationStore.currentUserMail,
+        avatar: authentificationStore.currentUserAvatar
+    })
 
-	console.log('Connexion réussie :', backendResponse)
+	console.log('DEBUG: Connexion réussie :', backendResponse)
 	// si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard
 	await router.push('/dashboard')
   } 
@@ -106,10 +115,10 @@ try
 
 <template>
 	<!-- <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column align-items-center"> -->
-		<!-- <BackToHomeLink class="w-100 px-4" /> -->
-		<nav aria-label="Return-home" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
-			<BackToHomeLink data-testid="toplink" />
-		</nav>
+		<!-- <BackLink class="w-100 px-4" /> -->
+		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
 	  <!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
 	  <div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
 	    <BContainer class="mb-0">
@@ -214,6 +223,7 @@ try
 .invalid-feedback {
   display: block;
   visibility: hidden;       /* Invisible par défaut */
+  /* color: red; */
   opacity: 0;               /* Totalement transparent */
   width: 100%;
   min-height: 26px;          /* Réserve une hauteur fixe pour éviter les sauts de contenu inopinés */
@@ -237,6 +247,7 @@ try
   visibility: visible;
   opacity: 1;
 }
+
 /* Styles spécifiques pour le groupe de saisie du mot de passe afin d'arrondir correctement les coins */
 .password-input-group > .form-control {
   border-top-left-radius: 0.375rem !important;

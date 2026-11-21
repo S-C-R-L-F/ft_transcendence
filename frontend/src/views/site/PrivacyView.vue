@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
+  import BackLink from '@/components/site/BackLink.vue'
+  import { useAuthentificationStore } from '@/stores/site/authentificationState'
+	
+	const authentificationStore = useAuthentificationStore()
 </script>
 
 <template>
 	<div class="privacy-page container">
 		<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5">
-			<BackToHomeLink data-testid="toplink" />
+			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+        {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+      </BackLink>
 		</nav>
 		<h1 class="mb-4">Politique de confidentialité</h1>
     <p class="lead mb-4"><strong>SCRLF</strong></p>
@@ -175,7 +180,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
 
 		<!-- <hr class="my-5" /> -->
 		<nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-5">
-		  <BackToHomeLink data-testid="bottomlink" />
+		  <BackLink data-testid="bottomlink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
 		</nav>
 	</div>
 

@@ -3,7 +3,9 @@ import { ref, computed } from 'vue'
 
 // Permet de naviguer par code
 import { useRouter } from 'vue-router'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
+import BackLink from '@/components/site/BackLink.vue'
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
@@ -18,6 +20,7 @@ import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
 // ?raw = modificateur qui permet de charger le fichier comme du simple texte brut et mets son contenu dans une variable. cela permet de personnaliser l'icône directement via le CSS
 
 // Permet d'utiliser le routeur de Vue pour naviguer entre les pages du site
+const authentificationStore = useAuthentificationStore()
 const router = useRouter()
 
 const userName = ref('')
@@ -116,7 +119,9 @@ try
 
 <template>
 	<nav aria-label="Return-home" class="d-flex justify-content-end py-5 px-5 mb-2">
-  	  <BackToHomeLink data-testid="toplink" />
+  	  <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
 	</nav>
     <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
 		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->

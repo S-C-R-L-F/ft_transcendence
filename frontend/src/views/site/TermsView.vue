@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
+  import BackLink from '@/components/site/BackLink.vue'
+  import { useAuthentificationStore } from '@/stores/site/authentificationState'
+	
+	const authentificationStore = useAuthentificationStore()
 </script>
 
 <template>
   <div class="privacy-page py-5 container">
 	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
-		<BackToHomeLink data-testid="toplink" />
+		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
 	</nav>
     <h1 class="mb-4">CONDITIONS GÉNÉRALES D'UTILISATION</h1>
 
@@ -53,7 +58,7 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
         Le site internet propose les services suivants :
       </p>
       <ul>
-        <li>Tchat</li>
+        <li>Chat</li>
         <li>Jeux</li>
       </ul>
       <p>
@@ -183,7 +188,7 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
       <h3 class="h5 mt-4">ARTICLE 8 : Publication par l’Utilisateur</h3>
       <p>
         Le site permet aux membres de publier les contenus suivants :<br />
-        message sur tchat.
+        message sur chat.
       </p>
       <p>
         Dans ses publications, le membre s’engage à respecter les règles de la Netiquette (règles de
@@ -228,7 +233,9 @@ import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
     </section>
 
     <nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-2">
-      <BackToHomeLink data-testid="bottomlink" />
+      <BackLink data-testid="bottomlink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+        {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+      </BackLink>
     </nav>
   </div>
 </template>
