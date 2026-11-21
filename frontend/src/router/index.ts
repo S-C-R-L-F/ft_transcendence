@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 // import statique = chargé au demarrage du site
 import HomeView from '../views/site/HomeView.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,28 +13,48 @@ const router = createRouter({
 	{ path: '/register', name: 'register', component: () => import('../views/site/RegisterView.vue'), meta: { guestOnly: true } },
 
 	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
-	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true } },
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true } },
-	// A Decommenter par Ferdinand quand il aura ajouté sa page Tchat.vue(nom de page modifiable)
-	// { path: '/tchat', name: 'tchat', component: () => import('../views/chat/chat.vue'),	meta: { requiresAuth: true } },
+	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'),	meta: { requiresAuth: true } },
+	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true, verifySession: true   } },
+	// { path: '/users/:id', name: 'userProfile', component: () => import('../views/site/PublicProfilView.vue'), meta: { requiresAuth: true } },
+	// { path: '/settings', name: 'settings', component: () => import('../views/site/SettingsView.vue'), meta: { requiresAuth: true, verifySession: true  } },
 
 	{ path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
 	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
 
-	// A supprimer quand vrai lien seront ajouté
-	{ path: '/tchat', name: 'tchat', component: () => import('../views/chat/CelTchatView.vue'),	meta: { requiresAuth: true } },
-	
+	// { path: '/profil1', name: 'profil1', component: () => import('../views/site/ProfilView1.vue'),	meta: { requiresAuth: true } },
+
 	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },
 	],
 })
 
 // Appelée automatiquement par Vue Router avant chaque navigation(renvoie sur la homepage si la page demandée est protégée et que le user n'est pas connecté)
-router.beforeEach((to) =>
+// Async pour que le guard attend ela reponse du back
+router.beforeEach(async (to) =>
 {
   // On appelle la verification de la connexion depuis le store 
   const authentificationStore = useAuthentificationStore()
+
+  if (to.meta.requiresAuth && to.meta.verifySession)
+  {
+	try
+	{
+		const sessionInfo = await getCookieInfoFromBack()
+		if (!sessionInfo)
+		{
+			authentificationStore.setLogOut()
+			return '/'
+		}
+		// par secu on ecrase le store, au cas où le store a été modifié
+		authentificationStore.setLogIn(sessionInfo.id, sessionInfo.name, sessionInfo.email, sessionInfo.avatar, sessionInfo.date_joined )
+	}
+	catch (error)
+	{
+		return '/'
+	}
+  }
 
   // Si page demandée est réservée aux visiteurs, mais l'utilisateur est connecté : on l'envoie sur dashboard
   if (to.meta.guestOnly && authentificationStore.isLoggedIn)
