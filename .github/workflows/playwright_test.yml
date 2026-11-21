@@ -45,6 +45,8 @@ jobs:
           free -h
           echo "=== Details container ==="
           podman stats --no-stream
+          echo "=== Podman ps ==="
+          podman ps
           echo "=== LOGS web ==="
           podman logs web 2>&1 | tail -50
 
