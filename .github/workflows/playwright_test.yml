@@ -20,7 +20,7 @@ jobs:
           DB_NAME=test_trance
           DB_USER=django
           DB_PASSWORD=${{ secrets.DB_PASSWORD }}
-          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_PASSWORD }}
           DJANGO_DEBUG=0
           DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
           USE_VAULT=0
