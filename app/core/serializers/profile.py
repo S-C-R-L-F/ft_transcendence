@@ -4,6 +4,8 @@ from core.utils.avatar import get_avatar_url
 from core.models.user import User
 from core.serializers.fields import username_field
 
+
+# Serializer pour le profil public d'un utilisateur
 class UserProfileSerializer(serializers.ModelSerializer):
     avatar = serializers.SerializerMethodField()
 
@@ -20,13 +22,14 @@ class UserProfileSerializer(serializers.ModelSerializer):
     def get_avatar(self, obj):
         return get_avatar_url(obj)
 
+# Serializer pour le profil de l'utilisateur courant, incluant l'email
 class CurrentUserSerializer(UserProfileSerializer):
     class Meta(UserProfileSerializer.Meta):
         fields = UserProfileSerializer.Meta.fields + [
             "email", #comme ça on évite de dupliquer les fiels et on facilite la gestion des informations
         ]
 
-
+#  Serializer pour la mise à jour du profil de l'utilisateur courant
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
     username = username_field()
     current_password = serializers.CharField(

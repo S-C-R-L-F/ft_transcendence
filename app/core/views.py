@@ -23,6 +23,7 @@ from core.serializers.user import UserRegisterSerializer
 from rest_framework.permissions import AllowAny
 from core.services.chat import create_chat_message
 
+# vue pour l'inscription d'un utilisateur
 class UserRegisterView(APIView):
     authentication_classes = []
     permission_classes = [

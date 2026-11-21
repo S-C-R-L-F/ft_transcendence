@@ -2,6 +2,7 @@
 from rest_framework import serializers
 from PIL import Image
 
+# Serializer pour la gestion de l'upload d'avatar, incluant la validation de la taille, du format et des dimensions de l'image.
 
 class AvatarUploadSerializer(serializers.Serializer):
     avatar = serializers.ImageField()

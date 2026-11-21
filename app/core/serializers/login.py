@@ -1,5 +1,6 @@
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+#  Serializer qui hérite de TokenObtainPairSerializer pour personnaliser le message d'erreur lors de l'obtention des tokens JWT.
 
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):

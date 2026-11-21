@@ -54,7 +54,7 @@ class UserProfileView(generics.RetrieveAPIView):
         )
 
 # return 200 si ok, 404 si not found, et 401 unauthorized ou 403 forbidden selon DRF
-
+# permet de répondre automatiquement à une requete GET en chechant un user par son id
 class CurrentProfileView(generics.RetrieveAPIView):
     queryset = User.objects.all()
     serializer_class = UserProfileSerializer
@@ -114,7 +114,7 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
             status=status.HTTP_200_OK,
         )
 
-
+# vue pour obtenir l'avatar d'un utilisateur spécifique par son ID
 class UserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -196,6 +196,7 @@ class UserAvatarView(APIView):
 logger = logging.getLogger(__name__)
 # permet de conserver trace de l'erreur dans les logs server
 
+# vue pour télécharger un avatar pour l'utilisateur actuellement connecté
 class CurrentUserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser] # lit les fichiers envoyés en multipart/form-data

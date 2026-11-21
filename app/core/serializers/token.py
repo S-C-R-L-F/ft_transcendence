@@ -4,6 +4,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 # des identfiants, règles d'auth, gestion de token et exceptions
 
 # on change juste le texte associé à l'erreur no_active_account
+# Serializer qui hérite de TokenObtainPairSerializer pour personnaliser le message d'erreur lors de l'obtention des tokens JWT.
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     default_error_messages = {
         **TokenObtainPairSerializer.default_error_messages,
