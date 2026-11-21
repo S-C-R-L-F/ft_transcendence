@@ -8,14 +8,14 @@ Verification des redirection vers les liens du footer d'App.vue
 
 Verification des item du menu burger
 	- Dashboard
-	- Tchat
+	- Chat
 	- Profil
 	- Déconnexion
 	- Tic Tac Toe  masquée sur /dashboard
 
 Verification de la connexion aux item du menu burger (DropDownMenu.vue)
   - Dashboard                             → /dashboard
-  - Tchat                 		          → /tchat
+  - Chat                 		          → /chat
   - Profil                                → /profil
   - entrée Tic Tac Toe masquée sur /tictactoe
 
@@ -119,9 +119,10 @@ test("test 6 : menu burger: item Tictactoe est masquée sur /tictactoe", async (
 {
 	const menuLinks = [
 		{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-		{ name: 'tch', url: /tchat/, text: 'Tchat' },
+		{ name: 'tch', url: /chat/, text: 'Chat' },
 		// { name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 		{ name: 'prof', url: /profil/, text: 'Profil' },
+		{ name: 'sett', url: /settings/, text:  'Paramètres'},
 		{ name: 'out', text: 'Déconnexion' },
 	];
 	await handleLogin(page, userMail, userPassword)
@@ -143,22 +144,23 @@ test("test 6 : menu burger: item Tictactoe est masquée sur /tictactoe", async (
 	console.log(`l\'item Tictactoe n\'existe dans le menu burger`);
 })
 
-// Test les liens du menu burger (DropDownMenu.vue) ---
+// Test 7 les liens du menu burger (DropDownMenu.vue) ---
 const menuLinks = [
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-	{ name: 'tch', url: /tchat/, text: 'Tchat' },
+	{ name: 'tch', url: /chat/, text: 'Chat' },
 	// { name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
+	{ name: 'sett', url: /settings/, text:  'Paramètres'},
 	// { name: 'out', text: 'Déconnexion' },
 ]
 menuLinks.forEach((menuLink, index) => 
 {
-	let currentI = 7 + index;
+	let currentI = 1 + index;
 	test(`menu : ${menuLink.name}`, async ({ page }) =>
 		{
 	await handleLogin(page, userMail, userPassword)
 	await goToTictactoe(page);
-	console.log(`Test ${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
+	console.log(`Test 7.${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
 	const menuItem = findmenuItem(page, menuLink.name)
 	await menuItem.click()
 	await expect(page).toHaveURL(menuLink.url)
@@ -167,9 +169,9 @@ menuLinks.forEach((menuLink, index) =>
 })
 
 // --- Déconnexion (handleLogOut.ts + sendLogOutToBack.ts) ---
-test('test 10 déconnexion réussie via menu burger → /login', async ({ page }) =>
+test('test 8 déconnexion réussie via menu burger → /login', async ({ page }) =>
 {
-	console.log('test 10 déconnexion réussie via menu burger + redirige vers /login')
+	console.log('test 8 déconnexion réussie via menu burger + redirige vers /login')
 	await handleLogin(page, userMail, userPassword)
 	await goToTictactoe(page);
 	// const DropDownMenu = page.locator('#menu');
@@ -190,9 +192,9 @@ test('test 10 déconnexion réussie via menu burger → /login', async ({ page }
 
 })
 
-test('test 11  déconnexion refusée par le back → message + reste sur /tictactoe', async ({ page }) =>
+test('test 9  déconnexion refusée par le back → message + reste sur /tictactoe', async ({ page }) =>
 {
-	console.log('test 11  déconnexion refusée par le back → message + reste sur /tictactoe')
+	console.log('test 9  déconnexion refusée par le back → message + reste sur /tictactoe')
 	console.log(`simulation d\'une erreur 599`)
 	await handleLogin(page, userMail, userPassword)
 	await goToTictactoe(page);
@@ -209,9 +211,9 @@ test('test 11  déconnexion refusée par le back → message + reste sur /tictac
 	await expect(page).toHaveURL(/tictactoe/)
 })
 
-test('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /tictactoe', async ({ page }) =>
+test('test 10 déconnexion avec serveur injoignable → message réseau + reste sur /tictactoe', async ({ page }) =>
 {
-	console.log('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /tictactoe')
+	console.log('test 10 déconnexion avec serveur injoignable → message réseau + reste sur /tictactoe')
 	await handleLogin(page, userMail, userPassword)
 	await goToTictactoe(page);
 	await openDropDownMenu(page)

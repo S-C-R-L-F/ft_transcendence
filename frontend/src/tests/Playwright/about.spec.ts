@@ -72,7 +72,7 @@ test('test 4 : Verifie le lien du footer À propos', async ({ page }) =>
 test("test 5 : menu burger: aucun item masquée sur /about", async ({ page }) =>
 {
 	const menuLinks = [
-	{ name: 'tch', url: /tchat/, text: 'Tchat' },
+	{ name: 'tch', url: /chat/, text: 'Chat' },
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
@@ -97,7 +97,7 @@ test("test 5 : menu burger: aucun item masquée sur /about", async ({ page }) =>
 
 // Test 6 : test les liens du menu burger (DropDownMenu.vue) ---
 const menuLinks = [
-	{ name: 'tch', url: /tchat/, text: 'Tchat' },
+	{ name: 'tch', url: /chat/, text: 'Chat' },
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},

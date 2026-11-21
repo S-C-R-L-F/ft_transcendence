@@ -108,7 +108,7 @@ test("test 6 : menu burger: item Profil est masquée sur /setting", async ({ pag
 {
 	const menuLinks = [
 		{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-		{ name: 'tch', url: /tchat/, text: 'Tchat' },
+		{ name: 'tch', url: /chat/, text: 'Chat' },
 		{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 		{ name: 'prof', url: /profil/, text: 'Profil' },
 		{ name: 'out', text: 'Déconnexion' },
@@ -135,7 +135,7 @@ test("test 6 : menu burger: item Profil est masquée sur /setting", async ({ pag
 // Test 7 les liens du menu burger (DropDownMenu.vue) ---
 const menuLinks = [
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-	{ name: 'tch', url: /tchat/, text: 'Tchat' },
+	{ name: 'tch', url: /chat/, text: 'Chat' },
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
 	//{ name: 'out', text: 'Déconnexion' },

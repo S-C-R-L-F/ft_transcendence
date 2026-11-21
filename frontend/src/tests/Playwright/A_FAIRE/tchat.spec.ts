@@ -1,5 +1,5 @@
 /*
-Tests de la page Tchat (connexion via connect_Helpers)
+Tests de la page Chat (connexion via connect_Helpers)
 
 Verification des redirection vers les liens du footer d'App.vue
   - lien Conditions d'utilisation                → /terms
@@ -11,13 +11,13 @@ Verification des item du menu burger
 	- Tic Tac Toe 
 	- Profil
 	- Déconnexion
-	- Tchat masquée sur /dashboard
+	- Chat masquée sur /dashboard
 
 Verification de la connexion aux item du menu burger (DropDownMenu.vue)
   - Dashboard                             → /dashboard
   - Tic Tac Toe                           → /tictactoe
   - Profil                                → /profil
-  - entrée Tchat masquée sur /tchat
+  - entrée Chat masquée sur /chat
 
 Déconnexion (handleLogOut.ts + sendLogOutToBack.ts)
   - déconnexion réussie                          → /login, menu burger disparu
@@ -31,7 +31,7 @@ Déconnexion (handleLogOut.ts + sendLogOutToBack.ts)
 */
 import { test, expect } from '../fixtures_Log_Back';
 import { type Page } from '@playwright/test'
-import { handleLogin, openDropDownMenu, findmenuItem, goToTchat } from '../helpers'
+import { handleLogin, openDropDownMenu, findmenuItem, goToChat } from '../helpers'
 
 // Force l'exécution séquentielle des tests de ce fichier un par un
 test.describe.configure({ mode: 'serial' });
@@ -40,9 +40,9 @@ const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
 //Test 0 : Vérifie que la page /profil n'est pas accessible avant connexion
-test('test 0 : Vérifie que la page /tchat n\'est pas accessible avant connexion', async ({ page }) =>
+test('test 0 : Vérifie que la page /chat n\'est pas accessible avant connexion', async ({ page }) =>
 {
-	await page.goto('/tchat');
+	await page.goto('/chat');
 	await expect(page).toHaveURL('/');
 })
 
@@ -51,7 +51,7 @@ test('test 0 : Vérifie que la page /tchat n\'est pas accessible avant connexion
 // test('test 1 : Verifie le bouton retour au dashboard 1', async ({ page }) =>
 // {
 // 	await handleLogin(page, userMail, userPassword);
-// 	await goToTchat(page);
+// 	await goToChat(page);
 	
 // 	const bottomLink =  await page.getByTestId('toplink');
 // 	await expect(bottomLink).toBeVisible();
@@ -74,7 +74,7 @@ test('test 0 : Vérifie que la page /tchat n\'est pas accessible avant connexion
 test('test 3 : Verifie le lien du footer Conditions d\'utilisation', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	console.log('Test 3 : Le lien du footer redirige vers /terms')
 	const footerLink = page.locator('#link-terms');
 	await footerLink.click()
@@ -84,7 +84,7 @@ test('test 3 : Verifie le lien du footer Conditions d\'utilisation', async ({ pa
 test('test 4 : Verifie le lien du footer Politique de confidentialité', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	console.log('Test 4 : Le lien du footer redirige vers /privacy')
 	const footerLink = page.locator('#link-privacy');
 	await footerLink.click()
@@ -94,7 +94,7 @@ test('test 4 : Verifie le lien du footer Politique de confidentialité', async (
 test('test 5 : Verifie le lien du footer À propos', async ({ page }) =>
 {
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	console.log('Test 5 : Le lien du footer redirige vers /about')
 	const footerLink = page.locator('#link-about');
 	await footerLink.click()
@@ -102,18 +102,19 @@ test('test 5 : Verifie le lien du footer À propos', async ({ page }) =>
 })
 
 // Verifie les élement du menu burger
-test("test 6 : menu burger: item Tchat est masquée sur /tchat", async ({ page }) =>
+test("test 6 : menu burger: item Chat est masquée sur /chat", async ({ page }) =>
 {
 	const menuLinks = [
 		{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
 		{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 		{ name: 'prof', url: /profil/, text: 'Profil' },
+		{ name: 'sett', url: /settings/, text:  'Paramètres'},
 		{ name: 'out', text: 'Déconnexion' },
-		// { name: 'tch', url: /tchat/, text: 'Tchat' },
+		// { name: 'tch', url: /chat/, text: 'Chat' },
 	];
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
-	console.log('Test 9 : le lien Tchat n\'existe pas dans le menu burger');
+	await goToChat(page);
+	console.log('Test 9 : le lien Chat n\'existe pas dans le menu burger');
 	const DropDownMenu = page.locator('#menu');
 	await DropDownMenu.click();
 
@@ -127,25 +128,26 @@ test("test 6 : menu burger: item Tchat est masquée sur /tchat", async ({ page }
 	}
 	const menuItem = page.locator('#tch');
 	await expect (menuItem).toHaveCount(0);
-	console.log(`l\'item Tchat n\'existe dans le menu burger`);
+	console.log(`l\'item Chat n\'existe dans le menu burger`);
 })
 
-// Test les liens du menu burger (DropDownMenu.vue) ---
+// Test 7 les liens du menu burger (DropDownMenu.vue) ---
 const menuLinks = [
 	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
 	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
 	{ name: 'prof', url: /profil/, text: 'Profil' },
-	// { name: 'tch', url: /tchat/, text: 'Tchat' },
+	{ name: 'sett', url: /settings/, text:  'Paramètres'},
+	// { name: 'tch', url: /chat/, text: 'Chat' },
 	// { name: 'out', text: 'Déconnexion' },
 ]
 menuLinks.forEach((menuLink, index) => 
 {
-	let currentI = 7 + index;
+	let currentI = 1 + index;
 	test(`menu : ${menuLink.name}`, async ({ page }) =>
 		{
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
-	console.log(`Test ${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
+	await goToChat(page);
+	console.log(`Test 7.${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
 	const menuItem = findmenuItem(page, menuLink.name)
 	await menuItem.click()
 	await expect(page).toHaveURL(menuLink.url)
@@ -154,11 +156,11 @@ menuLinks.forEach((menuLink, index) =>
 })
 
 // --- Déconnexion (handleLogOut.ts + sendLogOutToBack.ts) ---
-test('test 10 déconnexion réussie via menu burger → /login', async ({ page }) =>
+test('test 8 déconnexion réussie via menu burger → /login', async ({ page }) =>
 {
-	console.log('test 10 déconnexion réussie via menu burger + redirige vers /login')
+	console.log('test 8 déconnexion réussie via menu burger + redirige vers /login')
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	// const DropDownMenu = page.locator('#menu');
 	// await DropDownMenu.waitFor({ state: 'visible' });
 	// await DropDownMenu.click()
@@ -177,12 +179,12 @@ test('test 10 déconnexion réussie via menu burger → /login', async ({ page }
 
 })
 
-test('test 11  déconnexion refusée par le back → message + reste sur /tchat', async ({ page }) =>
+test('test 9  déconnexion refusée par le back → message + reste sur /chat', async ({ page }) =>
 {
-	console.log('test 11  déconnexion refusée par le back → message + reste sur /tchat')
+	console.log('test 9  déconnexion refusée par le back → message + reste sur /chat')
 	console.log(`simulation d\'une erreur 599`)
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	await openDropDownMenu(page)
 	// On simule une erreur 599 du back
 	await page.route('**/api/logout/', (route) =>
@@ -193,14 +195,14 @@ test('test 11  déconnexion refusée par le back → message + reste sur /tchat'
 
 	// Vérifie qu'un message d'alerte s'affiche pour informer l'utilisateur de l'échec
 	await expect(page.getByRole('alert')).toContainText('Déconnexion impossible. Réessaie plus tard.')
-	await expect(page).toHaveURL(/tchat/)
+	await expect(page).toHaveURL(/chat/)
 })
 
-test('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /tchat', async ({ page }) =>
+test('test 10 déconnexion avec serveur injoignable → message réseau + reste sur /chat', async ({ page }) =>
 {
-	console.log('test 12 déconnexion avec serveur injoignable → message réseau + reste sur /tchat')
+	console.log('test 10 déconnexion avec serveur injoignable → message réseau + reste sur /chat')
 	await handleLogin(page, userMail, userPassword)
-	await goToTchat(page);
+	await goToChat(page);
 	await openDropDownMenu(page)
 	// On simule une coupure réseau : fetch lève une TypeError
 	await page.route('**/api/logout/', (route) => route.abort())
@@ -210,5 +212,5 @@ test('test 12 déconnexion avec serveur injoignable → message réseau + reste 
 
 	// Vérifie qu'un message d'alerte indique un problème de connexion au serveur
 	await expect(page.getByRole('alert')).toContainText('Impossible de joindre le serveur. Réessaie plus tard.')
-	await expect(page).toHaveURL(/tchat/)
+	await expect(page).toHaveURL(/chat/)
 })
