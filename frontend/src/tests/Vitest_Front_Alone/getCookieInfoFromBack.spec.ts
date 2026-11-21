@@ -27,7 +27,7 @@
 
 // @cible: src/services/site/getCookieInfoFromBack.ts
 
-import { describe, it, expect, vi, beforeEach, afterEach, } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
 
@@ -40,9 +40,8 @@ const CSRF_URL = 'https://localhost:8443/api/csrf/'
 const SESSION_URL = 'https://localhost:8443/api/auth/session/'
 const fetchMock = vi.fn()
 
-// fabrique une fausse réponse du back
 function fakeResponse(status: number, body: unknown = null) {
-	return new Response(body ? JSON.stringify(body) : null, { status })
+    return new Response(body ? JSON.stringify(body) : null, { status })
 }
 
 // Simule le démarrage : le 1er fetch est csrf/ (toujours 200), le 2e est auth/session/
@@ -54,29 +53,130 @@ function mockSessionResponse(sessionResponse: Response) {
 }
 
 beforeEach(() => {
-	// supprime les console.error du code
-	vi.spyOn(console, 'error').mockImplementation(() => {})
-	fetchMock.mockReset()
-	vi.stubGlobal('fetch', fetchMock)
+    // le code utilise console.log pour les erreurs : on le coupe pour garder des tests lisibles
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
-	vi.restoreAllMocks()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
 })
 
 describe('getCookieInfoFromBack', () => {
-	// Vérifie que le nom d'utilisateur & le mail sont renvoyés lorsque lorsque l'utilisateur est authentifié
-	it('\x1b[36m  et le mail quand le back répond authenticated: true', async () => {
-	    mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: 'machintruc', email: 'machintruc@to.fr' } }))
-		const result = await getCookieInfoFromBack()
-    	expect(result).toEqual({ name: 'machintruc', email: 'machintruc@to.fr' })
-	})
-})
+    // Vérifie que id, name, email, avatar et date_joined sont extraits quand l'utilisateur est authentifié.
+    it('\x1b[36m renvoie id, name, email, avatar et date_joined quand le back répond authenticated: true', async () => {
+        mockSessionResponse(
+            fakeResponse(200, {
+                authenticated: true,
+                user: {
+                    id: 42,
+                    username: 'machintruc',
+                    email: 'machintruc@to.fr',
+                    avatar: '/avatars/machin.png',
+                    date_joined: '2026-11-17T07:03:38.379121Z',
+                },
+            })
+        )
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({
+            id: 42,
+            name: 'machintruc',
+            email: 'machintruc@to.fr',
+            avatar: '/avatars/machin.png',
+            date_joined: '2026-11-17T07:03:38.379121Z',
+        })
+    })
 
-// Vérifie le bon enchaînement séquentiel des requêtes (d'abord CSRF, puis la session en POST) sans appels superflus.
+    // Vérifie que avatar vaut null quand il n'est pas fourni par le back
+    it('\x1b[36m met avatar à null si data.user.avatar est absent', async () => {
+        mockSessionResponse(
+            fakeResponse(200, {
+                authenticated: true,
+                user: {
+                    id: 42,
+                    username: 'machintruc',
+                    email: 'machintruc@to.fr',
+                    date_joined: '2026-11-17T07:03:38.379121Z',
+                },
+            })
+        )
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({
+            id: 42,
+            name: 'machintruc',
+            email: 'machintruc@to.fr',
+            avatar: null,
+            date_joined: '2026-11-17T07:03:38.379121Z',
+        })
+    })
+
+    // Vérifie que date_joined vaut null quand il n'est pas fourni par le back
+    it('\x1b[36m met date_joined à null si data.user.date_joined est absent', async () => {
+        mockSessionResponse(
+            fakeResponse(200, {
+                authenticated: true,
+                user: {
+                    id: 42,
+                    username: 'machintruc',
+                    email: 'machintruc@to.fr',
+                    avatar: '/avatars/machin.png',
+                },
+            })
+        )
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({
+            id: 42,
+            name: 'machintruc',
+            email: 'machintruc@to.fr',
+            avatar: '/avatars/machin.png',
+            date_joined: null,
+        })
+    })
+
+    // Vérifie que la fonction ne plante pas et applique les valeurs par défaut
+    // quand tous les champs optionnels sont absents en même temps
+    it('\x1b[36m ne plante pas et met avatar et date_joined à null quand toutes les infos optionnelles sont vides', async () => {
+        mockSessionResponse(
+            fakeResponse(200, {
+                authenticated: true,
+                user: { id: 42, username: 'machintruc', email: 'machintruc@to.fr' },
+            })
+        )
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({
+            id: 42,
+            name: 'machintruc',
+            email: 'machintruc@to.fr',
+            avatar: null,
+            date_joined: null,
+        })
+    })
+
+    // Vérifie que des valeurs null explicites du back restent null (et ne plantent pas).
+    it('\x1b[36m garde avatar et date_joined à null quand le back les envoie explicitement à null', async () => {
+        mockSessionResponse(
+            fakeResponse(200, {
+                authenticated: true,
+                user: { id: 42, username: 'machintruc', email: 'machintruc@to.fr', avatar: null, date_joined: null },
+            })
+        )
+        const result = await getCookieInfoFromBack()
+        expect(result).toEqual({
+            id: 42,
+            name: 'machintruc',
+            email: 'machintruc@to.fr',
+            avatar: null,
+            date_joined: null,
+        })
+    })
+    
+    // Vérifie le bon enchaînement séquentiel des requêtes (d'abord CSRF, puis la session en POST) sans appels superflus.
     it('\x1b[36m appelle csrf/ puis auth/session/ en POST, et rien d\'autre', async () => {
-        mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: 'machintruc' } }))
-        await getCookieInfoFromBack()
+    mockSessionResponse(
+			fakeResponse(200, { authenticated: true, user: { id: 1, username: 'machintruc', email: 'machintruc@to.fr' },}))
+                    await getCookieInfoFromBack()
         expect(fetchMock).toHaveBeenCalledTimes(2)
         // 1er appel : création du cookie csrftoken (utile pour un nouveau visiteur)
         expect(fetchMock).toHaveBeenNthCalledWith(1, CSRF_URL, { credentials: 'include' })
@@ -97,12 +197,11 @@ describe('getCookieInfoFromBack', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2)   // pas de requête en plus
     })
 
-    // Vérifie que les erreurs HTTP (403, 404, 500, 502) retournent null proprement sans boucler.
-    it.each([403, 404, 500, 502])('\x1b[36m renvoie null si auth/session/ répond %i', async (status) => {
+    // Vérifie que les erreurs HTTP !response.ok(403, 404, 500, 502) lèvent une erreur sans boucler
+    it.each([403, 404, 500, 502])('\x1b[36m lance une erreur si auth/session/ répond %i', async (status) => {
         // 403 = CSRF refusé, 502 = back éteint derrière nginx
         mockSessionResponse(fakeResponse(status))
-        const result = await getCookieInfoFromBack()
-        expect(result).toBeNull()
+        await expect(getCookieInfoFromBack()).rejects.toThrow(`Vérification de la session impossible, statut : ${status}`)
         expect(fetchMock).toHaveBeenCalledTimes(2)   // pas de nouvel essai, pas de boucle
     })
 
@@ -120,36 +219,33 @@ describe('getCookieInfoFromBack', () => {
         expect(result).toBeNull()
     })
 
-    // Vérifie la gestion de l'exception (try/catch) si l'objet 'user' est manquant alors que authenticated vaut true.
-    it('\x1b[36m renvoie null (sans planter) si authenticated: true mais user est absent', async () => {
-        // data.user.username lève une TypeError : le try/catch doit l'attraper
-        mockSessionResponse(fakeResponse(200, { authenticated: true, user: null }))
+    // Vérifie sans try/catch(getCookieInfoFromBack), user: null avec authenticated: true rejette avec TypeError
+        it('\x1b[36m rejette avec TypeError si authenticated: true mais user est null', async () => {
+            mockSessionResponse(fakeResponse(200, { authenticated: true, user: null }))
+            await expect(getCookieInfoFromBack()).rejects.toThrow(TypeError)
+        })
+
+    // Vérifie le comportement lorsque le pseudo et le mail sont des chaînes vides.
+    it('\x1b[36m gère une réponse contenant un pseudo et un mail vides', async () => {
+        mockSessionResponse(fakeResponse(200, { authenticated: true, user: { id: 3, username: '', email: '' } }))
         const result = await getCookieInfoFromBack()
-        expect(result).toBeNull()
+        expect(result).toEqual({ id: 3, name: '', email: '', avatar: null, date_joined: null })
     })
 
-    // Vérifie le comportement lorsque le mail est une chaîne vide.
-    it('gère une réponse contenant un pseudo vide', async () => {
-        mockSessionResponse(fakeResponse(200, { authenticated: true, user: { username: '', email: '' } }))
-        const result = await getCookieInfoFromBack()
-        expect(result).toEqual({ name: '', email: '' })
-    })
-
-    // Vérifie qu'en cas d'échec réseau sur l'appel CSRF, la fonction s'arrête immédiatement et renvoie null.
-    it('\x1b[36m renvoie null et n\'appelle pas auth/session/ si csrf/ est injoignable', async () => {
+    // Vérifie l'erreur fetch remonte au lieu de retourner null
+    it('\x1b[36m propage l erreur et n\'appelle pas auth/session/ si csrf/ est injoignable', async () => {
         // mockRejectedValueOnce : fetch lance une erreur, comme quand le back est éteint
         fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-        const result = await getCookieInfoFromBack()
-        expect(result).toBeNull()
+        await expect(getCookieInfoFromBack()).rejects.toThrow('Failed to fetch')
         expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
     // Vérifie qu'une coupure réseau survenant pendant le second appel (auth/session/) est gérée proprement.
-    it('\x1b[36m renvoie null si le back devient injoignable pendant auth/session/', async () => {
+    it('\x1b[36m propage l erreur si le back devient injoignable pendant auth/session/', async () => {
         fetchMock
             .mockResolvedValueOnce(fakeResponse(200))
             .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-        const result = await getCookieInfoFromBack()
-        expect(result).toBeNull()
-        expect(fetchMock).toHaveBeenCalledTimes(2)
+        await expect(getCookieInfoFromBack()).rejects.toThrow('Failed to fetch')
+                expect(fetchMock).toHaveBeenCalledTimes(2)
     })
+})

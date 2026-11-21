@@ -37,11 +37,6 @@ import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { fetchSessionFromBack } from '@/services/site/getCookieInfoFromBack'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 
-
-// On remplace les 3 dépendances par de fausses versions
-// vi.mock remplace un fichier importé par une fausse version.
-// Ici le wrapper utilisera ces faux fichiers : pas de vrai router, pas de vrai store, pas de vrai refresh
-// vi.fn() = fausse fonction qui retient combien de fois et avec quoi elle a été appelée
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
 vi.mock('@/stores/site/authentificationState', () => ({ useAuthentificationStore: vi.fn() }))
 vi.mock('@/services/site/getCookieInfoFromBack', () => ({ fetchSessionFromBack: vi.fn() }))
