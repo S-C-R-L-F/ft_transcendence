@@ -39,8 +39,10 @@ jobs:
         run: pip install podman-compose
 
       - name: Start Stack
-        run: podman-compose up -d --build certs db nginx web 
+        run: podman-compose up -d --build certs db nginx web vite 
 
+      - name: Waiting website to answer
+        run: bash scripts/waiting_website.sh
 
       - name: Check Memory Runner | Before user Creation
         run: |
@@ -57,12 +59,7 @@ jobs:
           U = get_user_model()
           U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
           "
-      - name: Start Vite after user creation
-        run: podman-compose up -d vite
-
-      - name: Waiting website to answer
-        run: bash scripts/waiting_website.sh
-
+      
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
