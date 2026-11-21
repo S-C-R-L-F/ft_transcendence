@@ -14,11 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check Memory Runner | Before stack
-        run: |
-          free -h
-          podman stats --no-stream
-
       - name: Create file .env for tests
         run: |
           cat > .env <<EOF
@@ -50,8 +45,6 @@ jobs:
           free -h
           echo "=== Details container ==="
           podman stats --no-stream
-          echo "=== Container State ==="
-          podman stats
           echo "=== LOGS web ==="
           podman logs web 2>&1 | tail -50
 
