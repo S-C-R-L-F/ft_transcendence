@@ -46,8 +46,14 @@ jobs:
 
       - name: Check Memory Runner | Before user Creation
         run: |
+          echo "=== Free memory ==="
           free -h
+          echo "=== Details container ==="
           podman stats --no-stream
+          echo "=== Container State ==="
+          podman stats
+          echo "=== LOGS web ==="
+          podman logs web 2>&1 | tail -50
 
       - name: Create test user hello66
         run: |
