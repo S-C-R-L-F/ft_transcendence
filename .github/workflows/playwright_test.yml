@@ -50,6 +50,9 @@ jobs:
           echo "=== LOGS web ==="
           podman logs web 2>&1 | tail -50
 
+      - name: Waiting Mariadb/databse to be ready
+        run: bash scripts/waiting_database.sh
+
       - name: Create test user hello66
         run: |
           podman exec -i web python -c "
