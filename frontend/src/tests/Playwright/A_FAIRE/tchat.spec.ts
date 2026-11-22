@@ -73,12 +73,12 @@ test('test 0 : Vérifie que la page /chat n\'est pas accessible avant connexion'
 // Test du Footer (App.vue)
 test('test 3 : Verifie le lien du footer Conditions d\'utilisation', async ({ page }) =>
 {
-	await handleLogin(page, userMail, userPassword)
-	await goToChat(page);
 	console.log('Test 3 : Le lien du footer redirige vers /terms')
+await handleLogin(page, userMail, userPassword)
+	await goToChat(page);
 	const footerLink = page.locator('#link-terms');
 	await footerLink.click()
-	await expect(page).toHaveURL(/terms/)
+	await expect(page).toHaveURL('/terms')
 })
 
 test('test 4 : Verifie le lien du footer Politique de confidentialité', async ({ page }) =>
@@ -179,7 +179,7 @@ test('test 8 déconnexion réussie via menu burger → /login', async ({ page })
 
 })
 
-test('test 9  déconnexion refusée par le back → message + reste sur /chat', async ({ page }) =>
+test('test 9  déconnexion refusée par le back → message + reste sur /Chat', async ({ page }) =>
 {
 	console.log('test 9  déconnexion refusée par le back → message + reste sur /chat')
 	console.log(`simulation d\'une erreur 599`)
