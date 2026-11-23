@@ -125,7 +125,8 @@ services:
       VAULT_ADDR: http://127.0.0.1:8200
       SKIP_SETCAP: "true"
     volumes:
-      - ./vault:/vault/config:ro,Z
+      - ./vault/config.hcl:/vault/config/config.hcl:ro,Z
+#      - ./vault:/vault/config:ro,Z
       - vault_data:/vault/file
     networks:
       - backend
