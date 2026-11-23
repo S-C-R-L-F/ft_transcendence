@@ -60,7 +60,7 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 		if(!sessionData?.authenticated)
 		{
 			// on supprime le user du store et on redirige vers /login
-			useAuthentificationStore().setLogOut();
+			authentificationStore.setLogOut();
 			await router.push('/login');
 			// Retourne une réponse HTTP 401 synthétique non interceptée comme erreur native par le navigateur
 			return new Response(null, { status: 401 });

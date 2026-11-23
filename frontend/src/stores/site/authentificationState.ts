@@ -69,3 +69,4 @@ export const useAuthentificationStore = defineStore('authentification', () =>
 // {
 //     currentUserEmail.value = null
 // }
+

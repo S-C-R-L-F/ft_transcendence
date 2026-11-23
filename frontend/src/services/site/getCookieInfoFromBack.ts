@@ -43,36 +43,3 @@ export async function getCookieInfoFromBack()
 	
 	return { id: data.user.id, name: data.user.username, email: data.user.email, avatar: data.user.avatar ?? null, date_joined: data.user.date_joined ?? null };
 }
-
-
-// export async function getCookieInfoFromBack()
-// {
-	
-// 	// try : si fetch échoue (back éteint, réseau coupé...), il lance une erreur au lieu de renvoyer une réponse
-// 	// catch : on attrape cette erreur et on renvoie null (= personne de connecté) au lieu de faire planter l'application
-// 	try
-// 	{
-// 		const response = await fetchSessionFromBack();
-// 		// si 4XX ou 5XX
-// 		if (!response.ok)
-// 			return null;
-
-// 		// Transforme le corps de la réponse brute en objet JSON (ou null si le parsing échoue)
-// 		// contenant les propiriétés authenticated et user
-// 		// si user connu/inconnu retourne {"authenticated": true, "user":{id: X, username: 'truc', email: 'truc@to.fr}}
-// 		// si user inconnu retourne { "authenticated": false, "user": null} 
-// 		const data = await response.json().catch(() => null);
-
-// 		// si personne n'est connecté, on renvoie null
-// 		if (!data?.authenticated)
-// 			return null;
-
-// 		// Si user authentifié (authenticated = true) retourne le pseudo et le mail (des textes, pas des objets)
-// 		return { name: data.user.username, email: data.user.email };
-// 	}
-// 	catch (error)
-// 	{
-// 		console.log('DEBUG: back injoignable, impossible de vérifier la connexion :', error);
-//         return null; // Retourne proprement null puisque la vérification n'a pas pu aboutir.
-//     }
-// }

@@ -44,6 +44,7 @@ console.log(`Retour du backend login`, backendResponse, 'Statut :', response.sta
 		// throw new Error(backendResponse?.detail ?? 'Une erreur est survenue, réessaie plus tard.')
 	}
 
+
 	// si le back refuse (identifiants incorrects, erreur de format ...) on lance une erreur pour le catch de LoginView.vue
 	if (!response.ok) 
 	{
