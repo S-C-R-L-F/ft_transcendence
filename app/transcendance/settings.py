@@ -7,6 +7,10 @@ Documentation :
 https://docs.djangoproject.com/en/5.2/topics/settings/
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+# Import Vault:
+import sys
+import time
+import requests
 
 from pathlib import Path
 import os
@@ -36,15 +40,32 @@ def _read(path):
 USE_VAULT= os.environ.get("USE_VAULT", "1") == "1"
 VAULT_SECRET_PATH = os.environ.get("VAULT_SECRET_PATH", "django")
 
-def _vault_secrets():
-    client = hvac.Client(url="http://vault:8200")
-    client.auth.approle.login(
-        role_id=_read("/run/vault/role_id"),
-        secret_id=_read("/run/vault/secret_id"),
-    )
-    return client.secrets.kv.v2.read_secret_version(
-        path=VAULT_SECRET_PATH, mount_point="secret"
-    )["data"]["data"]
+# Errors that only mean "Vault isn't ready yet"->retried instead of crashing"
+_VAULT_NOT_READY = (
+        FileNotFoundError,                      #creds not written yet by vault-init
+        requests.exceptions.ConnectionError,    #vault container not reachable yet
+        hvac.exceptions.VaultDown,             #vault reachable but still sealed
+)
+
+def _vault_secrets(attempts=30, delay=2):
+    for attempt in range(1, attempts + 1):
+        try:
+            client = hvac.Client(url="http://vault:8200")
+            client.auth.approle.login(
+                    role_id=_read("/run/vault/role_id"),
+                    secret_id=_read("/run/vault/secret_id"),
+            )
+            return client.secrets.kv.v2.read_secret_version(
+                    path=VAULT_SECRET_PATH, mount_point="secret"
+            )["data"]["data"]
+        except _VAULT_NOT_READY as exc:
+            if attempts == attempts:
+                raise
+            print(
+                f"Vault not ready ({attempts}/{attempts}): {type(exc).__name__}, retrying in {delay}s",
+                file=sys.stderr, flush=True
+            )
+            time.sleep(delay)
 
 if USE_VAULT:
     _secrets = _vault_secrets()
