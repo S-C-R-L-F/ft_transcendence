@@ -7,27 +7,45 @@
 	import BackLink from '@/components/site/BackLink.vue'
 
 	import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'  // Voir modif
-	
+	import FriendRequests from '@/components/site/FriendRequests.vue' // A remplacer par version Ferdinand
+
 	// dans template : {{ userName }} et {{ userMail }} pour afficher les infos de l'utilisateur connecté
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
-// Bloc Informations user
+	// ************************************************
+	// Avatar par défaut pour l'affichage en attente avatar dans base de donnée
+	const defaultAvatar = new URL('../assets/site/avatars/AvatarChien.svg', import.meta.url).href
+	// ************************************************
+
+	// Bloc Informations user
+	// interface PublicProfile { id: number; username: string; usermail: string; avatar: string | null; date_joined: string }
 	const userId = computed(() => authentificationStore.currentUser?.id ?? '')
 	const userName = computed(() => authentificationStore.currentUser?.userName ?? '')
 	const userMail = computed(() => authentificationStore.currentUser?.userMail ?? '')
 	const userAvatar = computed(() => authentificationStore.currentUser?.avatar ?? '')
 	const userRawDateJoined = computed(() => authentificationStore.currentUser?.date_joined ?? '')
 	const userDateJoined = computed(() => formattedDate(userRawDateJoined.value))
-//Bloc analytics
+
+
+	function handleGoToSettings()
+	{
+		router.push('/settings')
+	}
+	function handleGoToPublicProfil()
+	{
+		router.push(`/users/${userId.value}`)
+	}
+
+//Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
 	const gameStats = ref([
 	{ label: 'Parties jouées', value: '—' },
 	{ label: 'Victoires', value: '—' },
 	{ label: 'Défaites', value: '—' },
 	])
-//Bloc liste d'amis
-//info necessaire
+
+//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
 	interface Friend { id: number; name: string; online: boolean }
 	// Données brute ==> remplacer par demande et réponse au back
 	const friends = ref<Friend[]>([
@@ -38,18 +56,21 @@
 	const friendError = ref('')
 	const onlineCount = computed(() => friends.value.filter(friend => friend.online).length)
 
-	function handleGoToSettings()
-	{
-		router.push('/settings')
-	}
+	function handleAddFriend(){
 
+	}
+	function handleRequestAccepted() { 
+		// TODO : recharger la liste d'amis depuis le back (le nouvel ami doit apparaître)
+	}
+	function handleRemoveFriend() {
+
+	}
 </script>
 <!-- onMounted = fonction de Vue qui dit : exécute ce code une seule fois, quand la page vient de s’afficher -->
 
-
 <template>
-	<div class="profil-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
-		<nav aria-label="Return-home" class="d-flex justify-content-end px-4 mt-5">
+	<div class="profil-page flex-grow-1 d-flex flex-column">
+		<nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
 			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 			</BackLink>
@@ -72,7 +93,14 @@
 					<BCol cols="12" md="12" lg="4">
 					<!-- <BCol md="5" lg="4"> -->
 						<section class="profil-card" aria-labelledby="infoTitle">
-							<h3 id="infoTitle" class="card-title">Mes informations</h3>
+							<div class="d-flex justify-content-between align-items-center">
+								<h3 id="infoTitle" class="card-title mb-0">
+									Mes informations
+								</h3>
+								<BButton variant="outline-secondary" size="sm" data-testid="go-to-settings" @click="handleGoToPublicProfil">
+									profil public
+								</BButton>
+							</div>
 			<!-- Date d'inscription  -->						
 							<div class="info-row0">
 								<div class="info-label">inscrit depuis le </div>
@@ -102,11 +130,13 @@
 							</div>
 			<!-- Bouton vers settings -->												
 							<div class="d-flex justify-content-center">
-								<BButton variant="outline-secondary" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">Modifier mes informations</BButton>
+								<BButton variant="outline-secondary" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
+									Modifier mes informations
+								</BButton>
 							</div>
 						</section>
 					</BCol>
-	<!-- Col 2 - BLOC ANALYTIQUES-->	
+<!-- Col 2 - BLOC ANALYTIQUES  ----------- > A remplacer et supprimer par Lyes  -->	
 					<BCol cols="12" md="12" lg="8">
 						<section class="profil-card" aria-labelledby="statsTitle">
 							<h3 id="statsTitle" class="card-title">Mes statistiques de jeu</h3>
@@ -122,7 +152,7 @@
 							</BRow>
 						</section>
 					</BCol>
-<!-- col 3 - BLOC AMIS -->
+<!-- col 3 - BLOC AMIS   ---------------- > A remplacer et supprimer par Ferdinand  -->
 					<BCol cols="12" md="12" lg="4">
 						<section class="profil-card" aria-labelledby="friendsTitle">
 							<h3 id="friendsTitle" class="card-title">
@@ -143,6 +173,7 @@
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
 		<!-- Liste d'amis -->
+							<FriendRequests @accepted="handleRequestAccepted" />
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
@@ -156,7 +187,7 @@
 										variant="outline-danger"
 										size="sm"
 										:aria-label="`Supprimer ${friend.name} de mes amis`"
-										@click="handleRemoveFriend(friend.id)"
+										@click="handleRemoveFriend()"
 									>Supprimer</BButton>
 								</li>
 							</ul>
@@ -275,89 +306,3 @@
 .invalid-feedback.is-visible { display: block; }
 </style>
 
-
-
-<!-- ****************************************************************************************************************************** -->
-
-
-
-
-<!-- 
-<script setup lang="ts">
-	// import { ref, onMounted } from 'vue'
-	// import { getUserInfoFromBack } from '@/services/site/getUserInfoFromBack'
-
-	// const userName = ref('')
-	// const userMail = ref('')
-
-	// onMounted(async () =>
-	// {
-	// 	const userInfo = await getUserInfoFromBack()
-	// 	if (userInfo)
-	// 	{
-	// 		userName.value = userInfo.userName
-	// 		userMail.value = userInfo.userMail
-	// 	}
-	// })
-	// dans template : {{ userName }} et {{ userMail }} pour afficher les infos de l'utilisateur connecté
-	import { authentificationStore } from '@/stores/site/authentificationState'
-	import { ref } from 'vue'
-
-
-	const authentificationStore = authentificationStore()
-
-	async function handleChangeProfil() 
-{
-	// Message d'erreur à afficher si l'inscription échoue
-	const errorMessage = ref('')
-	try
-	{
-		// On réinitialise le message d'erreur avant de tenter la connexion
-  errorMessage.value = '' 
-	}
-	catch
-	{
-		errorMessage.value =  'message d\'erreur à definir'
-	}
-}
-</script> -->
-<!-- onMounted = fonction de Vue qui dit : exécute ce code une seule fois, quand la page vient de s’afficher -->
-
-
-<!-- <template>
-	<div class="profil-page" flex-grow-1 pt-2 pb-5 d-flex flex-column align-items-center>
-		<nav aria-label="Return-home" class="d-flex justify-content-end px-4 mt-5">
-			<BackLink data-testid="toplink" />
-		</nav>
-		<BContainer class="py-5">
-			Titre de bienvenue          //
-			<div class="text-center mb-5">
-				<h1 class="display-5 fw-bold">PROFIL</h1>
-			</div>
-			Deux cartes côte à côte (empilées sur mobile)          //
-			<BRow class="justify-content-center g-4 mb-4">
-				
-				<BCol md="5" lg="4">
-				<BCard class="text-center h-100 shadow-sm">
-					<h2 class="h4">PROFIL</h2>
-					to="/login" : BButton se comporte comme un RouterLink          //
-				</BCard>
-				 	<p>Pseudo : {{ authentificationStore.currentUserName }}</p>
-  					<p>Mail : {{ authentificationStore.currentUserMail }}</p>
-				</BCol>
-			</BRow>
-			<form class="review-form" @submit.prevent="handleChangeProfil">
-				SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH           //
-								alert alert-danger = classe Bootstrap qui le colore en rouge          //
-								<div v-if="errorMessage" class="alert alert-danger mt-3">          //
-									{{ errorMessage }}          //
-								</div>
-			</form>
-		</BContainer>
-	</div>
-</template> -->
-
-
-<!-- <style scoped>
-/* Le CSS de ce composant */
-</style> -->
