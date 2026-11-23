@@ -242,6 +242,80 @@ def leave_party(user, party_id):
     ])
     return party
 
+#on alterne les symboles
+def get_rematch_x_slot(previous_session):
+    return 2 if previous_session.x_player_slot == 1 else 1
+
+@transaction.atomic
+def request_rematch(user, party_id):
+    # verrou party
+    party = Party.objects.select_for_update().get(pk=party_id)
+
+    #check 403
+    if user.pk not in (party.player_1_id, party.player_2_id):
+        raise PermissionDenied(
+            "Vous ne participez pas à ce lobby."
+        )
+    #check status
+    if party.status != PartyStatus.REMATCH:
+        raise ValidationError(
+            "Ce lobby n'est pas en attente de revanche."
+        )
+
+    # get dernière manche terminée
+    previous_session = (
+        GameSession.objects
+        .select_for_update()
+        .filter(party=party)
+        .order_by("-id")
+        .first()
+    )
+
+    if (
+        previous_session is None
+        or previous_session.status != GameSessionStatus.FINISHED
+    ):
+        raise ValueError(
+            "Lobby en REMATCH sans manche terminée."
+        )
+
+    if user.pk == party.player_1_id:
+        party.player_1_wants_rematch = True
+    else:
+        party.player_2_wants_rematch = True
+
+    if not (
+        party.player_1_wants_rematch
+        and party.player_2_wants_rematch
+    ):
+        party.save(update_fields=[
+            "player_1_wants_rematch",
+            "player_2_wants_rematch",
+            "updated_at",
+        ])
+        return party
+
+    # les 2 ont accepté, nouvelle manche
+    next_x_slot = get_rematch_x_slot(previous_session)
+
+    GameSession.objects.create(
+        party=party,
+        x_player_slot=next_x_slot,
+    )
+
+    party.status = PartyStatus.PLAYING
+    party.player_1_wants_rematch = False
+    party.player_2_wants_rematch = False
+
+    party.save(update_fields=[
+        "status",
+        "player_1_wants_rematch",
+        "player_2_wants_rematch",
+        "updated_at",
+    ])
+
+    return party
+
 
 @transaction.atomic
 def update_player_presence(user, party_id):

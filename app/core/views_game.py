@@ -29,6 +29,7 @@ from core.services.party import (
     cancel_matchmaking,
     leave_party,
     update_player_presence,
+    request_rematch,
 )
 from core.serializers.game_session import GameMoveSerializer
 from core.services.game_session import play_move
@@ -228,4 +229,31 @@ class PartyHeartbeatView(APIView):
             status=status.HTTP_204_NO_CONTENT,
         )
 
-    
+class PartyRematchView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            party = request_rematch(request.user, pk)
+
+        except Party.DoesNotExist:
+            raise NotFound("Lobby introuvable.")
+        except DjangoPermissionDenied as exc:
+            return Response(
+                {
+                    "detail":str(exc)
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        except DjangoValidationError as exc:
+            return Response(
+                {
+                    "success":False,
+                    "detail":exc.messages[0],
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+        return Response(
+            PartySerializer(party).data,
+            status=status.HTTP_200_OK,
+        )

@@ -36,6 +36,7 @@ from core.views_game import (
     MatchmakingCancelView,
     PartyLeaveView,
     PartyHeartbeatView,
+    PartyRematchView,
 )
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -148,5 +149,10 @@ urlpatterns = [
         "auth/session/",
         AuthSessionView.as_view(),
         name="auth-session",
+    ),
+    path(
+        "parties/<int:pk>/rematch/",
+        PartyRematchView.as_view(),
+        name="party-rematch",
     ),
 ]
