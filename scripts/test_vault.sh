@@ -213,6 +213,7 @@ SK_BEFORE=$(echo -n "$SK" | sha256sum)
 SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 podman restart "$INIT" >/dev/null 2>&1
+sleep 30
 if wait_creds_ready_since "$SINCE"; then ok "Vault-init restarted all the way"
 else ko "vault-init did not finish within 60s"; fi
 
