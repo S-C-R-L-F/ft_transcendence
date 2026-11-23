@@ -20,13 +20,17 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+)
 from rest_framework.exceptions import (
     AuthenticationFailed,
     ValidationError as DRFValidationError,
 )
 from core.serializers.login import EmailTokenObtainPairSerializer
 from core.serializers.profile import CurrentUserSerializer
+from core.serializers.password import PasswordChangeSerializer
 
 @require_GET
 @ensure_csrf_cookie
@@ -253,3 +257,38 @@ class AuthSessionView(APIView):
             "authenticated": False,
             "user": None,
         })
+
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Les données du formulaire sont invalides.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+
+        user = request.user
+        user.set_password(
+            serializer.validated_data["new_password"]
+        )
+        user.save(update_fields=["password"])
+
+        return Response(
+            {
+                "success": True,
+                "detail": "Mot de passe modifié avec succès.",
+            },
+            status=status.HTTP_200_OK,
+        )

@@ -220,6 +220,7 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": False,
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": False,#false par défaut, changer par true si on implémente la déco du user (session jwt) après changement de mdp
 }
 
 # signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 

@@ -12,6 +12,7 @@ from core.views_auth import (
     csrf_cookie,
     csrf_protected_view,
     AuthSessionView,
+    PasswordChangeView,
 )
 from core.views_profile import (
     UserProfileView,
@@ -154,5 +155,10 @@ urlpatterns = [
         "parties/<int:pk>/rematch/",
         PartyRematchView.as_view(),
         name="party-rematch",
+    ),
+    path(
+        "me/password/",
+        PasswordChangeView.as_view(),
+        name="password-change",
     ),
 ]
