@@ -230,3 +230,5 @@ MEDIA_ROOT = BASE_DIR / "media"
 # => file /app/media/avatars/img.png
 # bdd path : avatars/img.png
 # url : /media/avatars/img.png
+
+GAME_TURN_TIMEOUT_SECONDS = 30

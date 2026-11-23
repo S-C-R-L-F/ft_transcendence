@@ -39,6 +39,7 @@ from core.views_game import (
     PartyHeartbeatView,
     PartyRematchView,
 )
+from core.views_statistics import UserStatisticsView
 
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
@@ -160,5 +161,10 @@ urlpatterns = [
         "me/password/",
         PasswordChangeView.as_view(),
         name="password-change",
+    ),
+    path(
+        "users/<int:id>/stats/",
+        UserStatisticsView.as_view(),
+        name="user-statistics",
     ),
 ]
