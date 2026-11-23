@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from django.views.decorators.csrf import csrf_protect
 from django.utils.decorators import method_decorator
+from django.urls import reverse
 
 from rest_framework import status
 
@@ -25,6 +26,7 @@ from rest_framework.exceptions import (
     ValidationError as DRFValidationError,
 )
 from core.serializers.login import EmailTokenObtainPairSerializer
+from core.serializers.profile import CurrentUserSerializer
 
 @require_GET
 @ensure_csrf_cookie
@@ -205,11 +207,7 @@ class AuthSessionView(APIView):
 
                 return Response({
                     "authenticated": True,
-                    "user": {
-                        "id": user.pk,
-                        "username": user.username,
-                        "email": user.email,
-                    },
+                    "user": CurrentUserSerializer(user).data,
                 })
 
             except (InvalidToken, AuthenticationFailed, TokenError):
@@ -237,11 +235,7 @@ class AuthSessionView(APIView):
                 #contrat disponible ici
                 response = Response({
                     "authenticated": True,
-                    "user": {
-                        "id": user.pk,
-                        "username": user.username,
-                        "email": user.email,
-                    },
+                    "user": CurrentUserSerializer(user).data,
                 })
 
                 # update configuration existante
