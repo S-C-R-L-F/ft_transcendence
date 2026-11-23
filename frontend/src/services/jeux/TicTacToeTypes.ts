@@ -45,6 +45,8 @@ export type Party = {
   status: PartyStatus
   session: GameSession | null
   created_at: string
+  player_1_wants_rematch: boolean
+  player_2_wants_rematch: boolean
 }
 
 export type CurrentUser = {

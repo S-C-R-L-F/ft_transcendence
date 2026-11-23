@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import { getCurrentUser, joinMatchmaking, getParty, cancelMatchmaking, playMove } from '../../services/jeux/TicTacToeRequests'
+import { getCurrentUser, joinMatchmaking, getParty, cancelMatchmaking, playMove, leaveParty, requestPartyRematch } from '../../services/jeux/TicTacToeRequests'
 import type { MatchResult, RematchStatus, Party, CurrentUser, Player } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
@@ -51,6 +51,8 @@ const myPlayer = computed<Player | null>(() => {
 
 let pollingTimer: ReturnType<typeof setTimeout> | null = null
 let pollingActive = false
+let currentSessionId: number | null = null
+let finishedSessionId: number | null = null
 
 async function pollParty(partyId: number) {
   if (!pollingActive) {
@@ -66,6 +68,34 @@ async function pollParty(partyId: number) {
 
     party.value = updatedParty
 
+    if (updatedParty.session !== null) {
+      const session = updatedParty.session
+
+      // Check whether the backend created a new game session.
+      if (currentSessionId !== null && currentSessionId !== session.id) {
+        matchResult.value = null
+        rematchStatus.value = 'idle'
+      }
+
+      currentSessionId = session.id
+
+      // The current game has finished.
+      if (session.status === 'FINISHED') {
+        ticTacToe.initializeGame(updatedParty)
+
+        if (finishedSessionId !== session.id) {
+          handleFinishedGame(updatedParty)
+          finishedSessionId = session.id
+        }
+
+        pollingTimer = setTimeout(() => {
+          pollParty(partyId)
+        }, 2000)
+
+        return
+      }
+    }
+
     if (updatedParty.status === 'WAITING') {
       pollingTimer = setTimeout(() => {
         pollParty(partyId)
@@ -75,10 +105,12 @@ async function pollParty(partyId: number) {
     }
 
     if (updatedParty.status === 'PLAYING' && updatedParty.session !== null) {
-      stopPartyPolling()
-
       ticTacToe.initializeGame(updatedParty)
       screen.value = 'playing'
+
+      pollingTimer = setTimeout(() => {
+        pollParty(partyId)
+      }, 2000)
 
       return
     }
@@ -86,6 +118,8 @@ async function pollParty(partyId: number) {
     if (updatedParty.status === 'CLOSED') {
       stopPartyPolling()
       party.value = null
+      currentSessionId = null
+      finishedSessionId = null
       screen.value = 'lobby'
     }
   } catch (error) {
@@ -93,6 +127,8 @@ async function pollParty(partyId: number) {
 
     stopPartyPolling()
     party.value = null
+    currentSessionId = null
+    finishedSessionId = null
     screen.value = 'lobby'
   }
 }
@@ -186,15 +222,90 @@ function finishMatch(result: MatchResult) {
   rematchStatus.value = 'idle'
 }
 
+function handleFinishedGame(updatedParty: Party) {
+  const session = updatedParty.session
+
+  if (session === null) {
+    return
+  }
+
+  const result: MatchResult = {
+    winner: null,
+    winnerName: null,
+    isDraw: false,
+  }
+
+  if (session.result === 'DRAW') {
+    result.isDraw = true
+  } else if (
+    session.result === 'X_WIN' ||
+    session.result === 'O_WIN' ||
+    session.result === 'FORFEIT'
+  ) {
+    if (session.winner_slot === 1) {
+      result.winnerName = updatedParty.player_1.username
+    } else if (session.winner_slot === 2 && updatedParty.player_2 !== null) {
+      result.winnerName = updatedParty.player_2.username
+    }
+
+    if (session.winner_slot === session.x_player_slot) {
+      result.winner = 'X'
+    } else if (session.winner_slot !== null) {
+      result.winner = 'O'
+    }
+  }
+
+  finishMatch(result)
+}
+
 // demander une revanche
-function requestRematch() {
-  rematchStatus.value = 'pending'
+async function requestRematch() {
+  if (party.value === null) {
+    return
+  }
+
+  try {
+    const updatedParty = await requestPartyRematch(party.value.id)
+    party.value = updatedParty
+
+    if (updatedParty.status === 'PLAYING' && updatedParty.session !== null) {
+      // Both players accepted: a new session has been created.
+      matchResult.value = null
+      rematchStatus.value = 'idle'
+
+      currentSessionId = updatedParty.session.id
+      finishedSessionId = null
+
+      ticTacToe.initializeGame(updatedParty)
+      screen.value = 'playing'
+      return
+    }
+
+    if (updatedParty.status === 'REMATCH') {
+      // Our request was registered; we're waiting for the opponent.
+      rematchStatus.value = 'pending'
+    }
+  } catch (error) {
+    console.error('Erreur pendant la demande de revanche:', error)
+  }
 }
 
 // retourner au menu principal
-function backToLobby() {
+async function backToLobby() {
+  stopPartyPolling()
+
+  try {
+    if (party.value !== null) {
+      await leaveParty(party.value.id)
+    }
+  } catch (error) {
+    console.error('Erreur pendant la sortie de la partie:', error)
+  }
+
   matchResult.value = null
   rematchStatus.value = 'idle'
+  party.value = null
+  currentUser.value = null
   screen.value = 'lobby'
 }
 
@@ -203,7 +314,9 @@ async function cancelSearch() {
   stopPartyPolling()
 
   try {
-    await cancelMatchmaking()
+    if (party.value !== null) {
+      await cancelMatchmaking(party.value.id)
+    } 
   } catch (error) {
     console.error('Erreur pendant l’annulation:', error)
   }
@@ -285,6 +398,25 @@ onUnmounted(() => {
       @back-to-lobby="backToLobby"
     />
 
+    <p v-else class="text-danger text-center">
+      Erreur : impossible de déterminer votre joueur.
+      <br>
+      Current user : {{ currentUser?.id }}
+      <br>
+      Party : {{ party?.id }}
+      <br>
+      Session : {{ party?.session?.id }}
+
+      <button class="secondary-button" @click="backToLobby">
+    Quitter la partie
+  </button>
+    </p>
+    <button
+  class="secondary-button"
+  @click="backToLobby"
+>
+  Quitter la partie
+</button>
     </section>
   </main>
 </template>
