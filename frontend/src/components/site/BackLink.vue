@@ -35,3 +35,6 @@ const authentificationStore = useAuthentificationStore()
     <slot />
   </RouterLink>
 </template>
+
+
+
