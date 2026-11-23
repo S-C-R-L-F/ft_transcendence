@@ -51,3 +51,58 @@ def get_user_statistics(user):
         "draws": draws,
         "no_result": no_result,
     }
+
+
+def get_user_match_history(user):
+    sessions = (
+        GameSession.objects.filter(
+            Q(party__player_1=user) | Q(party__player_2=user),
+            status=GameSessionStatus.FINISHED,
+        )
+        .select_related(
+            "party",
+            "party__player_1",
+            "party__player_2",
+        )
+        .order_by("-ended_at", "-id")
+    )
+
+    matches = []
+
+    for session in sessions:
+        party = session.party
+
+        my_slot = 1 if party.player_1_id == user.pk else 2
+        opponent = party.player_2 if my_slot == 1 else party.player_1
+
+        if session.result == GameSessionResult.DRAW:
+            result = "DRAW"
+        elif session.winner_slot is None:
+            result = "DRAW"  # Double AFK
+        elif session.winner_slot == my_slot:
+            result = "WIN"
+        else:
+            result = "LOSS"
+
+        my_symbol = (
+            "X" if session.x_player_slot == my_slot else "O"
+        )
+
+        matches.append({
+            "id": session.pk,
+            "party_id": party.pk,
+            "opponent": {
+                "id": opponent.pk,
+                "username": opponent.username,
+            },
+            "result": result,
+            "game_result": session.result,
+            "my_symbol": my_symbol,
+            "started_at": session.started_at,
+            "ended_at": session.ended_at,
+        })
+
+    return {
+        "user_id": user.pk,
+        "matches": matches,
+    }

@@ -39,7 +39,10 @@ from core.views_game import (
     PartyHeartbeatView,
     PartyRematchView,
 )
-from core.views_statistics import UserStatisticsView
+from core.views_statistics import (
+    UserStatisticsView,
+    UserMatchHistoryView,
+)
 
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
@@ -166,5 +169,10 @@ urlpatterns = [
         "users/<int:id>/stats/",
         UserStatisticsView.as_view(),
         name="user-statistics",
+    ),
+    path(
+        "users/<int:id>/matches/",
+        UserMatchHistoryView.as_view(),
+        name="user-match-history",
     ),
 ]
