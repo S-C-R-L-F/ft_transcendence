@@ -19,7 +19,10 @@ from urllib.parse import quote
 from uuid import uuid4
 from PIL import Image
 
-from django.http import HttpResponse
+from django.http import (
+    HttpResponse,
+    Http404,
+)
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 
@@ -32,7 +35,22 @@ class UserProfileView(generics.RetrieveAPIView):
     serializer_class = UserProfileSerializer
     permission_classes = [IsAuthenticated]
     lookup_field = "id"
-
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            user = self.get_object()
+        except Http404:
+            return Response (
+                {
+                    "success": False,
+                    "detail": "Utilisateur introuvable.",
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+        serializer = self.get_serializer(user)
+        return Response (
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )
 
 # return 200 si ok, 404 si not found, et 401 unauthorized ou 403 forbidden selon DRF
 
