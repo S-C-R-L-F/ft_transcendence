@@ -38,6 +38,8 @@ def _read(path):
 # Dans le 'else' les secret_key et db_password, ne seront pas presentes
 #   dans notre .env mais dans un coffre github action dedies (no problem pour la securite, c'est chiffre)
 USE_VAULT= os.environ.get("USE_VAULT", "1") == "1"
+VAULT_URL = "https://vault:8200"
+VAULT_CA = "/run/vault-ca/vault.crt" # Public certs of Vault
 VAULT_SECRET_PATH = os.environ.get("VAULT_SECRET_PATH", "django")
 
 # Errors that only mean "Vault isn't ready yet"->retried instead of crashing"
@@ -50,7 +52,9 @@ _VAULT_NOT_READY = (
 def _vault_secrets(attempts=30, delay=2):
     for attempt in range(1, attempts + 1):
         try:
-            client = hvac.Client(url="http://vault:8200")
+            if not os.path.exists(VAULT_CA):
+                raise FileNotFoundError(VAULT_CA) # cert not generated
+            client = hvac.Client(url=VAULT_URL, verify=VAULT_CA)
             client.auth.approle.login(
                     role_id=_read("/run/vault/role_id"),
                     secret_id=_read("/run/vault/secret_id"),
@@ -59,6 +63,8 @@ def _vault_secrets(attempts=30, delay=2):
                     path=VAULT_SECRET_PATH, mount_point="secret"
             )["data"]["data"]
         except _VAULT_NOT_READY as exc:
+            if isinstance(exc, requests.exceptions.SSLError):
+                raise       # Certif refused: config error, retry won't help
             if attempt == attempts:
                 raise
             print(

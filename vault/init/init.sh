@@ -4,7 +4,7 @@
 # The script then configures Vault and gives Django its credentials.
 # vault status codes: 0 -> unsealed, 1 -> unreachable, 2 -> sealed
 
-export VAULT_ADDR=http://vault:8200
+export VAULT_ADDR=https://vault:8200
 KEYS=/vault/keys/init.txt
 CREDS=/vault/creds
 CREDS_CLEANUP=/vault/creds-cleanup

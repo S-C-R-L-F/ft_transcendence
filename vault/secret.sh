@@ -11,7 +11,7 @@
 INIT=vault-init
 
 # Shell prefix run inside vault-init: address + root token read in place
-PREAMBLE='export VAULT_ADDR=http://vault:8200
+PREAMBLE='export VAULT_ADDR=https://vault:8200
 export VAULT_TOKEN=$(grep "Initial Root Token" /vault/keys/init.txt | awk "{print \$NF}")
 '
 vsh() { podman exec -i "$INIT" sh -c "${PREAMBLE}$1"; }
