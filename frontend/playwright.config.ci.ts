@@ -10,8 +10,8 @@ export default defineConfig({
 		use: {
 				baseURL: 'https://localhost:8443',
 				ignoreHTTPSErrors: true,
-				trace: 'off',
-				screenshot: 'off',
+				trace: 'on-first-retry',
+				screenshot: 'only-on-failure',
 				video: 'off',
 				// Remove slowMo in CI
 		},
