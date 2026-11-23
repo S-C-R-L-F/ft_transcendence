@@ -59,10 +59,10 @@ def _vault_secrets(attempts=30, delay=2):
                     path=VAULT_SECRET_PATH, mount_point="secret"
             )["data"]["data"]
         except _VAULT_NOT_READY as exc:
-            if attempts == attempts:
+            if attempt == attempts:
                 raise
             print(
-                f"Vault not ready ({attempts}/{attempts}): {type(exc).__name__}, retrying in {delay}s",
+                f"Vault not ready ({attempt}/{attempts}): {type(exc).__name__}, retrying in {delay}s",
                 file=sys.stderr, flush=True
             )
             time.sleep(delay)
@@ -70,6 +70,10 @@ def _vault_secrets(attempts=30, delay=2):
 if USE_VAULT:
     _secrets = _vault_secrets()
 else:
+    print(
+        "[WARNING]: USE_VAULT=0, secrets read from environment variables instead of Vault",
+        file=sys.stderr, flush=True,
+    )
     _secrets = {
             "secret_key": os.environ["SECRET_KEY"],
             "db_password": os.environ["DB_PASSWORD"],
