@@ -6,15 +6,15 @@
 </script>
 
 <template>
-  <div class="privacy-page py-5 container">
-	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
+  <div class="privacy-page py-3 px-4 container">
+	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-1 mb-2">
 		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 		</BackLink>
 	</nav>
-    <h1 class="mb-4">CONDITIONS GÉNÉRALES D'UTILISATION</h1>
+    <h1 class="text-center text-md-start mb-4">CONDITIONS GÉNÉRALES D'UTILISATION</h1>
 
-    <section class="mb-5">
+    <section class="regles mb-5">
       <p class="text-muted">En vigueur au 16/11/26</p>
 
       <p>
@@ -232,7 +232,7 @@
       </p>
     </section>
 
-    <nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-2">
+    <nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-2 mb-2">
       <BackLink data-testid="bottomlink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
         {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
       </BackLink>

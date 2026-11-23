@@ -146,8 +146,12 @@ async function deleteMessage(messageId: number) {
 
 </script>
 <template>
-
-	<main class="chat-page">
+	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 ">
+    <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+      {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+     </BackLink>
+	</nav>
+	<main class="chat-page mt-1">
     <ConversationList
       :conversations="conversations"
       :active-id="selectedConversationId ?? 0"

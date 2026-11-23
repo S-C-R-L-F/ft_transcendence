@@ -5,10 +5,10 @@ import { computed } from 'vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import Dashboard from './DashboardView.vue'
 
-const isLogged = ref<boolean>(false)
 const authentificationStore = useAuthentificationStore()
 const errorMessage = computed(() => authentificationStore.sessionError)
 
+const isLogged = authentificationStore.isLoggedIn
 </script>
 
 

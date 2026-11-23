@@ -6,13 +6,13 @@
 </script>
 
 <template>
-	<div class="privacy-page container">
-		<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5">
+	<div class="privacy-page container py-3 px-4">
+		<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-1 mb-2">
 			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
         {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
       </BackLink>
 		</nav>
-		<h1 class="mb-4">Politique de confidentialité</h1>
+		<h1 class="text-center text-md-start mb-4">POLITIQUE DE CONFIDENTIALITÉ</h1>
     <p class="lead mb-4"><strong>SCRLF</strong></p>
 
     <section class="mb-5">
@@ -179,10 +179,10 @@
     </section>
 
 		<!-- <hr class="my-5" /> -->
-		<nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-5 mb-5">
+		<nav aria-label="Return-home-bottom" class="d-flex justify-content-center align-items-end mt-2 mb-2">
 		  <BackLink data-testid="bottomlink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
-			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
-		</BackLink>
+        {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+      </BackLink>
 		</nav>
 	</div>
 

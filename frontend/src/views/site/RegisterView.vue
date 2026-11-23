@@ -62,7 +62,6 @@ const submitState = ref(false)
 // Message d'erreur à afficher si l'inscription échoue
 const errorMessage = ref('')
 
-
 // Fonction pour gérer la soumission du formulaire
 async function handleRegister() 
 {
@@ -118,14 +117,13 @@ try
 
 
 <template>
-	<nav aria-label="Return-home" class="d-flex justify-content-end py-5 px-5 mb-2">
+	<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
   	  <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 		</BackLink>
 	</nav>
-    <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
+<div class="register-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
 		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
-		<div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
 			<BContainer class="mb-0">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
 				<BRow class="justify-content-center">
@@ -291,7 +289,6 @@ try
 					</BCol>
 				</BRow>
 	  	</BContainer>
-		</div>
   </div>
 </template>
 

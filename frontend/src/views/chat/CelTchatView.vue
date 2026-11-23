@@ -1,11 +1,17 @@
 <script setup lang="ts">
-// import {ref} from 'vue'
+  // import {ref} from 'vue'
+  import { useAuthentificationStore } from '@/stores/site/authentificationState'
+  import BackLink from '@/components/site/BackLink.vue'
+
+  const authentificationStore = useAuthentificationStore()
 </script>
 
 
 <template>
-	  <nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
-		<BackToHomeLink data-testid="toplink" />
+	<nav aria-label="Return-home-top" class="d-flex justify-content-end align-items-end py-5 px-5 mb-2">
+    <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+      {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+     </BackLink>
 	</nav>
   <BContainer class="py-5">
       <!-- Titre de bienvenue -->

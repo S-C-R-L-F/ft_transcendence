@@ -114,13 +114,13 @@ try
 
 
 <template>
-	<!-- <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column align-items-center"> -->
-		<!-- <BackLink class="w-100 px-4" /> -->
+	<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
 		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 		</BackLink>
-	  <!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
-	  <div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
+	</nav>
+		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
+	<div class="connection-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
 	    <BContainer class="mb-0">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
 				<BRow class="justify-content-center">
