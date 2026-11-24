@@ -24,10 +24,9 @@ jobs:
           DB_NAME=test_trance
           DB_USER=django
           DB_PASSWORD=${{ secrets.DB_PASSWORD }}
-          DB_ROOT_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
           DJANGO_DEBUG=0
           DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-          USE_VAULT=0
           SECRET_KEY=${{ secrets.SECRET_KEY }}
           MAILPIT_AUTH_UI=test:tests
           GRAFANA_ADMIN_USER=admin
@@ -35,7 +34,7 @@ jobs:
           EOF
 
       - name: Starting partial stack
-        run: podman-compose up -d --build db certs web nginx vite
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build db certs web nginx vite
 
       - name: Waiting website to answer
         run: bash scripts/waiting_website.sh

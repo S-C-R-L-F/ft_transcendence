@@ -1,0 +1,14 @@
+# Compose File only for CI (Continious Integration) tests
+# Only Github Action:
+#   - Partial stack (without Vault) used for WAF tests
+# Merged on top of compose.yaml, never used alone:
+#   podman-compose -f compose.yaml -f compose.ci.yaml up -d --build <services>
+# The main compose.yaml has no way to disable service Vault: Only this one could
+
+services:
+  web:
+    environment:
+      USE_VAULT: "0"
+      SECRET_KEY: ${SECRET_KEY}
+      DB_PASSWORD: ${DB_PASSWORD}
+

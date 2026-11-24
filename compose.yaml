@@ -33,15 +33,13 @@ services:
   web:
     container_name: web
     build: ./app
+    init: true
     environment:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
       DJANGO_DEBUG: ${DJANGO_DEBUG}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
       DJANGO_CSRF_TRUSTED_ORIGINS: https://localhost:8443
-      USE_VAULT: ${USE_VAULT:-1}
-      SECRET_KEY: ${SECRET_KEY:-}
     command: >
       sh -c "python manage.py migrate && 
               python manage.py collectstatic --noinput &&
@@ -49,6 +47,7 @@ services:
     volumes:
       - static_files:/static
       - vault_creds:/run/vault:ro
+      - vault_ca:/run/vault-ca:ro
       - media_data:/app/media:rw,z #lecture & ecriture, z pour autoriser le partage entre multiples containers
     networks:
       - monitoring
@@ -86,10 +85,20 @@ services:
           -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' &&
         chown 101:101 /certs/server.key && chmod 600 /certs/server.key;
       fi
+      if [ ! -f /vault-tls/vault.crt ]; then
+        apk add --no-cache openssl &&
+        openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+          -keyout /vault-tls/vault.key -out /vault-tls/vault.crt \
+          -subj '/CN=vault' \
+          -addext 'subjectAltName=DNS:vault,DNS:localhost,IP:127.0.0.1'&&
+        chown 100:1000 /vault-tls/vault.key && chmod 600 /vault-tls/vault.key
+      fi
+      cp /vault-tls/vault.crt /vault-ca/vault.crt && chmod 644 /vault-ca/vault.crt;
     volumes:
       - certs:/certs
+      - vault_tls:/vault-tls
+      - vault_ca:/vault-ca
     restart: "no"
-
   # Nginx avec ModSecurity (WAF)
   # L'image tournes en non root (Podman) donc ports internes 8080 et 8443 uniquement
   nginx:
@@ -123,15 +132,19 @@ services:
     command: server
     environment:
       VAULT_ADDR: http://127.0.0.1:8200
+      VAULT_CACERT: /vault/tls/vault.crt
       SKIP_SETCAP: "true"
     volumes:
-      - ./vault:/vault/config:ro,Z
+      - ./vault/config.hcl:/vault/config/config.hcl:ro,Z
+#      - ./vault:/vault/config:ro,Z
       - vault_data:/vault/file
+      - vault_tls:/vault/tls:ro
     networks:
       - backend
     restart: unless-stopped
+  
 
-  # Initialisation of Vault (needed to start the project easier)
+    # Initialisation of Vault (needed to start the project easier)
   vault-init:
     container_name: vault-init
     image: docker.io/hashicorp/vault:1.21
@@ -140,12 +153,14 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_CLEAN_PASS: ${DB_CLEAN_PASS}
+      VAULT_CACERT: /vault/tls-ca/vault.crt
     volumes:
       - ./vault/init/:/init:ro,Z
       - ./vault/policies/:/vault/policies:ro,Z
       - vault_keys:/vault/keys
       - vault_creds:/vault/creds
       - vault_creds_cleanup:/vault/creds-cleanup
+      - vault_ca:/vault/tls-ca:ro
     networks:
       - backend
     restart: unless-stopped
@@ -163,6 +178,7 @@ services:
       VAULT_SECRET_PATH: cleanup
     volumes:
       - vault_creds_cleanup:/run/vault:ro
+      - vault_ca:/run/vault-ca:ro
     networks:
       - backend
     depends_on:
@@ -275,6 +291,8 @@ volumes:
   vault_data:
   vault_creds:
   vault_keys:
+  vault_ca:
+  vault_tls:
   vault_creds_cleanup:
   certs:
   media_data:
