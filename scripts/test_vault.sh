@@ -259,6 +259,35 @@ else ko "Django couldn't restart in 150s"; fi
 if restart_nginx; then ok "Website is re-accessible"
 else ko "Website not accessible after restart"; fi
 
+
+# -------------------------------------------------------------------
+title "Test 10: Revoke of secret_id"
+vroot sh -c 'vault write auth/approle/role/django/secret-id/destroy secret_id=- < /vault/creds/secret_id' >/dev/null 2>&1
+
+if [ -z "$(approle_login)" ]; then ok "Old secret_id has been refused by Vault"
+else ko "Old secret_id is still working"; fi
+
+podman restart "$WEB" >/dev/null 2>&1
+sleep 20
+if web_ready >/dev/null 2>&1; then ko "Django start with revoked secret_id (problem)"
+else ok "Django couldn't start with revoked secret_id"; fi
+
+info "Generating new ids with vault-init"
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+podman restart "$INIT" > /dev/null 2>&1
+wait_creds_ready_since "$SINCE"
+
+if wait_until 150 web_ready; then ok "Django has restart with new ids"
+else ko "Django didn't restart in 150s"; fi
+
+if restart_nginx; then ok "Website is accessible"
+else ko "Website isn't accessible after revoke"; fi
+
+else
+	title "Tests 9 and 10 are ignored (re-launch with --full to execute them)"
+fi
+DISRUPTED=0
+
 # ---------------------------------------------------------------------
 unset ROOT TOKEN SK DBP
 echo
