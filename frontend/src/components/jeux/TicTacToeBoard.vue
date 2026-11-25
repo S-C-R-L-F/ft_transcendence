@@ -2,28 +2,21 @@
 import { computed } from 'vue'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
 import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
-import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
 const game = useTicTacToeStore()
-
-const authentificationStore = useAuthentificationStore()
-
 const defaultAvatar = AvatarCalmar
 
-const userAvatar = computed(() => authentificationStore.currentUserAvatar || defaultAvatar)
-
-function getPlayerAvatar(player: Player): string {
+function getPlayerAvatar(player: Player): string
+{
   const avatar = game.playerAvatars[player]
 
-  if (avatar === null || avatar === '') {
+  if (avatar === null || avatar === '')
     return defaultAvatar
-  }
 
   return `https://localhost:8443${avatar}`
 }
 
-// Résultat de la partie transmis par le composant parent
 const props = defineProps<{
   myPlayer: Player
   matchResult: MatchResult | null
@@ -31,9 +24,8 @@ const props = defineProps<{
 }>()
 
 const opponentName = computed(() => {
-  if (props.myPlayer === 'X') {
+  if (props.myPlayer === 'X')
     return game.playerNames.O
-  }
 
   return game.playerNames.X
 })
@@ -44,34 +36,31 @@ const emit = defineEmits<{
   backToLobby: []
 }>()
 
-// Transmet le coup au composant parent
-function play(index: number) {
-  if (game.board[index] !== null || game.gameOver) {
+function play(index: number)
+{
+  if (game.board[index] !== null || game.gameOver)
     return
-  }
 
-   if (game.currentPlayer !== props.myPlayer) {
+  if (game.currentPlayer !== props.myPlayer)
     return
-  }
 
   emit('playMove', index)
 }
 
-// Demande une revanche
-function requestRematch() {
+function requestRematch()
+{
   emit('requestRematch')
 }
 
-// Retourne au menu principal
-function backToLobby() {
+function backToLobby()
+{
   emit('backToLobby')
 }
 
-// Définit le label d'accessibilité de chaque case
-function getCellLabel(index: number, cell: Cell): string {
-  if (cell === null) {
+function getCellLabel(index: number, cell: Cell): string
+{
+  if (cell === null)
     return `Case ${index + 1}, vide`
-  }
 
   return `Case ${index + 1}, ${cell}`
 }
@@ -82,32 +71,32 @@ function getCellLabel(index: number, cell: Cell): string {
     <!-- Informations des joueurs -->
     <div class="players">
       <div
-  class="player-card player-x"
-  :class="{ active: game.currentPlayer === 'X' && !game.gameOver }"
->
-  <div class="avatar">
-  <img
-    :src="getPlayerAvatar('X')"
-    :alt="`Avatar de ${game.playerNames.X}`"
-  />
-</div>
+        class="player-card player-x"
+        :class="{ active: game.currentPlayer === 'X' && !game.gameOver }"
+      >
+        <div class="avatar">
+          <img
+            :src="getPlayerAvatar('X')"
+            :alt="`Avatar de ${game.playerNames.X}`"
+          />
+        </div>
 
-  <span class="player-name">{{ game.playerNames.X }}</span>
-</div>
+        <span class="player-name">{{ game.playerNames.X }}</span>
+      </div>
 
-<div
-  class="player-card player-o"
-  :class="{ active: game.currentPlayer === 'O' && !game.gameOver }"
->
-  <div class="avatar">
-  <img
-    :src="getPlayerAvatar('O')"
-    :alt="`Avatar de ${game.playerNames.O}`"
-  />
-</div>
+      <div
+        class="player-card player-o"
+        :class="{ active: game.currentPlayer === 'O' && !game.gameOver }"
+      >
+        <div class="avatar">
+          <img
+            :src="getPlayerAvatar('O')"
+            :alt="`Avatar de ${game.playerNames.O}`"
+          />
+        </div>
 
-  <span class="player-name">{{ game.playerNames.O }}</span>
-</div>
+        <span class="player-name">{{ game.playerNames.O }}</span>
+      </div>
     </div>
 
    <!-- Résultat de la partie -->
