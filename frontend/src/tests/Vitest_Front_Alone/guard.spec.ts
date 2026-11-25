@@ -42,7 +42,7 @@ const pages = [
 	{ path: '/dashboard', requiresAuth: true, guestOnly: false },
 	{ path: '/profil', requiresAuth: true, guestOnly: false },
 	{ path: '/tictactoe', requiresAuth: true, guestOnly: false },
-	{ path: '/chat', requiresAuth: true, guestOnly: false },
+	{ path: '/tchat', requiresAuth: true, guestOnly: false },
 	// { path: '/changeProfil', requiresAuth: true, guestOnly: false },
 ];
 
