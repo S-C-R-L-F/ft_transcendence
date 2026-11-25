@@ -22,7 +22,7 @@
 
         <BCol md="5" lg="4">
           <BCard class="text-center h-100 shadow-sm">
-            <h2 id="chat" class="h4">Chat</h2>
+            <h2 id="tchat" class="h4">Chat</h2>
             <!-- to="/login" : BButton se comporte comme un RouterLink -->
             <BButton to="/chat" variant="outline-primary" class="w-100">Discuter</BButton>
           </BCard>
