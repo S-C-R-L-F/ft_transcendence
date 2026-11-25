@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import { getCurrentUser, joinMatchmaking, getParty, cancelMatchmaking, playMove, leaveParty, requestPartyRematch } from '../../services/jeux/TicTacToeRequests'
+import BackLink from '../../components/site/BackLink.vue'
+import { getCurrentUser, joinMatchmaking, getParty, cancelMatchmaking, playMove, leaveParty, requestPartyRematch, sendHeartbeat } from '../../services/jeux/TicTacToeRequests'
 import type { MatchResult, RematchStatus, Party, CurrentUser, Player } from '../../services/jeux/TicTacToeTypes'
 
 // écran actuellement à l'affichage
-type Screen = 'lobby' | 'queue' | 'playing' | 'results'
-
-// utilisé pour la fonction de retour au dashboard
-const router = useRouter()
-const authentificationStore = useAuthentificationStore()
+type Screen = 'lobby' | 'queue' | 'playing'
 
 const ticTacToe = useTicTacToeStore()
 
@@ -21,6 +17,7 @@ const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
 const party = ref<Party | null>(null)
 const currentUser = ref<CurrentUser | null>(null)
+const authentificationStore = useAuthentificationStore()
 
 const myPlayer = computed<Player | null>(() => {
   if (currentUser.value === null || party.value === null || party.value.session === null) {
@@ -51,6 +48,8 @@ const myPlayer = computed<Player | null>(() => {
 
 let pollingTimer: ReturnType<typeof setTimeout> | null = null
 let pollingActive = false
+let pollingRetryDelay = 2000
+const MAX_POLLING_RETRY_DELAY = 15000
 let currentSessionId: number | null = null
 let finishedSessionId: number | null = null
 
@@ -66,6 +65,7 @@ async function pollParty(partyId: number) {
       return
     }
 
+    pollingRetryDelay = 2000
     party.value = updatedParty
 
     if (updatedParty.session !== null) {
@@ -81,19 +81,25 @@ async function pollParty(partyId: number) {
 
       // The current game has finished.
       if (session.status === 'FINISHED') {
-        ticTacToe.initializeGame(updatedParty)
+  stopHeartbeat()
+  ticTacToe.initializeGame(updatedParty)
 
-        if (finishedSessionId !== session.id) {
-          handleFinishedGame(updatedParty)
-          finishedSessionId = session.id
-        }
+  if (finishedSessionId !== session.id) {
+    handleFinishedGame(updatedParty)
+    finishedSessionId = session.id
+  }
 
-        pollingTimer = setTimeout(() => {
-          pollParty(partyId)
-        }, 2000)
+  if (updatedParty.status === 'CLOSED') {
+    stopPartyPolling()
+    return
+  }
 
-        return
-      }
+  pollingTimer = setTimeout(() => {
+    pollParty(partyId)
+  }, 2000)
+
+  return
+}
     }
 
     if (updatedParty.status === 'WAITING') {
@@ -108,6 +114,9 @@ async function pollParty(partyId: number) {
       ticTacToe.initializeGame(updatedParty)
       screen.value = 'playing'
 
+      if (updatedParty.session.status === 'RUNNING') {
+        startHeartbeat(partyId)
+      }
       pollingTimer = setTimeout(() => {
         pollParty(partyId)
       }, 2000)
@@ -121,16 +130,42 @@ async function pollParty(partyId: number) {
       currentSessionId = null
       finishedSessionId = null
       screen.value = 'lobby'
+      return
     }
   } catch (error) {
-    console.error('Erreur pendant le matchmaking:', error)
+  console.error('Erreur pendant le matchmaking:', error)
 
+  if (!pollingActive)
+    return
+
+  const requestError = error as Error & {
+    status?: number
+  }
+
+  // Erreurs définitives : la partie n'est plus accessible.
+  if (
+    requestError.status === 401 ||
+    requestError.status === 403 ||
+    requestError.status === 404
+  ) {
     stopPartyPolling()
     party.value = null
     currentSessionId = null
     finishedSessionId = null
     screen.value = 'lobby'
+    return
   }
+
+  // Erreurs temporaires : on conserve la partie et on réessaie.
+  pollingTimer = setTimeout(() => {
+    pollParty(partyId)
+  }, pollingRetryDelay)
+
+  pollingRetryDelay = Math.min(
+    pollingRetryDelay * 2,
+    MAX_POLLING_RETRY_DELAY,
+  )
+}
 }
 
 function stopPartyPolling() {
@@ -140,18 +175,46 @@ function stopPartyPolling() {
     clearTimeout(pollingTimer)
     pollingTimer = null
   }
+  stopHeartbeat()
 }
 
 function startPartyPolling(partyId: number) {
   stopPartyPolling()
+  pollingRetryDelay = 2000
   pollingActive = true
-
   pollParty(partyId)
 }
 
-// retourner au dashboard
-function backToDashboard() {
-  router.push({ name: 'dashboard' })
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null
+
+function startHeartbeat(partyId: number) {
+  // Avoid restarting the timer during every party poll.
+  if (heartbeatTimer !== null) {
+    return
+  }
+
+  async function sendHeartbeatSafely() {
+    try {
+      await sendHeartbeat(partyId)
+    } catch (error) {
+      console.error('Heartbeat failed:', error)
+    }
+  }
+
+  // Send the first heartbeat immediately.
+  sendHeartbeatSafely()
+
+  // Then send one every 10 seconds.
+  heartbeatTimer = setInterval(() => {
+    sendHeartbeatSafely()
+  }, 10000)
+}
+
+function stopHeartbeat() {
+  if (heartbeatTimer !== null) {
+    clearInterval(heartbeatTimer)
+    heartbeatTimer = null
+  }
 }
 
 // entrer dans la file d'attente
@@ -178,14 +241,6 @@ async function findMatch() {
   }
 }
 
-// démarrer une partie démo -> fonction temporaire avant le branchement back
-// function startDemoMatch() {
-//   matchResult.value = null
-//   rematchStatus.value = 'idle'
-//   ticTacToe.resetGame()
-//   screen.value = 'playing'
-// }
-
 async function handlePlayMove(position: number) {
   if (party.value === null || party.value.session === null) {
     return
@@ -202,14 +257,10 @@ async function handlePlayMove(position: number) {
       ticTacToe.initializeGame(updatedParty)
 
       if (updatedParty.session.status === 'FINISHED') {
-        const result: MatchResult = {
-          winner: ticTacToe.winner,
-          winnerName: ticTacToe.winnerName,
-          isDraw: ticTacToe.isDraw,
+        stopHeartbeat()
+        handleFinishedGame(updatedParty)
+        finishedSessionId = updatedParty.session.id
         }
-
-        finishMatch(result)
-      }
     }
   } catch (error) {
     console.error('Erreur pendant le coup:', error)
@@ -278,6 +329,7 @@ async function requestRematch() {
 
       ticTacToe.initializeGame(updatedParty)
       screen.value = 'playing'
+      startHeartbeat(updatedParty.id)
       return
     }
 
@@ -359,9 +411,6 @@ onUnmounted(() => {
         Trouver une partie
       </button>
 
-      <button class="secondary-button" @click="backToDashboard">
-        Retour au dashboard
-      </button>
     </section>
 
     <!-- Écran 2 : File d'attente -->
@@ -375,10 +424,6 @@ onUnmounted(() => {
       <p class="notice">
         En attente d'un adversaire...
       </p>
-
-      <!-- <button class="primary-button" @click="startDemoMatch">
-        lancer partie démo
-      </button> -->
 
       <button class="secondary-button" @click="cancelSearch">
         Annuler la recherche
@@ -406,10 +451,6 @@ onUnmounted(() => {
       Party : {{ party?.id }}
       <br>
       Session : {{ party?.session?.id }}
-
-      <button class="secondary-button" @click="backToLobby">
-    Quitter la partie
-  </button>
     </p>
     <button
   class="secondary-button"
@@ -465,11 +506,6 @@ h2 {
   border-radius: 0.5rem;
   background: #f3f4f6;
   line-height: 1.6;
-}
-
-.result {
-  text-align: center;
-  font-size: 1.5rem;
 }
 
 .primary-button,

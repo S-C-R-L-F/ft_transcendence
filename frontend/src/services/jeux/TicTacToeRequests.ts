@@ -29,7 +29,7 @@ export async function joinMatchmaking(): Promise<Party> {
 export async function cancelMatchmaking(partyId: number): Promise<void> {
   const csrfToken = getCookie('csrftoken')
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/matchmaking/${partyId}/cancel`,
+    `${API_URL}/api/matchmaking/${partyId}/cancel/`,
     {
       method: 'DELETE',
       headers: {
@@ -49,7 +49,11 @@ export async function getParty(partyId: number): Promise<Party> {
   })
 
   if (!response.ok) {
-    throw new Error('Impossible de récupérer la partie')
+    const error = new Error('Impossible de récupérer la partie') as Error & {
+      status: number
+    }
+    error.status = response.status
+    throw error
   }
 
   const party: Party = await response.json()
@@ -136,5 +140,23 @@ export async function leaveParty(partyId: number): Promise<void> {
 
   if (!response.ok) {
     throw new Error('Impossible de quitter la partie')
+  }
+}
+
+export async function sendHeartbeat(partyId: number): Promise<void> {
+  const csrfToken = getCookie('csrftoken')
+
+  const response = await sendAuthRequestToBack(
+    `${API_URL}/api/parties/${partyId}/heartbeat/`,
+    {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrfToken ?? '',
+      },
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error('Impossible d’envoyer le heartbeat')
   }
 }

@@ -1,12 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
+import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
-// Joueur contrôlé par cet utilisateur (temporaire)
-// const myPlayer: Player = 'X'
-
 const game = useTicTacToeStore()
+
+const authentificationStore = useAuthentificationStore()
+
+const defaultAvatar = AvatarCalmar
+
+const userAvatar = computed(() => authentificationStore.currentUserAvatar || defaultAvatar)
+
+function getPlayerAvatar(player: Player): string {
+  const avatar = game.playerAvatars[player]
+
+  if (avatar === null || avatar === '') {
+    return defaultAvatar
+  }
+
+  return `https://localhost:8443${avatar}`
+}
 
 // Résultat de la partie transmis par le composant parent
 const props = defineProps<{
@@ -24,13 +39,12 @@ const opponentName = computed(() => {
 })
 
 const emit = defineEmits<{
-  finished: [result: MatchResult]
   playMove: [position: number]
   requestRematch: []
   backToLobby: []
 }>()
 
-// Transmet le coup au store et informe le parent si la partie est terminée
+// Transmet le coup au composant parent
 function play(index: number) {
   if (game.board[index] !== null || game.gameOver) {
     return
@@ -53,15 +67,6 @@ function backToLobby() {
   emit('backToLobby')
 }
 
-// Récupère la première lettre du pseudo
-function getInitial(name: string): string {
-  if (name.length === 0) {
-    return '?'
-  }
-
-  return name.charAt(0).toUpperCase()
-}
-
 // Définit le label d'accessibilité de chaque case
 function getCellLabel(index: number, cell: Cell): string {
   if (cell === null) {
@@ -81,8 +86,11 @@ function getCellLabel(index: number, cell: Cell): string {
   :class="{ active: game.currentPlayer === 'X' && !game.gameOver }"
 >
   <div class="avatar">
-    {{ getInitial(game.playerNames.X) }}
-  </div>
+  <img
+    :src="getPlayerAvatar('X')"
+    :alt="`Avatar de ${game.playerNames.X}`"
+  />
+</div>
 
   <span class="player-name">{{ game.playerNames.X }}</span>
 </div>
@@ -92,8 +100,11 @@ function getCellLabel(index: number, cell: Cell): string {
   :class="{ active: game.currentPlayer === 'O' && !game.gameOver }"
 >
   <div class="avatar">
-    {{ getInitial(game.playerNames.O) }}
-  </div>
+  <img
+    :src="getPlayerAvatar('O')"
+    :alt="`Avatar de ${game.playerNames.O}`"
+  />
+</div>
 
   <span class="player-name">{{ game.playerNames.O }}</span>
 </div>
@@ -137,8 +148,8 @@ function getCellLabel(index: number, cell: Cell): string {
     </button>
   </div>
 
-    <!-- Tour et compte à rebours -->
-    <div v-if="!game.gameOver" class="turn-info">
+  <!-- Indication du joueur dont c'est le tour -->
+<div v-if="!game.gameOver" class="turn-info">
   <p class="status">
     <span v-if="game.currentPlayer === props.myPlayer">
       Votre tour
@@ -148,16 +159,7 @@ function getCellLabel(index: number, cell: Cell): string {
       Au tour de l'adversaire
     </span>
   </p>
-
-  <p class="timer-label">
-    Temps restant
-  </p>
-
-  <p class="timer">
-    {{ game.remainingTime }} secondes
-  </p>
 </div>
-
     <!-- Plateau -->
     <div class="board" role="group" aria-label="Grille de morpion">
       <button
@@ -217,20 +219,19 @@ function getCellLabel(index: number, cell: Cell): string {
 }
 
 .avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
   border-radius: 50%;
-  background: #2563eb;
-  color: white;
-  font-size: 1.3rem;
-  font-weight: 700;
+  overflow: hidden;
 }
 
-.player-o .avatar {
-  background: #db2777;
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .player-name {
@@ -308,20 +309,6 @@ function getCellLabel(index: number, cell: Cell): string {
   text-align: center;
 }
 
-/*.status {
-  margin: 0 0 0.4rem;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.timer {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}*/
-
-
 .status {
   margin: 0 0 0.5rem;
   font-size: 1.1rem;
@@ -366,19 +353,6 @@ function getCellLabel(index: number, cell: Cell): string {
   background-color: #dcfce7;
   border-color: #16a34a;
   box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
-}
-
-.timer-label {
-  margin: 0;
-  font-size: 0.9rem;
-  color: #6b7280;
-}
-
-.timer {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .rematch-message {

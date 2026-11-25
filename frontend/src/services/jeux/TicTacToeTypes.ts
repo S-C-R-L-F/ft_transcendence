@@ -26,6 +26,7 @@ export type GameSessionStatus =
 export type MatchPlayer = {
   id: number
   username: string
+  avatar: string | null
 }
 
 export type GameSession = {
