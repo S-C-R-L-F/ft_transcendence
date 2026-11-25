@@ -1,5 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.db import close_old_connections
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from core.serializers.chat import ChatMessageSerializer
 from rest_framework.test import APIClient
 
@@ -262,5 +266,71 @@ class ChatMessageApiTest(TestCase):
         self.assertEqual(
             response.data[0]["content"],
             "Message before reconnect",
+        )
+
+class ChatMessageConcurrencyTest(TransactionTestCase):
+    def setUp(self):
+        self.users = [
+            User.objects.create_user(
+                username=f"concurrentuser{index}",
+                email=f"concurrentuser{index}@example.com",
+                password="TestPassword123!",
+            )
+            for index in range(1, 3)
+        ]
+        self.conversation = ChatConversation.objects.create(
+            type=ConversationType.GENERAL,
+            name="General Chat",
+        )
+        ChatConversationMember.objects.bulk_create(
+            ChatConversationMember(
+                conversation=self.conversation,
+                user=user,
+            )
+            for user in self.users
+        )
+
+    def test_two_users_can_send_messages_at_the_same_time(self):
+        url = f"/api/chat/conversations/{self.conversation.id}/messages/"
+        for index in range(99):
+            ChatMessage.objects.create(
+                conversation=self.conversation,
+                sender=self.users[0],
+                content=f"Existing message {index}",
+            )
+
+        barrier = Barrier(2)
+        contents = ["Concurrent message 1", "Concurrent message 2"]
+
+        def send_message(user_id, content):
+            close_old_connections()
+            try:
+                user = User.objects.get(pk=user_id)
+                client = APIClient()
+                client.force_authenticate(user=user)
+                barrier.wait(timeout=10)
+                response = client.post(
+                    url,
+                    {"content": content},
+                    format="json",
+                )
+                return response.status_code
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(
+                send_message,
+                [user.pk for user in self.users],
+                contents,
+            ))
+
+        self.assertEqual(statuses, [201, 201])
+
+        messages = ChatMessage.objects.filter(conversation=self.conversation)
+        self.assertEqual(messages.count(), 100)
+        self.assertCountEqual(
+            messages.filter(content__in=contents).values_list("content", flat=True),
+            contents,
         )
 
