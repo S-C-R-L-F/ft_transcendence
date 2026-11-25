@@ -25,8 +25,11 @@ jobs:
           DB_USER=django
           DB_PASSWORD=${{ secrets.DB_PASSWORD }}
           DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
+          DB_CLEAN_USER=cleanup
+          DB_CLEAN_PASS=${{ secrets.DB_CLEAN_PASS }}
           DJANGO_DEBUG=0
           DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost:8443
           SECRET_KEY=${{ secrets.SECRET_KEY }}
           MAILPIT_AUTH_UI=test:tests
           GRAFANA_ADMIN_USER=admin
@@ -34,14 +37,16 @@ jobs:
           EOF 
 
       - name: Starting partial stack
-        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build db certs web nginx vite vault vault-init cleanup
+        run: podman-compose -f compose.yaml up -d --build db certs web nginx vite vault vault-init cleanup
 
       - name: Waiting Database to be ready
         run: bash scripts/waiting_database.sh
 
-      - name: Launch Vault & Vault-init container Tests
-        run: bash scripts/test_vault.sh
-
       - name: Launch Cleanup container Tests
-        run: bash scripts/test_cleanup.sh
+        run: bash scripts/test_cleanup.sh --full
+
+      - name: Launch Vault & Vault-init container Tests
+        if: success() || failure()
+        run: bash scripts/test_vault.sh --full
+
 
