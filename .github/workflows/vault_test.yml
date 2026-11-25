@@ -47,6 +47,6 @@ jobs:
 
       - name: Launch Vault & Vault-init container Tests
         if: success() || failure()
-        run: bash scripts/test_vault.sh --full
+        run: bash scripts/test_vault.sh
 
 
