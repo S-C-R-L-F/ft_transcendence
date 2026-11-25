@@ -67,6 +67,18 @@ class ChatMessageApiTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
+    def test_list_conversations_does_not_create_conversation_or_membership(self):
+        Conversation = ChatConversation
+        Member = ChatConversationMember
+        ChatConversation.objects.all().delete()
+
+        response = self.client.get("/api/chat/conversations/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
+        self.assertFalse(Conversation.objects.exists())
+        self.assertFalse(Member.objects.exists())
+
     def test_create_message(self):
         response = self.client.post(
             f"/api/chat/conversations/{self.conversation.id}/messages/",
@@ -185,7 +197,7 @@ class ChatMessageApiTest(TestCase):
         self.assertEqual(response.data[0]["content"], "Message 0")
         self.assertEqual(response.data[-1]["content"], "Message 99")
 
-    def test_one_account_thousand_messages_with_other_account(self):
+    def test_only_the_last_100_messages_are_kept(self):
         url = f"/api/chat/conversations/{self.conversation.id}/messages/"
 
         for index in range(1000):
@@ -200,9 +212,12 @@ class ChatMessageApiTest(TestCase):
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1000)
-        self.assertEqual(response.data[0]["content"], "Message 0")
+        self.assertEqual(len(response.data), 100)
+        self.assertEqual(response.data[0]["content"], "Message 900")
         self.assertEqual(response.data[-1]["content"], "Message 999")
+        self.assertEqual(ChatMessage.objects.filter(
+            conversation=self.conversation,
+        ).count(), 100)
 
     def test_account_send_messages_alone(self):
         url = f"/api/chat/conversations/{self.conversation.id}/messages/"
