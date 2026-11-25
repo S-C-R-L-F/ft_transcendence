@@ -18,6 +18,7 @@ from core.views_auth import (
     csrf_cookie,
     csrf_protected_view,
     AuthSessionView,
+    PasswordChangeView,
 )
 from core.views_profile import (
     UserProfileView,
@@ -42,6 +43,11 @@ from core.views_game import (
     MatchmakingCancelView,
     PartyLeaveView,
     PartyHeartbeatView,
+    PartyRematchView,
+)
+from core.views_statistics import (
+    UserStatisticsView,
+    UserMatchHistoryView,
 )
 
 # toutes les routes qui commencent par api/ seront traitées par ici
@@ -136,7 +142,7 @@ urlpatterns = [
         name="game-move",
     ),
     path(
-        "matchmaking/<int:pk>/",
+        "matchmaking/<int:pk>/cancel/",
         MatchmakingCancelView.as_view(),
         name="matchmaking-cancel",
     ),
@@ -156,6 +162,26 @@ urlpatterns = [
         name="auth-session",
     ),
     path(
+        "parties/<int:pk>/rematch/",
+        PartyRematchView.as_view(),
+        name="party-rematch",
+    ),
+    path(
+        "me/password/",
+        PasswordChangeView.as_view(),
+        name="password-change",
+    ),
+    path(
+        "users/<int:id>/stats/",
+        UserStatisticsView.as_view(),
+        name="user-statistics",
+    ),
+    path(
+        "users/<int:id>/matches/",
+        UserMatchHistoryView.as_view(),
+        name="user-match-history",
+    ),
+    path(
         "chat/conversations/<int:conversation_id>/messages/",
         ChatMessageListView.as_view(),
     ),
@@ -166,8 +192,8 @@ urlpatterns = [
         name="chat-message-detail",
     ),
     path(
-    "chat/conversations/",
-    ChatConversationListView.as_view(),
-    name="chat-conversation-list",
+        "chat/conversations/",
+        ChatConversationListView.as_view(),
+        name="chat-conversation-list",
     ),
 ]

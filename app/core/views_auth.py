@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from django.views.decorators.csrf import csrf_protect
 from django.utils.decorators import method_decorator
+from django.urls import reverse
 
 from rest_framework import status
 
@@ -19,12 +20,17 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+)
 from rest_framework.exceptions import (
     AuthenticationFailed,
     ValidationError as DRFValidationError,
 )
 from core.serializers.login import EmailTokenObtainPairSerializer
+from core.serializers.profile import CurrentUserSerializer
+from core.serializers.password import PasswordChangeSerializer
 
 @require_GET
 @ensure_csrf_cookie
@@ -205,11 +211,7 @@ class AuthSessionView(APIView):
 
                 return Response({
                     "authenticated": True,
-                    "user": {
-                        "id": user.pk,
-                        "username": user.username,
-                        "email": user.email,
-                    },
+                    "user": CurrentUserSerializer(user).data,
                 })
 
             except (InvalidToken, AuthenticationFailed, TokenError):
@@ -237,11 +239,7 @@ class AuthSessionView(APIView):
                 #contrat disponible ici
                 response = Response({
                     "authenticated": True,
-                    "user": {
-                        "id": user.pk,
-                        "username": user.username,
-                        "email": user.email,
-                    },
+                    "user": CurrentUserSerializer(user).data,
                 })
 
                 # update configuration existante
@@ -259,3 +257,38 @@ class AuthSessionView(APIView):
             "authenticated": False,
             "user": None,
         })
+
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Les données du formulaire sont invalides.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+
+        user = request.user
+        user.set_password(
+            serializer.validated_data["new_password"]
+        )
+        user.save(update_fields=["password"])
+
+        return Response(
+            {
+                "success": True,
+                "detail": "Mot de passe modifié avec succès.",
+            },
+            status=status.HTTP_200_OK,
+        )

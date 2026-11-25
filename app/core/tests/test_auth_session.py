@@ -2,6 +2,8 @@
 from datetime import timedelta
 
 from django.test import TestCase
+from django.urls import reverse
+
 from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -56,6 +58,10 @@ class AuthSessionTest(TestCase):
             response.data["user"]["id"],
             self.user.pk,
         )
+        self.assertEqual(response.data["user"]["username"], self.user.username)
+        self.assertEqual(response.data["user"]["email"], self.user.email)
+        self.assertIsNone(response.data["user"]["avatar"])
+        self.assertIn("date_joined", response.data["user"])
 
     def test_expired_access_valid_refresh(self):
         refresh = RefreshToken.for_user(self.user)
@@ -93,6 +99,8 @@ class AuthSessionTest(TestCase):
 
         # Le refresh token ne doit pas être renouvelé.
         self.assertNotIn("refresh_token", response.cookies)
+        self.assertEqual(response.data["user"]["id"], self.user.pk)
+        self.assertIsNone(response.data["user"]["avatar"])
 
     def test_missing_access_valid_refresh(self):
         refresh = RefreshToken.for_user(self.user)
@@ -103,6 +111,8 @@ class AuthSessionTest(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["authenticated"])
         self.assertIn("access_token", response.cookies)
+        self.assertEqual(response.data["user"]["id"], self.user.pk)
+        self.assertIsNone(response.data["user"]["avatar"])
 
     def test_invalid_refresh_token(self):
         self.client.cookies["refresh_token"] = "invalid-token"
@@ -138,4 +148,23 @@ class AuthSessionTest(TestCase):
         self.assertEqual(
             response.status_code,
             status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+
+    def test_valid_access_token_with_avatar(self):
+        self.user.avatar = "avatars/test-avatar.png"
+        self.user.save(update_fields=["avatar"])
+
+        refresh = RefreshToken.for_user(self.user)
+        self.client.cookies["access_token"] = str(
+            refresh.access_token
+        )
+
+        response = self.post_session()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data["authenticated"])
+
+        self.assertEqual(
+            response.data["user"]["avatar"],
+            reverse("user-avatar", kwargs={"id": self.user.pk}),
         )

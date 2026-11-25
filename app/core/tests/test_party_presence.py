@@ -1,7 +1,7 @@
 
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.test import TestCase
 from django.utils import timezone
 
@@ -69,11 +69,8 @@ class PartyPresenceServiceTest(TestCase):
         )
 
     def test_outsider_cannot_update_presence(self):
-        with self.assertRaises(ValidationError):
-            update_player_presence(
-                self.outsider,
-                self.party.pk,
-            )
+        with self.assertRaisesMessage(PermissionDenied, "Vous n'êtes pas dans ce lobby."):
+            update_player_presence(self.outsider, self.party.pk)
 
         self.party.refresh_from_db()
 
