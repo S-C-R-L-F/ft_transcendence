@@ -268,7 +268,7 @@ class ChatMessageApiTest(TestCase):
             "Message before reconnect",
         )
 
-class ChatMessageConcurrencyTest(TransactionTestCase):
+class ChatMessageSimultaneousTest(TransactionTestCase):
     def setUp(self):
         self.users = [
             User.objects.create_user(
