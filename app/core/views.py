@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
+from django.db import IntegrityError, transaction
 
 # Create your views here.
 
@@ -20,6 +21,7 @@ from core.serializers.chat import (
     )
 from core.serializers.user import UserRegisterSerializer
 from rest_framework.permissions import AllowAny
+from core.services.chat import create_chat_message
 
 class UserRegisterView(APIView):
     authentication_classes = []
@@ -32,17 +34,27 @@ class UserRegisterView(APIView):
 
 		#si les validations email password etc sont correctes
         if serializer.is_valid():
-            user = serializer.save() 
-            # ajouts de la cage General dans user pour qu'il join le chat
-            general_conversation, _ = ChatConversation.objects.get_or_create(
-                type="GENERAL",
-                defaults={"name": "General Chat"},
-            )
-            ChatConversationMember.objects.get_or_create(
-                conversation=general_conversation,
-                user=user,
-)# alors on appelle le create qu'on a créé dans le serializer
-#on return la response http django , on lui passe les données python   
+            try:
+                with transaction.atomic():
+                    user = serializer.save()
+
+                    general_conversation, _ = ChatConversation.objects.get_or_create(
+                        type="GENERAL",
+                        defaults={"name": "General Chat"},
+                    )
+                    ChatConversationMember.objects.get_or_create(
+                        conversation=general_conversation,
+                        user=user,
+                    )
+            except IntegrityError:
+                return Response(
+                    {
+                        "success": False,
+                        "detail": "Inscription et adhésion au chat impossible.",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             return Response(
                 {
                     "success": True,
@@ -82,9 +94,11 @@ class ChatMessageListView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         
-        messages = conversation.messages.select_related(
+        recent_messages = conversation.messages.select_related(
             "sender"
-        ).order_by("created_at","id")
+        ).order_by("-created_at", "-id")[:100]
+
+        messages = list(reversed(recent_messages))
 
         serializer = ChatMessageSerializer(
             messages,
@@ -118,9 +132,10 @@ class ChatMessageListView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         
-        message = serializer.save(
+        message = create_chat_message(
             conversation=conversation,
-            sender=request.user
+            user=request.user,
+            content=serializer.validated_data["content"],
         )
 
         return Response(
@@ -134,17 +149,12 @@ class ChatConversationListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        general_conversation, _ = ChatConversation.objects.get_or_create(
-            type="GENERAL",
-            defaults={"name": "General Chat"},
-        )
-        ChatConversationMember.objects.get_or_create(
-            conversation=general_conversation,
-            user=request.user,
-        )
+        conversations = ChatConversation.objects.filter(
+            members__user=request.user,
+        ).distinct()
 
         serializer = ChatConversationSerializer(
-            [general_conversation],
+            conversations,
             many=True,
         )
 
