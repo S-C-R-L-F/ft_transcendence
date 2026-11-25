@@ -35,13 +35,12 @@ class PartySerializer(serializers.ModelSerializer):
     def get_player_2(self, obj):
         if obj.player_2_id is None:
             return None
-
         return {
             "id": obj.player_2_id,
             "username": obj.player_2.username,
             "avatar": reverse(
-                "user-avatar", kwargs={"id", obj.player_1_id}
-            ) if obj.player_1.avatar else None,
+                "user-avatar", kwargs={"id": obj.player_2_id}
+            ) if obj.player_2.avatar else None,
         }
 
     # récuperer dernière manche du lobby sans exposer les manches précédentes
