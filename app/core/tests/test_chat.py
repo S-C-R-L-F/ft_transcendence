@@ -333,4 +333,3 @@ class ChatMessageSimultaneousTest(TransactionTestCase):
             messages.filter(content__in=contents).values_list("content", flat=True),
             contents,
         )
-
