@@ -1,0 +1,47 @@
+# Infrastructure (Vault & cleanup) tests
+#
+
+name: Tests Infrastructure (Vault)
+
+on: 
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  vault:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: action/checkout@v4
+
+      - name: Install podman-compose
+        run: pip install podman-compose
+
+      - name: Create file .env of testing
+        run: |
+          cat > .env <<EOF
+          DB_NAME=test_trance
+          DB_USER=django
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
+          DJANGO_DEBUG=0
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          MAILPIT_AUTH_UI=test:tests
+          GRAFANA_ADMIN_USER=admin
+          GRAFANA_ADMIN_PASSWORD=admin
+          EOF 
+
+      - name: Starting partial stack
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build db certs web nginx vite vault vault-init cleanup
+
+      - name: Waiting Database to be ready
+        run: bash scripts/waiting_database.sh
+
+      - name: Launch Vault & Vault-init container Tests
+        run: bash scripts/test_vault.sh
+
+      - name: Launch Cleanup container Tests
+        run: bash scripts/test_cleanup.sh
+

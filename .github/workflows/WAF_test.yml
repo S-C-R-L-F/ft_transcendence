@@ -1,4 +1,4 @@
-# Infrastructure tests
+# Infrastructure (WAF) tests
 #
 
 name: Tests Infrastructure (WAF)
