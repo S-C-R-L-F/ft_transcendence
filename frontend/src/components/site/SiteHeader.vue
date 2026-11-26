@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import headerLogo from '@/assets/site/headerLogo.png'
-import avatar from '@/assets/site/Avatar/avatar.png'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 // Image de fond reçue du parent (optionnelle)
@@ -10,6 +9,7 @@ const props = defineProps<{
 }>()
 
 const authentificationStore = useAuthentificationStore()
+const userAvatar = computed(() => authentificationStore.currentUserAvatar)
 
 // Black background(default), if exist image is added on top
 const headerStyle = computed(() => ({
@@ -32,10 +32,10 @@ const headerStyle = computed(() => ({
 								alt="headerLogo"
 								style="height: 70px; width: auto"
 								class="me-5" />
-							<img
+								<img
 								v-else
-								:src="avatar"
-								alt="avatar"
+								:src="userAvatar"
+								alt="userAvatar"
 								style="height: 70px; width: auto"
 								class="ms-3" />
 							<!-- <span class="fs-4 fw-bold">SRCLF</span> -->
