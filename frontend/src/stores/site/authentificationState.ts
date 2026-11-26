@@ -5,6 +5,7 @@
 // computed sont les getters
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
 
 // Remplit le store avec les info de l'utilisateur connecté
 export const useAuthentificationStore = defineStore('authentification', () => 
@@ -21,7 +22,8 @@ export const useAuthentificationStore = defineStore('authentification', () =>
     const currentUserId = computed(() => currentUser.value?.id ?? null)
     const currentUserName = computed(() => currentUser.value?.userName ?? '')
     const currentUserMail = computed(() => currentUser.value?.userMail ?? '')
-    const currentUserAvatar = computed(() => currentUser.value?.avatar ?? '')
+    // si currentUser.value?.avatar null, undefined ou '' on met l'avatar par défaut(AvatarCalmar)
+    const currentUserAvatar = computed(() => currentUser.value?.avatar || AvatarCalmar)
     const currentUserDateJoined = computed(() => currentUser.value?.date_joined ?? '')
 
 

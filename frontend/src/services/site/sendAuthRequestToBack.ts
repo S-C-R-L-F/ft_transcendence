@@ -30,26 +30,25 @@
 import router from '@/router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { fetchSessionFromBack } from '@/services/site/getCookieInfoFromBack'
-
+import { getCookie } from '@/services/site/getCookie'
 
 // Nouvelle version du wrapper, apres modif du back auth
 export async function sendAuthRequestToBack(url: string, options: RequestInit = {})
 {
 	// Récupère l'instance du store Pinia (user authentifié ou non)
 	const authentificationStore = useAuthentificationStore()
-	// Clone les options de la requête et force l'inclusion des cookies (credentials)
-	const request = { ...options, credentials: 'include' as const }
 
 	// on demande au back où en est la session, si access expiré et refresh valide, le back renvoie un nouveau access token
 	// sinnon on retourn null et un état fabriqué pour la fonction appelante
 	try
 	{
 		// On vérifie la session AVANT (le back renouvelle l'access token si besoin) : toujours 200
-		// On inclut les cookies dans la 1ere requête pour envoyer l'access token
-		// Appelle fetchSessionFromBack pour vérifier l'état de la session auprès du backend
+
+		// vérifie session et récupère token CSRF
 		const sessionResponse = await fetchSessionFromBack()
 
 		// back en panne (502, 500...) : ce n'est pas un problème de session, ni déconnexion ni redirection
+		// retourne 503 synthétique, avec un statut 200 du back
 		if (!sessionResponse.ok)
 			return new Response(null, { status: 503 })
 
@@ -57,7 +56,7 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 		const sessionData = await sessionResponse.json().catch(() => null)
 
 		// Si l'utilisateur n'est pas ou plus authentifié (refresh token invalide ou inexistant)
-		if(!sessionData?.authenticated)
+		if (!sessionData?.authenticated)
 		{
 			// on supprime le user du store et on redirige vers /login
 			authentificationStore.setLogOut();
@@ -66,15 +65,20 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 			return new Response(null, { status: 401 });
 		}
 
+		// crée un nouvel objet Headers à partir des en-têtes fournis dans options.headers
+		const headers = new Headers(options.headers)
+		// headers.set(nom, valeur) définit l'en-tête 'X-CSRFToken'
+		headers.set('X-CSRFToken', getCookie('csrftoken') ?? '')
+
 		// Un access token valide existe 
 		// Exécute et retourne le résultat de la requête fetch initiale vers l'URL cible
 		// (statut http(200 + OK) + headers + body brut)
-		return await fetch(url, request)
+		return await fetch(url, { ...options, headers, credentials: 'include' as const })
 		}
 		catch (error)
 		{
 			// back injoignable : ni déconnexion ni redirection
-			console.log('DEBUG: back injoignable, on renvoie une réponse 503 :', error)
+			console.log('DEBUG: Erreur dans sendAuthRequestToBack, back injoignable, on renvoie une réponse 503 :', error)
 			// Retourne une réponse HTTP 503 (Service Unavailable) fabriquée pour indiquer l'indisponibilité du back
 			return new Response(null, { status: 503 })
 		}

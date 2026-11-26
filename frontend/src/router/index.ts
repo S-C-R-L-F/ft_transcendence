@@ -29,18 +29,15 @@ const router = createRouter({
 
 	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true, navBackground: headerGame} },
-	// { path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
-	{ path: '/chat', name: 'chat', component: () => import('../views/chat/CelTchatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
+	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
 
 	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true, verifySession: true, navBackground: headerProfil} },
 	{ path: '/users/:id', name: 'userProfile', component: () => import('../views/site/PublicProfilView.vue'), meta: { requiresAuth: true, navBackground: headerProfil } },
-	// { path: '/settings', name: 'settings', component: () => import('../views/site/SettingsView.vue'), meta: { requiresAuth: true, verifySession: true, navBackground: headerSetting } },
+	{ path: '/settings', name: 'settings', component: () => import('../views/site/SettingsView.vue'), meta: { requiresAuth: true, verifySession: true, navBackground: headerSetting } },
 
 	{ path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
 	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
-
-	// { path: '/profil1', name: 'profil1', component: () => import('../views/site/ProfilView1.vue'),	meta: { requiresAuth: true } },
 
 	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },
