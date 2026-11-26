@@ -1,9 +1,10 @@
 import type { Conversation, Message } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 const API_ROOT = 'https://localhost:8443/api/chat'
+const MESSAGE_REFRESH_INTERVAL = 5000
 
 interface RawMessage {
 	id: number
@@ -83,12 +84,34 @@ export function useChat() {
 	const messages = ref<Message[]>([])
 	const chatError = ref('')
 	const maxMessageLength = 499
+	let messageRefreshTimer: ReturnType<typeof setInterval> | undefined
+	let messagesLoadCount = 0
+	let isMounted = false
 
 	async function loadMessages(conversationId: number): Promise<void> {
+		messagesLoadCount += 1
+		try {
 		messages.value = await getMessages(conversationId)
+		} finally {
+			messagesLoadCount -= 1
+		}
+	}
+
+	async function refreshMessages(): Promise<void> {
+		if (conversationId.value === null || messagesLoadCount > 0) return
+
+		try {
+			await loadMessages(conversationId.value)
+			chatError.value = ''
+		} catch (error) {
+			chatError.value = error instanceof Error
+				? error.message
+				: 'Unable to refresh the chat.'
+		}
 	}
 
 	onMounted(async () => {
+		isMounted = true
 		try {
 			const conversations = await getConversations()
 			const firstConversation = conversations[0]
@@ -99,6 +122,12 @@ export function useChat() {
 
 			conversationId.value = firstConversation.id
 			await loadMessages(firstConversation.id)
+			if (isMounted) {
+				messageRefreshTimer = setInterval(
+					() => void refreshMessages(),
+					MESSAGE_REFRESH_INTERVAL,
+				)
+			}
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
@@ -106,6 +135,13 @@ export function useChat() {
 		}
 	})
 
+		onUnmounted(() => {
+		isMounted = false
+		if (messageRefreshTimer !== undefined) {
+			clearInterval(messageRefreshTimer)
+		}
+	})
+	
 	async function sendMessage(content: string): Promise<void> {
 		if (content.length > maxMessageLength) {
 			chatError.value = 'Messages must contain fewer than 500 characters.'
