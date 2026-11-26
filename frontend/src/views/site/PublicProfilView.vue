@@ -10,13 +10,9 @@ const route = useRoute()
 const router = useRouter()
 const authentificationStore = useAuthentificationStore()
 
-// ************************************************
-// Avatar par défaut pour l'affichage en attente avatar dans base de donnée
-const defaultAvatar = new URL('../assets/site/avatars/AvatarChien.svg', import.meta.url).href
-// ************************************************
 
 /*CHARGEMENT DU PROFIL -> id, username, avatar, date_joined, (route profile/<id>/)*/
-interface PublicProfile { id: number; username: string; avatar: string | null; date_joined: string }
+interface PublicProfile { id: number; username: string; avatar: string; date_joined: string }
 
 // ref crée la valeur reactive
 const profile = ref<PublicProfile | null>(null)
@@ -26,13 +22,13 @@ const errorMessage = ref('')
 // route.params.id = le ":id" de la route /users/:id (toujours du texte -> on le convertit en nombre)
 const profileId = computed(() => Number(route.params.id))
 // si pas avatar choisi alors avatar par defaut
-const profilAvatar = computed(() => profile.value?.avatar ?? defaultAvatar)
+const profilAvatar = computed(() => profile.value?.avatar)
 const joinedDate = computed(() => formattedDate(profile.value?.date_joined))
 
 // Si on regarde son propre profil public : on masque la demande en ami
 // On compare avec l'id renvoyé par le back avec celui du store
 const isOwnProfile = computed(() =>
-	profile.value !== null && profile.value.id === Number(authentificationStore.currentUserId)
+	profile.value !== null && profile.value.id === authentificationStore.currentUserId
 )
 // 
 async function loadPublicProfile() {
@@ -201,6 +197,8 @@ const gameStats = ref([
 <style scoped>
 /* Palette sobre : fond clair, bordures fines, un seul accent (bleu) */
 .profil-page {
+	--page-bg: #e6965c;
+	background: var(--page-bg);
 	--card-bg: #ffffff;
 	--card-border: #e3e6ec;
 	--text-muted: #6b7280;
@@ -239,7 +237,6 @@ const gameStats = ref([
 	height: 72px;
 	border-radius: 50%;
 	object-fit: cover;
-	background: #f1f3f5;
 }
 .avatar-large { width: 112px; height: 112px; }
 

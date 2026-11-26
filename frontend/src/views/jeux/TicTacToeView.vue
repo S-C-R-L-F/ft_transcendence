@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TicTacToeBoard from '../../components/jeux/TicTacToeBoard.vue'
+	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 // écran actuellement à l'affichage
 type Screen = 'lobby' | 'queue' | 'playing' | 'results'
@@ -16,6 +17,7 @@ type MatchResult = {
 
 // utilisé pour la fonction de retour au dashboard
 const router = useRouter()
+const authentificationStore = useAuthentificationStore()
 
 const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
@@ -61,6 +63,11 @@ function cancelSearch() {
 </script>
 
 <template>
+  <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
+    <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+      {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+    </BackLink>
+  </nav>
   <main class="page">
     <!-- Écran 1 : Avant la partie -->
     <section v-if="screen === 'lobby'" class="panel">

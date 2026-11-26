@@ -28,7 +28,7 @@ GameCard
 					/>
 			</div>
 			<div class="d-grid gap-2">
-				<BButton class="bchat w-100" id="tictac" squared to="/chat" >Entrer sur le Tchat</BButton>
+				<BButton class="bchat w-100" id="chat" squared to="/chat" >Entrer sur le Tchat</BButton>
 			</div>
 	      <!-- </BCard> -->
 	    </BCol>

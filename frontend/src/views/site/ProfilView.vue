@@ -6,26 +6,19 @@
 	import { formattedDate } from '@/services/site/formatted_date'
 	import BackLink from '@/components/site/BackLink.vue'
 
-	import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'  // Voir modif
-	import FriendRequests from '@/components/site/FriendRequests.vue' // A remplacer par version Ferdinand
-
 	// dans template : {{ userName }} et {{ userMail }} pour afficher les infos de l'utilisateur connecté
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
-	// ************************************************
-	// Avatar par défaut pour l'affichage en attente avatar dans base de donnée
-	const defaultAvatar = new URL('../assets/site/avatars/AvatarChien.svg', import.meta.url).href
-	// ************************************************
 
 	// Bloc Informations user
 	// interface PublicProfile { id: number; username: string; usermail: string; avatar: string | null; date_joined: string }
-	const userId = computed(() => authentificationStore.currentUser?.id ?? '')
-	const userName = computed(() => authentificationStore.currentUser?.userName ?? '')
-	const userMail = computed(() => authentificationStore.currentUser?.userMail ?? '')
-	const userAvatar = computed(() => authentificationStore.currentUser?.avatar ?? '')
-	const userRawDateJoined = computed(() => authentificationStore.currentUser?.date_joined ?? '')
+	const userId = computed(() => authentificationStore.currentUserId)
+	const userName = computed(() => authentificationStore.currentUserName)
+	const userMail = computed(() => authentificationStore.currentUserMail)
+	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
+	const userRawDateJoined = computed(() => authentificationStore.currentUserDateJoined)
 	const userDateJoined = computed(() => formattedDate(userRawDateJoined.value))
 
 
@@ -81,8 +74,9 @@
 				<div class="text-center mb-5">
 					<h1 class="display-5 fw-bold">Bienvenue sur ton profil</h1>
 					<h1>
-						<img :src="AvatarCalmar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
-						{{ authentificationStore.currentUserAvatar }}{{ authentificationStore.currentUserName }}</h1>
+						<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar " />
+						{{ authentificationStore.currentUserName }}
+					</h1>
 					<!-- <h1>{{ authentificationStore.currentUserId }}/{{ authentificationStore.currentUserMail }}</h1> -->
 				</div>
 				<!-- BRow + BCol Deux cartes côte à côte (empilées sur mobile)          // -->
@@ -110,7 +104,7 @@
 							<div class="info-row ">
 								<!-- <div class="d-flex align-items-center gap-3"> -->
 									<div class="info-label">Avatar</div>
-									<img :src="AvatarCalmar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
+									<img :src="userAvatar" alt="Mon avatar" class="avatar-img2" data-testid="current-avatar" />
 								<!-- </div> -->
 							</div>
 			<!-- Nom d'utilisateur -->
@@ -206,10 +200,12 @@
   @avatar-updated="loadCurrentUser"
 /> -->
 
+
 <style scoped>
 /* Page: fond clair, bordures fines, un seul accent (bleu) */
 .profil-page {
-	background: #e6965c;
+	--page-bg: #e6965c;
+	background: var(--page-bg);
 	--card-bg: #ffffff;
 	--card-border: #f1721d; 
 	--text-muted: #6b7280;
@@ -236,7 +232,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.50rem 0;
+	padding: 0.75rem 0;
 
 }
 .info-row {
@@ -258,7 +254,13 @@
 	height: 72px;
 	border-radius: 50%;
 	object-fit: cover;
-	background: #f1f3f5;
+	background: var(--page-bg);
+}
+.avatar-img2 {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	object-fit: cover;
 }
 .avatar-preview { width: 112px; height: 112px; }
 

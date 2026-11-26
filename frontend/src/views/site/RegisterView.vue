@@ -9,9 +9,7 @@ import BackLink from '@/components/site/BackLink.vue'
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
-import { USERNAME_REGEX } from '@/services/site/regex'
-import { MAIL_REGEX } from '@/services/site/regex'
-import { PASSWORD_REGEX } from '@/services/site/regex'
+import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
 
 import IconButton from '@/components/site/IconButton.vue'
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
