@@ -53,7 +53,8 @@ class ChatMessageApiTest(TestCase):
         ]
         self.user = self.users[0]
 
-        self.conversation = ChatConversation.objects.get_or_create(
+        #get or create retourne un tuple (object, created), donc on stock le bool dans "_", convention pythond e nommer une var "_" pour stocker uen valeur dont on a pas beseoin
+        self.conversation, _ = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
             name="General Chat",
         )
@@ -282,9 +283,9 @@ class ChatMessageSimultaneousTest(TransactionTestCase):
             )
             for index in range(1, 3)
         ]
-        self.conversation = ChatConversation.objects.get_or_create(
+        self.conversation, _ = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
-            name="General Chat",
+            defaults= {"name":"General Chat"},
         )
         ChatConversationMember.objects.bulk_create(
             ChatConversationMember(
@@ -399,10 +400,10 @@ class ChatCookieAuthTest(TestCase):
             password="TestPassword123!",
         )
 
-        self.general = ChatConversation.objects.get_or_create(
+        self.general, _ = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
             defaults={"name": "General Chat"},
-        )[0]
+        )
 
         ChatConversationMember.objects.get_or_create(
             conversation=self.general,
