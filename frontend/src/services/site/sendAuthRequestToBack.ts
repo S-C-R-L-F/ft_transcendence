@@ -6,15 +6,12 @@
  *****************************************************************/
 
 //Pour toute les requêtes fetch(poser un pion, envoyer un message, charger le profil, etc)
-// on utilise cette fonction fetchWithAuth qui vérifie si l'access token est valide, 
-// et tente un refresh si nécessaire
-// ! NE FONCTIONNE PAS POUR LES WEBSOCKETS : le wrapper repose sur fetch, qui renvoie
-// ! une réponse HTTP (ex: 401) qu'on peut analyser, puis rejouer après un refresh.
-// ! Un websocket n'a pas ce fonctionnement : si l'access token est expiré, la connexion est
-// ! simplement refusée, sans réponse à rejouer.
+// on utilise cette fonction fetchWithAuth qui demande au back de verifier l'etat d'authentification
+// si besoin le back recrée un acces
+// ! NE FONCTIONNE PAS POUR LES WEBSOCKETS : le wrapper repose sur fetch
+// ! Un websocket n'a pas ce fonctionnement : 
 // L'access token étant dans un cookie, le navigateur l'envoie tout seul à l'ouverture du websocket.
-// => Avant d'ouvrir un websocket, faire un appel via fetchWithAuth (ou sendRefreshTokenToBack)
-// pour s'assurer que l'access token est valide.
+//
 // Qui va utiliser le Wrapper
 // - Lire des données (GET) (Pas de body ni de CSRF): charger le profil, les stats du dashboard, l’historique des parties, les messages du chat
 // - Envoyer des données (POST) (un body et le header X-CSRFToken): lancer une partie, envoyer un score, envoyer un message
@@ -32,48 +29,74 @@
 
 import router from '@/router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
-import { sendRefreshTokenToBack } from '@/services/site/sendRefreshTokenToBack'
+import { fetchSessionFromBack } from '@/services/site/getCookieInfoFromBack'
+import { getCookie } from '@/services/site/getCookie'
 
-
-// Envoie la requête(le cookie est il valide), et si le back répond 401, tente un refresh puis rejoue la requête »
+// Nouvelle version du wrapper, apres modif du back auth
 export async function sendAuthRequestToBack(url: string, options: RequestInit = {})
 {
+	// Récupère l'instance du store Pinia (user authentifié ou non)
 	const authentificationStore = useAuthentificationStore()
-	const request = { ...options, credentials: 'include' as const }
 
-	// try : si fetch échoue (back éteint, réseau coupé...), il lance une erreur au lieu de renvoyer une réponse
-	// catch : on attrape cette erreur et on renvoie une réponse 503 (service indisponible) :
-	// les appelants gèrent déjà les réponses non-OK, ils n'ont pas de cas supplémentaire à écrire
+	// on demande au back où en est la session, si access expiré et refresh valide, le back renvoie un nouveau access token
+	// sinnon on retourn null et un état fabriqué pour la fonction appelante
 	try
 	{
-		// On inclut les cookies dans la 1ere requête pour envoyer l'access token
-		let response = await fetch(url, request)
-// si la reponse n'est pas 401 = l'acces token est valide, on retourne la reponse 200(OK) ou autre (403, 404, 500...)
-		if (response.status !== 401)
-			return response
-		console.log('DEBUG: Statut 401 : access token expiré ou invalide, on demande un refresh token')
-		const isRefreshTokenValid = await sendRefreshTokenToBack()
+		// On vérifie la session AVANT (le back renouvelle l'access token si besoin) : toujours 200
 
-// Si le refresh token est invalide, on deconnecte l'utilisateur et on le renvoie sur la page de login
-		if (!isRefreshTokenValid)
+		// vérifie session et récupère token CSRF
+		const sessionResponse = await fetchSessionFromBack()
+
+		// back en panne (502, 500...) : ce n'est pas un problème de session, ni déconnexion ni redirection
+		// retourne 503 synthétique, avec un statut 200 du back
+		if (!sessionResponse.ok)
+			return new Response(null, { status: 503 })
+
+		// Transforme le corps de la réponse brute en objet JSON (ou null si le parsing échoue)
+		const sessionData = await sessionResponse.json().catch(() => null)
+
+		// Si l'utilisateur n'est pas ou plus authentifié (refresh token invalide ou inexistant)
+		if (!sessionData?.authenticated)
 		{
-			console.log('DEBUG: Statut 401 : refresh token expiré ou invalide, Deconnexion user et redirection vers la page de login')
-			authentificationStore.setLogOut()
-			// Redirection vers la page de login
-			// await attend que la redirection soit effective pour continuer
-			await router.push('/login')
-			// response 401(KO)
-			return response
+			// on supprime le user du store et on redirige vers /login
+			authentificationStore.setLogOut();
+			await router.push('/login');
+			// Retourne une réponse HTTP 401 synthétique non interceptée comme erreur native par le navigateur
+			return new Response(null, { status: 401 });
 		}
-// Si refresh token est valide, on refait la requete initiale avec le nouveau acces token
-		response = await fetch(url, request)
-		// response 200(OK) 401(KO) ou autre (403, 404, 500...)
-		return response
-	}
-	catch (error)
-	{
-		// back injoignable : ce n'est pas un problème de session, donc ni déconnexion ni redirection vers /login
-		console.log('DEBUG: back injoignable, on renvoie une réponse 503 :', error)
-		return new Response(null, { status: 503 })
-	}
+
+		// crée un nouvel objet Headers à partir des en-têtes fournis dans options.headers
+		const headers = new Headers(options.headers)
+		// headers.set(nom, valeur) définit l'en-tête 'X-CSRFToken'
+		headers.set('X-CSRFToken', getCookie('csrftoken') ?? '')
+
+		// Un access token valide existe 
+		// Exécute et retourne le résultat de la requête fetch initiale vers l'URL cible
+		// (statut http(200 + OK) + headers + body brut)
+		return await fetch(url, { ...options, headers, credentials: 'include' as const })
+		}
+		catch (error)
+		{
+			// back injoignable : ni déconnexion ni redirection
+			console.log('DEBUG: Erreur dans sendAuthRequestToBack, back injoignable, on renvoie une réponse 503 :', error)
+			// Retourne une réponse HTTP 503 (Service Unavailable) fabriquée pour indiquer l'indisponibilité du back
+			return new Response(null, { status: 503 })
+		}
 }
+
+// Pourquoi renvoyer des reponses http fabriquées
+// La fonction sendAuthRequestToBack() renvoie toujours une promesse de type Response
+// Si une erreur survient ou si la session est invalide, renvoyer une fausse réponse 
+// permet au code qui appelle cette fonction de continuer à traiter le résultat de 
+// manière homogène (sans lever d'exception non gérée)
+
+// const request = { ...options, credentials: 'include' as const }
+// ... = opérateur de décomposition 
+// { ...options } = clone les options
+// (...) prend toutes les propriétés de l'objet options passé en paramètre (méthode HTTP, 
+// headers personnalisés, body, etc.) et les copie dans un nouvel objet request.
+// Cela évite de modifier directement l'objet d'origine fourni par l'appelant
+// credentials: 'include' as const
+// par defaut, un fetch ne transmet pas les cookies
+// Forcer credentials: 'include' garantit que le navigateur envoie toujours 
+// les cookies avec la requête vers le backend

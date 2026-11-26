@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <pattern id="petite" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 H0 V40" fill="none" stroke="#00ff9c" stroke-opacity=".08" stroke-width="1"/>
+    </pattern>
+    <pattern id="grande" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0 H0 V200" fill="none" stroke="#00ff9c" stroke-opacity=".16" stroke-width="1.5"/>
+    </pattern>
+    <filter id="lueur" x="-5%" y="-30%" width="110%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".75">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".6"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="400" fill="#000"/>
+  <rect width="1600" height="400" fill="url(#petite)"/>
+  <rect width="1600" height="400" fill="url(#grande)"/>
+
+  <!-- tracé complet, discret (visible même sans animation) -->
+  <path d="M0 200 L130 200 Q145 172 160 200 L182 200 L192 214 L207 60 L222 290 L234 200 Q262 158 290 200 L520 200 Q535 172 550 200 L572 200 L582 214 L597 85 L612 280 L624 200 Q652 158 680 200 L910 200 Q925 172 940 200 L962 200 L972 214 L987 50 L1002 300 L1014 200 Q1042 158 1070 200 L1300 200 Q1315 172 1330 200 L1352 200 L1362 214 L1377 70 L1392 285 L1404 200 Q1432 158 1460 200 L1600 200" fill="none" stroke="#00ff9c" stroke-opacity=".25" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- tracé qui se dessine de gauche à droite, avec lueur -->
+  <g>
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.8;0.95;1" dur="5s" repeatCount="indefinite"/>
+    <path d="M0 200 L130 200 Q145 172 160 200 L182 200 L192 214 L207 60 L222 290 L234 200 Q262 158 290 200 L520 200 Q535 172 550 200 L572 200 L582 214 L597 85 L612 280 L624 200 Q652 158 680 200 L910 200 Q925 172 940 200 L962 200 L972 214 L987 50 L1002 300 L1014 200 Q1042 158 1070 200 L1300 200 Q1315 172 1330 200 L1352 200 L1362 214 L1377 70 L1392 285 L1404 200 Q1432 158 1460 200 L1600 200" pathLength="1000" fill="none" stroke="#00ff9c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" filter="url(#lueur)" stroke-dasharray="1000" stroke-dashoffset="1000">
+      <animate attributeName="stroke-dashoffset" values="1000;0;0" keyTimes="0;0.7;1" dur="5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0 200 L130 200 Q145 172 160 200 L182 200 L192 214 L207 60 L222 290 L234 200 Q262 158 290 200 L520 200 Q535 172 550 200 L572 200 L582 214 L597 85 L612 280 L624 200 Q652 158 680 200 L910 200 Q925 172 940 200 L962 200 L972 214 L987 50 L1002 300 L1014 200 Q1042 158 1070 200 L1300 200 Q1315 172 1330 200 L1352 200 L1362 214 L1377 70 L1392 285 L1404 200 Q1432 158 1460 200 L1600 200" pathLength="1000" fill="none" stroke="#b6ffe0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000">
+      <animate attributeName="stroke-dashoffset" values="1000;0;0" keyTimes="0;0.7;1" dur="5s" repeatCount="indefinite"/>
+    </path>
+    <!-- point lumineux en bout de tracé -->
+    <g>
+      <circle r="12" fill="#00ff9c" fill-opacity=".45" filter="url(#lueur)"/>
+      <circle r="5" fill="#fff"/>
+      <animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.7;1" path="M0 200 L130 200 Q145 172 160 200 L182 200 L192 214 L207 60 L222 290 L234 200 Q262 158 290 200 L520 200 Q535 172 550 200 L572 200 L582 214 L597 85 L612 280 L624 200 Q652 158 680 200 L910 200 Q925 172 940 200 L962 200 L972 214 L987 50 L1002 300 L1014 200 Q1042 158 1070 200 L1300 200 Q1315 172 1330 200 L1352 200 L1362 214 L1377 70 L1392 285 L1404 200 Q1432 158 1460 200 L1600 200"/>
+	</g>
+  </g>
+
+  <rect width="1600" height="400" fill="url(#vignette)"/>
+</svg>

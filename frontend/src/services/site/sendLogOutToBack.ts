@@ -14,7 +14,7 @@ export async function sendLogOutToBack()
 	credentials: 'include',
 	headers: { 'X-CSRFToken': getCookie('csrftoken') ?? '' }
   })
-  // Pas de donnée à envoyé, donx pas de body, donc pas de Content-Type. La réponse peut être vide : on évite une exception avec catch
+  // Pas de donnée à envoyé, donc pas de body, donc pas de Content-Type. La réponse peut être vide : on évite une exception avec catch
   const backendResponse = await response.json().catch(() => null)
   // si le back refuse, on lance une erreur pour le catch de handleLogout
   if (!response.ok)

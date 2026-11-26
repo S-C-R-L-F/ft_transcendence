@@ -1,10 +1,14 @@
 <script setup lang="ts">
-  import headerLogo from '@/assets/site/headerLogo.png'
-  import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  const authentificationStore = useAuthentificationStore()
   const route = useRoute();
+// propriété qui extrait proprement l'image de fond en garantissant une string ou undefined
+  const navBackground = computed<string | undefined>(() =>
+	typeof route.meta.navBackground === 'string'
+		? route.meta.navBackground
+		: undefined )
+
 </script>
 
 <template>
@@ -14,68 +18,35 @@
 	ce qui permet de coller le footer en bas -->
 	<div class="d-flex flex-column min-vh-100">
 <!-- HEADER : logo + titre du site -->
-	  <header v-if="route.name != 'not-found'">
-	    <!-- <BNavbar variant="dark" class="bg-dark py-0"> -->
-		<BNavbar :style="{ backgroundColor: '#000000' }" class="py-0">
-	      <!-- py-0 : Padding-y (espacement vertical) de niveau 0. Cela supprime l'espacement vertical par défaut du navbar. -->
-	      <BContainer>
-	        <!-- RouterLink : un lien interne qui ne recharge pas la page -->
-	        <BNavbarBrand tag="div">
-	          <!-- <RouterLink to="/" class="d-flex align-items-center text-white text-decoration-none"> -->
-	          <div class="d-flex align-items-center text-white text-decoration-none">
-	            <!-- <img src="/assets/site/headerLogo.png" alt="headerLogo" width="50" height="50" class="me-5" /> -->
-	            <img
-	            :src="headerLogo"
-	            alt="headerLogo"
-	            style="height: 70px; width: auto"
-	            class="me-5" />
-	            <span class="fs-4 fw-bold">SRCLF</span>
-	          </div>
-	        </BNavbarBrand>
-	      </BContainer>
-	      <!-- Ajout du menu burger -->
-	      <DropDownMenu v-if="authentificationStore.isLoggedIn && route.name != 'not-found'" />
-	    </BNavbar>
-	  </header>
-
-<!-- BODY : la page choisie par le routeur s'affiche ici.
-	  flex-grow-1 : prend toute la place disponible entre header et footer -->
+		<SiteHeader
+			v-if="route.name !== undefined && route.name !== 'not-found'"
+			:backgroundImage="navBackground" >
+		</SiteHeader>
+<!-- BODY : la page choisie par le routeur s'affiche ici -->
 	  <main class="flex-grow-1 d-flex flex-column">
-<!-- menu burger -->
-	    <!-- <div class="d-flex justify-content= 'flex-end'">
-	      <Comp />
-	    </div> -->
-	    <RouterLink to="/" class="text-decoration-none">
-	      <!-- <BButton variant="primary" class="m-3">Accueil</BButton> -->
-	    </RouterLink>
 	    <RouterView />
 	  </main>
-
-	  <!-- FOOTER : liens vers les conditions d'utilisation et la confidentialité -->
+<!-- FOOTER : liens vers les conditions d'utilisation et la confidentialité -->
 	  <footer class="bg-light border-top py-3 mt-auto" v-if="route.name != 'not-found'">
-	    <BContainer
-	      class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center"
-	    >
+	    <BContainer class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center">
 	      <!-- d-flex : Active le display flex  -->
 	      <!-- flex-column : Les éléments enfants sont empilés verticalement -->
 	      <!-- flex-sm-row : Sur les écrans moyens et plus grands, les éléments enfants sont disposés horizontalement -->
 	      <!-- justify-content-center : Centre les éléments horizontalement -->
 	      <!-- align-items-center : Centre les éléments verticalement -->
-	      <RouterLink to="/terms" id='link-terms' class="text-muted me-3">Conditions d'utilisation</RouterLink>
+	      <RouterLink to="/terms" id='link-terms' class="text-muted me-3">
+			Conditions d'utilisation
+		  </RouterLink>
 	      <!-- me-3 : Margin-end (à droite) de niveau 3. Cela crée un espace entre les liens. -->
-	      <RouterLink to="/privacy" id='link-privacy' class="text-muted me-3"
-	        >Politique de confidentialité</RouterLink
-	      >
-	      <RouterLink to="/about" id='link-about' class="text-muted">À propos</RouterLink>
-	    </BContainer>
+	      <RouterLink to="/privacy" id='link-privacy' class="text-muted me-3">
+			Politique de confidentialité
+		  </RouterLink>
+	      <RouterLink to="/about" id='link-about' class="text-muted">
+			À propos
+		  </RouterLink>
+		</BContainer>
 	  </footer>
 	</div>
-
-	<!-- <nav>
-	<RouterLink to="/">Accueil</RouterLink>
-	  <RouterLink to="/profil">Profil</RouterLink>
-	</nav>
-	<RouterView /> //trou dans la page, permet d'afficher le contenu de la page en fonction de la route -->
   </BApp>
 </template>
 

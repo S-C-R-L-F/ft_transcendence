@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import error404Image from '@/assets/site/Erreur_404.png'
+	import BackLink from '@/components/site/BackLink.vue'
+	import error404Image from '@/assets/site/Erreur_404.png'
+	import { useAuthentificationStore } from '@/stores/site/authentificationState'
+
+	const authentificationStore = useAuthentificationStore()
 </script>
 
 <template>
@@ -11,7 +15,9 @@ import error404Image from '@/assets/site/Erreur_404.png'
 			<p>Cette page n'existe pas.</p>
 			<!-- Retour à l'accueil ou sur /dashboard si utilisateur connecté  -->
 			<nav aria-label="Return-home" class="d-flex justify-content-center">
-				<BackToHomeLink data-testid="toplink" />
+				<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+					{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+				</BackLink>
 			</nav>
 		</div>
   </div>

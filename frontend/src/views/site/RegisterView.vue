@@ -3,12 +3,13 @@ import { ref, computed } from 'vue'
 
 // Permet de naviguer par code
 import { useRouter } from 'vue-router'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
+import BackLink from '@/components/site/BackLink.vue'
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
+import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
-import { USERNAME_REGEX } from '@/services/site/regex'
-import { MAIL_REGEX } from '@/services/site/regex'
-import { PASSWORD_REGEX } from '@/services/site/regex'
+import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
 
 import IconButton from '@/components/site/IconButton.vue'
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
@@ -17,12 +18,14 @@ import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
 // ?raw = modificateur qui permet de charger le fichier comme du simple texte brut et mets son contenu dans une variable. cela permet de personnaliser l'icône directement via le CSS
 
 // Permet d'utiliser le routeur de Vue pour naviguer entre les pages du site
+const authentificationStore = useAuthentificationStore()
 const router = useRouter()
 
 const userName = ref('')
 const userMail = ref('')
 const userPassword = ref('')
 const userPassword2 = ref('')
+const acceptTerms = ref(false)
 
 // États pour savoir si l'utilisateur a quitté le champ (blur)
 const userNameTouched = ref(false)
@@ -35,7 +38,17 @@ const isUserNameValid = computed(() => USERNAME_REGEX.test(userName.value))
 const isMailValid = computed(() => MAIL_REGEX.test(userMail.value))
 const isPasswordValid = computed(() => PASSWORD_REGEX.test(userPassword.value))
 const isPassword2Valid = computed(() => userPassword.value === userPassword2.value)
-const isFormValid = computed(() => isUserNameValid.value && isMailValid.value && isPasswordValid.value && isPassword2Valid.value)
+const isFormValid = computed(() => isUserNameValid.value && 
+									isMailValid.value && 
+									isPasswordValid.value && 
+									isPassword2Valid.value &&
+									acceptTerms.value)
+const showTermsError = computed(() => !acceptTerms.value && 
+										isUserNameValid.value && 
+										isMailValid.value && 
+										isPasswordValid.value && 
+										isPassword2Valid.value
+);								
 
 // Etat d'affichage du password (masqué par defaut)
 const showPassword = ref(false)
@@ -46,7 +59,6 @@ const submitState = ref(false)
 
 // Message d'erreur à afficher si l'inscription échoue
 const errorMessage = ref('')
-
 
 // Fonction pour gérer la soumission du formulaire
 async function handleRegister() 
@@ -60,62 +72,38 @@ async function handleRegister()
   submitState.value = true
 try 
   {
-	const url = 'https://localhost:8443/api/register/' // (l'URL dépend de l'API) '/api/register'
-	const response = await fetch(url, 
-	{
-	  // on precise un envoie au serveur avec POST
-	  method: 'POST',
-	  // on precise au serveur que le corps de la requête est en JSON(Content-Type)
-	  headers: { 'Content-Type': 'application/json' },
-	  // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
-	  body: JSON.stringify(
-	  {
-	    username: userName.value,
-	    email: userMail.value,
-	    password: userPassword.value,
-	    password_confirm: userPassword2.value
-	  })
-	})
-	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-	// si n'est pas du JSON valide, donne null à la place d'une exception
-	const backendResponse = await response.json().catch(() => null);
+	const backendResponse = await sendRegisterToBack(
+				userName.value, userMail.value, userPassword.value, userPassword2.value)
+
 	// si le back refuse (pseudo déjà pris, erreur de format ...) on lance une erreur pour la catch
-	if (!response.ok) 
-	{
-	  // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-	  console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
-	  //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-	  // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue'
-	  const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
-	  throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
-	}
+	
 	console.log('Inscription réussie :', backendResponse)
 	// si le back accepte l'inscription, on peut rediriger l'utilisateur vers la page de login
 	await router.push('/login')
-  } 
-  catch (receivedError) 
-  {
-	  // console.error = console.log mais en rouge
-	  //ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
-	  console.error('DEBUG: Erreur reçue par le catch:', receivedError)
-	  // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
-	  if (receivedError instanceof TypeError) 
-	  {
-	    console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
-	    errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
-	  }
-	  // Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
-	  // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
-	  else if (receivedError instanceof Error) 
-	  {
-	    console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
-	    errorMessage.value =  receivedError.message
-	  }
-	  else
-	  {
-	    console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
-	    errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
-	  }
+	} 
+	catch (receivedError) 
+	{
+	// console.error = console.log mais en rouge
+	//ne contient pas le statut http (donc on garrde le double log avec celui du if (!response.ok))
+	console.error('DEBUG: Erreur reçue par le catch:', receivedError)
+	// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+	if (receivedError instanceof TypeError) 
+	{
+		console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
+		errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
+	}
+	// Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
+	// instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+	else if (receivedError instanceof Error) 
+	{
+		console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
+		errorMessage.value = receivedError.message
+	}
+	else
+	{
+		console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
+		errorMessage.value = 'Erreur inconnue lors de l\'inscription.'
+	}
   } 
   finally 
   {
@@ -127,12 +115,13 @@ try
 
 
 <template>
-	<nav aria-label="Return-home" class="d-flex justify-content-end py-5 px-5 mb-2">
-  	  <BackToHomeLink data-testid="toplink" />
+	<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
+  	  <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
 	</nav>
-    <div class="team-page flex-grow-1 pt-2 pb-5 d-flex flex-column">
+<div class="register-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
 		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
-		<div class="flex-grow-1 d-flex justify-content-center align-items-center w-100 px-3">
 			<BContainer class="mb-0">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
 				<BRow class="justify-content-center">
@@ -267,7 +256,26 @@ try
 									</div>
 								</div>
 							</div>
-		<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
+			<!-- Case validation des CGU -->
+							<div class="form-check mt-2 mb-3">
+								<input
+									id="acceptTerms"
+									v-model="acceptTerms"
+									class="form-check-input"
+									type="checkbox"
+									required
+								/>
+									<label for="acceptTerms" class="form-check-label">
+									<p> Je reconnais avoir lu et compris les
+									<RouterLink to="/terms" target="_blank" rel="noopener noreferrer">conditions générales d'utilisation</RouterLink>
+									et je les accepte.</p>
+								</label>
+			<!-- Message d'erreur en cas d'invalidation -->
+								<div data-testid="invalid-feedback5" class="invalid-feedback" :class="{ 'is-visible': showTermsError }">
+									Veuillez accepter les CGU.
+								</div>
+							</div>
+			<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
 							<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
 							<div v-if="errorMessage" class="alert alert-danger mt-3">
 								{{ errorMessage }}
@@ -279,7 +287,6 @@ try
 					</BCol>
 				</BRow>
 	  	</BContainer>
-		</div>
   </div>
 </template>
 

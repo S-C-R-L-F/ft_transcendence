@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import aboutWallpaper from '@/assets/site/AboutViewWallpaper.png'
-import BackToHomeLink from '@/components/site/BackToHomeLink.vue'
+	import aboutWallpaper from '@/assets/site/AboutViewWallpaper.png'
+	import { useAuthentificationStore } from '@/stores/site/authentificationState'
+  	import BackLink from '@/components/site/BackLink.vue'
+
+ 	const authentificationStore = useAuthentificationStore()
 </script>
 
 <template>
-	<nav aria-label="Return-home" class="team d-flex justify-content-end py-5 px-5">
-		<BackToHomeLink data-testid="toplink" />
-	</nav>
 	<div class="team-page flex-grow-1  pb-5 d-flex flex-column">
+		<nav aria-label="Return-home" class="team d-flex justify-content-end align-items-end py-3 px-5 ">
+			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+			</BackLink>
+		</nav>
 		<div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center mb-5">
 			<BContainer class="text-center">
 				<!-- Titre de la page -->

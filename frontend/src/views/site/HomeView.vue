@@ -1,15 +1,23 @@
 <script setup lang="ts">
 // import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
 import {ref} from 'vue'
+import { computed } from 'vue'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import Dashboard from './DashboardView.vue'
 
-const isLogged = ref<boolean>(false)
+const authentificationStore = useAuthentificationStore()
+const errorMessage = computed(() => authentificationStore.sessionError)
 
+const isLogged = authentificationStore.isLoggedIn
 </script>
 
 
 <template>
 	<BContainer v-if="!isLogged" class="py-5 my-auto">
+	  <!-- Message d'erreur si AtStartInitStore échoue -->
+	  <div v-if="errorMessage" class="alert alert-danger text-center" role="alert">
+			{{ errorMessage }}
+	  </div>
 	  <!-- Titre de bienvenue -->
 	  <div class="text-center mb-5">
 	    <h1 class="display-5 fw-bold">Bienvenue</h1>
@@ -37,10 +45,7 @@ const isLogged = ref<boolean>(false)
 	    </BCol>
 	  </BRow>
 	</BContainer>
-
-   
 	<Dashboard v-else></Dashboard>
-
 </template>
 
 

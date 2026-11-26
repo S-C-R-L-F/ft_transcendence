@@ -19,11 +19,32 @@ export async function sendLogInToBack(userMail: string, userPassword: string)
 	  // et que le cookie CSRF doit être envoyé dans l'en-tête X-CSRFToken
 	  headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') ?? '' },
 	  // on fournit les données dans body de la requête, on les convertit en JSON avec JSON.stringify
-	  body: JSON.stringify({ email: userMail,  password: userPassword })
+	  body: JSON.stringify(
+		{ email: userMail, 
+		  password: userPassword })
 	})
+
 	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
 	// si n'est pas du JSON valide, donne null à la place d'une exception
 	const backendResponse = await response.json().catch(() => null)
+
+console.log(`Retour du backend login`, backendResponse, 'Statut :', response.status)
+// console.log('Back succes : ', backendResponse?.success )
+// console.log('Back detail : ', backendResponse?.detail )
+// console.log('Back status : ', response.status )
+
+// console.log(`Retour du backend login : ${JSON.stringify(backendResponse)}`,, backendResponse, 'Statut :', response.status)
+
+	// si response 202 et succes = false
+	if (response.status === 202 && !backendResponse?.success)
+	{
+		//msg pour le cas ou backendResponse.detail soit null
+		const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
+		throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
+		// throw new Error(backendResponse?.detail ?? 'Une erreur est survenue, réessaie plus tard.')
+	}
+
+
 	// si le back refuse (identifiants incorrects, erreur de format ...) on lance une erreur pour le catch de LoginView.vue
 	if (!response.ok) 
 	{
