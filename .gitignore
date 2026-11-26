@@ -76,3 +76,4 @@ mailhog_data
 
 # Dossier Rapport d'echec
 frontend/test-results
+frontend/components.d.ts
