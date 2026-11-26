@@ -128,8 +128,11 @@ class ChatMessageListView(APIView):
 
         if not serializer.is_valid():
             return Response(
-                serializer.errors,
-                status=status.HTTP_400_BAD_REQUEST,
+                {
+                    "success":False,
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
             )
         
         message = create_chat_message(
