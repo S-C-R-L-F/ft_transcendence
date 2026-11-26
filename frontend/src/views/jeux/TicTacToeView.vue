@@ -398,7 +398,7 @@ onUnmounted(() => {
   <main class="page">
     <!-- Écran 1 : Avant la partie -->
     <section v-if="screen === 'lobby'" class="panel">
-      <h1>Morpion</h1>
+      <h1>TIC TAC TOE</h1>
 
       <p class="intro">
         Défiez un autre joueur dans une partie classique de morpion.
