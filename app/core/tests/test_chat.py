@@ -1,8 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.db import close_old_connections
+from django.db import (
+    close_old_connections,
+    IntegrityError,
+)
 from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from core.serializers.chat import ChatMessageSerializer
 from rest_framework.test import APIClient
@@ -334,3 +338,141 @@ class ChatMessageSimultaneousTest(TransactionTestCase):
             contents,
         )
 
+class ChatRegistrationTest(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.url = "/api/register/"
+        self.payload = {
+            "username": "newchatuser",
+            "email": "newchatuser@example.com",
+            "password": "TestPassword123!",
+            "password_confirm": "TestPassword123!",
+        }
+
+    def test_registration_adds_user_to_general_chat(self):
+        response = self.client.post(
+            self.url,
+            self.payload,
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        user = User.objects.get(email=self.payload["email"])
+
+        self.assertTrue(
+            ChatConversationMember.objects.filter(
+                conversation__type=ConversationType.GENERAL,
+                user=user,
+            ).exists()
+        )
+
+    def test_registration_rollback_if_membership_fails(self):
+        with patch(
+            "core.views.ChatConversationMember.objects.get_or_create",
+            side_effect=IntegrityError("Simulated membership failure"),
+        ):
+            response = self.client.post(
+                self.url,
+                self.payload,
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.data["success"])
+
+        self.assertFalse(
+            User.objects.filter(
+                email=self.payload["email"],
+            ).exists()
+        )
+
+
+
+class ChatCookieAuthTest(TestCase):
+    def setUp(self):
+        self.client = APIClient(enforce_csrf_checks=True)
+
+        self.user = User.objects.create_user(
+            username="cookiechatuser",
+            email="cookiechat@example.com",
+            password="TestPassword123!",
+        )
+
+        self.general = ChatConversation.objects.get_or_create(
+            type=ConversationType.GENERAL,
+            defaults={"name": "General Chat"},
+        )[0]
+
+        ChatConversationMember.objects.get_or_create(
+            conversation=self.general,
+            user=self.user,
+        )
+
+        self.url = (
+            f"/api/chat/conversations/{self.general.id}/messages/"
+        )
+
+    def login(self):
+        # Initialise le cookie CSRF
+        response = self.client.get("/api/csrf/")
+        self.assertEqual(response.status_code, 200)
+
+        csrf_token = self.client.cookies["csrftoken"].value
+
+        # Connexion avec email/password, sans force_authenticate
+        response = self.client.post(
+            "/api/login/",
+            {
+                "email": self.user.email,
+                "password": "TestPassword123!",
+            },
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        return csrf_token
+
+    def test_authenticated_user_can_send_with_csrf(self):
+        csrf_token = self.login()
+
+        response = self.client.post(
+            self.url,
+            {"content": "JWT and CSRF test"},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ChatMessage.objects.count(), 1)
+
+    def test_authenticated_user_cannot_send_without_csrf(self):
+        self.login()
+
+        response = self.client.post(
+            self.url,
+            {"content": "Missing CSRF"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(ChatMessage.objects.count(), 0)
+
+    def test_authenticated_user_cannot_delete_without_csrf(self):
+        self.login()
+
+        message = ChatMessage.objects.create(
+            conversation=self.general,
+            sender=self.user,
+            content="Protected message",
+        )
+
+        response = self.client.delete(
+            f"/api/chat/messages/{message.id}/"
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(
+            ChatMessage.objects.filter(pk=message.pk).exists()
+        )
