@@ -5,18 +5,11 @@ import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
 import headerHome from '@/assets/site/HeaderBack/header-accueil.svg'
-
 import headerRegister from '@/assets/site/HeaderBack/header-registration.svg'
-
 import headerLogin from '@/assets/site/HeaderBack/header-login.svg'
-
 import headerProfil from '@/assets/site/HeaderBack/header-electro.svg'
 import headerSetting from '@/assets/site/HeaderBack/header-electro-Anime.svg'
-
 import headerChat from '@/assets/site/HeaderBack/header-chat.svg'
-// import headerChat from '@/assets/site/HeaderBack/header-chats1.svg'
-
-// import headerGame from '@/assets/site/HeaderBack/header-Tictactoe.svg'
 import headerGame from '@/assets/site/HeaderBack/header-tictactoe.svg'
 
 const router = createRouter({
@@ -29,7 +22,7 @@ const router = createRouter({
 
 	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true, navBackground: headerGame} },
-	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
+	{ path: '/chat', name: 'chat', component: () => import('../views/chat/CelTchatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
 
 	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true, verifySession: true, navBackground: headerProfil} },
 	{ path: '/users/:id', name: 'userProfile', component: () => import('../views/site/PublicProfilView.vue'), meta: { requiresAuth: true, navBackground: headerProfil } },
