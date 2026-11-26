@@ -53,7 +53,7 @@ class ChatMessageApiTest(TestCase):
         ]
         self.user = self.users[0]
 
-        self.conversation = ChatConversation.objects.create(
+        self.conversation = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
             name="General Chat",
         )
@@ -282,7 +282,7 @@ class ChatMessageSimultaneousTest(TransactionTestCase):
             )
             for index in range(1, 3)
         ]
-        self.conversation = ChatConversation.objects.create(
+        self.conversation = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
             name="General Chat",
         )
