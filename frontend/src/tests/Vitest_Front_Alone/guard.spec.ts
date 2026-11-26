@@ -49,8 +49,10 @@ const pages = [
 	{ path: '/dashboard', requiresAuth: true, guestOnly: false },
 	{ path: '/tictactoe', requiresAuth: true, guestOnly: false },
 	{ path: '/chat', requiresAuth: true, guestOnly: false },
-	// { path: '/settings', requiresAuth: true, verifySession: true, guestOnly: false },
-	// { path: '/profil', requiresAuth: true, verifySession: true, guestOnly: false },
+	{ path: '/settings', requiresAuth: true, verifySession: true, guestOnly: false },
+	{ path: '/profil', requiresAuth: true, verifySession: true, guestOnly: false },
+	///users/60 = user existant
+	{ path: '/users/60', requiresAuth: true, guestOnly: false },
 ];
 
 // Trois sous-listes pour ne pas répéter les filtres dans chaque test
