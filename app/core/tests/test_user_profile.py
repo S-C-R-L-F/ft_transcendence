@@ -4,6 +4,7 @@ from django.conf import settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework import status
 
 from core.models.user import User
 
@@ -69,7 +70,12 @@ class UserProfileTests(APITestCase):
             reverse("user-profile", kwargs={"id": 999999})
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_202_ACCEPTED,
+            )
+        self.assertIs(response.data["success"], False)
+        self.assertEqual(response.data["detail"], "Utilisateur introuvable.")
 
     def test_profile_unauthenticated(self):
         response = self.client.get(

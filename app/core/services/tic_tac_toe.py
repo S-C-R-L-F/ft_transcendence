@@ -21,6 +21,11 @@ WINNING_COMBINATIONS = (
     (2, 4, 6),
 )
 
+class InvalidGameMove(ValueError):
+    """Coup refusé par les règles du morpion."""#convention python pour documenter une class les 3 " = docstring
+    pass
+
+
 def is_valid_move(board, position):
     if type(position) is not int:
         return False
@@ -49,11 +54,11 @@ def apply_move(board, position, symbol):
 
     #une partie finie n'accepte plus de nouveaux coups
     if check_winner(board) is not None or is_draw(board):
-            raise ValueError("Partie terminée.")
+            raise InvalidGameMove("Partie terminée.")
 
     # case dispo
     if not is_valid_move(board, position):
-        raise ValueError("Coup invalide")
+        raise InvalidGameMove("Coup invalide")
 
     # on aimerait bien dire board[4] = "X" mais non, vive la vie
     # les strings en python sont immuables

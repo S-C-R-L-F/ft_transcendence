@@ -1,6 +1,9 @@
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError 
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
 from django.test import TestCase
 from django.utils import timezone
 
@@ -10,6 +13,7 @@ from core.models import (
     PartyStatus,
     GameSession,
     GameSessionStatus,
+    GameSessionResult,
 )
 from core.services.party import (
     create_waiting_party,
@@ -172,18 +176,13 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(Party.objects.count(), 2)
         self.assertEqual(GameSession.objects.count(), 1)
 
-    # un joueur ne peut pas relancer le matchamking
-    def test_matchmaking_refuses_already_active_player(self):
+    def test_matchmaking_returns_existing_active_party(self):
         first_party = join_matchmaking(self.player_1)
+        second_party = join_matchmaking(self.player_1)
 
-        with self.assertRaises(ValidationError):
-            join_matchmaking(self.player_1)
-
+        self.assertEqual(first_party.pk, second_party.pk)
+        self.assertEqual(second_party.status, PartyStatus.WAITING)
         self.assertEqual(Party.objects.count(), 1)
-        self.assertEqual(
-            Party.objects.first().pk,
-            first_party.pk,
-        )
 
     #annulation d'un lobby en attente
     def test_cancel_waiting_matchmaking(self):
@@ -201,7 +200,10 @@ class MatchmakingServiceTest(TestCase):
     def test_cannot_cancel_other_player_matchmaking(self):
         party = join_matchmaking(self.player_1)
 
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesMessage(
+            PermissionDenied,
+            "Vous ne pouvez pas annuler ce matchmaking.",
+        ):
             cancel_matchmaking(self.player_2, party.pk)
 
         party.refresh_from_db()
@@ -295,3 +297,104 @@ class MatchmakingServiceTest(TestCase):
 
         self.assertEqual(Party.objects.count(), 1)
         self.assertEqual(GameSession.objects.count(), 1)
+
+    def test_reconnect_during_playing_preserves_session(self):
+        party = join_matchmaking(self.player_1)
+        join_matchmaking(self.player_2)
+
+        party.refresh_from_db()
+        session = GameSession.objects.get(party=party)
+
+        # manche déjà commencée
+        GameSession.objects.filter(pk=session.pk).update(
+            board="X...O....",
+            current_turn="X",
+        )
+
+        reconnected_party = join_matchmaking(self.player_1)
+        session.refresh_from_db()
+
+        self.assertEqual(reconnected_party.pk, party.pk)
+        self.assertEqual(reconnected_party.status, PartyStatus.PLAYING)
+        self.assertEqual(session.board, "X...O....")
+        self.assertEqual(session.current_turn, "X")
+        self.assertEqual(GameSession.objects.filter(party=party).count(), 1)
+        self.assertEqual(Party.objects.count(), 1)
+
+    def test_player_2_reconnects_to_existing_party(self):
+        party = join_matchmaking(self.player_1)
+        join_matchmaking(self.player_2)
+
+        reconnected_party = join_matchmaking(self.player_2)
+
+        self.assertEqual(reconnected_party.pk, party.pk)
+        self.assertEqual(reconnected_party.player_2_id, self.player_2.pk)
+        self.assertEqual(reconnected_party.status, PartyStatus.PLAYING)
+        self.assertEqual(Party.objects.count(), 1)
+        self.assertEqual(GameSession.objects.filter(party=party).count(), 1)
+
+    def test_reconnect_during_rematch_preserves_state(self):
+        party = join_matchmaking(self.player_1)
+        join_matchmaking(self.player_2)
+
+        session = GameSession.objects.get(party=party)
+
+        GameSession.objects.filter(pk=session.pk).update(
+            status=GameSessionStatus.FINISHED,
+            result=GameSessionResult.X_WIN,
+            winner_slot=session.x_player_slot,
+        )
+
+        Party.objects.filter(pk=party.pk).update(
+            status=PartyStatus.REMATCH,
+            player_1_wants_rematch=True,
+            player_2_wants_rematch=False,
+        )
+
+        reconnected_party = join_matchmaking(self.player_1)
+
+        self.assertEqual(reconnected_party.pk, party.pk)
+        self.assertEqual(reconnected_party.status, PartyStatus.REMATCH)
+        self.assertTrue(reconnected_party.player_1_wants_rematch)
+        self.assertFalse(reconnected_party.player_2_wants_rematch)
+        self.assertEqual(GameSession.objects.filter(party=party).count(), 1)
+
+    def test_closed_party_allows_new_matchmaking(self):
+        old_party = join_matchmaking(self.player_1)
+
+        Party.objects.filter(pk=old_party.pk).update(
+            status=PartyStatus.CLOSED,
+        )
+
+        new_party = join_matchmaking(self.player_1)
+
+        self.assertNotEqual(new_party.pk, old_party.pk)
+        self.assertEqual(new_party.status, PartyStatus.WAITING)
+        self.assertEqual(Party.objects.count(), 2)
+
+
+    def test_expired_playing_party_is_closed_before_new_matchmaking(self):
+
+        party = join_matchmaking(self.player_1)
+        join_matchmaking(self.player_2)
+
+        expired_at = timezone.now() - timedelta(minutes=2)
+
+        # les deux joueurs ont perdu leur connexion
+        Party.objects.filter(pk=party.pk).update(
+            player_1_last_seen_at=expired_at,
+            player_2_last_seen_at=expired_at,
+        )
+
+        new_party = join_matchmaking(self.player_1)
+
+        party.refresh_from_db()
+        old_session = GameSession.objects.get(party=party)
+
+        self.assertEqual(party.status, PartyStatus.CLOSED)
+        self.assertEqual(old_session.status, GameSessionStatus.FINISHED)
+        self.assertEqual(old_session.result, GameSessionResult.FORFEIT)
+        self.assertIsNone(old_session.winner_slot)
+
+        self.assertNotEqual(new_party.pk, party.pk)
+        self.assertEqual(new_party.status, PartyStatus.WAITING)

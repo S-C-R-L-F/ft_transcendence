@@ -25,7 +25,10 @@
 import secrets
 from datetime import timedelta
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
 from django.db.models import Q
 from django.db import connection, transaction
 from django.utils import timezone
@@ -142,6 +145,25 @@ def join_matchmaking(user):
         with transaction.atomic():
             #on nettoie avant de chercher un adversaire 
             cleanup_expired_waiting_parties()
+
+            #récupération du lobby actif du joueur s'il existe
+            existing_party = (
+                Party.objects.select_for_update().filter(
+                    Q(player_1=user) | Q(player_2=user)
+                )
+                .exclude(status=PartyStatus.CLOSED)
+                .order_by("created_at", "pk")
+                .first()
+            )
+
+            if existing_party is not None:
+                result = _expire_locked_party(
+                    existing_party,
+                    timezone.now(),
+                )
+                if result == "unchanged":
+                    return existing_party
+            
             #get lobby or create
             party = join_waiting_party(user)
             if party is None:
@@ -162,7 +184,7 @@ def cancel_matchmaking(user, party_id):
             )
 
             if party.player_1_id != user.pk:
-                raise ValidationError(
+                raise PermissionDenied(
                     "Vous ne pouvez pas annuler ce matchmaking."
                 )
 
@@ -188,7 +210,7 @@ def leave_party(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     # user externe
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous ne participez pas à ce lobby."
         )
     # case waiting
@@ -239,12 +261,86 @@ def leave_party(user, party_id):
     ])
     return party
 
+#on alterne les symboles
+def get_rematch_x_slot(previous_session):
+    return 2 if previous_session.x_player_slot == 1 else 1
+
+@transaction.atomic
+def request_rematch(user, party_id):
+    # verrou party
+    party = Party.objects.select_for_update().get(pk=party_id)
+
+    #check 403
+    if user.pk not in (party.player_1_id, party.player_2_id):
+        raise PermissionDenied(
+            "Vous ne participez pas à ce lobby."
+        )
+    #check status
+    if party.status != PartyStatus.REMATCH:
+        raise ValidationError(
+            "Ce lobby n'est pas en attente de revanche."
+        )
+
+    # get dernière manche terminée
+    previous_session = (
+        GameSession.objects
+        .select_for_update()
+        .filter(party=party)
+        .order_by("-id")
+        .first()
+    )
+
+    if (
+        previous_session is None
+        or previous_session.status != GameSessionStatus.FINISHED
+    ):
+        raise ValueError(
+            "Lobby en REMATCH sans manche terminée."
+        )
+
+    if user.pk == party.player_1_id:
+        party.player_1_wants_rematch = True
+    else:
+        party.player_2_wants_rematch = True
+
+    if not (
+        party.player_1_wants_rematch
+        and party.player_2_wants_rematch
+    ):
+        party.save(update_fields=[
+            "player_1_wants_rematch",
+            "player_2_wants_rematch",
+            "updated_at",
+        ])
+        return party
+
+    # les 2 ont accepté, nouvelle manche
+    next_x_slot = get_rematch_x_slot(previous_session)
+
+    GameSession.objects.create(
+        party=party,
+        x_player_slot=next_x_slot,
+    )
+
+    party.status = PartyStatus.PLAYING
+    party.player_1_wants_rematch = False
+    party.player_2_wants_rematch = False
+
+    party.save(update_fields=[
+        "status",
+        "player_1_wants_rematch",
+        "player_2_wants_rematch",
+        "updated_at",
+    ])
+
+    return party
+
 
 @transaction.atomic
 def update_player_presence(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
     if user.pk not in (party.player_1_id, party.player_2_id):
-        raise ValidationError(
+        raise PermissionDenied(
             "Vous n'êtes pas dans ce lobby."
         )
     if party.status == PartyStatus.CLOSED:
@@ -267,6 +363,68 @@ def update_player_presence(user, party_id):
 #TODO: maj ici après phase de dev
 PRESENCE_TIMEOUT = timedelta(seconds=30) # 30 secondes pour test, on changera pour 60 plus tard
 
+def _expire_locked_party(party, now):
+
+    if party.status == PartyStatus.CLOSED:
+        return "unchanged"
+
+    cutoff = now - PRESENCE_TIMEOUT
+
+    player_1_seen = (party.player_1_last_seen_at or party.created_at)
+    player_1_expired = player_1_seen <= cutoff
+
+    if party.status == PartyStatus.WAITING:
+        if player_1_expired:
+            party.delete()
+            return "deleted"
+
+        return "unchanged"
+
+    if party.player_2_id is None:
+        raise ValueError("Lobby actif sans deuxième joueur.")
+
+    player_2_seen = (party.player_2_last_seen_at or party.created_at)
+    player_2_expired = player_2_seen <= cutoff
+
+    if not player_1_expired and not player_2_expired:
+        return "unchanged"
+
+    if party.status == PartyStatus.PLAYING:
+        session = (GameSession.objects.select_for_update()
+            .get(party=party, status=GameSessionStatus.RUNNING)
+        )
+
+        if player_1_expired and player_2_expired:
+            session.winner_slot = None
+        elif player_1_expired:
+            session.winner_slot = 2
+        else:
+            session.winner_slot = 1
+
+        session.status = GameSessionStatus.FINISHED
+        session.result = GameSessionResult.FORFEIT
+        session.ended_at = now
+
+        session.save(update_fields=[
+            "winner_slot",
+            "status",
+            "result",
+            "ended_at",
+            "updated_at",
+        ])
+
+    party.status = PartyStatus.CLOSED
+    party.player_1_wants_rematch = False
+    party.player_2_wants_rematch = False
+
+    party.save(update_fields=[
+        "status",
+        "player_1_wants_rematch",
+        "player_2_wants_rematch",
+        "updated_at",
+    ])
+
+    return "closed"
 
 def expire_inactive_party(party_id, now=None):
     #  verrou comme pour le matchmaking et son annulation
@@ -280,91 +438,13 @@ def expire_inactive_party(party_id, now=None):
             )
 
             # lobby déjà supprimé ou fermé
-            if party is None or party.status == PartyStatus.CLOSED:
+            if party is None:
                 return "unchanged"
 
             if now is None:
                 now = timezone.now()
 
-            cutoff = now - PRESENCE_TIMEOUT
-
-            # si présence jamais renseignée , alors on utilise la date
-            # de création comme value initiale
-            player_1_seen = (
-                party.player_1_last_seen_at or party.created_at
-            )
-
-            player_1_expired = player_1_seen <= cutoff
-
-            # lobby en attente, on delete
-            if party.status == PartyStatus.WAITING:
-                if player_1_expired:
-                    party.delete()
-                    return "deleted"
-
-                return "unchanged"
-
-            # PLAYING ou REMATCH : les deux joueurs existent
-            if party.player_2_id is None:
-                raise ValueError(
-                    "Lobby actif sans deuxième joueur."
-                )
-
-            player_2_seen = (
-                party.player_2_last_seen_at or party.created_at
-            )
-
-            player_2_expired = player_2_seen <= cutoff
-
-            # les deux joueurs sont encore présents
-            if not player_1_expired and not player_2_expired:
-                return "unchanged"
-
-            if party.status == PartyStatus.PLAYING:
-                session = (
-                    GameSession.objects
-                    .select_for_update()
-                    .get(
-                        party=party,
-                        status=GameSessionStatus.RUNNING,
-                    )
-                )
-
-                # un joueur absent : l'autre gagne
-                # si 2 absents : aucun gagnant
-                if player_1_expired and player_2_expired:
-                    session.winner_slot = None
-                elif player_1_expired:
-                    session.winner_slot = 2
-                else:
-                    session.winner_slot = 1
-
-                session.status = GameSessionStatus.FINISHED
-                session.result = GameSessionResult.FORFEIT
-                session.ended_at = now
-
-                session.save(update_fields=[
-                    "winner_slot",
-                    "status",
-                    "result",
-                    "ended_at",
-                    "updated_at",
-                ])
-
-            # PLAYING ou REMATCH : fermeture du lobby
-            party.status = PartyStatus.CLOSED
-            party.player_1_wants_rematch = False
-            party.player_2_wants_rematch = False
-
-            party.save(update_fields=[
-                "status",
-                "player_1_wants_rematch",
-                "player_2_wants_rematch",
-                "updated_at",
-            ])
-
-            return "closed"
-
+            return _expire_locked_party(party, now)
 
 def cleanup_expired_waiting_parties():
     cutoff = timezone.now() - PRESENCE_TIMEOUT
