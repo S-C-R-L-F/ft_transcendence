@@ -1,166 +1,66 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
+import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
+import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
+import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
+const game = useTicTacToeStore()
+const defaultAvatar = AvatarCalmar
 
-// 2 fonctions utilisées sont ref et computed
-// ref attribut le satut dynamique a une variable, càd qu'elle peut changer en tps reel et afficher sa vrai valeur
-// computed est un calcul dynamique, càd que si un variable du calcul est changé le resultat est recalculé directement
-type Player = 'X' | 'O'
-type Cell = Player | null
-type MatchResult = {
-  winner: Player | null
-  winnerName: string | null
-  isDraw: boolean
+function getPlayerAvatar(player: Player): string
+{
+  const avatar = game.playerAvatars[player]
+
+  if (avatar === null || avatar === '')
+    return defaultAvatar
+
+  return `https://localhost:8443${avatar}`
 }
 
-const emit = defineEmits<{
-  finished: [result: MatchResult]
+const props = defineProps<{
+  myPlayer: Player
+  matchResult: MatchResult | null
+  rematchStatus: RematchStatus
 }>()
 
-const board = ref<Cell[]>(Array(9).fill(null))
-const currentPlayer = ref<Player>('X')
+const opponentName = computed(() => {
+  if (props.myPlayer === 'X')
+    return game.playerNames.O
 
-// les noms des joueurs sont changable directement depuis la page pour l'instant, il seront recuperer directement du back a la fin
-const playerNames = ref<Record<Player, string>>({
-  X: 'Toto',
-  O: 'Jojo',
+  return game.playerNames.X
 })
 
-//toutes les combinaisons de victoire hardcodé
-const winningLines = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
-]
+const emit = defineEmits<{
+  playMove: [position: number]
+  requestRematch: []
+  backToLobby: []
+}>()
 
-// Find the winning combination
-const winningLine = computed<number[] | null>(() => {
-  for (const line of winningLines) {
-    const [a, b, c] = line
-    const mark = board.value[a]
+function play(index: number)
+{
+  if (game.board[index] !== null || game.gameOver)
+    return
 
-    if (mark !== null) {
-      if (mark === board.value[b] && mark === board.value[c]) {
-        return line
-      }
-    }
-  }
+  if (game.currentPlayer !== props.myPlayer)
+    return
 
-  return null
-})
-
-// fonction pour def le gagnant
-const winner = computed<Player | null>(() => {
-  if (winningLine.value === null) {
-    return null
-  }
-
-  return board.value[winningLine.value[0]]
-})
-
-function isWinningCell(index: number): boolean {
-  if (winningLine.value === null) {
-    return false
-  }
-
-  return winningLine.value.includes(index)
+  emit('playMove', index)
 }
 
-// fonction de check de match nul
-const isDraw = computed(() => {
-  if (winner.value !== null) {
-    return false
-  }
-
-  return board.value.every((cell) => cell !== null)
-})
-
-// fonction de check de partie en cours
-const gameOver = computed(() => {
-  if (winner.value !== null) {
-    return true
-  }
-
-  if (isDraw.value) {
-    return true
-  }
-
-  return false
-})
-
-// message de victoire, de match nul ou du tour actuel.
-const status = computed(() => {
-  if (winner.value !== null) {
-    return `${playerNames.value[winner.value]} a gagné !`
-  }
-
-  if (isDraw.value) {
-    return 'Match nul !'
-  }
-
-  return `Au tour de ${playerNames.value[currentPlayer.value]}`
-})
-
-// fonction pour basculer d'un joueur à l'autre => cette responsabilité sera peut etre laissé au back in fine
-function switchPlayer() {
-  if (currentPlayer.value === 'X') {
-    currentPlayer.value = 'O'
-  } else {
-    currentPlayer.value = 'X'
-  }
+function requestRematch()
+{
+  emit('requestRematch')
 }
 
-// fonction principale un fois la partie en cours
-function play(index: number) {
-  // ignore les cases occupées
-  if (board.value[index] !== null) {
-    return
-  }
-
-  // ignore les tentative de jouer lorsque la partie est terminée
-  if (gameOver.value) {
-    return
-  }
-
-  // place le symbole du joueur dont c'est le tour
-  board.value[index] = currentPlayer.value
-
-  // vérifie si le coup est un coup gagnant
-  if (winner.value !== null) {
-    emit('finished', {
-      winner: winner.value,
-      winnerName: playerNames.value[winner.value],
-      isDraw: false,
-    })
-
-    return
-  }
-
-  // vérifie si le coup donne sur un match nul
-  if (isDraw.value) {
-    emit('finished', {
-      winner: null,
-      winnerName: null,
-      isDraw: true,
-    })
-
-    return
-  }
-
-  // donne le tour au prochain joueur
-  switchPlayer()
+function backToLobby()
+{
+  emit('backToLobby')
 }
 
-// donne l'accesibilité au label pour le template html
-function getCellLabel(index: number, cell: Cell): string {
-  if (cell === null) {
+function getCellLabel(index: number, cell: Cell): string
+{
+  if (cell === null)
     return `Case ${index + 1}, vide`
-  }
 
   return `Case ${index + 1}, ${cell}`
 }
@@ -168,50 +68,106 @@ function getCellLabel(index: number, cell: Cell): string {
 
 <template>
   <section class="game">
-  <h1>Morpion</h1>
+    <!-- Informations des joueurs -->
+    <div class="players">
+      <div
+        class="player-card player-x"
+        :class="{ active: game.currentPlayer === 'X' && !game.gameOver }"
+      >
+        <div class="avatar">
+          <img
+            :src="getPlayerAvatar('X')"
+            :alt="`Avatar de ${game.playerNames.X}`"
+          />
+        </div>
 
-  <div class="players">
-    <label for="player-x">
-      Joueur X
-      <input
-        id="player-x"
-        v-model="playerNames.X"
-        placeholder="Joueur 1"
-      />
-    </label>
+        <span class="player-name">{{ game.playerNames.X }}</span>
+      </div>
 
-    <label for="player-o">
-      Joueur O
-      <input
-        id="player-o"
-        v-model="playerNames.O"
-        placeholder="Joueur 2"
-      />
-    </label>
-  </div>
+      <div
+        class="player-card player-o"
+        :class="{ active: game.currentPlayer === 'O' && !game.gameOver }"
+      >
+        <div class="avatar">
+          <img
+            :src="getPlayerAvatar('O')"
+            :alt="`Avatar de ${game.playerNames.O}`"
+          />
+        </div>
 
-  <p v-if="!gameOver" class="status" aria-live="polite">
-  {{ status }}
-</p>
+        <span class="player-name">{{ game.playerNames.O }}</span>
+      </div>
+    </div>
 
-  <div class="board" role="group" aria-label="Grille de morpion">
-    <button
-      v-for="(cell, index) in board"
-      :key="index"
-      class="cell"
-      :class="{
-        'cell-x': cell === 'X',
-        'cell-o': cell === 'O',
-        'winning-cell': isWinningCell(index)
-      }"
-      :aria-label="getCellLabel(index, cell)"
-      :disabled="cell !== null || gameOver"
-      @click="play(index)"
-    >
-      {{ cell }}
+   <!-- Résultat de la partie -->
+  <div
+    v-if="props.matchResult !== null"
+    class="match-result"
+    aria-live="polite"
+  >
+    <h2>Partie terminée</h2>
+    <p v-if="props.matchResult.isDraw" class="result">
+      Match nul !
+    </p>
+    <p v-else class="result">
+      {{ props.matchResult.winnerName }} a gagné !
+    </p>
+    <!-- En attente de la réponse de l'adversaire -->
+    <p v-if="props.rematchStatus === 'pending'" class="rematch-message">
+      En attente de la réponse de {{ opponentName }}...
+    </p>
+
+    <!-- L'adversaire a quitté la partie -->
+    <p v-else-if="props.rematchStatus === 'opponent-left'" class="rematch-message">
+      Votre adversaire a quitté la partie.
+    </p>
+
+    <!-- Actions disponibles tant qu'aucune demande n'est en attente -->
+    <template v-else>
+    <p class="intro">
+      Envie de rejouer une partie ?
+    </p>
+    <button class="primary-button" @click="requestRematch">
+      Demander une revanche
+    </button>
+  </template>
+
+    <button class="secondary-button" @click="backToLobby">
+      Retour au menu
     </button>
   </div>
-</section>
+
+  <!-- Indication du joueur dont c'est le tour -->
+<div v-if="!game.gameOver" class="turn-info">
+  <p class="status">
+    <span v-if="game.currentPlayer === props.myPlayer">
+      Votre tour
+    </span>
+
+    <span v-else>
+      Au tour de l'adversaire
+    </span>
+  </p>
+</div>
+    <!-- Plateau -->
+    <div class="board" role="group" aria-label="Grille de morpion">
+      <button
+        v-for="(cell, index) in game.board"
+        :key="index"
+        class="cell"
+        :class="{
+          'cell-x': cell === 'X',
+          'cell-o': cell === 'O',
+          'winning-cell': game.isWinningCell(index)
+        }"
+        :aria-label="getCellLabel(index, cell)"
+        :disabled="cell !== null || game.gameOver"
+        @click="play(index)"
+      >
+        {{ cell }}
+      </button>
+    </div>
+  </section>
 </template>
 
 <style scoped>
@@ -223,33 +179,127 @@ function getCellLabel(index: number, cell: Cell): string {
 }
 
 .players {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.players label {
+.player-card {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 0.4rem;
-  text-align: left;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 2px solid #d1d5db;
+  border-radius: 0.75rem;
+  background: #f9fafb;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.player-card.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.player-card.player-o.active {
+  border-color: #db2777;
+  background: #fdf2f8;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.player-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.player-card span:last-child {
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
-.players input {
-  box-sizing: border-box;
+.match-result {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f3f4f6;
+  text-align: center;
+}
+
+.match-result h2 {
+  margin: 0 0 0.5rem;
+}
+
+.result {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.intro {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+.primary-button,
+.secondary-button {
+  display: block;
   width: 100%;
-  min-width: 0;
-  padding: 0.6rem;
-  border: 1px solid #d1d5db;
+  margin-top: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: none;
   border-radius: 0.5rem;
   font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: #374151;
+}
+
+.secondary-button {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.secondary-button:hover {
+  background: #d1d5db;
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 3px solid #64748b;
+  outline-offset: 3px;
+}
+
+.turn-info {
+  margin-bottom: 1.5rem;
+  text-align: center;
 }
 
 .status {
-  min-height: 1.5rem;
-  margin-bottom: 1.25rem;
+  margin: 0 0 0.5rem;
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -283,8 +333,7 @@ function getCellLabel(index: number, cell: Cell): string {
   color: #db2777;
 }
 
-.cell:focus-visible,
-.restart:focus-visible {
+.cell:focus-visible {
   outline: 3px solid #64748b;
   outline-offset: 3px;
 }
@@ -295,18 +344,11 @@ function getCellLabel(index: number, cell: Cell): string {
   box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
 }
 
-.restart {
-  margin-top: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border: none;
-  border-radius: 0.5rem;
-  background: #1f2937;
-  color: white;
+.rematch-message {
+  margin: 1rem 0;
+  font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
+  line-height: 1.5;
 }
 
-.restart:hover {
-  background: #374151;
-}
 </style>
