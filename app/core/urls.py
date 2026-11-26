@@ -200,6 +200,7 @@ urlpatterns = [
     path(
         "chat/conversations/<int:conversation_id>/messages/",
         ChatMessageListView.as_view(),
+        name="chat-message-list", # => sans name on peut pas utiliser reverse, notamment pour les tests
     ),
     
     path(
@@ -208,8 +209,8 @@ urlpatterns = [
         name="chat-message-detail",
     ),
     path(
-    "chat/conversations/",
-    ChatConversationListView.as_view(),
-    name="chat-conversation-list",
+        "chat/conversations/",
+        ChatConversationListView.as_view(),
+        name="chat-conversation-list",
     ),
 ]
