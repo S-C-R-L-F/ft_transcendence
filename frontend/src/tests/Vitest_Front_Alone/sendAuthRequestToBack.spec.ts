@@ -1,44 +1,25 @@
 /**
- * Tests unitaires de sendAuthRequestToBack
- *
- * Ces tests vérifient que la fonction
- * - envoie une requête avec les cookies inclus
- * - retourne directement la réponse lorsque le token est valide
- * - retourne directement les réponses 403, 404 et 500 sans refresh
- * - transmet les options fournies par l'appelant
- * - impose toujours credentials à include
- * - demande un refresh lorsque le backend répond 401
- * - rejoue la requête initiale après un refresh réussi
- * - conserve la même URL et les mêmes options lors de la requête rejouée
- * - retourne la réponse obtenue après la requête rejouée
- * - retourne la réponse 401 lorsque le refresh échoue
- * - déconnecte l'utilisateur lorsque le refresh échoue
- * - redirige l'utilisateur vers login lorsque le refresh échoue
- * - ne rejoue pas la requête lorsque le refresh échoue
- * - retourne la réponse obtenue lorsque la requête rejouée échoue encore
- * - ne déclenche pas de second refresh après un nouvel échec 401
- * - retourne une réponse 503 lorsque le backend est inaccessible
- * - ne déconnecte pas l'utilisateur lors d'une erreur réseau
- * - ne redirige pas l'utilisateur lors d'une erreur réseau
- * - retourne une réponse 503 lorsque le refresh provoque une erreur
- * - retourne une réponse 503 lorsque la requête rejouée provoque une erreur
- *
- * Les appels réseau sont remplacés par fetchMock
- * La fonction sendRefreshTokenToBack est remplacée par un mock
- * Le store d'authentification et le router sont également remplacés par des mocks
- * Les mocks sont réinitialisés avant chaque test
+ * Fichier de test unitaire pour la fonction `sendAuthRequestToBack`.
+ * 
+ * Résumé des tests :
+ * - Vérifie l'exécution séquentielle (vérification de la session en amont, puis exécution de la requête protégée).
+ * - Valide la transmission correcte des options tout en forçant `credentials: 'include'`.
+ * - Gère les réponses HTTP standard de la ressource protégée (200, 403, 404, 500, 401).
+ * - Valide la gestion des sessions expirées ou invalides (`authenticated: false`) : déconnexion, redirection vers `/login`, blocage de la requête et retour d'un statut 401.
+ * - Gère les pannes ou indisponibilités du back-end lors de la vérification de session ou de l'appel protégé (retour d'un statut 503 sans déconnexion intempestive).
+ * - Gère les erreurs de navigation du routeur lors d'une redirection de déconnexion.
  */
-	
-// @cible: src/services/site/sendAuthRequestToBack.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import router from '@/router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import { getCookie } from '@/services/site/getCookie'
 import { fetchSessionFromBack } from '@/services/site/getCookieInfoFromBack'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
 vi.mock('@/stores/site/authentificationState', () => ({ useAuthentificationStore: vi.fn() }))
+vi.mock('@/services/site/getCookie', () => ({ getCookie: vi.fn() }))
 vi.mock('@/services/site/getCookieInfoFromBack', () => ({ fetchSessionFromBack: vi.fn() }))
 
 // Réponse fabriquée de auth/session/ (le back répond 200 dans tous les cas de session)
@@ -54,12 +35,17 @@ describe('sendAuthRequestToBack', () =>
 	const url = '/api/profile'
 	const setLogOut = vi.fn()
 	const fetchMock = vi.fn()   // la vraie requête protégée uniquement
+	function sentHeaders(): Headers {
+		const init = fetchMock.mock.calls[0]![1] as RequestInit
+		return init.headers as Headers
+	}
 	beforeEach(() =>
 	{
 		vi.spyOn(console, 'log').mockImplementation(() => {})
 		vi.clearAllMocks()
 		// mockReset vide aussi les réponses programmées d'un test précédent
 		fetchMock.mockReset()
+		vi.mocked(getCookie).mockReturnValue('csrf-test')
 		vi.mocked(fetchSessionFromBack).mockReset()
 		vi.mocked(useAuthentificationStore).mockReturnValue({ setLogOut } as any)
 		vi.stubGlobal('fetch', fetchMock)
@@ -78,7 +64,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(response.status).toBe(200)
 		expect(fetchSessionFromBack).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledTimes(1)
-		expect(fetchMock).toHaveBeenCalledWith(url, { credentials: 'include' })
+		expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({ credentials: 'include' }))
 		// la session est vérifiée avant la requête (c'est ce qui évite le 401 dans la console)
 		const sessionCall = vi.mocked(fetchSessionFromBack).mock.invocationCallOrder[0]
 		const requestCall = fetchMock.mock.invocationCallOrder[0]
@@ -87,6 +73,36 @@ describe('sendAuthRequestToBack', () =>
 		expect(sessionCall).toBeLessThan(requestCall)
 		expect(setLogOut).not.toHaveBeenCalled()
 		expect(router.push).not.toHaveBeenCalled()
+	})
+
+	// Vérifie que le token CSRF lu dans le cookie est envoyé dans l'en-tête X-CSRFToken.
+	it('\x1b[36m ajoute le token CSRF du cookie dans le header X-CSRFToken', async () =>
+	{
+		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		await sendAuthRequestToBack(url)
+		expect(getCookie).toHaveBeenCalledWith('csrftoken')
+		expect(sentHeaders().get('X-CSRFToken')).toBe('csrf-test')
+	})
+
+	// Vérifie que le token du cookie écrase un X-CSRFToken fourni par l'appelant.
+	it('\x1b[36m le token du cookie remplace un X-CSRFToken fourni par l\'appelant', async () =>
+	{
+		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		await sendAuthRequestToBack(url, { headers: { 'X-CSRFToken': 'abc' } })
+		expect(sentHeaders().get('X-CSRFToken')).toBe('csrf-test')
+	})
+
+	// Vérifie qu'un cookie absent donne un header vide, sans planter.
+	it('\x1b[36m envoie un X-CSRFToken vide si le cookie csrftoken est absent', async () =>
+	{
+		vi.mocked(getCookie).mockReturnValue(undefined as any)
+		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
+		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		const response = await sendAuthRequestToBack(url)
+		expect(response.status).toBe(200)
+		expect(sentHeaders().get('X-CSRFToken')).toBe('')
 	})
 
 	// Vérifie que les codes de statut HTTP classiques (403, 404, 500) sont renvoyés tels quels par la fonction.
@@ -103,23 +119,24 @@ describe('sendAuthRequestToBack', () =>
 
 	// Vérifie que les options personnalisées de l'appelant sont transmises tout en garantissant l'inclusion des credentials.
 	it('\x1b[36m transmet les options de l\'appelant et impose credentials: include', async () =>
-	{
-		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
-		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
-		const options = {
-			method: 'POST',
-			headers: { 'X-CSRFToken': 'abc' },
-			body: '{"score":5}',
-			credentials: 'omit' as const,
-		}
-		await sendAuthRequestToBack(url, options)
-		expect(fetchMock).toHaveBeenCalledWith(url, {
-			method: 'POST',
-			headers: { 'X-CSRFToken': 'abc' },
-			body: '{"score":5}',
-			credentials: 'include',
-		})
-	})
+{
+	vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
+	fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
+	const options = {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: '{"score":5}',
+		credentials: 'omit' as const,
+	}
+	await sendAuthRequestToBack(url, options)
+	expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({
+		method: 'POST',
+		body: '{"score":5}',
+		credentials: 'include',
+	}))
+	// les headers de l'appelant sont conservés
+	expect(sentHeaders().get('Content-Type')).toBe('application/json')
+})
 
 	// Vérifie qu'une session morte déclenche la déconnexion, la redirection vers la page de login et bloque l'appel API.
 	it('\x1b[36m session morte (authenticated: false) : déconnecte, redirige vers /login et n\'envoie PAS la requête', async () =>

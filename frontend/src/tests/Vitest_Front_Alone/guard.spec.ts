@@ -163,51 +163,51 @@ describe('route guard : user perd sa connexion', () => {
 
 // ---------- Test specifique à settings ----------
 
-// describe('route guard : /settings (verifySession)', () => {
-// 	it('\x1b[36m met à jour le store si les infos de getCookieInfoFromBack diffèrent du store', async () => {
-// 		const store = useAuthentificationStore()
+describe('route guard : /settings (verifySession)', () => {
+	it('\x1b[36m met à jour le store si les infos de getCookieInfoFromBack diffèrent du store', async () => {
+		const store = useAuthentificationStore()
 
-// 		// État initial différent dans le store
-// 		store.setLogIn(1, 'ancien_user', 'ancien@mail.com', 'old-avatar.png')
-// 		expect(store.currentUserName).toBe('ancien_user')
-// 		expect(store.currentUserMail).toBe('ancien@mail.com')
+		// État initial différent dans le store
+		store.setLogIn(1, 'ancien_user', 'ancien@mail.com', 'old-avatar.png')
+		expect(store.currentUserName).toBe('ancien_user')
+		expect(store.currentUserMail).toBe('ancien@mail.com')
 
-// 		// Nouvelles infos renvoyées par getCookieInfoFromBack()
-// 		vi.mocked(getCookieInfoFromBack).mockResolvedValueOnce({
-// 			id: 1,
-// 			name: 'nouveau_user',
-// 			email: 'nouveau@mail.com',
-// 			avatar: 'new-avatar.png',
-// 			date_joined: '2024-01-01T00:00:00Z',
-// 		})
+		// Nouvelles infos renvoyées par getCookieInfoFromBack()
+		vi.mocked(getCookieInfoFromBack).mockResolvedValueOnce({
+			id: 1,
+			name: 'nouveau_user',
+			email: 'nouveau@mail.com',
+			avatar: 'new-avatar.png',
+			date_joined: '2024-01-01T00:00:00Z',
+		})
 
-// 		await router.push('/settings')
+		await router.push('/settings')
 
-// 		expect(router.currentRoute.value.path).toBe('/settings')
-// 		expect(store.isLoggedIn).toBe(true)
-// 		expect(store.currentUserId).toBe(1)
-// 		expect(store.currentUserName).toBe('nouveau_user')
-// 		expect(store.currentUserMail).toBe('nouveau@mail.com')
-// 		expect(store.currentUserAvatar).toBe('new-avatar.png')
-// 	})
+		expect(router.currentRoute.value.path).toBe('/settings')
+		expect(store.isLoggedIn).toBe(true)
+		expect(store.currentUserId).toBe(1)
+		expect(store.currentUserName).toBe('nouveau_user')
+		expect(store.currentUserMail).toBe('nouveau@mail.com')
+		expect(store.currentUserAvatar).toBe('new-avatar.png')
+	})
 
-// 	it('\x1b[36m appelle setLogOut() et retourne "/" quand getCookieInfoFromBack retourne null', async () => {
-// 		const store = useAuthentificationStore()
+	it('\x1b[36m appelle setLogOut() et retourne "/" quand getCookieInfoFromBack retourne null', async () => {
+		const store = useAuthentificationStore()
 
-// 		// Utilisateur initialement connecté dans le store
-// 		store.setLogIn(1, 'user_actif', 'actif@mail.com', 'Avatar/avatar.png')
-// 		expect(store.isLoggedIn).toBe(true)
+		// Utilisateur initialement connecté dans le store
+		store.setLogIn(1, 'user_actif', 'actif@mail.com', 'Avatar/avatar.png')
+		expect(store.isLoggedIn).toBe(true)
 
-// 		// Déclenche if (!sessionInfo) -> authentificationStore.setLogOut(); return '/'
-// 		vi.mocked(getCookieInfoFromBack).mockResolvedValueOnce(null)
+		// Déclenche if (!sessionInfo) -> authentificationStore.setLogOut(); return '/'
+		vi.mocked(getCookieInfoFromBack).mockResolvedValueOnce(null)
 
-// 		await router.push('/settings')
+		await router.push('/settings')
 
-// 		expect(store.isLoggedIn).toBe(false)
-// 		expect(store.currentUser).toBeNull()
-// 		expect(router.currentRoute.value.path).toBe('/')
-// 	})
-// })
+		expect(store.isLoggedIn).toBe(false)
+		expect(store.currentUser).toBeNull()
+		expect(router.currentRoute.value.path).toBe('/')
+	})
+})
 
 
 

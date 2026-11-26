@@ -1,31 +1,14 @@
 /**
- * Tests unitaires de getCookieInfoFromBack
- *
- * Ces tests vérifient que la fonction
- * - récupère le pseudo lorsque le backend répond avec le statut 200
- * - appelle l'URL me/ avec les bons paramètres
- * - n'effectue pas de refresh lorsque le token est encore valide
- * - demande un refresh lorsque le backend répond avec le statut 401
- * - rejoue la requête me/ après un refresh réussi
- * - renvoie null lorsque le refresh retourne false
- * - renvoie null lorsque le refresh provoque une erreur
- * - n'effectue pas de refresh pour les erreurs 403, 404 et 500
- * - renvoie null lorsque la requête rejouée échoue
- * - n'effectue pas de second refresh afin d'éviter une boucle
- * - renvoie null lorsque la réponse 200 contient un JSON invalide
- * - renvoie null lorsque le backend est inaccessible
- * - renvoie null lorsque le backend devient inaccessible pendant la requête rejouée
- * - renvoie le contenu reçu lorsque la réponse 200 contient un objet vide
- * - renvoie le contenu reçu lorsque la réponse contient un pseudo vide
- * - effectue le refresh avant de rejouer la requête me/
- *
- * Les appels réseau sont simulés avec fetchMock
- * La fonction sendRefreshTokenToBack est remplacée par une fonction simulée
- * Les mocks sont réinitialisés avant chaque test
- * Les erreurs affichées avec console.error sont désactivées pendant les tests
+ * Fichier de test unitaire pour la fonction `getCookieInfoFromBack`.
+ * 
+ * Résumé des tests :
+ * - Vérifie la récupération correcte du nom d'utilisateur lorsque la session est active.
+ * - Valide le protocole d'appel réseau (requête `csrf/` puis `auth/session/` en POST).
+ * - S'assure d'un retour `null` en cas d'absence d'authentification (`authenticated: false`).
+ * - Valide la robustesse face aux codes d'erreur HTTP (403, 404, 500, 502).
+ * - Gère les réponses corrompues ou incomplètes (JSON invalide, propriétés manquantes, objets nuls).
+ * - Gère les pannes réseau (erreurs de fetch au niveau CSRF ou session).
  */
-
-// @cible: src/services/site/getCookieInfoFromBack.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'

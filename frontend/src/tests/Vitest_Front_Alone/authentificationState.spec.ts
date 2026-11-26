@@ -24,6 +24,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
 
 beforeEach(() => {
 	// un store neuf avant chaque test : les tests ne se contaminent pas
@@ -44,7 +45,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserName).toBe('')
 		expect(authentificationStore.currentUserId).toBeNull()
 		expect(authentificationStore.currentUserMail).toBe('')
-		expect(authentificationStore.currentUserAvatar).toBe('')
+		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 		expect(authentificationStore.sessionError).toBeNull()
 	})
@@ -53,15 +54,13 @@ describe('useAuthentificationStore', () => {
 	// Vérifie que setLogIn connecte l'utilisateur et sauvegarde ses infos (avatar et date absents = vides)
 	it('\x1b[36m setLogIn connecte l utilisateur et donne son pseudo', () => {
 		const authentificationStore = useAuthentificationStore()
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', '', '')
 		expect(authentificationStore.isLoggedIn).toBe(true)
 		expect(authentificationStore.currentUserName).toBe('machintruc')
 		expect(authentificationStore.currentUserId).toBe(1)
 		expect(authentificationStore.currentUserMail).toBe('machin@mail.com')
-		// expect(authentificationStore.currentUserAvatar).toBe('')
-		expect(authentificationStore.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarCalmar.png')
-		// expect(authentificationStore.currentUserDateJoined).toBe('')
-		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
+		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
 	// Vérifie que l'objet currentUser contient toutes les infos fournies
@@ -71,20 +70,22 @@ describe('useAuthentificationStore', () => {
 			1,
 			'machintruc',
 			'machin@mail.com',
-			'src/assets/site/Avatar/AvatarCalmar.png',
+			AvatarCalmar,
+			// 'src/assets/site/Avatar/AvatarCalmar.png',
 			'2026-11-17T07:03:38.379121Z',
 		)
 		expect(authentificationStore.currentUser).toEqual({
 			id: 1,
 			userName: 'machintruc',
 			userMail: 'machin@mail.com',
-			avatar: 'src/assets/site/Avatar/AvatarCalmar.png',
+			avatar: AvatarCalmar,
+			// avatar: 'src/assets/site/Avatar/AvatarCalmar.png',
 			date_joined: '2026-11-17T07:03:38.379121Z',
 		})
 		expect(authentificationStore.currentUserName).toBe('machintruc')
 		expect(authentificationStore.currentUserId).toBe(1)
 		expect(authentificationStore.currentUserMail).toBe('machin@mail.com')
-		expect(authentificationStore.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarCalmar.png')
+		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
 		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 
@@ -100,7 +101,7 @@ describe('useAuthentificationStore', () => {
 			avatar: undefined,
 			date_joined: '2026-11-17T07:03:38.379121Z',
 		})
-		expect(authentificationStore.currentUserAvatar).toBe('')
+		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
 		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 
@@ -160,7 +161,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserName).toBe('')
 		expect(authentificationStore.currentUserId).toBeNull()
 		expect(authentificationStore.currentUserMail).toBe('')
-		expect(authentificationStore.currentUserAvatar).toBe('')
+		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
@@ -185,7 +186,7 @@ describe('useAuthentificationStore', () => {
 		expect(store.currentUserName).toBe('')
 		expect(store.currentUserId).toBeNull()
 		expect(store.currentUserMail).toBe('')
-		expect(store.currentUserAvatar).toBe('')
+		expect(store.currentUserAvatar).toBe(AvatarCalmar)
 		expect(store.currentUserDateJoined).toBe('')
 	})
 
