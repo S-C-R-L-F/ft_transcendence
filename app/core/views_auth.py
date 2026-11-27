@@ -35,6 +35,7 @@ from core.serializers.password import PasswordChangeSerializer
 @require_GET
 @ensure_csrf_cookie
 def csrf_cookie(request):
+    # print("csrf_cookie appelée")
     return JsonResponse({"detail": "CSRF cookie initialisé."})
 
 

@@ -4,6 +4,8 @@ from rest_framework import serializers
 from core.models import Party
 from django.urls import reverse
 
+from core.utils.avatar import get_avatar_url
+
 
 class PartySerializer(serializers.ModelSerializer):
     player_1 = serializers.SerializerMethodField() # SerializerMethodField -> champ calculé par une méthode du serializer sans ajouter de colonne sql
@@ -27,9 +29,7 @@ class PartySerializer(serializers.ModelSerializer):
         return {
             "id": obj.player_1_id,
             "username": obj.player_1.username,
-            "avatar": reverse(
-                "user-avatar", kwargs={"id": obj.player_1_id}
-            ) if obj.player_1.avatar else None,
+            "avatar": get_avatar_url(obj.player_1)
         }
 
     def get_player_2(self, obj):
@@ -38,9 +38,7 @@ class PartySerializer(serializers.ModelSerializer):
         return {
             "id": obj.player_2_id,
             "username": obj.player_2.username,
-            "avatar": reverse(
-                "user-avatar", kwargs={"id": obj.player_2_id}
-            ) if obj.player_2.avatar else None,
+            "avatar": get_avatar_url(obj.player_2),
         }
 
     # récuperer dernière manche du lobby sans exposer les manches précédentes
