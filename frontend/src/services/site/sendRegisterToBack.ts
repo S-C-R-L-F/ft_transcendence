@@ -3,10 +3,10 @@ import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 export async function sendRegisterToBack(userName: string, 
 			userMail: string, userPassword: string, userConfPassword: string) 
 {
-	const url = 'https://localhost:8443/api/register/' // (l'URL dépend de l'API) '/api/register'
+	const url = '/api/register/' // (l'URL dépend de l'API) '/api/register'
 	// const response = await fetch(url,
 
-	// le back ne le demande pascd CSRF pour l'inscription, donc pas besoin de fetch('https://localhost:8443/api/csrf/', { credentials: 'include' }) 
+	// le back ne le demande pascd CSRF pour l'inscription, donc pas besoin de fetch('/api/csrf/', { credentials: 'include' }) 
 	const response = await fetch(url, 
 	{
 	  // on precise un envoie au serveur avec POST

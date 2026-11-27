@@ -5,9 +5,9 @@ import { getCookie } from '@/services/site/getCookie'
 // Fonction qui envoie les identifiants au back, récupére et renvoie sa réponse (ou lance une erreur)
 export async function sendLogInToBack(userMail: string, userPassword: string) 
 {
-	const url = 'https://localhost:8443/api/login/'
+	const url = '/api/login/'
 	// 1. On demande au back de poser le cookie CSRF(jeton)
-	await fetch('https://localhost:8443/api/csrf/', { credentials: 'include' })
+	await fetch('/api/csrf/', { credentials: 'include' })
 	// 2. On envoie la connexion avec le jeton dans un en-tête
 	const response = await fetch(url, 
 	{
