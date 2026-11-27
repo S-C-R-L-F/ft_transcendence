@@ -1,6 +1,6 @@
 # Makefile centrale (Launch containers)
 
-COMPOSE = podman compose
+COMPOSE = podman-compose
 .DEFAULT_GLOBAL := all
 
 all:
