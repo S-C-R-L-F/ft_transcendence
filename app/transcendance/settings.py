@@ -87,7 +87,8 @@ else:
 
 SECRET_KEY = _secrets["secret_key"]
 
-DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
+DEBUG = False 
+#os.environ.get('DJANGO_DEBUG', '0') == '1'
 ALLOWED_HOSTS = [
     h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h
 ]
