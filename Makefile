@@ -3,14 +3,23 @@
 COMPOSE = podman-compose
 .DEFAULT_GLOBAL := all
 
-all:
+all: podman-socket
 	$(COMPOSE) up -d --build
+
+podman-socket:
+	@systemctl --user is-active --quiet podman.socket || \
+		( echo "Enabling podman.socket if necessary..." && \
+			systemctl --user enable --now podman.socket )
+
 ps:
 	$(COMPOSE) ps
+
 logs:
 	$(COMPOSE) logs -f
+
 down:
 	$(COMPOSE) down
+
 re: down all
 
 # Redirection to other Makefile: make django-migrate -> make -C app migrate
