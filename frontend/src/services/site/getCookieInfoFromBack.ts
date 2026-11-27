@@ -15,11 +15,11 @@ import { getCookie } from '@/services/site/getCookie'
 export async function fetchSessionFromBack()
 {
 	// Si nouveau visiteur = pas de token CSRF => Demande de csrf (django retourne 200 et crée cookie si besoin)
-	await fetch('https://localhost:8443/api/csrf/', {credentials: 'include'})
+	await fetch('/api/csrf/', {credentials: 'include'})
 	// demaonde d'authentification pour vérifier si user déjà connecté ou non
 	// si user connu/inconnu retourne 200 + donnée brute de l'etat de la session {authenticated: true/false, user: xxx}
 	// credentials: 'include' inclus le cookie à la requête pour que le back puisse vérifier si la session est valide
-	const response = await fetch('https://localhost:8443/api/auth/session/',
+	const response = await fetch('/api/auth/session/',
 		{
 			method: 'POST',
 			credentials: 'include',

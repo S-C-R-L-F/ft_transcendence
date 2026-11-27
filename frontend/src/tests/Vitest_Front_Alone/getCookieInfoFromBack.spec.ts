@@ -19,8 +19,8 @@ vi.mock('@/services/site/getCookie', () => ({
     getCookie: vi.fn(() => 'fake-csrf-token')
 }))
 
-const CSRF_URL = 'https://localhost:8443/api/csrf/'
-const SESSION_URL = 'https://localhost:8443/api/auth/session/'
+const CSRF_URL = '/api/csrf/'
+const SESSION_URL = '/api/auth/session/'
 const fetchMock = vi.fn()
 
 function fakeResponse(status: number, body: unknown = null) {
@@ -162,9 +162,9 @@ describe('getCookieInfoFromBack', () => {
                     await getCookieInfoFromBack()
         expect(fetchMock).toHaveBeenCalledTimes(2)
         // 1er appel : création du cookie csrftoken (utile pour un nouveau visiteur)
-        expect(fetchMock).toHaveBeenNthCalledWith(1, CSRF_URL, { credentials: 'include' })
+        expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/csrf/', { credentials: 'include' })
         // 2e appel : POST avec les cookies (le header X-CSRFToken dépend de document.cookie, non vérifié ici)
-        expect(fetchMock).toHaveBeenNthCalledWith(2, SESSION_URL, expect.objectContaining({ 
+        expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/auth/session/', expect.objectContaining({ 
             method: 'POST', 
             credentials: 'include',
             headers: { 'X-CSRFToken': 'fake-csrf-token' }}))
