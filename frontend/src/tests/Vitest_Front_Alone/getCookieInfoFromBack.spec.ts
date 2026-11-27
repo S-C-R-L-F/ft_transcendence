@@ -19,8 +19,8 @@ vi.mock('@/services/site/getCookie', () => ({
     getCookie: vi.fn(() => 'fake-csrf-token')
 }))
 
-const CSRF_URL = 'https://localhost:8443/api/csrf/'
-const SESSION_URL = 'https://localhost:8443/api/auth/session/'
+const CSRF_URL = '/api/csrf/'
+const SESSION_URL = '/api/auth/session/'
 const fetchMock = vi.fn()
 
 function fakeResponse(status: number, body: unknown = null) {
