@@ -35,8 +35,8 @@ import { getCookie } from '@/services/site/getCookie'
 // getCookie lit document.cookie : on le remplace par une fausse fonction qu'on pilote
 vi.mock('@/services/site/getCookie', () => ({ getCookie: vi.fn() }))
 
-const csrfUrl = 'https://localhost:8443/api/csrf/'
-const logoutUrl = 'https://localhost:8443/api/logout/'
+const csrfUrl = '/api/csrf/'
+const logoutUrl = '/api/logout/'
 const defaultErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 const fetchMock = vi.fn()
 

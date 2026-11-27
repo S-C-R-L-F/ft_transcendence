@@ -38,8 +38,8 @@ import { getCookie } from '@/services/site/getCookie'
 // (extractBackendMessage n'est pas remplacé : c'est une fonction simple, on la laisse travailler pour de vrai)
 vi.mock('@/services/site/getCookie', () => ({ getCookie: vi.fn() }))
 
-const csrfUrl = 'https://localhost:8443/api/csrf/'
-const loginUrl = 'https://localhost:8443/api/login/'
+const csrfUrl = '/api/csrf/'
+const loginUrl = '/api/login/'
 const userName = 'machintruc'
 const userPassword = 'motdepasse'
 const defaultErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
