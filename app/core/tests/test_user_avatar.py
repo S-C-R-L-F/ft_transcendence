@@ -133,3 +133,19 @@ class UserAvatarTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.data["avatar"])
+
+    def test_avatar_content_type(self):
+        self.authenticate()
+
+        content_types = {
+            "test.png": "image/png",
+            "test.jpg": "image/jpeg",
+            "test.jpeg": "image/jpeg",
+            "test.webp": "image/webp",
+        }
+        for filename, expected_content_type in content_types.items():
+            with self.subTest(filename=filename):
+                self.user.avatar.save(filename, ContentFile(b"test-avatar"), save=True)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], expected_content_type)
