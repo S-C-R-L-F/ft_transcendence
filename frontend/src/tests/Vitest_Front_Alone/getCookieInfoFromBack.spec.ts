@@ -162,7 +162,7 @@ describe('getCookieInfoFromBack', () => {
                     await getCookieInfoFromBack()
         expect(fetchMock).toHaveBeenCalledTimes(2)
         // 1er appel : création du cookie csrftoken (utile pour un nouveau visiteur)
-        expect(fetchMock).toHaveBeenNthCalledWith(1, CSRF_URL, { credentials: 'include' })
+        expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/csrf', { credentials: 'include' })
         // 2e appel : POST avec les cookies (le header X-CSRFToken dépend de document.cookie, non vérifié ici)
         expect(fetchMock).toHaveBeenNthCalledWith(2, SESSION_URL, expect.objectContaining({ 
             method: 'POST', 
