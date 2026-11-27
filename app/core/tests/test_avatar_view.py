@@ -297,3 +297,14 @@ class CurrentUserAvatarTests(APITestCase):
 
         self.assertEqual(self.user.avatar.name, old_avatar)
         self.assertTrue(storage.exists(old_avatar))
+
+    def test_avatar_url_changes_after_upload(self):
+        first_response = self.upload_avatar()
+        self.assertEqual(first_response.status_code, status.HTTP_200_OK)
+        first_avatar_url = first_response.data["avatar"]
+
+        second_response = self.upload_avatar()
+        self.assertEqual(second_response.status_code, status.HTTP_200_OK)
+        second_avatar_url = second_response.data["avatar"]
+
+        self.assertNotEqual(first_avatar_url, second_avatar_url)
