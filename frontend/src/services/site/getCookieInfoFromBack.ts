@@ -32,6 +32,8 @@ export async function getCookieInfoFromBack()
 {
 	// si fetch échoue (back éteint, réseau coupé...), erreur remonte au catch de AtStartInitStore
 	const response = await fetchSessionFromBack();
+	// console.error('Cookie csrftoken présent :', getCookie('csrftoken') !== null)
+
 	// si 4XX ou 5XX, on lance une erreur au lieu de retourner null(msg non utilisé)
 	if (!response.ok)
 		throw new Error(`Vérification de la session impossible, statut : ${response.status}`)
