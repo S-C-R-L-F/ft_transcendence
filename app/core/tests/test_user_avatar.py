@@ -120,9 +120,9 @@ class UserAvatarTests(APITestCase):
         response = self.client.get(
             reverse("user-profile", kwargs={"id": self.user.id})
         )
-
+        expected_url = f"{self.url}?v=test.png"
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["avatar"], self.url)
+        self.assertEqual(response.data["avatar"], expected_url)
 
     def test_profile_without_avatar_returns_null(self):
         self.authenticate()

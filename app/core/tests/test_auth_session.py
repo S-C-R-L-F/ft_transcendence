@@ -160,11 +160,12 @@ class AuthSessionTest(TestCase):
         )
 
         response = self.post_session()
-
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["authenticated"])
 
+        expected_url = reverse("user-avatar", kwargs={"id": self.user.id})
+        expected_url = f"{expected_url}?v=test-avatar.png"
         self.assertEqual(
             response.data["user"]["avatar"],
-            reverse("user-avatar", kwargs={"id": self.user.pk}),
+            expected_url,
         )
