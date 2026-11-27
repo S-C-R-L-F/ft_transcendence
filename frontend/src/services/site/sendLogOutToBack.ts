@@ -4,9 +4,9 @@ import { getCookie } from '@/services/site/getCookie'
 // Fonction qui envoie l'info de déconnexion au back
 export async function sendLogOutToBack()
 {
-  const url = 'https://localhost:8443/api/logout/'
+  const url = '/api/logout/'
   // On demande au back de (re)poser le cookie CSRF (jeton)
-  await fetch('https://localhost:8443/api/csrf/', { credentials: 'include' })
+  await fetch('/api/csrf/', { credentials: 'include' })
   // On envoie la déconnexion avec les cookies (session) et le jeton CSRF dans l'en-tête
   const response = await fetch(url,
   {
