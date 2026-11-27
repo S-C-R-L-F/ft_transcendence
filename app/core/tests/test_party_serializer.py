@@ -54,13 +54,17 @@ class PartySerializerTest(TestCase):
 
         data = PartySerializer(self.party).data
 
+        expected_url_1 = reverse("user-avatar", kwargs={"id": self.player_1.pk})
+        expected_url_1 = f"{expected_url_1}?v=karadoc.png"
         self.assertEqual(
             data["player_1"]["avatar"],
-            reverse("user-avatar", kwargs={"id": self.player_1.pk}),
+            expected_url_1,
         )
+        expected_url_2 = reverse("user-avatar", kwargs={"id": self.player_2.pk})
+        expected_url_2 = f"{expected_url_2}?v=perceval.png"
         self.assertEqual(
             data["player_2"]["avatar"],
-            reverse("user-avatar", kwargs={"id": self.player_2.pk}),
+            expected_url_2,
         )
 
     def test_player_2_without_avatar_returns_null(self):

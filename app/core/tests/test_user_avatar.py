@@ -120,9 +120,9 @@ class UserAvatarTests(APITestCase):
         response = self.client.get(
             reverse("user-profile", kwargs={"id": self.user.id})
         )
-
+        expected_url = f"{self.url}?v=test.png"
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["avatar"], self.url)
+        self.assertEqual(response.data["avatar"], expected_url)
 
     def test_profile_without_avatar_returns_null(self):
         self.authenticate()
@@ -133,3 +133,19 @@ class UserAvatarTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.data["avatar"])
+
+    def test_avatar_content_type(self):
+        self.authenticate()
+
+        content_types = {
+            "test.png": "image/png",
+            "test.jpg": "image/jpeg",
+            "test.jpeg": "image/jpeg",
+            "test.webp": "image/webp",
+        }
+        for filename, expected_content_type in content_types.items():
+            with self.subTest(filename=filename):
+                self.user.avatar.save(filename, ContentFile(b"test-avatar"), save=True)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], expected_content_type)

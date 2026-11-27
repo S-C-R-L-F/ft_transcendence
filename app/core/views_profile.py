@@ -1,3 +1,4 @@
+import logging
 
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
@@ -5,7 +6,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser
-
 from core.models.user import User
 from core.serializers.profile import (
     UserProfileSerializer,
@@ -13,6 +13,7 @@ from core.serializers.profile import (
     UserProfileUpdateSerializer,
 )
 from core.serializers.avatar import AvatarUploadSerializer
+from core.utils.avatar import get_avatar_url
 
 from pathlib import PurePosixPath
 from urllib.parse import quote
@@ -118,38 +119,59 @@ class UserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, id):
+        # print("[DEBUG AVATAR 01] UserAvatarView.get()", flush=True)
+        # print(f"[DEBUG AVATAR 02] ID : {id}", flush=True)
+
         # récupère le joueur dont on souhaite consulter l'avatar
         user = get_object_or_404(User, pk=id)
+        # print("[DEBUG AVATAR 03] user trouvé", flush=True)
 
         if not user.avatar:
+            # print("[DEBUG AVATAR] Aucun avatar enregistré", flush=True)
             return HttpResponse(status=404)
 
+        # print(f"[DEBUG AVATAR 04] Avatar : {user.avatar.name}", flush=True)
         # on autorise uniquement les fichiers du dossier avatars/
         avatar_path = PurePosixPath(user.avatar.name)
+        # print(f"[DEBUG AVATAR 05] Path : {avatar_path}", flush=True)
+
+        content_types = {
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+        }
+
+        extension = avatar_path.suffix.lower()
+        # print(f"[DEBUG AVATAR 06] Extension : {extension}", flush=True)
 
         if (
             avatar_path.is_absolute()
             or ".." in avatar_path.parts
             or not user.avatar.name.startswith("avatars/")
-            or avatar_path.suffix.lower()
-            not in {".png", ".jpg", ".jpeg", ".webp"}
+            or extension not in content_types
         ):
+            # print("[DEBUG AVATAR] chemin OU extension invalide", flush=True)
             return HttpResponse(status=404)
+
+        # print("[DEBUG AVATAR 07] chemin et extension VALIDES", flush=True)
 
         # vérifie que le fichier existe réellement dans le volume
         if not user.avatar.storage.exists(user.avatar.name):
             return HttpResponse(status=404)
 
         # django autorise l'accès, nginx transmettra le fichier
-        response = HttpResponse(status=200)
-        response["X-Accel-Redirect"] = (
-            "/_protected_media/"
-            + quote(user.avatar.name, safe="/")
-        )
-        response["X-Content-Type-Options"] = "nosniff"
-        response["Cache-Control"] = "private, no-store"
+        response = HttpResponse(
+            status=200,
+            content_type=content_types[extension],
+            )
 
+        response["X-Accel-Redirect"] = (
+            "/_protected_media/" + quote(user.avatar.name, safe="/")
+        )
+        response["Cache-Control"] = "private, no-store"
         return response
+
 
 logger = logging.getLogger(__name__)
 # permet de conserver trace de l'erreur dans les logs server
@@ -186,6 +208,14 @@ class CurrentUserAvatarView(APIView):
                 "JPEG": ".jpg",
                 "WEBP": ".webp",
             }[img.format]
+
+            # logger.debug(
+            #     "Avatar : format = %s, width=%s, height=%s, size=%s bytes",
+            #     img.format,
+            #     img.width,
+            #     img.height,
+            #     img.size,
+            # )
         image.seek(0)
 
         filename = f"{uuid4().hex}{extension}" #génère un nom unique
@@ -234,10 +264,8 @@ class CurrentUserAvatarView(APIView):
             {
                 "success": True,
                 "detail": "Avatar mis à jour.",
-                "avatar": reverse(
-                    "user-avatar",
-                    kwargs={"id": user.id},
-                ),
+                "avatar": get_avatar_url(user),
+                # "avatar-url": user.avatar.url,
             },
             status=status.HTTP_200_OK,
         )

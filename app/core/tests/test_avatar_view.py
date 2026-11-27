@@ -13,6 +13,7 @@ import shutil
 import tempfile
 from io import BytesIO
 from unittest.mock import patch
+from pathlib import PurePosixPath
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -93,9 +94,13 @@ class CurrentUserAvatarTests(APITestCase):
         self.assertTrue(
             self.user.avatar.storage.exists(self.user.avatar.name)
         )
+
+        avatar_filename = PurePosixPath(self.user.avatar.name).name
+        expected_url = reverse("user-avatar", kwargs={"id": self.user.id})
+        expected_url = f"{expected_url}?v={avatar_filename}"
         self.assertEqual(
             response.data["avatar"],
-            reverse("user-avatar", kwargs={"id": self.user.id}),
+            expected_url,
         )
 
     # remplacement avatar : 200, ancien fichier supprimé
@@ -292,3 +297,14 @@ class CurrentUserAvatarTests(APITestCase):
 
         self.assertEqual(self.user.avatar.name, old_avatar)
         self.assertTrue(storage.exists(old_avatar))
+
+    def test_avatar_url_changes_after_upload(self):
+        first_response = self.upload_avatar()
+        self.assertEqual(first_response.status_code, status.HTTP_200_OK)
+        first_avatar_url = first_response.data["avatar"]
+
+        second_response = self.upload_avatar()
+        self.assertEqual(second_response.status_code, status.HTTP_200_OK)
+        second_avatar_url = second_response.data["avatar"]
+
+        self.assertNotEqual(first_avatar_url, second_avatar_url)
