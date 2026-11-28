@@ -208,6 +208,28 @@ async function handleAddFriend() {
 			isLoading.value = false
 		}
 	}
+// class FriendshipDeleteView(generics.DestroyAPIView):
+//     permission_classes = [IsAuthenticated]
+//     # queryset = Friendship.objects.all()
+//     lookup_url_kwarg = "id"
+
+//     def get_queryset(self): #la suppression dépend du rôle du user
+//         user = self.request.user
+//         # pending = uniquement requester autorisé
+//         # accepted = les 2 sont autorisés
+//         pending_sent = Q(
+//             requester=user,
+//             status=FriendshipStatus.PENDING,
+//         )
+
+//         accepted = Q(
+//             status=FriendshipStatus.ACCEPTED,
+//         ) & (
+//             Q(requester=user) | Q(addressee=user)
+//         )
+
+//         return Friendship.objects.filter(pending_sent | accepted)
+
 
 	async function handleRemoveFriend(id: number) {
     isLoading.value = true
@@ -386,7 +408,7 @@ onMounted(loadFriendships)
 										<span>{{ friend.name }}</span>
 										<span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
-									<BButton variant="outline-danger" size="sm" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend()"> 
+									<BButton variant="outline-danger" size="sm" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)"> 
 										Supprimer
 									</BButton>
 								</li>
