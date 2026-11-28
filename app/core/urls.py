@@ -25,6 +25,7 @@ from core.views_profile import (
     CurrentUserView,
     UserAvatarView,
     CurrentUserAvatarView,
+    UserLookupView,
 )
 
 from core.views_friendship import (
