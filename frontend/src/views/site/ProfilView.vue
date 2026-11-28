@@ -57,7 +57,8 @@
 	const	isLoading = ref(false)
 	const	errorMessage = ref('')
 	const	successMessage = ref('')
-	const	addresseeId = ref<number | null>(null)
+	const	newFriendName = ref('')
+	const	friendError = ref('')
 
 	// interface Friend { id: number; name: string; online: boolean }
 	// // Données brute ==> remplacer par demande et réponse au back
@@ -115,39 +116,33 @@
 
 
 
-async function handleAddFriend(addressee_username: string){
-	
-	const targetUser = await findUserByUsername(addressee_username)
-	if (targetUser.id === userId.value){
-		// deja gere par le backend necessaire?
-		errorMessage.value = 'Tu ne peux pas t`ajouter'
+async function handleAddFriend() {
+	const username = newFriendName.value.trim()
+	friendError.value = ''
+	successMessage.value = ''
+
+	if (!username) {
+		friendError.value = 'Saisis un nom d’utilisateur.'
 		return
 	}
-	// if (cleanUsername === username.value)
-	// if (username === userId.username || username === null)
-	// 	return
-	
-	// if (username.addresseeId.value || !Number.isInteger(username.userId.value))
-    //   return
-	// const targetId = addresseeId.value
-	// if(targetId === userId.value) {
-	// 	errorMessage.value = 'Impossible d`envoyer la demande. 1'
-	// }
 
-	// isLoading.value =true
-	// errorMessage.value = ''
-	try{
-		// if (targetUser.id === userId.value) {
-      	// 	errorMessage.value = 'Tu ne peux pas t`ajouter toi-même.'
-      	// 	return
-    	// }
+	isLoading.value = true
+	try {
+		const targetUser = await findUserByUsername(username)
+		if (targetUser.id === userId.value) {
+			friendError.value = 'Tu ne peux pas t’ajouter toi-même.'
+			return
+		}
+
 		await sendFriendRequest(targetUser.id)
-		addresseeId.value = null
-		successMessage.value = 'Demande envoyee.'
+		newFriendName.value = ''
+		successMessage.value = 'Demande envoyée.'
 		await loadFriendships()
-	} catch(error){
-		errorMessage.value = error instanceof Error ? error.message : 'Impossible d`envoyer la demande. 2'
-		} finally {
+	} catch (error) {
+		friendError.value = error instanceof Error
+			? error.message
+			: 'Impossible d’envoyer la demande.'
+	} finally {
 		isLoading.value = false
 	}
 }
@@ -165,14 +160,6 @@ async function handleAddFriend(addressee_username: string){
 		} finally{
 			isLoading.value = false
 		}
-	}
-
-	function handleRequestAccepted(id:number){
-		return handleRequestDecision(id, 'accept')
-	}
-
-	function handleRequestDeclined(id:number){
-		return handleRequestDecision(id, 'reject')
 	}
 
 	async function handleRemoveFriend(id: number) {
@@ -290,18 +277,11 @@ onMounted(loadFriendships)
 		<!-- Ajout d'un ami -->
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
-								<input
-									id="newFriendName"
-									v-model="newFriendName"
-									class="form-control"
-									placeholder="Nom d'utilisateur de l'ami"
-									:class="{ 'is-invalid': friendError }"
-								/>
+								<input id="newFriendName" v-model="newFriendName" class="form-control" placeholder="Nom d'utilisateur de l'ami" :class="{ 'is-invalid': friendError }"/>
 								<BButton type="submit" variant="primary" data-testid="add-friend">Ajouter</BButton>
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
 		<!-- Liste d'amis -->
-							<FriendRequests @accepted="handleRequestAccepted" />
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
@@ -321,6 +301,65 @@ onMounted(loadFriendships)
 							</ul>
 						</section>
 					</BCol>
+		<!-- Bloc invitations -->
+						<BCol cols="12" md="12" lg="8">
+							<section class="profil-card" aria-labelledby="invitationTitle">
+								<h3 id="invitationTitle" class="card-title">
+									Mes invitations
+								</h3>
+								<p v-if="errorMessage" class="text-danger small" role="alert">
+									{{ errorMessage }}
+								</p>
+								<p v-if="successMessage" class="text-success small" role="status">
+									{{ successMessage }}
+								</p>
+								<BRow class="g-3">
+									<BCol cols="12" md="6">
+										<div class="stat-tile h-100 text-start">
+											<h4 class="h6">
+												Demandes envoyées
+												<span class="text-muted">({{ sentRequests.length }})</span>
+											</h4>
+											<p v-if="sentRequests.length === 0" class="text-muted mb-0">
+												Aucune demande en attente.
+											</p>
+											<ul v-else class="friend-list">
+												<li v-for="request in sentRequests":key="request.id"class="friend-item">
+													<span>{{ request.addressee_username }}</span>
+													<BButton variant="outline-danger" size="sm" :disabled="isLoading" @click="handleRemoveFriend(request.id)">
+														Annuler
+													</BButton>
+												</li>
+											</ul>
+										</div>
+									</BCol>
+									<BCol cols="12" md="6">
+										<div class="stat-tile h-100 text-start">
+											<h4 class="h6">
+												Demandes reçues
+												<span class="text-muted">({{ receivedRequests.length }})</span>
+											</h4>
+											<p v-if="receivedRequests.length === 0" class="text-muted mb-0">
+												Aucune demande reçue en attente.
+											</p>
+											<ul v-else class="friend-list">
+												<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
+													<span>{{ request.requester_username }}</span>
+													<div class="d-flex gap-2">
+														<BButton variant="primary" size="sm" :disabled="isLoading" @click="handleRequestDecision(request.id, 'accept')">
+															Accepter
+														</BButton>
+														<BButton variant="outline-secondary" size="sm" :disabled="isLoading" @click="handleRequestDecision(request.id, 'reject')">
+															Refuser
+														</BButton>
+													</div>
+												</li>
+											</ul>
+										</div>
+									</BCol>
+								</BRow>
+							</section>
+						</BCol>
 				</BRow>
 			</BContainer>
 	</div>
