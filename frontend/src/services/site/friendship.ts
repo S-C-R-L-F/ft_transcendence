@@ -3,8 +3,10 @@ import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { USERNAME_REGEX } from './regex'
 
+// WIP
 
-// a changer en api?
+
+// a changer WIP probleme vendredi
 const apiUrl = 'https://localhost:8443/api'
 
 // interface de ma Friendship necessaire aux demandes
@@ -30,50 +32,60 @@ interface CurrentUserResponse {
 	}
 }
 
+// ajout de la fonction pour recuperer l'id depuis un username lien avec la nouvelle route backend
 export async function findUserByUsername(username: string) : Promise<UserLookupResult>{
 	const cleanUsername = username.trim()
 	if (!cleanUsername){
 		throw new Error('Saisis un nom d’utilisateur.')
 	}
 	const params = new URLSearchParams({ username: cleanUsername})
+    // envoie un GET vers lookup pour obtenir l'Id
 	const response = await sendAuthRequestToBack(`${apiUrl}/users/lookup/?${params.toString()}`,
 	)
+    // verifie la réponse et renvoie le résultat
 	return parseResponse<UserLookupResult>(response)
 }
 
 
-
+// 
 async function parseResponse<T>(response: Response): Promise<T> {
 	if (!response.ok) {
 		let message: string | null = null
 		try {
+            // si reponse fausse obtention du message backend d'erreur
 			message = extractBackendMessage(await response.json())
 		} catch {
 			message = null
 		}
+        // envoie du message d'erreur
 		throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
 	}
 
+    // si bonne réponse renvoie le json
 	return response.json() as Promise<T>
 }
 
+// 
 async function sendMutation<T>(
 	path: string,
 	method: 'POST' | 'DELETE',
 	body?: object,
 ): Promise<T | undefined> {
+    // demande de fetch csrf pour envoyer et recevoir cookies
 	const csrfResponse = await fetch(`${apiUrl}/csrf/`, { credentials: 'include' })
 	if (!csrfResponse.ok) {
 		throw new Error(`Impossible d'obtenir le jeton CSRF (HTTP ${csrfResponse.status}).`)
 	}
-
+    // lit le jeton csrf -> x-csrfToken
 	const headers: Record<string, string> = {
 		'X-CSRFToken': getCookie('csrftoken') ?? '',
 	}
+    // si contenu alors transforme en json
 	if (body) {
 		headers['Content-Type'] = 'application/json'
 	}
 
+    //  envoie de la requete protegée
 	const response = await sendAuthRequestToBack(`${apiUrl}${path}`, {
 		method,
 		headers,
@@ -83,28 +95,36 @@ async function sendMutation<T>(
 	if (response.status === 204)
 		return undefined
 
+    // parsing par la fonction si contenu
 	return parseResponse<T>(response)
 }
 
+// A completer pour check V1
+
+// recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
 export async function getCurrentUserId(): Promise<number> {
 	const response = await sendAuthRequestToBack(`${apiUrl}/me/`)
 	const data = await parseResponse<CurrentUserResponse>(response)
 	return data.user.id
 }
 
+// appel du GET/friendship
 export async function getFriendships(path: 'friends/' | 'received/' | 'sent/'): Promise<Friendship[]> {
 	const response = await sendAuthRequestToBack(`${apiUrl}/friendships/${path}`)
 	return parseResponse<Friendship[]>(response)
 }
 
+// envoie d'une invitation d'ami par appel au back, POST /friendship en utilisant l'id récupéré
 export function sendFriendRequest(addressee: number): Promise<Friendship> {
 	return sendMutation<Friendship>('/friendships/', 'POST', { addressee }) as Promise<Friendship>
 }
 
+// Accepte ou rejette une demande d'ami POST/friendship/id/accept||reject
 export function decideFriendRequest(id: number, decision: 'accept' | 'reject'): Promise<unknown> {
 	return sendMutation(`/friendships/${id}/${decision}/`, 'POST')
 }
 
+// WIP supprime une relation acceptée appel de DELETE/friendship/id
 export function deleteFriendship(id: number): Promise<void> {
 	return sendMutation(`/friendships/${id}/`, 'DELETE').then(() => undefined)
 }
