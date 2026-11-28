@@ -1,5 +1,4 @@
-
-<script setup lang="ts">
+ <script setup lang="ts">
 	import { ref, onMounted, onUnmounted, computed } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
@@ -227,6 +226,8 @@ async function handleAddFriend() {
 		isLoading.value = false
 	}
 }
+
+
 
 // a chaque refresh on charge les differentes "listes d'amis" , amis/en attente/reçue,
 //  on lance ensuite un interval régulier pour actualiser les listes
