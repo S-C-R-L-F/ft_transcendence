@@ -21,6 +21,7 @@
 	const authentificationStore = useAuthentificationStore()
 	// 5 sec de refresh on peut augmenter a 10000 ou 15000 si trop de requete API
 	const PROFIL_REFRESH_INTERVAL = 5000
+	// on declare une variable dont la valeur peut changer du type setInterval sans etre defini 
 	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
 
 
