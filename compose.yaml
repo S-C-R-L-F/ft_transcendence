@@ -172,6 +172,8 @@ services:
       - vault_creds_cleanup:/vault/creds-cleanup
       - vault_ca:/vault/tls-ca:ro
       - db_secrets:/vault/db-secrets
+      - grafana_secrets:/vault/grafana-secrets
+      - mailpit_secrets:/vault/mailpit-secrets
     networks:
       - backend
     restart: unless-stopped
@@ -203,11 +205,12 @@ services:
     container_name: mailpit
     image: docker.io/axllent/mailpit:v1.31.0
     environment:
-      MP_UI_AUTH: ${MAILPIT_AUTH_UI}
+      MP_UI_AUTH_FILE: /run/mailpit-secrets/ui_auth
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: "500"
     volumes:
       - mailpit_data:/data
+      - mailpit_secrets:/run/mailpit-secrets:ro
     ports:
       - "8025:8025" # Web UI
     networks:
@@ -218,14 +221,16 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    depends_on:
+      - vault-init
 
   # Grafana
   grafana:
     container_name: grafana
     image: docker.io/grafana/grafana:13.2
     environment:
-      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_SECURITY_ADMIN_USER: Anafarg
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/grafana-secrets/admin_password
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
@@ -237,11 +242,14 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro,Z
       - grafana_data:/var/lib/grafana
+      - grafana_secrets:/run/grafana-secrets:ro
     ports:
       - "127.0.0.1:3000:3000" # For dev only, later by Nginx with HTTPS
     networks:
       - monitoring
     restart: unless-stopped
+    depends_on:
+      - vault-init
 
   # Prometheus
   prometheus:
@@ -308,6 +316,8 @@ volumes:
   certs:
   media_data:
   db_secrets:
+  grafana_secrets:
+  mailpit_secrets:
 
 networks:
   frontend:

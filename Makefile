@@ -32,6 +32,12 @@ vault-%:
 check-prom:
 	podman run --rm --security-opt label=disable -v $(CURDIR)/prometheus/config:/etc/prometheus:ro --entrypoint promtool docker.io/prom/prometheus:v3.13.3 check config /etc/prometheus/prometheus.yml
 
+grafana-password:
+	@podman exec vault-init cat /vault/grafana-secrets/admin_password; echo
+
+mailpit-password:
+	@podman exec vault-init cat /vault/mailpit-secrets/ui_auth; echo
+
 help:
 	@echo "Common Commands :"
 	@echo ""
@@ -45,4 +51,4 @@ help:
 	@echo "make vault-help     CMDs Vault"
 	@echo "make check-prom	   Apply Promtool to check prometheus.yml file"
 
-.PHONY: all ps logs down re help check-prom
+.PHONY: all ps logs down re help check-prom grafana-password mailpit-password
