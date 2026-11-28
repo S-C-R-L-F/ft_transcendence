@@ -278,7 +278,9 @@ onMounted(loadFriendships)
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
 								<input id="newFriendName" v-model="newFriendName" class="form-control" placeholder="Nom d'utilisateur de l'ami" :class="{ 'is-invalid': friendError }"/>
-								<BButton type="submit" variant="primary" data-testid="add-friend">Ajouter</BButton>
+								<BButton type="submit" variant="primary" data-testid="add-friend">
+									Ajouter
+								</BButton>
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
 		<!-- Liste d'amis -->
@@ -291,12 +293,9 @@ onMounted(loadFriendships)
 										<span>{{ friend.name }}</span>
 										<span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
-									<BButton
-										variant="outline-danger"
-										size="sm"
-										:aria-label="`Supprimer ${friend.name} de mes amis`"
-										@click="handleRemoveFriend()"
-									>Supprimer</BButton>
+									<BButton variant="outline-danger" size="sm" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend()"> 
+										Supprimer
+									</BButton>
 								</li>
 							</ul>
 						</section>
@@ -314,6 +313,7 @@ onMounted(loadFriendships)
 									{{ successMessage }}
 								</p>
 								<BRow class="g-3">
+		<!-- Colonnes Demandes envoyées -->
 									<BCol cols="12" md="6">
 										<div class="stat-tile h-100 text-start">
 											<h4 class="h6">
@@ -324,7 +324,7 @@ onMounted(loadFriendships)
 												Aucune demande en attente.
 											</p>
 											<ul v-else class="friend-list">
-												<li v-for="request in sentRequests":key="request.id"class="friend-item">
+												<li v-for="request in sentRequests" :key="request.id" class="friend-item">
 													<span>{{ request.addressee_username }}</span>
 													<BButton variant="outline-danger" size="sm" :disabled="isLoading" @click="handleRemoveFriend(request.id)">
 														Annuler
@@ -333,15 +333,14 @@ onMounted(loadFriendships)
 											</ul>
 										</div>
 									</BCol>
+		<!-- Colonnes Demandes reçues -->
 									<BCol cols="12" md="6">
 										<div class="stat-tile h-100 text-start">
 											<h4 class="h6">
 												Demandes reçues
 												<span class="text-muted">({{ receivedRequests.length }})</span>
 											</h4>
-											<p v-if="receivedRequests.length === 0" class="text-muted mb-0">
-												Aucune demande reçue en attente.
-											</p>
+											<p v-if="receivedRequests.length === 0" class="text-muted mb-0"> Aucune demande reçue en attente. </p>
 											<ul v-else class="friend-list">
 												<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
 													<span>{{ request.requester_username }}</span>
@@ -465,12 +464,22 @@ onMounted(loadFriendships)
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
 /* Liste d'amis */
-.friend-list { list-style: none; padding: 0; margin: 0; }
+/* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
+.friend-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-height: 9.75rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
 .friend-item {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.6rem 0;
+	box-sizing: border-box;
+	height: 3.25rem;
+	padding: 0.35rem 0;
 	border-top: 1px solid var(--card-border);
 }
 .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -480,4 +489,3 @@ onMounted(loadFriendships)
 /* Même mécanisme que RegisterView : le message d'erreur s'affiche avec la classe is-visible */
 .invalid-feedback.is-visible { display: block; }
 </style>
-
