@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-	import { ref, onMounted, computed } from 'vue'
+	import { ref, onMounted, onUnmounted, computed } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
@@ -19,6 +19,9 @@
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
+	// 5 sec de refresh on peut augmenter a 10000 ou 15000 si trop de requete API
+	const PROFIL_REFRESH_INTERVAL = 5000
+	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
 
 
 	// User information section
@@ -224,7 +227,23 @@ async function handleAddFriend() {
 	}
 }
 
-onMounted(loadFriendships)
+// a chaque refresh on charge les differentes "listes d'amis" , amis/en attente/reçue,
+//  on lance ensuite un interval régulier pour actualiser les listes
+onMounted(() => {void loadFriendships()
+	friendshipRefreshTimer = window.setInterval(() => {
+		// Évite de lancer un nouveau chargement si le précédent est en cours.
+		if (!isLoading.value){
+			void loadFriendships()
+		}
+	}, PROFIL_REFRESH_INTERVAL)
+})
+
+// Arrête les prochains rafraîchissements lorsque l'on quitte la page
+onUnmounted(() => {
+  if (friendshipRefreshTimer !== undefined) {
+    window.clearInterval(friendshipRefreshTimer)
+  }
+})
 
 </script>
 <!-- onMounted = Vue function that runs this code once, when the page has finished rendering -->
