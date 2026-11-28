@@ -11,6 +11,9 @@ import * as path from 'path';
 export default defineConfig({
   testDir: './src/tests/Playwright',
   timeout: 30_000,
+  workers: 1,           // un seul test à la fois
+	fullyParallel: false, // pas de parallélisme entre les tests d'un même fichier
+  
   // reporter: 'dot', // 'dot' affiche juste des points, ultra léger
   // outputDir: 'test-results/',// empéche d'écrir dans le dossier test-results (crée par défaut)
   reporter: [
