@@ -164,17 +164,17 @@ put_db_in_file() {
 	chown "$MYSQL_UI:$MYSQL_UI" "$DB_SECRETS/$1.tmp"
 	chmod 400 "$DB_SECRETS/$1.tmp"
 	mv "$DB_SECRETS/$1.tmp" "$DB_SECRETS/$1"
-	
+}	
 # Copy of secret/<path> -> db_password to file | $1 = vault path, $2 = file name
 #
 export_db_pass(){
-	value=$(vault kv get -field=db_password "secret/$1" 2>/dev/null)
+	val=$(vault kv get -field=db_password "secret/$1" 2>/dev/null)
 	if [ -z "$val" ]; then
 		echo "ERROR: secret/$1/db_password not found and $2 not written"
 		exit 1
 	fi
 	printf '%s' "$val" | put_db_in_file "$2"
-	unset value
+	unset val
 }
 
 export_db_pass django app_password

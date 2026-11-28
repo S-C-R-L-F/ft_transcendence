@@ -31,7 +31,8 @@ running()	{ [ "$(podman inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = "tr
 web_py()	{ podman exec "$WEB" python manage.py shell -c "$1" 2>/dev/null | tail -1; }
 
 # Root query in database, no column names
-db_root()	{ podman exec "$DB" sh -c "MYSQL_PWD=\"\$MARIADB_ROOT_PASSWORD\" mariadb -u root -N -e \"$1\"" 2>/dev/null; }
+db_root()	{ podman exec "$DB" sh -c "MYSQL_PWD=\"\$(cat /run/db-secrets/root_password)\" mariadb -u root -N -e \"$1\"" 2>/dev/null; }
+#db_root()	{ podman exec "$DB" sh -c "MYSQL_PWD=\"\$MARIADB_ROOT_PASSWORD\" mariadb -u root -N -e \"$1\"" 2>/dev/null; }
 
 # AppRole login with the credentials found in <dir> of vault-init, then read <path>
 # Prints ALLOWED or DENIED, never the values
@@ -96,7 +97,8 @@ if podman exec "$CLEANUP" python manage.py shell -c \
 	| grep -q "1142"; then ok "Reading users table: refused (1142)"
 else ko "Reading users table: NOT refused"; fi
 
-GRANTS=$(podman exec "$DB" sh -c 'MYSQL_PWD="$MARIADB_CLEAN_PASS" mariadb -u "$MARIADB_CLEAN_USER" -N -e "SHOW GRANTS;"' 2>/dev/null)
+GRANTS=$(podman exec "$DB" sh -c 'MYSQL_PWD="$(cat /run/db-secrets/clean_password)" mariadb -u "$MARIADB_CLEAN_USER" -N -e "SHOW GRANTS;"' 2>/dev/null)
+#GRANTS=$(podman exec "$DB" sh -c 'MYSQL_PWD="$MARIADB_CLEAN_PASS" mariadb -u "$MARIADB_CLEAN_USER" -N -e "SHOW GRANTS;"' 2>/dev/null)
 if [ -z "$GRANTS" ]; then
 	ko "Unable to read grants of cleanup"
 else

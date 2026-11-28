@@ -9,9 +9,9 @@ services:
     container_name: database
     image: docker.io/library/mariadb:11
     entrypoint: ["/wait-secrets.sh"]
-    command: ["mariadb"]
+    command: ["mariadbd"]
     environment:
-      MARIADB_DATABASE: trance
+      MARIADB_DATABASE: transcendance
       MARIADB_USER: user
       MARIADB_CLEAN_USER: cleanup
       MARIADB_ROOT_PASSWORD_FILE: /run/db-secrets/root_password
@@ -27,7 +27,7 @@ services:
       - db_data:/var/lib/mysql
       - db_secrets:/run/db-secrets:ro
       - ./mariadb/init:/docker-entrypoint-initdb.d:ro,Z
-      - ./mariadb/wait-secrets.sh:/wait-secrets.sh:ro
+      - ./mariadb/wait-secrets.sh:/wait-secrets.sh:ro,Z
     networks:
       - backend
     healthcheck:
@@ -47,11 +47,11 @@ services:
     build: ./app
     init: true
     environment:
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DJANGO_DEBUG: ${DJANGO_DEBUG}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
-      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS}
+      DB_NAME: transcendance
+      DB_USER: user
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "https://localhost:8443,https://127.0.0.1:8443"
     command: >
       sh -c "python manage.py migrate && 
               python manage.py collectstatic --noinput &&
@@ -184,8 +184,8 @@ services:
     init: true
     command: ["python", "manage.py", "cleanup_inactive_parties", "--loop"]
     environment:
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_CLEAN_USER}
+      DB_NAME: transcendance
+      DB_USER: cleanup
       VAULT_SECRET_PATH: cleanup
     volumes:
       - vault_creds_cleanup:/run/vault:ro
