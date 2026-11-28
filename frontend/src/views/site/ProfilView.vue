@@ -163,19 +163,6 @@ onMounted(() => {
 	}
 }
 
-	// onMounted(loadFriendships)
-
-//   const friends = ref<Friend[]>([
-// 		{ id: 1, name: 'Celine42', online: true },
-// 		{ id: 2, name: 'Lyes2024', online: false },
-// 	])
-// 	const newFriendName = ref('')
-// 	const friendError = ref('')
-// 	const onlineCount = computed(() => friends.value.filter(friend => friend.online).length)
-
-
-
-
 async function handleAddFriend() {
 	const username = newFriendName.value.trim()
 	friendError.value = ''
@@ -387,7 +374,7 @@ onMounted(loadFriendships)
 									Ajouter
 								</BButton>
 							</form>
-							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
+							<div class="text-danger small mb-3" style="min-height: 1rem;">{{ friendError }}</div>
 		<!-- Friends list -->
 							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
@@ -406,22 +393,25 @@ onMounted(loadFriendships)
 							</ul>
 						</section>
 					</BCol>
-		<!-- Bloc invitations -->
+		<!-- Bloc invitations  -->
+		 <!-- en dessous du bloc analytics on peut le changer si besoin -->
 						<BCol cols="12" md="12" lg="8">
 							<section class="profil-card" aria-labelledby="invitationTitle">
 								<h3 id="invitationTitle" class="card-title">
 									Mes invitations
 								</h3>
+								<!-- texte en rouge pour errorMessage -->
 								<p v-if="errorMessage" class="text-danger small" role="alert">
 									{{ errorMessage }}
 								</p>
+								<!-- texte en vert pour success Message -->
 								<p v-if="successMessage" class="text-success small" role="status">
 									{{ successMessage }}
 								</p>
 								<BRow class="g-3">
 		<!-- Colonnes Demandes envoyées -->
 									<BCol cols="12" md="6">
-										<div class="stat-tile h-100 text-start">
+										<div class="friend-card h-100 text-start">
 											<h4 class="h6">
 												Demandes envoyées
 												<span class="text-muted">({{ sentRequests.length }})</span>
@@ -441,7 +431,7 @@ onMounted(loadFriendships)
 									</BCol>
 		<!-- Colonnes Demandes reçues -->
 									<BCol cols="12" md="6">
-										<div class="stat-tile h-100 text-start">
+										<div class="friend-card h-100 text-start">
 											<h4 class="h6">
 												Demandes reçues
 												<span class="text-muted">({{ receivedRequests.length }})</span>
@@ -451,10 +441,10 @@ onMounted(loadFriendships)
 												<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
 													<span>{{ request.requester_username }}</span>
 													<div class="d-flex gap-2">
-														<BButton variant="primary" size="sm" :disabled="isLoading" @click="handleRequestDecision(request.id, 'accept')">
+														<BButton variant="primary" size="sm" class="flex-column" :disabled="isLoading" @click="handleRequestDecision(request.id, 'accept')">
 															Accepter
 														</BButton>
-														<BButton variant="outline-secondary" size="sm" :disabled="isLoading" @click="handleRequestDecision(request.id, 'reject')">
+														<BButton variant="outline-secondary" size="sm" class="flex-column" :disabled="isLoading" @click="handleRequestDecision(request.id, 'reject')">
 															Refuser
 														</BButton>
 													</div>
@@ -571,9 +561,21 @@ onMounted(loadFriendships)
 
 /* Liste d'amis */
 /* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
+.friend-card {
+	background:  #edeef1;
+	/* border: 1px solid var(--card-border); */
+	border-radius: 12px;
+	padding: 1.5rem;
+	height: 100%;
+}
+
+
 .friend-list {
+	background: #edeef1;
 	list-style: none;
-	padding: 0;
+	border-radius: 10px;
+	padding: 1rem;
+	text-align: center;
 	margin: 0;
 	max-height: 9.75rem;
 	overflow-y: auto;
