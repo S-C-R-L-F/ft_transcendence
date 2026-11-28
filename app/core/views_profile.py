@@ -353,7 +353,8 @@ class UserLookupView(APIView):
         if user is None:
             return Response(
                 {"detail": "User not found."},
-                status=status.HTTP_404_NOT_FOUND,
+                status=status.HTTP_202_ACCEPTED,
+                # CODE d'erreur mais remplacé en 202
             )
 
         return Response(
