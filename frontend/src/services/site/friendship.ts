@@ -99,6 +99,15 @@ async function sendMutation<T>(
 	return parseResponse<T>(response)
 }
 
+function getFriendStatus(online: boolean): string {
+  return online ? 'En ligne' : 'Hors ligne'
+}
+
+function getFriendStatusClass(online: boolean): string {
+  return online ? 'is-online' : 'is-offline'
+}
+
+
 // A completer pour check V1
 
 // recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
