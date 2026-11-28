@@ -6,9 +6,9 @@ export async function getUserInfoFromBack()
 	try
 	{
 		// Si nouveau visiteur = pas de token CSRF => Demande de csrf (django retourne 200 et crée cookie si besoin)
-		// await fetch('https://localhost:8443/api/csrf/', {credentials: 'include'})
+		// await fetch('/api/csrf/', {credentials: 'include'})
 
-		const response = await fetch('https://localhost:8443/api/auth/session/',
+		const response = await fetch('/api/auth/session/',
 		{
 			method: 'POST',
 			credentials: 'include',

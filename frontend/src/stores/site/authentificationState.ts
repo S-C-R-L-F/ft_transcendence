@@ -9,6 +9,7 @@ import defaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
 
 const DefaultAvatar = defaultAvatar
 
+const DefaultAvatar = defaultAvatar
 // Remplit le store avec les info de l'utilisateur connecté
 export const useAuthentificationStore = defineStore('authentification', () => 
 {
