@@ -38,26 +38,151 @@
 	{ label: 'Défaites', value: '—' },
 	])
 
-//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
-	interface Friend { id: number; name: string; online: boolean }
-	// Données brute ==> remplacer par demande et réponse au back
-	const friends = ref<Friend[]>([
-		{ id: 1, name: 'Celine42', online: true },
-		{ id: 2, name: 'Lyes2024', online: false },
-	])
-	const newFriendName = ref('')
-	const friendError = ref('')
-	const onlineCount = computed(() => friends.value.filter(friend => friend.online).length)
+//Bloc liste d'amis ------------------------>
 
-	function handleAddFriend(){
+// la liste d'amis avec 0 contact dedans on met donc le type que l'on attends initialise a 0
+// les acceptedFr /receivedFriend / sentRequests sont fondamentalement identique liste qui doit etre mis a jour etc
+	const	acceptedFriendships = ref<Friendship[]>([])
+	const	receivedRequests = ref<Friendship[]>([])
+	const	sentRequests = ref<Friendship[]>([])
+	const	isLoading = ref(false)
+	const	errorMessage = ref('')
+	const	successMessage = ref('')
+	const	addresseeId = ref<number | null>(null)
 
-	}
-	function handleRequestAccepted() { 
-		// TODO : recharger la liste d'amis depuis le back (le nouvel ami doit apparaître)
-	}
-	function handleRemoveFriend() {
+	// interface Friend { id: number; name: string; online: boolean }
+	// // Données brute ==> remplacer par demande et réponse au back
+	
+// 	const friends = computed(() =>
+// 	acceptedFriendships.value.map((friendship) => ({
+// 		id: friendship.id,
+// 		name: friendship.requester === userId.value
+// 		? friendship.addressee_username
+// 		: friendship.request_username,
+// 	})),
+// )
 
+	const friends = computed(() =>
+		acceptedFriendships.value.map((friendship) => ({
+			id: friendship.id,
+			name: friendship.requester === userId.value
+			? friendship.addressee_username
+			: friendship.requester_username,
+		})),
+	)
+
+//  on recupere via les getter pour actualise les 3 listes differentes
+  async function loadFriendships() {
+	isLoading.value = true
+	errorMessage.value = ''
+	try {
+		const [friends, received, sent] = await Promise.all([
+			getFriendships('friends/'),
+			getFriendships('received/'),
+			getFriendships('sent/')
+		])
+		acceptedFriendships.value = friends
+		receivedRequests.value = received
+		sentRequests.value = sent
+
+	} catch(error) {
+		errorMessage.value = error instanceof Error ? error.message
+		: 'Impossible de charger les relations.'
+	} finally {
+	isLoading.value = false
 	}
+}
+
+	// onMounted(loadFriendships)
+
+//   const friends = ref<Friend[]>([
+// 		{ id: 1, name: 'Celine42', online: true },
+// 		{ id: 2, name: 'Lyes2024', online: false },
+// 	])
+// 	const newFriendName = ref('')
+// 	const friendError = ref('')
+// 	const onlineCount = computed(() => friends.value.filter(friend => friend.online).length)
+
+
+
+
+async function handleAddFriend(addressee_username: string){
+	
+	const targetUser = await findUserByUsername(addressee_username)
+	if (targetUser.id === userId.value){
+		// deja gere par le backend necessaire?
+		errorMessage.value = 'Tu ne peux pas t`ajouter'
+		return
+	}
+	// if (cleanUsername === username.value)
+	// if (username === userId.username || username === null)
+	// 	return
+	
+	// if (username.addresseeId.value || !Number.isInteger(username.userId.value))
+    //   return
+	// const targetId = addresseeId.value
+	// if(targetId === userId.value) {
+	// 	errorMessage.value = 'Impossible d`envoyer la demande. 1'
+	// }
+
+	// isLoading.value =true
+	// errorMessage.value = ''
+	try{
+		// if (targetUser.id === userId.value) {
+      	// 	errorMessage.value = 'Tu ne peux pas t`ajouter toi-même.'
+      	// 	return
+    	// }
+		await sendFriendRequest(targetUser.id)
+		addresseeId.value = null
+		successMessage.value = 'Demande envoyee.'
+		await loadFriendships()
+	} catch(error){
+		errorMessage.value = error instanceof Error ? error.message : 'Impossible d`envoyer la demande. 2'
+		} finally {
+		isLoading.value = false
+	}
+}
+
+	async function handleRequestDecision(id: number, decision: 'accept' | 'reject',) { 
+		isLoading.value = true
+		errorMessage.value = ''
+		successMessage.value = ''
+		try {
+			await decideFriendRequest(id, decision)
+			successMessage.value = decision === 'accept' ? 'Demande acceptee' : 'demande refusee'
+			await loadFriendships()
+		} catch (error){
+			errorMessage.value = error instanceof Error ? error.message : 'Impossible de traiter la demande.'
+		} finally{
+			isLoading.value = false
+		}
+	}
+
+	function handleRequestAccepted(id:number){
+		return handleRequestDecision(id, 'accept')
+	}
+
+	function handleRequestDeclined(id:number){
+		return handleRequestDecision(id, 'reject')
+	}
+
+	async function handleRemoveFriend(id: number) {
+    isLoading.value = true
+	errorMessage.value = ''
+	successMessage.value = ''
+	try {
+		await deleteFriendship(id)
+		// successMessage.value = 'Relation supprimee.'
+		await loadFriendships()
+	} catch (error){
+		errorMessage.value = error instanceof Error ? error.message : 'Impossible de supprimer la relation'
+	} finally {
+		isLoading.value = false
+	}
+}
+
+onMounted(loadFriendships)
+
 </script>
 <!-- onMounted = fonction de Vue qui dit : exécute ce code une seule fois, quand la page vient de s’afficher -->
 
