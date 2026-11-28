@@ -1,10 +1,19 @@
 
 <script setup lang="ts">
-	import { ref, computed } from 'vue'
+	import { ref, onMounted, computed } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
 	import BackLink from '@/components/site/BackLink.vue'
+	import { getFriendships } from '@/services/site/friendship'
+	import {
+		decideFriendRequest,
+		deleteFriendship,
+		getCurrentUserId,
+		findUserByUsername,
+		sendFriendRequest,
+		type Friendship,
+	} from '@/services/site/friendship'
 
 	// dans template : {{ userName }} et {{ userMail }} pour afficher les infos de l'utilisateur connecté
 
