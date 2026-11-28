@@ -4,7 +4,6 @@ x-podman:
 
 services:
   # Base de donnees MariaDB
-  # TODO: deplacer les mots de passes/secrets dans Vault
   db:
     container_name: database
     image: docker.io/library/mariadb:11
@@ -17,12 +16,6 @@ services:
       MARIADB_ROOT_PASSWORD_FILE: /run/db-secrets/root_password
       MARIADB_PASSWORD_FILE: /run/db-secrets/app_password
       MARIADB_CLEAN_PASS_FILE: /run/db-secrets/clean_password
-      #MARIADB_DATABASE: ${DB_NAME}
-      #MARIADB_USER: ${DB_USER}
-      #MARIADB_PASSWORD: ${DB_PASSWORD}
-      #MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      #MARIADB_CLEAN_USER: ${DB_CLEAN_USER}
-      #MARIADB_CLEAN_PASS: ${DB_CLEAN_PASS}
     volumes:
       - db_data:/var/lib/mysql
       - db_secrets:/run/db-secrets:ro

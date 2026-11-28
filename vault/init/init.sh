@@ -155,20 +155,9 @@ prepare_dir(){
 		chown "$2:$2" "$1"
 		chmod 700 "$1"
 }
-#DB_SECRETS=/vault/db-secrets
-#MYSQL_UI=999 # ui of mysql in the image of Mariadb: 
-# 				check with podman exec database id -u mysql
-#chown	"$MYSQL_UI:$MYSQL_UI" "$DB_SECRETS"
-#chmod 700 "$DB_SECRETS"
 
 # Atomic write, content read from stdin. $1 = file name
 #
-# put_db_in_file() {
-#	cat > "$DB_SECRETS/$1.tmp" || return 1
-#	chown "$MYSQL_UI:$MYSQL_UI" "$DB_SECRETS/$1.tmp"
-#	chmod 400 "$DB_SECRETS/$1.tmp"
-#	mv "$DB_SECRETS/$1.tmp" "$DB_SECRETS/$1"
-#}	
 put_file(){
 		cat > "$1/$2.tmp" || return 1
 		chown "$3:$3" "$1/$2.tmp"
@@ -176,16 +165,6 @@ put_file(){
 		mv "$1/$2.tmp" "$1/$2"
 }
 # Copy of secret/<path> -> db_password to file | $1 = vault path, $2 = file name
-#
-# export_db_pass(){
-#	val=$(vault kv get -field=db_password "secret/$1" 2>/dev/null)
-#	if [ -z "$val" ]; then
-#		echo "ERROR: secret/$1/db_password not found and $2 not written"
-#		exit 1
-#	fi
-#	printf '%s' "$val" | put_db_in_file "$2"
-#	unset val
-#}
 export_secret(){
 		val=$(vault kv get -field="$2" "secret/$1" 2>/dev/null)
 		if [ -z "$val" ]; then
