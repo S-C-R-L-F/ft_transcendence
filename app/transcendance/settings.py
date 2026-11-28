@@ -94,16 +94,10 @@ ALLOWED_HOSTS = [
         "127.0.0.1",
 ]
 
-#ALLOWED_HOSTS = [
-#    h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h
-#]
 CSRF_TRUSTED_ORIGINS = [
         "https://localhost:8443",
         "https://127.0.0.1:8443",
 ]
-#CSRF_TRUSTED_ORIGINS = [
-#    o for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o
-#]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
