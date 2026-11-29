@@ -53,67 +53,87 @@ async function handleLogin()
 	return
   // On met l'état de soumission à true pour désactiver le bouton et indiquer un chargement
   submitState.value = true
-try 
-  {
-	// Appel à la fonction sendLogInToBack qui envoie les informations de connexion au backend
-	const backendResponse = await sendLogInToBack(userMail.value, userPassword.value)
-	//si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLogInToBack()
-	
-	// si le back a accepté : 
-	// on lui demande le  pseudo et mail et on met à jour le store
-	const userInfo = await getCookieInfoFromBack()
-	if (userInfo)
+	try 
+	{
+		try
+		{
+			// Appel à la fonction sendLogInToBack qui envoie les informations de connexion au backend
+			const backendResponse = await sendLogInToBack(userMail.value, userPassword.value)
+			console.log('DEBUG: Connexion réussie :', backendResponse)
+			//si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLogInToBack()
+			
+		} 
+		catch (receivedError) 
+		{
+			// console.error = console.log mais en rouge
+			// ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLogInToBack())
+			console.error('DEBUG: Erreur reçue par le catch:', receivedError)
+			// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+			if (receivedError instanceof TypeError) 
+			{
+				console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
+				errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
+			}
+			// Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
+			// instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+			else if (receivedError instanceof Error) 
+			{
+				console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
+				errorMessage.value =  receivedError.message
+			}
+			else
+			{
+				console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
+				errorMessage.value = 'Erreur inconnue lors de la connexion.'
+			}
+			return
+		}
+	// ON SEPARE LES 2 REQUETES POUR LE CAS OU LA DEMANDE DE getCookieInfoFromBack() SOIT REFUSEE PAR LE BACK
+	// SINON user connecté mais pas de profil dans le store, donc pas de dashboard possible ==> message de faire un F5
+		
+		// on declare en dehors du scope try/catch pour pouvoir l'utiliser après le catch
+		// ReturnType récupère ce type de promesse et Awaited en extrait ce qu'elle donne une fois attendue
+		let userInfo: Awaited<ReturnType<typeof getCookieInfoFromBack>>
+		try 
+		{
+			userInfo = await getCookieInfoFromBack()
+		}
+	catch (receivedError)
+		{
+			console.error('DEBUG: Login accepté, mais profil impossible à charger :', receivedError)
+			errorMessage.value = receivedError instanceof TypeError
+				? 'Connexion réussie, mais le serveur ne répond plus. Recharge la page dans un instant.'
+				: 'Connexion réussie, mais impossible de charger ton profil. Recharge la page pour réessayer.'
+			return
+		} 
+		// Si le back a accepté le login mais ne reconnaît pas la session (cookies refusés)
+		if (!userInfo)
+		{
+			errorMessage.value = "Connexion acceptée, mais ta session n'a pas pu être ouverte. Vérifie que les cookies sont autorisés, puis réessaie."
+			return
+		}
+		// si le back a accepté la connexion et la demande de cookie, on rémplit le store
 		authentificationStore.setLogIn(
 			userInfo.id,
-            userInfo.name,
-            userInfo.email,
-            userInfo.avatar
-    	)
-	console.log('DEBUG: Informations enregistrées dans le store :', {
-        id: authentificationStore.currentUserId,
-        name: authentificationStore.currentUserName,
-        email: authentificationStore.currentUserMail,
-        avatar: authentificationStore.currentUserAvatar
-    })
-
-	console.log('DEBUG: Connexion réussie :', backendResponse)
-	// si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard
-	await router.push('/dashboard')
-  } 
-  catch (receivedError) 
-  {
-	  // console.error = console.log mais en rouge
-	  // ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLogInToBack())
-	  console.error('DEBUG: Erreur reçue par le catch:', receivedError)
-	  // Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
-	  if (receivedError instanceof TypeError) 
-	  {
-	    console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
-	    errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
-	  }
-	  // Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
-	  // instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
-	  else if (receivedError instanceof Error) 
-	  {
-	    console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
-	    errorMessage.value =  receivedError.message
-	  }
-	  else
-	  {
-	    console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
-	    errorMessage.value = 'Erreur inconnue lors de la connexion.'
-	  }
-  } 
-  finally 
-  {
-	console.log('Fin de la tentative de login') //dégrise le bouton envoie
-	submitState.value = false
-  }
+			userInfo.name,
+			userInfo.email,
+			userInfo.avatar,
+			userInfo.date_joined)
+		
+		// si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard
+		await router.push('/dashboard')
+	}
+	finally 
+	{
+		console.log('Fin de la tentative de login') //dégrise le bouton envoie
+		submitState.value = false
+	}
 }
 </script>
 
 
 <template>
+	  <div class="login-page flex-grow-1 d-flex flex-column">
 	<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
 		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
@@ -121,7 +141,7 @@ try
 	</nav>
 		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
 	<div class="connection-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
-	    <BContainer class="mb-0">
+		<BContainer class="mb-0">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
 				<BRow class="justify-content-center">
 					<!-- BCol indispensable dans BRow pour gérer largeurs et éviter débordements -->
@@ -154,6 +174,7 @@ try
 								<label for="userPassword" class="form-label d-flex align-items-center gap-1">
 									<span>Mot de passe</span>
 									<IconButton
+										class="info-custom"
 										:iconHtml="infoIcon"
 										ariaLabel="Plus d'informations sur les règles du mot de passe"
 										tooltipText="Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial."
@@ -190,17 +211,21 @@ try
 								{{ errorMessage }}
 							</div>
 <!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
-							<BButton id="submitBtn" class="mt-4" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
+							<BButton id="submitBtn" variant="outline-primary" class="btn-custom mt-4" type="submit" :disabled="!isFormValid  || submitState">Envoyer</BButton>
 								<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
 						</form>
 					</BCol>
 				</BRow>
 			</BContainer>
-	  </div>
-  <!-- </div> -->
+		</div>
+	</div>
 </template>
 
 <style scoped>
+.login-page{
+  --page-bg: #e6965c;
+	background: var(--page-bg);
+}
 /* Conteneur principal du formulaire de avis (mise en page en colonne, largeur limitée et design encadré) */
 .review-form {
   display: flex;
@@ -208,8 +233,9 @@ try
   width: 100%;
   max-width: 425px;
   padding: 20px;
-  border: 2px solid #d8d8d8;
-  background: #ee8c8c;
+  border: 2px solid #f1721d;
+  border-radius: 20px;
+  background: #fff4e8;
   box-sizing: border-box; /* Inclut les bordures et les paddings dans le calcul de la largeur */
 }
 
