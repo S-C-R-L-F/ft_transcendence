@@ -2,7 +2,7 @@
 # Full test of Vault Services
 # Usage :
 # 	./test_vault.sh			test 1-8 (no destruction)
-# 	./test_vault.sh --full		test 1-10 (cut the website)
+# 	./test_vault.sh --full		test 1-9 (cut the website)
 # /!\ No secrets will be printed
 # --- Config ---
 VAULT="vault"
@@ -11,8 +11,9 @@ WEB=web
 NGINX=nginx
 DB=database
 SITE_URL="https://localhost:8443/admin/login/"
-ADDR="http://vault:8200"
-
+ADDR="https://vault:8200"
+LOCAL_ADDR="https://127.0.0.1:8200" #Addr from the container
+LOCAL_CERT="/vault/tls/vault.crt" #Cert from the container
 FULL=0
 [ "$1" = "--full" ] && FULL=1
 
@@ -37,7 +38,13 @@ wait_until() {
 	return 1
 }
 
-vault_status_code()	{ podman exec "$VAULT" vault status >/dev/null 2>&1; echo $?; }
+# Vault status code (from HTTP to HTTPS)
+vault_status_code() {
+		podman exec -e VAULT_ADDR="$LOCAL_ADDR" -e VAULT_CACERT="$LOCAL_CERT" \
+		"$VAULT" vault status >/dev/null 2>&1
+		echo $?
+}
+
 vault_unsealed()	{ [ "$(vault_status_code)" = "0" ]; }
 vault_responds()	{ [ "$(vault_status_code)" != "1" ]; }
 web_ready()		{ podman exec "$WEB" python manage.py check --database default;}
@@ -53,7 +60,8 @@ vroot() { vt "$ROOT" "$@"; }
 
 approle_login() {
 	podman exec -e VAULT_ADDR="$ADDR" "$INIT" sh -c \
-		'vault write -field=token auth/approle/login role_id=$(cat /vault/creds/role_id) secret_id=$(cat /vault/creds/secret_id)' 2>/dev/null
+	'vault write -field=token auth/approle/login role_id="$(cat /vault/creds/role_id)" secret_id=- < /vault/creds/secret_id'
+	# secret_id passed on stdin (secret_id=-), never on the command line
 }
 kv_version() {
 	vroot vault kv metadata get -format=json secret/django 2>/dev/null \
@@ -62,7 +70,7 @@ kv_version() {
 wait_creds_ready_since(){
 	local since=$1 i=0
 	while [ $i -lt 60 ]; do
-		podman logs --since "$since" "$INIT" 2>&1 | grep -q "Django credentials ready" && return 0
+		podman logs --since "$since" "$INIT" 2>&1 | grep -q "Credentials of 'django' still valid" && return 0
 		sleep 2; i=$((i+2))
 	done
 	return 1
@@ -72,7 +80,7 @@ restart_nginx(){
 	wait_until 30 site_up
 }
 
-# Restore after breaking the system (Test 9 & Test 10)
+# Restore after breaking the system (Test 9)
 DISRUPTED=0
 restore() {
 	[ $DISRUPTED -eq 1 ] || return
@@ -103,7 +111,7 @@ for c in "$DB" "$WEB" "$NGINX" "$VAULT" "$INIT"; do
 done
 
 if wait_until 30 vault_unsealed; then ok "Vault is init and unsealed"
-else ko "Vault is sealed or unreachable"; fi
+else ko "Vault is sealed or unreachable (code $(vault_status_code))"; fi
 
 info "Waiting for Django to be ready (90s max)"
 if wait_until 90 web_ready; then ok "Django started without errors"
@@ -251,9 +259,10 @@ else ko "Django couldn't restart in 150s"; fi
 if restart_nginx; then ok "Website is re-accessible"
 else ko "Website not accessible after restart"; fi
 
+
 # -------------------------------------------------------------------
 title "Test 10: Revoke of secret_id"
-vroot sh -c 'vault write auth/approle/role/django/secret-id/destroy secret_id=$(cat /vault/creds/secret_id)' >/dev/null 2>&1
+vroot sh -c 'vault write auth/approle/role/django/secret-id/destroy secret_id=- < /vault/creds/secret_id' >/dev/null 2>&1
 
 if [ -z "$(approle_login)" ]; then ok "Old secret_id has been refused by Vault"
 else ko "Old secret_id is still working"; fi
@@ -278,6 +287,7 @@ else
 	title "Tests 9 and 10 are ignored (re-launch with --full to execute them)"
 fi
 DISRUPTED=0
+
 # ---------------------------------------------------------------------
 unset ROOT TOKEN SK DBP
 echo

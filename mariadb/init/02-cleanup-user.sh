@@ -9,7 +9,12 @@
 
 # Read the environment ONCE: every check and the SQL use these copies
 _cleanup_user="${MARIADB_CLEAN_USER:-}"
+# Password from the file written by vault-init if available OR from the variable)
 _cleanup_pass="${MARIADB_CLEAN_PASS:-}"
+if [ -n "${MARIADB_CLEAN_PASS_FILE:-}" ] && [ -r "$MARIADB_CLEAN_PASS_FILE" ]; then
+	_cleanup_pass=$(cat "$MARIADB_CLEAN_PASS_FILE")
+fi
+
 
 if [ -z "$MARIADB_DATABASE" ] || [ -z "$_cleanup_user" ] || [ -z "$_cleanup_pass" ]; then
 	echo "init: WARNING cleanup user variables not set, cleanup user NOT created" >&2

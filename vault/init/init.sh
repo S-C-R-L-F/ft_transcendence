@@ -149,6 +149,59 @@ write_creds django "$CREDS"
 write_creds cleanup "$CREDS_CLEANUP"
 
 # -----------------------------------------------------------------
+# Secrets for services that can't talk to VAult (MariaDB, Grafana, Mailpit): written as files, one volume per service, mounted only here and (read-only) in that service
+# $1=directory, $2=owner uid 
+prepare_dir(){
+		chown "$2:$2" "$1"
+		chmod 700 "$1"
+}
+
+# Atomic write, content read from stdin. $1 = file name
+#
+put_file(){
+		cat > "$1/$2.tmp" || return 1
+		chown "$3:$3" "$1/$2.tmp"
+		chmod 400 "$1/$2.tmp"
+		mv "$1/$2.tmp" "$1/$2"
+}
+# Copy of secret/<path> -> db_password to file | $1 = vault path, $2 = file name
+export_secret(){
+		val=$(vault kv get -field="$2" "secret/$1" 2>/dev/null)
+		if [ -z "$val" ]; then
+			echo "[ERROR]: secret/$1/$2 not found $4 not written"
+			exit 1
+		fi
+		printf '%s%s' "${6:-}" "$val" | put_file "$3" "$4" "$5"
+		unset val
+}
+DB_SECRETS=/vault/db-secrets
+MYSQL_UID=999
+GRAFANA_SECRETS=/vault/grafana-secrets
+GRAFANA_UID=472
+MAILPIT_SECRETS=/vault/mailpit-secrets
+MAILPIT_UID=0
+# Mariadb:
+prepare_dir "$DB_SECRETS" "$MYSQL_UID"
+export_secret django db_password "$DB_SECRETS" app_password "$MYSQL_UID"
+export_secret cleanup db_password "$DB_SECRETS" clean_password "$MYSQL_UID"
+[ -s "$DB_SECRETS/root_password" ] || gen 32 | put_file "$DB_SECRETS" root_password "$MYSQL_UID"
+
+# Grafana
+prepare_dir "$GRAFANA_SECRETS" "$GRAFANA_UID"
+export_secret grafana admin_password "$GRAFANA_SECRETS" admin_password "$GRAFANA_UID"
+
+# Mailpit: htpasswd format "user:password"
+prepare_dir "$MAILPIT_SECRETS" "$MAILPIT_UID"
+export_secret mailpit ui_password "$MAILPIT_SECRETS" ui_auth "$MAILPIT_UID" "admin:"
+
+echo "Secrets Mariadb are ready now"
+
+# Root Password: generated once, never stored in Vault
+#
+[ -s "$DB_SECRETS/root_password" ] || gen 32 | put_db_in_file root_password
+echo "Secrets Mariadb are ready now"
+
+# -----------------------------------------------------------------
 # Watch: unseal again if Vault restarts
 while true; do
 	sleep 10

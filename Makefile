@@ -3,14 +3,23 @@
 COMPOSE = podman-compose
 .DEFAULT_GLOBAL := all
 
-all:
+all: podman-socket
 	$(COMPOSE) up -d --build
+
+podman-socket:
+	@systemctl --user is-active --quiet podman.socket || \
+		( echo "Enabling podman.socket if necessary..." && \
+			systemctl --user enable --now podman.socket )
+
 ps:
 	$(COMPOSE) ps
+
 logs:
 	$(COMPOSE) logs -f
+
 down:
 	$(COMPOSE) down
+
 re: down all
 
 # Redirection to other Makefile: make django-migrate -> make -C app migrate
@@ -22,6 +31,12 @@ vault-%:
 
 check-prom:
 	podman run --rm --security-opt label=disable -v $(CURDIR)/prometheus/config:/etc/prometheus:ro --entrypoint promtool docker.io/prom/prometheus:v3.13.3 check config /etc/prometheus/prometheus.yml
+
+grafana-password:
+	@podman exec vault-init cat /vault/grafana-secrets/admin_password; echo
+
+mailpit-password:
+	@podman exec vault-init cat /vault/mailpit-secrets/ui_auth; echo
 
 help:
 	@echo "Common Commands :"
@@ -36,4 +51,4 @@ help:
 	@echo "make vault-help     CMDs Vault"
 	@echo "make check-prom	   Apply Promtool to check prometheus.yml file"
 
-.PHONY: all ps logs down re help check-prom
+.PHONY: all ps logs down re help check-prom grafana-password mailpit-password

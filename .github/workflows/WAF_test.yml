@@ -1,0 +1,44 @@
+# Infrastructure (WAF) tests
+#
+
+name: Tests Infrastructure (WAF)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  waf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install podman-compose
+        run: pip install podman-compose
+
+      - name: Create file .env of testing
+        run: |
+          cat > .env <<EOF
+          DB_NAME=test_trance
+          DB_USER=django
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
+          DJANGO_DEBUG=0
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          MAILPIT_AUTH_UI=test:tests
+          GRAFANA_ADMIN_USER=admin
+          GRAFANA_ADMIN_PASSWORD=admin
+          EOF
+
+      - name: Starting partial stack
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build db certs web nginx vite
+
+      - name: Waiting website to answer
+        run: bash scripts/waiting_website.sh
+
+      - name: Launch WAF tests
+        run: bash scripts/nginx.sh
+

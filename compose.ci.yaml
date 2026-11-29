@@ -11,4 +11,15 @@ services:
       USE_VAULT: "0"
       SECRET_KEY: ${SECRET_KEY}
       DB_PASSWORD: ${DB_PASSWORD}
-
+  
+  db:
+    # CI WAF: no Vault -> normal vars and original entrypoint of image
+    entrypoint: ["docker-entrypoint.sh"]
+    command: ["mariadbd"]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_CLEAN_PASS: ${DB_CLEAN_PASS}
+      MARIADB_ROOT_PASSWORD_FILE: ""
+      MARIADB_PASSWORD_FILE: ""
+      MARIADB_CLEAN_PASS_FILE: ""
