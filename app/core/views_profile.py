@@ -352,7 +352,8 @@ class UserLookupView(APIView):
         user = User.objects.filter(username=username).first()
         if user is None:
             return Response(
-                {"detail": "User not found."},
+                { "success": false,
+                    "detail": "User not found."},
                 status=status.HTTP_202_ACCEPTED,
                 # CODE d'erreur mais remplacé en 202
             )
