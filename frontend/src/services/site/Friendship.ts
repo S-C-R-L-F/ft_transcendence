@@ -1,13 +1,7 @@
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
-import { USERNAME_REGEX } from './regex'
-
-// WIP
-
-
-// a changer WIP probleme vendredi
-const apiUrl = 'https://localhost:8443/api'
+// import { USERNAME_REGEX } from './regex'
 
 // interface de ma Friendship necessaire aux demandes
 export interface Friendship {
@@ -40,7 +34,7 @@ export async function findUserByUsername(username: string) : Promise<UserLookupR
 	}
 	const params = new URLSearchParams({ username: cleanUsername})
     // envoie un GET vers lookup pour obtenir l'Id
-	const response = await sendAuthRequestToBack(`${apiUrl}/users/lookup/?${params.toString()}`,
+	const response = await sendAuthRequestToBack(`/api/users/lookup/?${params.toString()}`,
 	)
     // verifie la réponse et renvoie le résultat
 	return parseResponse<UserLookupResult>(response)
@@ -66,13 +60,9 @@ async function parseResponse<T>(response: Response): Promise<T> {
 }
 
 // 
-async function sendMutation<T>(
-	path: string,
-	method: 'POST' | 'DELETE',
-	body?: object,
-): Promise<T | undefined> {
+async function sendMutation<T>( path: string, method: 'POST' | 'DELETE', body?: object, ): Promise<T | undefined> {
     // demande de fetch csrf pour envoyer et recevoir cookies
-	const csrfResponse = await fetch(`${apiUrl}/csrf/`, { credentials: 'include' })
+	const csrfResponse = await fetch(`/api/csrf/`, { credentials: 'include' })
 	if (!csrfResponse.ok) {
 		throw new Error(`Impossible d'obtenir le jeton CSRF (HTTP ${csrfResponse.status}).`)
 	}
@@ -86,7 +76,7 @@ async function sendMutation<T>(
 	}
 
     //  envoie de la requete protegée
-	const response = await sendAuthRequestToBack(`${apiUrl}${path}`, {
+	const response = await sendAuthRequestToBack(`/api${path}`, {
 		method,
 		headers,
 		...(body ? { body: JSON.stringify(body) } : {}),
@@ -99,27 +89,27 @@ async function sendMutation<T>(
 	return parseResponse<T>(response)
 }
 
-function getFriendStatus(online: boolean): string {
-  return online ? 'En ligne' : 'Hors ligne'
-}
+// function getFriendStatus(online: boolean): string {
+//   return online ? 'En ligne' : 'Hors ligne'
+// }
 
-function getFriendStatusClass(online: boolean): string {
-  return online ? 'is-online' : 'is-offline'
-}
+// function getFriendStatusClass(online: boolean): string {
+//   return online ? 'is-online' : 'is-offline'
+// }
 
 
 // A completer pour check V1
 
 // recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
 export async function getCurrentUserId(): Promise<number> {
-	const response = await sendAuthRequestToBack(`${apiUrl}/me/`)
+	const response = await sendAuthRequestToBack(`/api/me/`)
 	const data = await parseResponse<CurrentUserResponse>(response)
 	return data.user.id
 }
 
 // appel du GET/friendship
 export async function getFriendships(path: 'friends/' | 'received/' | 'sent/'): Promise<Friendship[]> {
-	const response = await sendAuthRequestToBack(`${apiUrl}/friendships/${path}`)
+	const response = await sendAuthRequestToBack(`/api/friendships/${path}`)
 	return parseResponse<Friendship[]>(response)
 }
 
