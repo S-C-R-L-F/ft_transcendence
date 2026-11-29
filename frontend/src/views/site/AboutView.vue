@@ -39,10 +39,11 @@
   background-color: #070b16;
 }
 
+
 .image-container {
-  max-width: 700px;
+  width: 100%;
+  max-width: min(1100px, 100%);
   margin: 0 auto;
-  /* 0 = pas de marge, auto = centrage automatique */
 }
 
 .team-logo {

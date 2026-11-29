@@ -11,6 +11,10 @@ import headerProfil from '@/assets/site/HeaderBack/header-electro.svg'
 import headerSetting from '@/assets/site/HeaderBack/header-electro-Anime.svg'
 import headerChat from '@/assets/site/HeaderBack/header-chat.svg'
 import headerGame from '@/assets/site/HeaderBack/header-tictactoe.svg'
+import headerDashboard from '@/assets/site/HeaderBack/header-Dashboard.svg'
+import headerAbout from '@/assets/site/HeaderBack/header-About.jpg'
+import headerPrivacy from '@/assets/site/HeaderBack/header-Privacy.svg'
+import headerTerms from '@/assets/site/HeaderBack/header-CGU.svg'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,7 +24,7 @@ const router = createRouter({
 	{ path: '/login', name: 'login', component: () => import('../views/site/LoginView.vue'), meta: { guestOnly: true, navBackground: headerLogin}  },
 	{ path: '/register', name: 'register', component: () => import('../views/site/RegisterView.vue'), meta: { guestOnly: true, navBackground: headerRegister} },
 
-	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true }},
+	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true, navBackground: headerDashboard }},
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true, navBackground: headerGame} },
 	{ path: '/chat', name: 'chat', component: () => import('../views/chat/CelTchatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
 
@@ -28,9 +32,9 @@ const router = createRouter({
 	{ path: '/users/:id', name: 'userProfile', component: () => import('../views/site/PublicProfilView.vue'), meta: { requiresAuth: true, navBackground: headerProfil } },
 	{ path: '/settings', name: 'settings', component: () => import('../views/site/SettingsView.vue'), meta: { requiresAuth: true, verifySession: true, navBackground: headerSetting } },
 
-	{ path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue') },
-	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue') },
-	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue') },
+	{ path: '/privacy', name: 'privacy', component: () => import('../views/site/PrivacyView.vue'), meta: { navBackground: headerPrivacy } },
+	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue'), meta: { navBackground: headerTerms } },
+	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue'), meta: { navBackground: headerAbout } },
 
 	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },

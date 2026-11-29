@@ -24,7 +24,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
-import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
+import DefaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
 
 beforeEach(() => {
 	// un store neuf avant chaque test : les tests ne se contaminent pas
@@ -45,7 +45,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserName).toBe('')
 		expect(authentificationStore.currentUserId).toBeNull()
 		expect(authentificationStore.currentUserMail).toBe('')
-		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserAvatar).toBe(DefaultAvatar)
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 		expect(authentificationStore.sessionError).toBeNull()
 	})
@@ -59,7 +59,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserName).toBe('machintruc')
 		expect(authentificationStore.currentUserId).toBe(1)
 		expect(authentificationStore.currentUserMail).toBe('machin@mail.com')
-		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserAvatar).toBe(DefaultAvatar)
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
@@ -70,22 +70,22 @@ describe('useAuthentificationStore', () => {
 			1,
 			'machintruc',
 			'machin@mail.com',
-			AvatarCalmar,
-			// 'src/assets/site/Avatar/AvatarCalmar.png',
+			DefaultAvatar,
+			// 'src/assets/site/Avatar/AvatarJeton.png',
 			'2026-11-17T07:03:38.379121Z',
 		)
 		expect(authentificationStore.currentUser).toEqual({
 			id: 1,
 			userName: 'machintruc',
 			userMail: 'machin@mail.com',
-			avatar: AvatarCalmar,
-			// avatar: 'src/assets/site/Avatar/AvatarCalmar.png',
+			avatar: DefaultAvatar,
+			// avatar: 'src/assets/site/Avatar/AvatarJeton.png',
 			date_joined: '2026-11-17T07:03:38.379121Z',
 		})
 		expect(authentificationStore.currentUserName).toBe('machintruc')
 		expect(authentificationStore.currentUserId).toBe(1)
 		expect(authentificationStore.currentUserMail).toBe('machin@mail.com')
-		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserAvatar).toBe(DefaultAvatar)
 		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 
@@ -101,22 +101,22 @@ describe('useAuthentificationStore', () => {
 			avatar: undefined,
 			date_joined: '2026-11-17T07:03:38.379121Z',
 		})
-		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserAvatar).toBe(DefaultAvatar)
 		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 
 	it('\x1b[36m setLogIn fonctionne avec l avatar mais sans date_joined', () => {
 		const authentificationStore = useAuthentificationStore()
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png')
 		expect(authentificationStore.isLoggedIn).toBe(true)
-		expect(authentificationStore.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarCalmar.png')
+		expect(authentificationStore.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarJeton.png')
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 	
 	// Vérifie qu'une nouvelle connexion remplace l'utilisateur précédent
 	it('\x1b[36m setLogIn avec un autre pseudo remplace le précédent', () => {
 		const authentificationStore = useAuthentificationStore()
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		authentificationStore.setLogIn(2, 'bidule', 'bidule@mail.com', 'src/assets/site/Avatar.png', '2025-06-23T12:03:34.379121Z')
 
 		expect(authentificationStore.isLoggedIn).toBe(true)
@@ -131,7 +131,7 @@ describe('useAuthentificationStore', () => {
 	it('\x1b[36m setLogIn efface sessionError', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.SetSessionError('Erreur session')
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		expect(authentificationStore.sessionError).toBeNull()
 	})
 
@@ -148,20 +148,20 @@ describe('useAuthentificationStore', () => {
 	// Vérifie que setLogOut déconnecte l'utilisateur
 	it('\x1b[36m setLogOut déconnecte l utilisateur', () => {
 		const authentificationStore = useAuthentificationStore()
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		authentificationStore.setLogOut()
 		expect(authentificationStore.isLoggedIn).toBe(false)
 	})
 	// Vérifie que setLogOut efface toutes les informations utilisateur
 	it('\x1b[36m setLogOut remet currentUser à null et currentUserName à vide', () => {
 		const authentificationStore = useAuthentificationStore()
-		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		authentificationStore.setLogOut()
 		expect(authentificationStore.currentUser).toBeNull()
 		expect(authentificationStore.currentUserName).toBe('')
 		expect(authentificationStore.currentUserId).toBeNull()
 		expect(authentificationStore.currentUserMail).toBe('')
-		expect(authentificationStore.currentUserAvatar).toBe(AvatarCalmar)
+		expect(authentificationStore.currentUserAvatar).toBe(DefaultAvatar)
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
@@ -177,7 +177,7 @@ describe('useAuthentificationStore', () => {
 	it('\x1b[36m setLogOut peut être appelé plusieurs fois', () => {
 		const store = useAuthentificationStore()
 
-		store.setLogIn(1, 'alice', 'alice@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		store.setLogIn(1, 'alice', 'alice@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		store.setLogOut()
 		store.setLogOut()
 
@@ -186,14 +186,14 @@ describe('useAuthentificationStore', () => {
 		expect(store.currentUserName).toBe('')
 		expect(store.currentUserId).toBeNull()
 		expect(store.currentUserMail).toBe('')
-		expect(store.currentUserAvatar).toBe(AvatarCalmar)
+		expect(store.currentUserAvatar).toBe(DefaultAvatar)
 		expect(store.currentUserDateJoined).toBe('')
 	})
 
 	// Vérifie qu'une reconnexion après une déconnexion fonctionne correctement.
 	it('\x1b[36m setLogIn fonctionne après setLogOut', () => {
 		const store = useAuthentificationStore()
-		store.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		store.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		store.setLogOut()
 		store.setLogIn(2, 'bidule', 'bidule@mail.com', 'src/assets/site/Avatar.png', '2025-06-23T12:03:34.379121Z')
 		expect(store.isLoggedIn).toBe(true)
@@ -218,13 +218,13 @@ describe('useAuthentificationStore', () => {
 		// c'est ce qui permet au router, au wrapper et aux vues de voir le même utilisateur
 		const storeA = useAuthentificationStore()
 		const storeB = useAuthentificationStore()
-		storeA.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarCalmar.png', '2026-11-17T07:03:38.379121Z')
+		storeA.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 
 		expect(storeB.isLoggedIn).toBe(true)
 		expect(storeB.currentUserName).toBe('machintruc')
 		expect(storeB.currentUserId).toBe(1)
 		expect(storeB.currentUserMail).toBe('machin@mail.com')
-		expect(storeB.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarCalmar.png')
+		expect(storeB.currentUserAvatar).toBe('src/assets/site/Avatar/AvatarJeton.png')
 		expect(storeB.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 })

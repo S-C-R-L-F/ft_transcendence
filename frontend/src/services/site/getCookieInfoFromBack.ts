@@ -24,7 +24,7 @@ export async function fetchSessionFromBack()
 			method: 'POST',
 			credentials: 'include',
 			headers: { 'X-CSRFToken' : getCookie('csrftoken') ?? ''}
-		});		
+		});
 	return response;
 }
 

@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-  import { useRoute } from 'vue-router'
+	import { computed } from 'vue'
+	import { useRoute } from 'vue-router'
+  	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
-  const route = useRoute();
-// propriété qui extrait proprement l'image de fond en garantissant une string ou undefined
-  const navBackground = computed<string | undefined>(() =>
+	const authentificationStore = useAuthentificationStore()
+
+	const route = useRoute();
+	// propriété qui extrait proprement l'image de fond en garantissant une string ou undefined
+	const navBackground = computed<string | undefined>(() =>
 	typeof route.meta.navBackground === 'string'
 		? route.meta.navBackground
 		: undefined )
@@ -23,6 +26,13 @@ import { computed } from 'vue'
 			:backgroundImage="navBackground" >
 		</SiteHeader>
 <!-- BODY : la page choisie par le routeur s'affiche ici -->
+		<!-- Message d'erreur si AtStartInitStore échoue -->
+		<div v-if="authentificationStore.sessionError"
+			class="alert alert-warning alert-dismissible text-center rounded-0 mb-0"
+			role="alert" data-testid="session-error">
+			{{ authentificationStore.sessionError }}
+			<button type="button" class="btn-close" aria-label="Fermer" @click="authentificationStore.SetSessionError(null)"></button>
+		</div>
 	  <main class="flex-grow-1 d-flex flex-column">
 	    <RouterView />
 	  </main>

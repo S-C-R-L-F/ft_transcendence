@@ -115,182 +115,190 @@ try
 
 
 <template>
-	<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
-  	  <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
-			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
-		</BackLink>
-	</nav>
-<div class="register-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
-		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
-			<BContainer class="mb-0">
-				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
-				<BRow class="justify-content-center">
-					<!-- BCol indispensable dans BRow pour gérer largeurs et éviter débordements -->
-					<BCol cols="12" sm="10" md="8" lg="6" xl="5">
-						<!-- @submit.prevent="handleRegister" appel handleRegister() -->
-						<!-- .prevent appelle event.preventDefault() pour éviter rechargement de la page par défaut du nav -->
-						<form class="review-form" @submit.prevent="handleRegister">
-						<h2 class="d-flex justify-content-center">Bienvenue sur notre site</h2>
-						<h3 class="d-flex justify-content-center">Créez votre compte</h3>
-<!-- INPUT USERNAME -->
-							<div class="mt-5">
-								<div class="form-field">
-		<!-- Label avec icône d'information des regles-->
-									<label for="userName" class="form-label d-flex align-items-center gap-1">
-										<span>nom d'utilisateur</span>
-										<IconButton
-											:iconHtml="infoIcon"
-											ariaLabel="Plus d'informations sur les règles du nom d'utilisateur"
-											tooltipText="Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères."
-										/>
-											<!-- aria-label = Attribut pour synthèses vocales pour les personnes malvoyantes, cet attribut donne un texte explicite à lire à voix haute. -->
-									</label>
-		<!-- Champ de saisie -->
+	<div class="register-page flex-grow-1 d-flex flex-column">
+		<nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
+		<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+			</BackLink>
+		</nav>
+		<div class="register-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
+			<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
+				<BContainer class="mb-0">
+					<!-- <BRow class="justify-content-center g-4 mb-4"> -->
+					<BRow class="justify-content-center">
+						<!-- BCol indispensable dans BRow pour gérer largeurs et éviter débordements -->
+						<BCol cols="12" sm="10" md="8" lg="6" xl="5">
+							<!-- @submit.prevent="handleRegister" appel handleRegister() -->
+							<!-- .prevent appelle event.preventDefault() pour éviter rechargement de la page par défaut du nav -->
+							<form class="review-form" @submit.prevent="handleRegister">
+							<h2 class="d-flex justify-content-center">Bienvenue sur notre site</h2>
+							<h3 class="d-flex justify-content-center">Créez votre compte</h3>
+	<!-- INPUT USERNAME -->
+								<div class="mt-5">
+									<div class="form-field">
+			<!-- Label avec icône d'information des regles-->
+										<label for="userName" class="form-label d-flex align-items-center gap-1">
+											<span>nom d'utilisateur</span>
+											<IconButton
+												class="info-custom"
+												:iconHtml="infoIcon"
+												ariaLabel="Plus d'informations sur les règles du nom d'utilisateur"
+												tooltipText="Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères."
+											/>
+												<!-- aria-label = Attribut pour synthèses vocales pour les personnes malvoyantes, cet attribut donne un texte explicite à lire à voix haute. -->
+										</label>
+			<!-- Champ de saisie -->
+										<div class="input-group has-validation">
+											<input 
+												id="userName" 
+												v-model="userName" 
+												class="form-control"
+												@blur="userNameTouched = true"
+												:class="{ 'is-invalid': userNameTouched && !isUserNameValid }" 
+											/>
+												<!-- v-model="userName" lie l'input à la var const userName -->
+												<!-- class="form-control" = classe CSS de Bootstrap-->
+												<!-- : = la class CSS dépend d'une condition dynamique (un objet JavaScript)-->
+												<!-- validation dynamique du champ = :class="{ 'is-invalid': userName && !isUserNameValid }"  -->
+												<!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
+												<!-- condition userName.length >= 6 && !isUserNameValid = champ devient rouge uniquement si les deux conditions sont vraies en même temps -->
+			<!-- Message d'erreur en cas d'invalidation -->
+											<div data-testid="invalid-feedback1" class="invalid-feedback" :class="{ 'is-visible': userNameTouched && !isUserNameValid }">
+												Veuillez respecter le format demandé.
+											</div>	
+										</div>
+									</div>
+								</div>
+	<!-- INPUT MAIL -->
+								<div class="form-field" >
+									<label for="userMail">e-mail</label>
+			<!-- Champ de saisie -->
 									<div class="input-group has-validation">
 										<input 
-											id="userName" 
-											v-model="userName" 
+											id="userMail" 
+											v-model="userMail"
 											class="form-control"
-											@blur="userNameTouched = true"
-											:class="{ 'is-invalid': userNameTouched && !isUserNameValid }" 
+											@blur="mailTouched = true"
+											:class="{ 'is-invalid': mailTouched && !isMailValid }"
 										/>
-											<!-- v-model="userName" lie l'input à la var const userName -->
-											<!-- class="form-control" = classe CSS de Bootstrap-->
-											<!-- : = la class CSS dépend d'une condition dynamique (un objet JavaScript)-->
-											<!-- validation dynamique du champ = :class="{ 'is-invalid': userName && !isUserNameValid }"  -->
-											<!-- 'is-invalid' =  classe Bootstrap qui affiche le champ en rouge si erreur-->
-											<!-- condition userName.length >= 6 && !isUserNameValid = champ devient rouge uniquement si les deux conditions sont vraies en même temps -->
-		<!-- Message d'erreur en cas d'invalidation -->
-										<div data-testid="invalid-feedback1" class="invalid-feedback" :class="{ 'is-visible': userNameTouched && !isUserNameValid }">
-											 Veuillez respecter le format demandé.
-										</div>	
-									</div>
-								</div>
-							</div>
-<!-- INPUT MAIL -->
-							<div class="form-field" >
-								<label for="userMail">e-mail</label>
-		<!-- Champ de saisie -->
-								<div class="input-group has-validation">
-									<input 
-										id="userMail" 
-										v-model="userMail"
-										class="form-control"
-										@blur="mailTouched = true"
-										:class="{ 'is-invalid': mailTouched && !isMailValid }"
-									/>
-		<!-- Message d'erreur en cas d'invalidation -->
-									<div data-testid="invalid-feedback2" class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
-										Veuillez saisir une adresse mail valide.
-									</div>
-								</div>
-							</div>
-<!-- INPUT PASSWORD --> 
-							<div class="form-field">
-								<!-- Label avec icône d'information des regles-->
-								<label for="userPassword" class="form-label d-flex align-items-center gap-1">
-									<span>Mot de passe</span>
-									<IconButton
-										:iconHtml="infoIcon"
-										ariaLabel="Plus d'informations sur les règles du mot de passe"
-										tooltipText="Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial."
-									/>
-									<!-- <span v-html="infoIcon" 
-									class="info-icone"
-									v-b-tooltip.hover="'Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.'"
-									style="cursor: pointer; ">
-									</span> -->
-								</label>
-		<!-- Champ de saisie -->
-								<!-- <div class="input-group has-validation"> -->
-								<div class="input-group password-input-group has-validation">
-									<input
-										id="userPassword"
-										v-model="userPassword"
-										:type="showPassword ? 'text' : 'password'"
-										class="form-control"
-										@blur="passwordTouched = true"
-										:class="{ 'is-invalid': passwordTouched && !isPasswordValid }"
-									/>
-									<IconButton
-										:iconHtml="showPassword ? eyeSlashIcon : eyeIcon"
-										:ariaLabel="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-										:tooltipText="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-										buttonClass="btn btn-outline-secondary"
-										aria-controls="userPassword"
-										:aria-pressed="showPassword"
-										@click="showPassword = !showPassword"
-									/>
-					<!-- Message d'erreur en cas d'invalidation -->
-									<div data-testid="invalid-feedback3" class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
-										Veuillez respecter le format demandé.
-									</div>
-								</div>
-							</div>
-<!-- 2nd INPUT PASSWORD -->
-							<div class="form-field">
-								<!-- Label avec icône d'information des regles-->
-								<label for="userPassword2">Confirmer le mot de passe</label>
-	<!-- Champ de saisie -->
-								<div class="input-group password-input-group has-validation">
-									<input
-										id="userPassword2"
-										v-model="userPassword2"
-										:type="showPassword2 ? 'text' : 'password'"
-										class="form-control"
-										@blur="password2Touched = true"
-										:class="{ 'is-invalid': password2Touched && !isPassword2Valid }"
-									/>
-									<IconButton
-										:iconHtml="showPassword2 ? eyeSlashIcon : eyeIcon"
-										:ariaLabel="showPassword2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-										:tooltipText="showPassword2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-										buttonClass="btn btn-outline-secondary"
-										aria-controls="userPassword2"
-										:aria-pressed="showPassword2"
-										@click="showPassword2 = !showPassword2"
-									/>
 			<!-- Message d'erreur en cas d'invalidation -->
-									<div data-testid="invalid-feedback4" class="invalid-feedback" :class="{ 'is-visible': password2Touched && !isPassword2Valid }">
-										Les mots de passe ne correspondent pas.
+										<div data-testid="invalid-feedback2" class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
+											Veuillez saisir une adresse mail valide.
+										</div>
 									</div>
 								</div>
-							</div>
-			<!-- Case validation des CGU -->
-							<div class="form-check mt-2 mb-3">
-								<input
-									id="acceptTerms"
-									v-model="acceptTerms"
-									class="form-check-input"
-									type="checkbox"
-									required
-								/>
-									<label for="acceptTerms" class="form-check-label">
-									<p> Je reconnais avoir lu et compris les
-									<RouterLink to="/terms" target="_blank" rel="noopener noreferrer">conditions générales d'utilisation</RouterLink>
-									et je les accepte.</p>
-								</label>
-			<!-- Message d'erreur en cas d'invalidation -->
-								<div data-testid="invalid-feedback5" class="invalid-feedback" :class="{ 'is-visible': showTermsError }">
-									Veuillez accepter les CGU.
+	<!-- INPUT PASSWORD --> 
+								<div class="form-field">
+									<!-- Label avec icône d'information des regles-->
+									<label for="userPassword" class="form-label d-flex align-items-center gap-1">
+										<span>Mot de passe</span>
+										<IconButton
+											class="info-custom"
+											:iconHtml="infoIcon"
+											ariaLabel="Plus d'informations sur les règles du mot de passe"
+											tooltipText="Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial."
+										/>
+										<!-- <span v-html="infoIcon" 
+										class="info-icone"
+										v-b-tooltip.hover="'Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.'"
+										style="cursor: pointer; ">
+										</span> -->
+									</label>
+			<!-- Champ de saisie -->
+									<!-- <div class="input-group has-validation"> -->
+									<div class="input-group password-input-group has-validation">
+										<input
+											id="userPassword"
+											v-model="userPassword"
+											:type="showPassword ? 'text' : 'password'"
+											class="form-control"
+											@blur="passwordTouched = true"
+											:class="{ 'is-invalid': passwordTouched && !isPasswordValid }"
+										/>
+										<IconButton
+											:iconHtml="showPassword ? eyeSlashIcon : eyeIcon"
+											:ariaLabel="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+											:tooltipText="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+											buttonClass="btn btn-outline-secondary"
+											aria-controls="userPassword"
+											:aria-pressed="showPassword"
+											@click="showPassword = !showPassword"
+										/>
+						<!-- Message d'erreur en cas d'invalidation -->
+										<div data-testid="invalid-feedback3" class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
+											Veuillez respecter le format demandé.
+										</div>
+									</div>
 								</div>
-							</div>
-			<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
-							<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
-							<div v-if="errorMessage" class="alert alert-danger mt-3">
-								{{ errorMessage }}
-							</div>
-		<!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
-							<BButton id="submitBtn" class="mt-1" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
-								<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
-						</form>
-					</BCol>
-				</BRow>
-	  	</BContainer>
-  </div>
+	<!-- 2nd INPUT PASSWORD -->
+								<div class="form-field">
+									<!-- Label avec icône d'information des regles-->
+									<label for="userPassword2">Confirmer le mot de passe</label>
+		<!-- Champ de saisie -->
+									<div class="input-group password-input-group has-validation">
+										<input
+											id="userPassword2"
+											v-model="userPassword2"
+											:type="showPassword2 ? 'text' : 'password'"
+											class="form-control"
+											@blur="password2Touched = true"
+											:class="{ 'is-invalid': password2Touched && !isPassword2Valid }"
+										/>
+										<IconButton
+											:iconHtml="showPassword2 ? eyeSlashIcon : eyeIcon"
+											:ariaLabel="showPassword2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+											:tooltipText="showPassword2 ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+											buttonClass="btn btn-outline-secondary"
+											aria-controls="userPassword2"
+											:aria-pressed="showPassword2"
+											@click="showPassword2 = !showPassword2"
+										/>
+				<!-- Message d'erreur en cas d'invalidation -->
+										<div data-testid="invalid-feedback4" class="invalid-feedback" :class="{ 'is-visible': password2Touched && !isPassword2Valid }">
+											Les mots de passe ne correspondent pas.
+										</div>
+									</div>
+								</div>
+				<!-- Case validation des CGU -->
+								<div class="form-check mt-2 mb-3">
+									<input
+										id="acceptTerms"
+										v-model="acceptTerms"
+										class="form-check-input"
+										type="checkbox"
+										required
+									/>
+										<label for="acceptTerms" class="form-check-label">
+										<p> Je reconnais avoir lu et compris les
+										<RouterLink to="/terms" target="_blank" rel="noopener noreferrer" class="info-custom">conditions générales d'utilisation</RouterLink>
+										et je les accepte.</p>
+									</label>
+				<!-- Message d'erreur en cas d'invalidation -->
+									<div data-testid="invalid-feedback5" class="invalid-feedback" :class="{ 'is-visible': showTermsError }">
+										Veuillez accepter les CGU.
+									</div>
+								</div>
+				<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
+								<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
+								<div v-if="errorMessage" class="alert alert-danger mt-3">
+									{{ errorMessage }}
+								</div>
+			<!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
+								<BButton id="submitBtn" class="btn-custom mt-1" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
+									<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
+							</form>
+						</BCol>
+					</BRow>
+			</BContainer>
+		</div>
+	</div>
 </template>
 
 <style scoped>
+.register-page{
+	--page-bg: #e6965c;
+	background: var(--page-bg);
+}
 /* Conteneur principal du formulaire de avis (mise en page en colonne, largeur limitée et design encadré) */
 .review-form {
   display: flex;
@@ -298,8 +306,9 @@ try
   width: 100%;
   max-width: 425px;
   padding: 20px;
-  border: 2px solid #d8d8d8;
-  background: #ee8c8c;
+  border: 2px solid #f1721d;
+  border-radius: 20px;
+  background: #fff4e8;
   box-sizing: border-box; /* Inclut les bordures et les paddings dans le calcul de la largeur */
 }
 

@@ -1,0 +1,63 @@
+.info-custom {
+  --bs-btn-color: #bd6b35;
+}
+.btn-custom,
+.btn-custom:disabled,
+.btn-custom.disabled {
+	background-color: #fbd5b5;
+  --bs-btn-color: #bd6b35;
+  --bs-btn-bg: #fbd5b5;
+  --bs-btn-border-color: #b84d06;
+
+  --bs-btn-disabled-color: #bd6b35;
+  --bs-btn-disabled-bg: #fbd5b5;
+  --bs-btn-disabled-border-color: #b84d06;
+
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #e6965c;
+  --bs-btn-hover-border-color: #b84d06;
+
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #ee7727;
+  --bs-btn-active-border-color: #963d03;
+}
+
+.form-check-input:checked {
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+}
+
+.form-check-input:focus {
+  border-color: #bd6b35;
+  box-shadow: 0 0 0 0.25rem rgba(241, 114, 29, 0.25);
+}
+
+a.info-custom,
+a.info-custom:visited,
+.info-custom:hover,
+.info-custom:focus,
+.info-custom:focus-visible {
+  color: #bd6b35;
+}
+
+.back-link,
+.back-link:visited {
+  --bs-btn-color: #963d03;
+  --bs-btn-border-color: #963d03;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #963d03;
+  --bs-btn-hover-border-color: #963d03;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #963d03;
+  --bs-btn-active-border-color: #963d03;
+  --bs-btn-focus-shadow-rgb: 150, 61, 3;
+  color: #963d03;
+  border-color: #963d03;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  color: #ffffff;
+  background-color: #963d03;
+  border-color: #963d03;
+}

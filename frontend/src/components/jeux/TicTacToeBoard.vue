@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTicTacToeStore } from '../../stores/jeux/TicTacToe'
-import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
+import DefaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
 import type { Cell, MatchResult, Player, RematchStatus } from '../../services/jeux/TicTacToeTypes'
 
 const game = useTicTacToeStore()
-const defaultAvatar = AvatarCalmar
+const defaultAvatar = DefaultAvatar
 
 function getPlayerAvatar(player: Player): string
 {

@@ -5,7 +5,9 @@
 // computed sont les getters
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import AvatarCalmar from '@/assets/site/Avatar/AvatarCalmar.png'
+import defaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
+
+const DefaultAvatar = defaultAvatar
 
 // Remplit le store avec les info de l'utilisateur connecté
 export const useAuthentificationStore = defineStore('authentification', () => 
@@ -22,10 +24,9 @@ export const useAuthentificationStore = defineStore('authentification', () =>
     const currentUserId = computed(() => currentUser.value?.id ?? null)
     const currentUserName = computed(() => currentUser.value?.userName ?? '')
     const currentUserMail = computed(() => currentUser.value?.userMail ?? '')
-    // si currentUser.value?.avatar null, undefined ou '' on met l'avatar par défaut(AvatarCalmar)
-    const currentUserAvatar = computed(() => currentUser.value?.avatar || AvatarCalmar)
+    // si currentUser.value?.avatar null, undefined ou '' on met l'avatar par défaut(DefaultAvatar)
+    const currentUserAvatar = computed(() => currentUser.value?.avatar || DefaultAvatar)
     const currentUserDateJoined = computed(() => currentUser.value?.date_joined ?? '')
-
 
     // Fonction qui enregistre un message d'erreur de session
     function SetSessionError(message: string | null)
@@ -51,7 +52,6 @@ export const useAuthentificationStore = defineStore('authentification', () =>
 })
 
 
-
 // // La donnée partagée : nom du user qui est connecté ou null(= personne)
 // const currentUserEmail = ref<{ userEmail: string } | null>(null)
 // // Une valeur calculée : true si quelqu'un est connecté, false si null
@@ -59,16 +59,3 @@ export const useAuthentificationStore = defineStore('authentification', () =>
 // const isLoggedIn = computed(() => currentUserEmail.value !== null)
 // // Le pseudo de l'utilisateur connecté, ou '' si personne n'est connecté (simplifie l'affichage dans les template)
 // const currentUserEmailName = computed(() => currentUserEmail.value?.userEmail ?? '')
-
-// // Fonction qui enregistre l'utilisateur comme connecté
-// function setLogIn(userEmail: string)
-// {
-//     currentUserEmail.value = { userEmail: userEmail } 
-// }
-
-// // Fonction qui enregistre que personne n'est connecté
-// function setLogOut() 
-// {
-//     currentUserEmail.value = null
-// }
-

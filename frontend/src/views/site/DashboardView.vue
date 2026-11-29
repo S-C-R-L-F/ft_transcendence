@@ -1,93 +1,107 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import ChatCard from '@/assets/site/CardBack/ChatCard.svg'
 	import GameCard from '@/assets/site/CardBack/GameCard.svg'
-GameCard
 	// recupere le store d'authentification pour l'utiliser dans le composant
 	const authentificationStore = useAuthentificationStore()
+
+	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
 </script>
 
 
 <template>
-  <BContainer class="py-5">
-	  <!-- Titre de bienvenue -->
-	  <div class="text-center mb-5">
-	    <h1 class="display-5 fw-bold">Bienvenue sur ta session</h1>
-		<h1 class="display-5 fw-bold">{{ authentificationStore.currentUserName }}</h1>
-	  </div>
+	<div class="profil-page flex-grow-1 d-flex flex-column">
+		<!-- <BContainer class="py-5"> -->
+			<BContainer class="pb-5 px-3">
+			<!-- Titre de bienvenue -->
+			<div class="text-center mb-5">
+				<h1 class="display-5 fw-bold">Bienvenue sur ta session</h1>
+				<h1>
+					<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
+					{{ authentificationStore.currentUserName }}
+				</h1>
+			</div>
 
-	  <!-- Deux cartes côte à côte (empilées sur mobile) -->
-	   <BRow class="justify-content-center g-4 mb-4">
-	    <BCol md="5" lg="4">
-	      <!-- <BCard class="text-center h-100 shadow-sm"> -->
-	        <div class="image-container">
-					<img
-					:src="ChatCard"
-					alt="Chat-Img"
-					class="img-fluid  "
-					/>
-			</div>
-			<div class="d-grid gap-2">
-				<BButton class="bchat w-100" id="chat" squared to="/chat" >Entrer sur le Tchat</BButton>
-			</div>
-	      <!-- </BCard> -->
-	    </BCol>
-		<BCol md="5" lg="4">
-	      <!-- <BCard class="text-center h-100 shadow-sm"> -->
-	        <div class="image-container">
-					<img
-					:src="GameCard"
-					alt="Game-Img"
-					class="img-fluid  "
-					/>
-				</div>
-	        <BButton class="btic w-100" id="tictac" squared to="/tictactoe" >Commencer une partie</BButton>
-	      <!-- </BCard> -->
-	    </BCol>
-	</BRow>
-</BContainer>
-</template>²
+			<!-- Deux cartes côte à côte (empilées sur mobile) -->
+			<BRow class="justify-content-center g-4 mb-4">
+				<BCol md="5" lg="4">
+					<RouterLink to="/chat" id="chat" class="card-link bchat">
+						<div class="image-container">
+							<img
+							:src="ChatCard"
+							alt="Chat-Img"
+							class="img-fluid  "
+							/>
+						</div>
+						<div class="card-label">Entrer sur le Tchat</div>
+						<!-- <div class="d-grid gap-2">
+							<BButton class="bchat w-100" id="chat" squared to="/chat" >Entrer sur le Tchat</BButton>
+						</div> -->
+					</RouterLink>
+				</BCol>
+				<BCol md="5" lg="4">
+					<RouterLink to="/tictactoe" id="tictac" class="card-link btic">
+						<div class="image-container">
+								<img
+								:src="GameCard"
+								alt="Game-Img"
+								class="img-fluid  "
+								/>
+							</div>
+							<div class="card-label">Commencer une partie</div>
+						<!-- <BButton class="btic w-100" id="tictac" squared to="/tictactoe" >Commencer une partie</BButton> -->
+					<!-- </BCard> -->
+					</RouterLink>
+				</BCol>
+			</BRow>
+		</BContainer>
+	</div>
+</template>
 
 
 <style scoped>
-/* .BButton {
-  background-color: black;
-  border-color: black;
-} */
-.bchat{
-	--bs-btn-bg: black;
-  	--bs-btn-border-color: black;
-	--bs-btn-color: #d36bff;
-	/* Couleurs au survol (hover) */
-	--bs-btn-hover-bg: #2d2e31;
-	--bs-btn-hover-border-color: #2d2e31;
-	--bs-btn-hover-color: #d36bff;
+
+ .profil-page {
+	--page-bg: #e6965c;
+	background: var(--page-bg);
+	--card-bg: #ffffff;
+	--card-border: #f1721d; 
+	--text-muted: #6b7280;
+	--accent: #3b5bdb;
+	--online: #2f9e44;
+	--offline: #adb5bd;
 }
-.btic{
-	--bs-btn-bg: black;
-  	--bs-btn-border-color: black;
-	--bs-btn-color: #08d9d6;
-	/* Couleurs au survol (hover) */
-	--bs-btn-hover-bg: #2d2e31;
-	--bs-btn-hover-border-color: #2d2e31;
-	--bs-btn-hover-color: #08d9d6;
+.card-link {
+	display: block;
+	background: black;
+	border: 1px solid var(--card-border);
+	border-radius: 20px;        /* coins arrondis */
+	overflow: hidden;           /* l'image suit les angles arrondis */
+	text-decoration: none;
+	color: var(--card-text);
+	transition: transform 0.2s, background 0.2s;
 }
+.card-link:hover {
+	background: #2d2e31;
+	transform: translateY(-4px);
+	
+}
+.card-label {
+	padding: 0.75rem;
+	text-align: center;
+	font-weight: 600;
+	color: var(--card-text);
+}
+.bchat { --card-text: #d36bff; }
+.btic  { --card-text: #248bdf; }
+
+.avatar-img {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	object-fit: cover;
+	background: var(--page-bg);
+}
+
 </style>
-
-
-<!-- <BRow class="justify-content-center g-4 mb-4">
-  <BCol md="5" lg="4">
-	<BCard class="text-center h-100 shadow-sm">
-	  <h2 id="tictactoe" class="h4">TicTacToe</h2>
-	  // to="/login" : BButton se comporte comme un RouterLink
-	  <BButton to="/tictactoe" id="tictac" variant="primary" class="w-100">Jouer</BButton>
-	</BCard>
-  </BCol>
-
-  <BCol md="5" lg="4">
-	<BCard class="text-center h-100 shadow-sm">
-	  <h2 id="tchat" class="h4">Chat</h2>
-	  // to="/login" : BButton se comporte comme un RouterLink
-	  <BButton to="/chat" id="chat" variant="outline-primary" class="w-100">Discuter</BButton>
-	</BCard>
-  </BCol> -->
