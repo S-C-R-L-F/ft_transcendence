@@ -53,13 +53,20 @@ async function AtStartInitStore()
                 // console.log('DEBUG: avatar récupéré depuis le back :', backendResponse.avatar)
         }
     }
-    catch(receivedErrror)
+    catch(receivedError)
     {
         // Gestion des erreurs techniques (ex: serveur injoignable, erreur réseau, erreur 500 ou rejet de promesse)
         // si erreur alors le serveur est injoignable: on demarre avec un store vide
-        // console.log('DEBUG: impossible de vérifier la session - Connexion impossible. Réessaie plus tard. :', receivedErrror)
         // retour d'erreur dans le store pour affichage d'un message d'erreur à l'utilisateur
-        authentificationStore.SetSessionError('Connexion impossible. Réessaie plus tard.')
+        // serveur injoignable (réseau coupé, back éteint) 
+        // console.log('DEBUG: Impossible de joindre le serveur. Réessaie plus tard. :', receivedErrror)
+        if (receivedError instanceof TypeError)
+            authentificationStore.SetSessionError('Impossible de joindre le serveur. Réessaie plus tard.')
+        // le back a répondu avec une erreur (500, 403...) : on ne montre pas le statut technique
+        else
+            // le back a répondu avec une erreur (500, 403...)
+            // console.log('DEBUG: Impossible de vérifier ta session pour le moment. Recharge la page dans un instant. :', receivedErrror)
+		    authentificationStore.SetSessionError('Impossible de vérifier ta session pour le moment. Recharge la page dans un instant.')
     }
     // L'erreur est affichée au user sans bloquer la suite : l'application démarre simplement en mode non connecté.console.log('DEBUG: impossible de vérifier la session- Erreur lors de la récupération de l’utilisateur connecté depuis le back :', receivedErrror)
     // On démarre Le router aprés MàJ du store
