@@ -24,6 +24,29 @@ class FriendshipRequestView(generics.CreateAPIView):
     serializer_class = FriendshipRequestSerializer
     permission_classes = [IsAuthenticated]
 
+    #overload de create pour avoir la 202 si erreur, ou 201 si success
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "success": False,
+                    "detail": "La demande d'amitié est invalide.",
+                    "errors": serializer.errors,
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED,
+            headers=headers,
+        )
+
 class FriendshipReceivedView(generics.ListAPIView):
     serializer_class = FriendshipListSerializer
     permission_classes = [IsAuthenticated]

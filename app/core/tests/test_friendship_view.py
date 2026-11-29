@@ -106,6 +106,225 @@ class FriendshipRequestViewTests(FriendshipTestBase):
         )
 
 
+    def assert_validation_failure(self, response, field):
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_202_ACCEPTED,
+        )
+        self.assertIs(response.data["success"], False)
+        self.assertIn("detail", response.data)
+        self.assertIn("errors", response.data)
+        self.assertIn(field, response.data["errors"])
+
+    def test_send_friendship_request_by_username(self):
+        response = self.client.post(
+            self.url,
+            {"addressee_username": self.perceval.username},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        friendship = Friendship.objects.get(
+            requester=self.karadoc,
+            addressee=self.perceval,
+        )
+        self.assertEqual(friendship.status, FriendshipStatus.PENDING)
+        self.assertEqual(response.data["id"], friendship.id)
+        self.assertEqual(response.data["addressee"], self.perceval.id)
+
+        self.assertEqual(
+            set(response.data.keys()),
+            {"id", "addressee", "status", "created_at"},
+        )
+
+    def test_send_request_to_unknown_username(self):
+        response = self.client.post(
+            self.url,
+            {"addressee_username": "UnknownUser"},
+            format="json",
+        )
+        self.assert_validation_failure(response, "addressee_username")
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_request_to_unknown_id(self):
+        response = self.client.post(
+            self.url,
+            {"addressee": 999999},
+            format="json",
+        )
+        self.assert_validation_failure(response, "addressee")
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_request_to_yourself(self):
+        for data in (
+            {"addressee": self.karadoc.id},
+            {"addressee_username": self.karadoc.username},
+        ):
+            with self.subTest(data=data):
+                response = self.client.post(
+                    self.url,
+                    data,
+                    format="json",
+                )
+
+                self.assert_validation_failure(
+                    response,
+                    "addressee",
+                )
+                self.assertFalse(Friendship.objects.exists())
+
+    def test_send_duplicate_request(self):
+        self.create_friendship()
+
+        for data in (
+            {"addressee": self.perceval.id},
+            {"addressee_username": self.perceval.username},
+        ):
+            with self.subTest(data=data):
+                response = self.client.post(
+                    self.url,
+                    data,
+                    format="json",
+                )
+
+                self.assert_validation_failure(
+                    response,
+                    "addressee",
+                )
+                self.assertEqual(Friendship.objects.count(), 1)
+
+    def test_send_reverse_request(self):
+        self.create_friendship(
+            requester=self.perceval,
+            addressee=self.karadoc,
+        )
+
+        response = self.client.post(
+            self.url,
+            {"addressee_username": self.perceval.username},
+            format="json",
+        )
+
+        self.assert_validation_failure(response, "addressee")
+        self.assertEqual(Friendship.objects.count(), 1)
+
+    def test_send_request_without_addressee(self):
+        response = self.client.post(
+            self.url,
+            {},
+            format="json",
+        )
+
+        self.assert_validation_failure(
+            response,
+            "non_field_errors",
+        )
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_request_with_both_identifiers(self):
+        response = self.client.post(
+            self.url,
+            {
+                "addressee": self.perceval.id,
+                "addressee_username": self.perceval.username,
+            },
+            format="json",
+        )
+
+        self.assert_validation_failure(
+            response,
+            "non_field_errors",
+        )
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_request_with_invalid_username(self):
+        for username in ("", "   ", None):
+            with self.subTest(username=username):
+                response = self.client.post(
+                    self.url,
+                    {"addressee_username": username},
+                    format="json",
+                )
+
+                self.assert_validation_failure(
+                    response,
+                    "addressee_username",
+                )
+                self.assertFalse(Friendship.objects.exists())
+
+    def test_send_username_request_without_authentication(self):
+        self.client.cookies.pop(settings.JWT_ACCESS_COOKIE, None)
+
+        response = self.client.post(
+            self.url,
+            {"addressee_username": self.perceval.username},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_username_request_without_csrf(self):
+        client = APIClient(enforce_csrf_checks=True)
+
+        token = AccessToken.for_user(self.karadoc)
+        client.cookies[settings.JWT_ACCESS_COOKIE] = str(token)
+
+        response = client.post(
+            self.url,
+            {"addressee_username": self.perceval.username},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        self.assertFalse(Friendship.objects.exists())
+
+    def test_send_username_request_with_valid_csrf(self):
+        client = APIClient(enforce_csrf_checks=True)
+
+        token = AccessToken.for_user(self.karadoc)
+        client.cookies[settings.JWT_ACCESS_COOKIE] = str(token)
+
+        csrf_response = client.get(reverse("csrf"))
+
+        self.assertEqual(
+            csrf_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        csrf_token = client.cookies[
+            settings.CSRF_COOKIE_NAME
+        ].value
+
+        response = client.post(
+            self.url,
+            {"addressee_username": self.perceval.username},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        self.assertTrue(
+            Friendship.objects.filter(
+                requester=self.karadoc,
+                addressee=self.perceval,
+                status=FriendshipStatus.PENDING,
+            ).exists()
+        )
+
+
+
+
+
 
 class FriendshipListViewTests(FriendshipTestBase):
 
