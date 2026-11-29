@@ -74,7 +74,7 @@
 				<div class="text-center mb-5">
 					<h1 class="display-5 fw-bold">Bienvenue sur ton profil</h1>
 					<h1>
-						<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar " />
+						<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
 						{{ authentificationStore.currentUserName }}
 					</h1>
 					<!-- <h1>{{ authentificationStore.currentUserId }}/{{ authentificationStore.currentUserMail }}</h1> -->
@@ -91,7 +91,7 @@
 								<h3 id="infoTitle" class="card-title mb-0">
 									Mes informations
 								</h3>
-								<BButton variant="outline-secondary" size="sm" data-testid="go-to-settings" @click="handleGoToPublicProfil">
+								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToPublicProfil">
 									profil public
 								</BButton>
 							</div>
@@ -124,7 +124,7 @@
 							</div>
 			<!-- Bouton vers settings -->												
 							<div class="d-flex justify-content-center">
-								<BButton variant="outline-secondary" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
+								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
 									Modifier mes informations
 								</BButton>
 							</div>
@@ -215,7 +215,7 @@
 }
 /* cadre autour des blocs */
 .profil-card {
-	background: var(--card-bg);
+	background: #fff4e8;
 	border: 1px solid var(--card-border);
 	border-radius: 12px;
 	padding: 1.5rem;
@@ -246,9 +246,6 @@
 /* Tous les boutons Modifier ont la même largeur et sont collés au bord droit du bloc */
 .btn-edit { min-width: 6rem; flex-shrink: 0; margin-left: 1rem; }
 .info-label { font-size: 0.85rem; color: var(--text-muted); }
-.info-value { font-weight: 500; word-break: break-all; }
-
-/* Avatar rond */
 .avatar-img {
 	width: 72px;
 	height: 72px;
@@ -256,6 +253,9 @@
 	object-fit: cover;
 	background: var(--page-bg);
 }
+.info-value { font-weight: 500; word-break: break-all; }
+
+/* Avatar rond */
 .avatar-img2 {
 	width: 72px;
 	height: 72px;

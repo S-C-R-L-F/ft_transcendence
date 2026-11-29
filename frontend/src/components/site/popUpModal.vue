@@ -42,10 +42,11 @@ function handleFinalConfirm() {
 
 <template>
 		<!-- :model-value + @update:model-value = v-model écrit "à la main" pour le transmettre au BModal -->
-	<BModal
+	<BModal 
 		:model-value="modelValue"
 		:title="title"
 		centered
+		content-class="popup-content"
 		no-close-on-backdrop
 		@update:model-value="emit('update:modelValue', $event)"
 	>
@@ -69,6 +70,7 @@ function handleFinalConfirm() {
 		v-model="showConfirm"
 		title="Confirmation"
 		centered
+		content-class="popup-content"
 		no-close-on-backdrop
 	>
 		<p class="mb-0">{{ confirmMessage }}</p>
@@ -78,3 +80,11 @@ function handleFinalConfirm() {
 		</template>
 	</BModal>
 </template>
+
+<style>
+.popup-content {
+	background: #fff4e8;
+	border-color: #f1721d;
+}
+
+</style>

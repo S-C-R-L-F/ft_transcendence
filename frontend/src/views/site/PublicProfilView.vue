@@ -208,7 +208,7 @@ const gameStats = ref([
 }
 
 .profile-card {
-	background: var(--card-bg);
+	background: #fff4e8;
 	border: 1px solid var(--card-border);
 	border-radius: 12px;
 	padding: 1.5rem;

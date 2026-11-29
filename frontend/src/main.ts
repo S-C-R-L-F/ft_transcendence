@@ -7,6 +7,7 @@
 // import 'bootstrap' et 'bootstrap-vue-next' pour activer les composants interactifs de Bootstrap (menus déroulants, modales, collapse, etc.);
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
+import './assets/site/custom-theme.css'
 
 // Fonctions de création : l'application Vue, et les plugins à brancher dessus
 import { createApp } from 'vue'                       // l'application
