@@ -1,5 +1,7 @@
 <script setup lang="ts">
 	import aboutWallpaper from '@/assets/site/AboutViewWallpaper.png'
+	// import aboutWallpaper from '@/assets/site/About-background.png'
+	// import aboutWallpaper from '@/assets/site/About-background.svg'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
   	import BackLink from '@/components/site/BackLink.vue'
 
