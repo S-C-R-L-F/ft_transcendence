@@ -8,7 +8,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.models.friendship import Friendship, FriendshipStatus
-from core.serializers.friendship import FriendshipRequestSerializer, FriendshipListSerializer
+from core.serializers.friendship import (
+    FriendshipRequestSerializer,
+    FriendshipListSerializer,
+    FriendshipFriendsSerializer,
+)
 
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
@@ -121,7 +125,7 @@ class FriendshipDeleteView(generics.DestroyAPIView):
         return Friendship.objects.filter(pending_sent | accepted)
 
 class FriendshipFriendsView(generics.ListAPIView):
-    serializer_class = FriendshipListSerializer
+    serializer_class = FriendshipFriendsSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):

@@ -1,8 +1,9 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-
+from django.utils import timezone
+from datetime import timedelta
 from core.models.user_manager import UserManager
-
+from django.conf import settings
 #django possède déjà un user donc on implémente son interface
 class User(AbstractUser):
     username = models.CharField(
@@ -26,6 +27,19 @@ class User(AbstractUser):
     updated_at = models.DateTimeField(
         auto_now=True,
     )
+    last_seen = models.DateTimeField(
+        null = True,
+        blank = True,
+    )
+
+    @property
+    def is_online(self):
+        if self.last_seen is None:
+            return False
+        
+        timeout = timezone.now() - timedelta(seconds= settings.USER_STATUS_TIMEOUT)
+        is_online = self.last_seen > timeout
+        return is_online
 
     USERNAME_FIELD = "email" #on doit remplacer explicitement l'instruction principale pour auth avec email
     REQUIRED_FIELDS = ["username"] #principalement pour la cmd createsuperuser

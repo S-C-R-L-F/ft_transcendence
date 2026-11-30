@@ -235,4 +235,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 # bdd path : avatars/img.png
 # url : /media/avatars/img.png
 
+#timeout sans heartbeat in game
 GAME_TURN_TIMEOUT_SECONDS = 30
+# durée max sans heartbeat avant de considérer un user hors ligne
+USER_STATUS_TIMEOUT = 30

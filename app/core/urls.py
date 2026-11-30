@@ -43,7 +43,9 @@ from core.views_statistics import (
     UserStatisticsView,
     UserMatchHistoryView,
 )
-
+from core.views_heartbeat import (
+    GeneralHeartbeatView,
+)
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
@@ -149,6 +151,12 @@ urlpatterns = [
         "parties/<int:pk>/heartbeat/",
         PartyHeartbeatView.as_view(),
         name="party-heartbeat",
+    ),
+    #POST /api/hearbeat/ heartbeat global témoin de la présence du user sur le site
+    path(
+        "heartbeat/",
+        GeneralHeartbeatView.as_view(),
+        name="general-heartbeat",
     ),
     path(
         "auth/session/",
