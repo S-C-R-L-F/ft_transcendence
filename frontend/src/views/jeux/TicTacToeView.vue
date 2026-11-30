@@ -179,6 +179,7 @@ function startPartyPolling(partyId: number)
   stopPartyPolling()
   pollingRetryDelay = 2000
   pollingActive = true
+  startHeartbeat(partyId)
   pollParty(partyId)
 }
 
