@@ -1,7 +1,8 @@
 <script setup lang="ts">
-	import { computed } from 'vue'
+	import { computed, watch, onUnmounted } from 'vue'
 	import { useRoute } from 'vue-router'
   	import { useAuthentificationStore } from '@/stores/site/authentificationState'
+	import { sendGeneralHeartbeat } from '@/services/site/heartbeatRequests'
 
 	const authentificationStore = useAuthentificationStore()
 
@@ -11,6 +12,57 @@
 	typeof route.meta.navBackground === 'string'
 		? route.meta.navBackground
 		: undefined )
+	
+	let heartbeatTimer: ReturnType<typeof setInterval> | null = null
+	
+	async function sendHeartbeatSafely()
+	{
+	  try
+	  {
+		await sendGeneralHeartbeat()
+	  }
+	  catch (error)
+	  {
+		console.error('General heartbeat failed:', error)
+	  }
+	}
+
+	function stopGeneralHeartbeat()
+	{
+	  if (heartbeatTimer !== null)
+	  {
+	    clearInterval(heartbeatTimer)
+	    heartbeatTimer = null
+	  }
+	}
+	
+
+	function startGeneralHeartbeat()
+	{
+	  if (heartbeatTimer !== null)
+	    return
+
+	  sendHeartbeatSafely()
+
+	  heartbeatTimer = setInterval(() => {
+	    sendHeartbeatSafely()
+	  }, 10000)
+	}
+
+	watch(
+	  () => authentificationStore.isLoggedIn,
+	  (isLoggedIn: boolean) => {
+	    if (isLoggedIn)
+	      startGeneralHeartbeat()
+	    else
+	      stopGeneralHeartbeat()
+	  },
+	  { immediate: true },
+	)
+
+	onUnmounted(() => {
+	  stopGeneralHeartbeat()
+	})
 
 </script>
 
