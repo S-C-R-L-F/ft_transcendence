@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import type { Message } from '../../types/chat'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
+import IconButton from '@/components/site/IconButton.vue'
+import trashIcon from '@/assets/chat/trash3-fill.svg?raw'
+
+const authentificationStore = useAuthentificationStore()
 
 defineProps<{
 	messages: Message[]
@@ -24,11 +29,17 @@ function formatMessageDate(createdAt: string) {
 		.replace(',', '')
 }
 </script>
+
 <template>
+  <nav aria-label="Return-home" class="d-flex justify-content-end py-3 px-5 ">
+  	  <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+		</BackLink>
+  </nav>
 	<section class="message-list">
 		<p v-if="messages.length === 0">No messages yet.</p>
 		<article v-for="message in messages" :key="message.id">
-			<strong>{{ message.sender }}</strong>
+      <strong>{{ message.sender }}</strong>
 			<time :datetime="message.createdAt">{{ formatMessageDate(message.createdAt) }}</time>
 			<p>{{ message.content }}</p>
 			<button
@@ -39,11 +50,34 @@ function formatMessageDate(createdAt: string) {
 			>
 				Supprimer
 			</button>
+      <!-- <div class="titre d-flex justify-content-between align-items-center">
+        <strong>{{ message.sender }}</strong>
+        <time :datetime="message.createdAt">
+          {{ formatMessageDate(message.createdAt) }}
+        </time>
+        <IconButton
+          v-if="message.sender === currentUserName"
+          :icon-html="trashIcon"
+          :ariaLabel="'Masquer le mot de passe'"
+          :tooltipText="'Masquer le mot de passe'"
+          buttonClass="btn btn-outline-secondary"
+          @click="emit('delete', message.id)"
+          />
+      </div>
+      <p>{{ message.content }}</p> -->
 		</article>
 	</section>
 </template>
 
+
 <style scoped>
+
+/* .titre {
+	display: flex;
+	align-items: center;
+  gap: 0.5rem;
+} 
+*/
 .message-list {
   display: flex;
   flex: 1;

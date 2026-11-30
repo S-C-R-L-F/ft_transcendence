@@ -1,20 +1,3 @@
-/*
- * FIXTURE : affiche dans la console toutes les réponses du back pendant un test
- *
- * NOUVELLE VERSION
- * - Une seule condition `includes('/api/')` : toutes les routes du back sont
- *   loguées, y compris les futures routes
- * - Le listener n'est plus `async` : il lance la lecture du body et range la
- *   promesse dans `pendingLogs`.
- * - Après `await use(page)` (le test est fini), `await Promise.all(pendingLogs)`
- *   attend que tous les logs soient écrits avant de fermer la page.
- * - `.catch(...)` sur `response.text()` : si le body n'est pas lisible
- *   (redirection, requête annulée), on affiche un texte au lieu de planter.
- *
- * Note : "BACKEND" veut dire "réponse reçue par le navigateur". Pour une route
- * simulée avec `page.route` + `route.fulfill`, c'est la réponse simulée qui
- * s'affiche, pas celle du vrai serveur.
- */
 import {
   test as base,
   expect,

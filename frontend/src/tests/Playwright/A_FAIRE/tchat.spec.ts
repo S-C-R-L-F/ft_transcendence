@@ -33,9 +33,6 @@ import { test, expect } from '../fixtures_Log_Back';
 import { type Page } from '@playwright/test'
 import { handleLogin, openDropDownMenu, findmenuItem, goToChat } from '../helpers'
 
-// Force l'exécution séquentielle des tests de ce fichier un par un
-test.describe.configure({ mode: 'serial' });
-
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
