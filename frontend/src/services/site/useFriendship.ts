@@ -2,11 +2,7 @@ import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue'
 import {
 	decideFriendRequest,
 	deleteFriendship,
-	findUserByUsername,
-	getCurrentUserId,
 	getFriendships,
-	// getUserId,
-	sendFriendRequest,
 	sendFriendRequestByUsername,
 	type Friendship,
 } from '@/services/site/Friendship'
@@ -25,18 +21,6 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	const successMessage = ref('')
 	const newFriendName = ref('')
 	const friendError = ref('')
-
-	// interface Friend { id: number; name: string; online: boolean }
-	// // Données brute ==> remplacer par demande et réponse au back
-
-// 	const friends = computed(() =>
-// 	acceptedFriendships.value.map((friendship) => ({
-// 		id: friendship.id,
-// 		name: friendship.requester === userId.value
-// 		? friendship.addressee_username
-// 		: friendship.request_username,
-// 	})),
-// )
 
 	const friends = computed(() =>
 		acceptedFriendships.value.map((friendship) => ({
@@ -63,65 +47,6 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 			isLoading.value = false
 		}
 	}
-
-
-	//  modifier la recherche au lieu de passer par finduserbyname, chercher soit le username, soit l'id 
-	// async function handleAddFriend() {
-	// 	const username = newFriendName.value.trim()
-	// 	friendError.value = ''
-	// 	successMessage.value = ''
-
-	// 	if (!username) {
-	// 		friendError.value = 'Saisis un nom d’utilisateur.'
-	// 		return
-	// 	}
-	// 	isLoading.value = true
-	// 	try {
-			// const targetUser = await findUserByUsername(username)
-	// 		if (targetUser.id === userId.value) {
-	// 			friendError.value = 'Tu ne peux pas t’ajouter toi-même.'
-	// 			return
-	// 		}
-	// 		await sendFriendRequest(targetUser.id)
-	// 		newFriendName.value = ''
-	// 		successMessage.value = 'Demande envoyée.'
-	// 		await loadFriendships()
-	// 	} catch (error) {
-	// 		friendError.value = error instanceof Error ? error.message : 'Impossible d’envoyer la demande.'
-	// 	} finally {
-	// 		isLoading.value = false
-	// 	}
-	// }
-
-
-// async function handleAddFriend() {
-//   const username = newFriendName.value.trim()
-
-//   if (!username) {
-//     friendError.value = 'Saisis un nom d’utilisateur.'
-//     return
-//   }
-
-//   isLoading.value = true
-//   friendError.value = ''
-//   successMessage.value = ''
-
-//   try {
-//     const createdRequest = await sendFriendRequestByUsername(username)
-//     const addresseeId = createdRequest.addressee
-
-//     newFriendName.value = ''
-//     successMessage.value = `Demande envoyée. (ID destinataire : ${addresseeId})`
-//     await loadFriendships()
-//   } catch (error) {
-//     friendError.value = error instanceof Error
-//       ? error.message
-//       : 'Impossible d’envoyer la demande.'
-//   } finally {
-//     isLoading.value = false
-//   }
-// }
-
 
 	// Je dois choper l'addressee avec soit l'id soit le username 
 	async function handleAddFriend() {
