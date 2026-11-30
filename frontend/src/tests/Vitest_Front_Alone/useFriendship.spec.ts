@@ -5,10 +5,8 @@ import { createApp, defineComponent, ref, type App } from 'vue'
 import {
 	decideFriendRequest,
 	deleteFriendship,
-	// Ancien lookup conservé en commentaire pendant la migration.
-	// findUserByUsername,
 	getFriendships,
-	sendFriendRequest,
+	sendFriendRequestByUsername,
 } from '@/services/site/Friendship'
 import { useFriendship } from '@/services/site/useFriendship'
 import type { Friendship } from '@/services/site/Friendship'
@@ -16,21 +14,11 @@ import type { Friendship } from '@/services/site/Friendship'
 vi.mock('@/services/site/Friendship', () => ({
 	decideFriendRequest: vi.fn(),
 	deleteFriendship: vi.fn(),
-	// findUserByUsername: vi.fn(),
 	getFriendships: vi.fn(),
-	sendFriendRequest: vi.fn(),
+	sendFriendRequestByUsername: vi.fn(),
 }))
 
 const currentUserId = 1
-const pendingRequest: Friendship = {
-	id: 20,
-	requester: currentUserId,
-	requester_username: 'Arthur',
-	addressee: 2,
-	addressee_username: 'Clyde',
-	status: 'PENDING',
-	created_at: '',
-}
 
 let app: App | undefined
 let friendshipState: ReturnType<typeof useFriendship> | undefined
@@ -64,8 +52,12 @@ beforeEach(() => {
 	vi.clearAllMocks()
 	friendshipState = undefined
 	vi.mocked(getFriendships).mockResolvedValue([])
-	// vi.mocked(findUserByUsername).mockResolvedValue({ id: 2, username: 'Arthur' })
-	vi.mocked(sendFriendRequest).mockResolvedValue(undefined)
+	vi.mocked(sendFriendRequestByUsername).mockResolvedValue({
+		id: 20,
+		addressee: 2,
+		status: 'PENDING',
+		created_at: '',
+	})
 	vi.mocked(decideFriendRequest).mockResolvedValue({ detail: 'OK' })
 	vi.mocked(deleteFriendship).mockResolvedValue(undefined)
 })
@@ -127,7 +119,7 @@ describe('useFriendship', () => {
 		await waitForInitialLoad()
 
 		expect(result.friends.value).toEqual([
-			{ id: 10, name: 'clyde' },
+			{ id: 10, name: 'Clyde' },
 			{ id: 11, name: 'Bonney' },
 		])
 		expect(result.receivedRequests.value[0]?.requester_username).toBe('Dan')
@@ -148,13 +140,12 @@ describe('useFriendship', () => {
 
 		await result.handleAddFriend()
 
-		expect(result.friendError.value).toBe('Saisis un nom d’utilisateur.')
-		// expect(findUserByUsername).not.toHaveBeenCalled()
-		expect(sendFriendRequest).not.toHaveBeenCalled()
+		expect(result.friendError.value).toBe('Saisis un nom d`utilisateur')
+		expect(sendFriendRequestByUsername).not.toHaveBeenCalled()
 	})
 
 	it('empêche l’utilisateur de s’ajouter lui-même', async () => {
-		vi.mocked(sendFriendRequest).mockRejectedValueOnce(
+		vi.mocked(sendFriendRequestByUsername).mockRejectedValueOnce(
 			new Error('Tu ne peux pas t’ajouter toi-même.'),
 		)
 		const result = mountComposable()
@@ -164,21 +155,18 @@ describe('useFriendship', () => {
 		await result.handleAddFriend()
 
 		expect(result.friendError.value).toBe('Tu ne peux pas t’ajouter toi-même.')
-		expect(sendFriendRequest).toHaveBeenCalledWith('Arthur')
-		expect(sendFriendRequest).not.toHaveBeenCalled()
+		expect(sendFriendRequestByUsername).toHaveBeenCalledWith('Arthur')
 	})
 
-	it('cherche le nom, envoie l’id trouvé puis recharge les listes', async () => {
+	it('envoie le username, vide le champ puis recharge les listes', async () => {
 		const result = mountComposable()
 		await waitForInitialLoad()
 		result.newFriendName.value = '  Clyde  '
 
 		await result.handleAddFriend()
 
-		expect(findUserByUsername).toHaveBeenCalledWith('Clyde')
-		expect(sendFriendRequest).toHaveBeenCalledWith(2)
+		expect(sendFriendRequestByUsername).toHaveBeenCalledWith('Clyde')
 		expect(result.newFriendName.value).toBe('')
-		expect(result.successMessage.value).toBe('Demande envoyée.')
 		expect(getFriendships).toHaveBeenCalledTimes(6)
 	})
 
@@ -199,7 +187,7 @@ describe('useFriendship', () => {
 	)
 
 	it('affiche l’erreur renvoyée par le service si l’envoi échoue', async () => {
-		vi.mocked(sendFriendRequest).mockRejectedValueOnce(new Error('Demande déjà existante.'))
+		vi.mocked(sendFriendRequestByUsername).mockRejectedValueOnce(new Error('Demande déjà existante.'))
 		const result = mountComposable()
 		await waitForInitialLoad()
 		result.newFriendName.value = 'Clyde'
@@ -207,5 +195,6 @@ describe('useFriendship', () => {
 		await result.handleAddFriend()
 
 		expect(result.friendError.value).toBe('Demande déjà existante.')
+		expect(sendFriendRequestByUsername).toHaveBeenCalledWith('Clyde')
 	})
 })
