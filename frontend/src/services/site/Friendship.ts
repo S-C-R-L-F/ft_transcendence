@@ -20,6 +20,13 @@ export interface UserLookupResult{
 	username: string
 }
 
+interface CreatedFriendRequest {
+  id: number
+  addressee: number
+  status: Friendship['status']
+  created_at: string
+}
+
 interface CurrentUserResponse {
 	user: {
 		id: number
@@ -43,20 +50,37 @@ export async function findUserByUsername(username: string) : Promise<UserLookupR
 
 // 
 async function parseResponse<T>(response: Response): Promise<T> {
-	if (!response.ok) {
+	let data: any;
+	try {
+		data = await response.json()
+	} catch {
+		throw new Error('Reponse invalide')
+	}
+
+	// si 202 success false -> error code
+	if (data.success === false)  {
 		let message: string | null = null
-		try {
-            // si reponse fausse obtention du message backend d'erreur
-			message = extractBackendMessage(await response.json())
-		} catch {
-			message = null
-		}
+
+		message = extractBackendMessage(data)
+		// throw new Error(
+        //     message ?? `La requête a échoué (HTTP ${response.status}).`
+        // )
+
+		// let message: string | null = null
+		// try {
+        //     // si reponse fausse obtention du message backend d'erreur
+		// 	message = extractBackendMessage(await response.json())
+		// } catch {
+		// 	message = null
+		// }
         // envoie du message d'erreur
+
 		throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
+
 	}
 
     // si bonne réponse renvoie le json
-	return response.json() as Promise<T>
+	return data as Promise<T>
 }
 
 // 
@@ -101,11 +125,19 @@ async function sendMutation<T>( path: string, method: 'POST' | 'DELETE', body?: 
 // A completer pour check V1
 
 // recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
+// renaming en getRequesterUserId
 export async function getCurrentUserId(): Promise<number> {
 	const response = await sendAuthRequestToBack(`/api/me/`)
 	const data = await parseResponse<CurrentUserResponse>(response)
 	return data.user.id
 }
+
+// // obtention de l'id du addressee
+// export async function getUserId(addressee_username: string): Promise<number>{
+// 	const response = await sendAuthRequestToBack(`/api/addressee`)
+// 	const data = await parseResponse<Friendship>(response)
+// 	return data.addressee
+// }
 
 // appel du GET/friendship
 export async function getFriendships(path: 'friends/' | 'received/' | 'sent/'): Promise<Friendship[]> {
@@ -116,6 +148,20 @@ export async function getFriendships(path: 'friends/' | 'received/' | 'sent/'): 
 // envoie d'une invitation d'ami par appel au back, POST /friendship en utilisant l'id récupéré
 export function sendFriendRequest(addressee: number): Promise<Friendship> {
 	return sendMutation<Friendship>('/friendships/', 'POST', { addressee }) as Promise<Friendship>
+}
+
+
+export async function sendFriendRequestByUsername(username: string,) : Promise<CreatedFriendRequest>{
+	const cleanUsername = username.trim()
+	if (!cleanUsername){
+		throw new Error('Saisis un nom d`utilisateur.')
+	}
+
+	const result = await sendMutation<CreatedFriendRequest>( '/friendships/', 'POST', {addressee_username: cleanUsername},)
+	if (!result){
+		throw new Error('Le backend n`a pas renvoye la demande creee')
+	}
+	return result
 }
 
 // Accepte ou rejette une demande d'ami POST/friendship/id/accept||reject
