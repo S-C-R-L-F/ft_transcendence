@@ -73,7 +73,6 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		}
 	}
 
-
 	async function handleRequestDecision(id: number, decision: 'accept' | 'reject') {
 		isLoading.value = true
 		errorMessage.value = ''
@@ -90,7 +89,6 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 			isLoading.value = false
 		}
 	}
-
 
 	async function handleRemoveFriend(id: number) {
 		isLoading.value = true
