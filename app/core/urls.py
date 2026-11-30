@@ -200,12 +200,6 @@ urlpatterns = [
         "stats/leaderboard/",
         LeaderboardView.as_view(),
         name="leaderboard",
-=======
-    path(
-        "users/lookup/",
-        UserLookupView.as_view(),
-        name="user-lookup",
->>>>>>> 95e0e41 (path urls)
     ),
     path(
         "chat/conversations/<int:conversation_id>/messages/",
