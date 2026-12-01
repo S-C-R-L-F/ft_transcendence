@@ -88,8 +88,6 @@
 	  <main class="flex-grow-1 d-flex flex-column">
 	    <RouterView />
 	  </main>
-	  <!-- Message d'erreur si AtStartInitStore échoue -->
-
 <!-- FOOTER : liens vers les conditions d'utilisation et la confidentialité -->
 	  <footer class="bg-light border-top py-3 mt-auto" v-if="route.name != 'not-found'">
 	    <BContainer class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center">

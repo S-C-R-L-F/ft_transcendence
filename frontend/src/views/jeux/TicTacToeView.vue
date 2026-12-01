@@ -132,7 +132,7 @@ async function pollParty(partyId: number)
   }
   catch (error)
   {
-    console.error('DEBUG: DEBUG: Erreur pendant le matchmaking:', error)
+    console.error('Erreur pendant le matchmaking:', error)
 
     if (!pollingActive)
       return
@@ -238,7 +238,7 @@ async function findMatch()
   }
   catch (error)
   {
-    console.error('DEBUG: Erreur matchmaking:', error)
+    console.error('Erreur matchmaking:', error)
     party.value = null
     currentUser.value = null
     screen.value = 'lobby'
@@ -272,7 +272,7 @@ async function handlePlayMove(position: number)
   }
   catch (error)
   {
-    console.error('DEBUG: Erreur pendant le coup:', error)
+    console.error('Erreur pendant le coup:', error)
   }
 }
 
@@ -341,7 +341,7 @@ async function requestRematch()
   }
   catch (error)
   {
-    console.error('DEBUG: Erreur pendant la demande de revanche:', error)
+    console.error('Erreur pendant la demande de revanche:', error)
   }
 }
 
@@ -356,7 +356,7 @@ async function backToLobby()
   }
   catch (error)
   {
-    console.error('DEBUG: Erreur pendant la sortie de la partie:', error)
+    console.error('Erreur pendant la sortie de la partie:', error)
   }
 
   matchResult.value = null
@@ -377,7 +377,7 @@ async function cancelSearch()
   }
   catch (error)
   {
-    console.error('DEBUG: Erreur pendant l’annulation:', error)
+    console.error('Erreur pendant l’annulation:', error)
   }
   party.value = null
   currentUser.value = null

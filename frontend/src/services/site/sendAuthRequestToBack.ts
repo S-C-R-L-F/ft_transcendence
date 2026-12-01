@@ -46,7 +46,7 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 
 		// vérifie session et récupère token CSRF
 		const sessionResponse = await fetchSessionFromBack()
-		
+
 		// back en panne (502, 500...) : ce n'est pas un problème de session, ni déconnexion ni redirection
 		// retourne 503 synthétique, avec un statut 200 du back
 		if (!sessionResponse.ok)

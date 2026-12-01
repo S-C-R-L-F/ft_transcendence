@@ -151,23 +151,23 @@ async function handleLogin()
 							<h2 class="d-flex justify-content-center">Heureux de te revoir</h2>
 							<h3 class="d-flex justify-content-center">Connecte-toi à ton compte</h3>
 <!-- INPUT MAIL -->
-					<div class="form-field mt-5">
-						<label for="userMail">e-mail</label>
+							<div class="form-field mt-5">
+								<label for="userMail">e-mail</label>
 		<!-- Champ de saisie -->
-						<div class="input-group has-validation">
-							<input 
-								id="userMail" 
-								v-model="userMail"
-								class="form-control"
-								@blur="mailTouched = true"
-								:class="{ 'is-invalid': mailTouched && !isMailValid }"
-							/>
+								<div class="input-group has-validation">
+									<input 
+										id="userMail" 
+										v-model="userMail"
+										class="form-control"
+										@blur="mailTouched = true"
+										:class="{ 'is-invalid': mailTouched && !isMailValid }"
+									/>
 			<!-- Message d'erreur en cas d'invalidation -->
-							<div class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
-								Veuillez saisir une adresse mail valide.
+									<div class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
+										Veuillez saisir une adresse mail valide.
+									</div>
+								</div>
 							</div>
-						</div>
-					</div>
 <!-- INPUT PASSWORD --> 
 							<div class="form-field mt-1">
 								<!-- Label avec icône d'information des regles-->
@@ -182,34 +182,34 @@ async function handleLogin()
 								</label>
 								<div class="input-group password-input-group has-validation">
 		<!-- Champ de saisie -->
-							<input
-								id="userPassword"
-								v-model="userPassword"
-								:type="showPassword ? 'text' : 'password'"
-								class="form-control"
-								@blur="passwordTouched = true"
-								:class="{ 'is-invalid': passwordTouched && !isPasswordValid }"
-							/>
-							<IconButton
-								:iconHtml="showPassword ? eyeSlashIcon : eyeIcon"
-								:ariaLabel="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-								:tooltipText="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-								buttonClass="btn btn-outline-secondary"
-								aria-controls="userPassword"
-								:aria-pressed="showPassword"
-								@click="showPassword = !showPassword"
-							/>
+									<input
+										id="userPassword"
+										v-model="userPassword"
+										:type="showPassword ? 'text' : 'password'"
+										class="form-control"
+										@blur="passwordTouched = true"
+										:class="{ 'is-invalid': passwordTouched && !isPasswordValid }"
+										/>
+									<IconButton
+										:iconHtml="showPassword ? eyeSlashIcon : eyeIcon"
+										:ariaLabel="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+										:tooltipText="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+										buttonClass="btn btn-outline-secondary"
+										aria-controls="userPassword"
+										:aria-pressed="showPassword"
+										@click="showPassword = !showPassword"
+									/>
 			<!-- Message d'erreur en cas d'invalidation -->
-							<div class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
-								Veuillez respecter le format demandé.
+									<div class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
+										Veuillez respecter le format demandé.
+									</div>
+								</div>
 							</div>
-						</div>
-					</div>
 <!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
-					<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
-					<div v-if="errorMessage" class="alert alert-danger mt-3">
-						{{ errorMessage }}
-					</div>
+							<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
+							<div v-if="errorMessage" class="alert alert-danger mt-3">
+								{{ errorMessage }}
+							</div>
 <!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
 							<BButton id="submitBtn" variant="outline-primary" class="btn-custom mt-4" type="submit" :disabled="!isFormValid  || submitState">Envoyer</BButton>
 								<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
@@ -244,12 +244,6 @@ async function handleLogin()
   width: 100%;
   min-height: 100px; /* Garantit une hauteur minimale confortable (ex: pour les textarea) */
 }
-
-/* .errorMessage {
-	visibility: visible;
-  	opacity: 1;
-	color: red;
-} */
 
 /* Zone d'affichage des messages d'erreur de validation (gestion de l'espace et des retours à la ligne) */
 .invalid-feedback {

@@ -13,6 +13,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
+
 //simule getcookies
 vi.mock('@/services/site/getCookie', () => ({
     getCookie: vi.fn(() => 'fake-csrf-token')
