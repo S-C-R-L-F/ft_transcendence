@@ -91,7 +91,7 @@
 								<h3 id="infoTitle" class="card-title mb-0">
 									Mes informations
 								</h3>
-								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToPublicProfil">
+								<BButton variant="outline-secondary" class="btn-custom" size="sm" data-testid="go-to-public-profil" @click="handleGoToPublicProfil">
 									profil public
 								</BButton>
 							</div>
@@ -124,7 +124,7 @@
 							</div>
 			<!-- Bouton vers settings -->												
 							<div class="d-flex justify-content-center">
-								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
+								<BButton variant="outline-secondary" class="btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
 									Modifier mes informations
 								</BButton>
 							</div>

@@ -36,6 +36,7 @@ async function loadPublicProfile() {
 	if (Number.isNaN(profileId.value)) {
 		errorMessage.value = 'L\'utilisateur n\'existe pas.'
 		isLoading.value = false
+		await router.push('/not-found')
 		return
 	}
 	isLoading.value = true
@@ -44,7 +45,7 @@ async function loadPublicProfile() {
 	try {
 		const response = await sendAuthRequestToBack(`/api/profile/${profileId.value}/`)
 		//code erreur 404 dans console
-		if (response.status === 404) {
+		if (response.status === 404 || response.status === 202) {
 			errorMessage.value = 'L\'utilisateur n\'existe pas.'
 			await router.push('/not-found')
 			return
@@ -144,7 +145,15 @@ const gameStats = ref([
 							</div>
 							<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
 				<!-- in/off line -->
-							<div class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot is-online" aria-hidden="true"></span>
+								<span class="text-muted small">En ligne</span>
+							</div>
+							<div v-else-if="isOnline" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot is-online" aria-hidden="true"></span>
+								<span class="text-muted small">En ligne</span>
+							</div>
+							<div v-else class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot" :class="isOnline ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
 							</div>

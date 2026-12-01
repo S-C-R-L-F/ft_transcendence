@@ -83,6 +83,7 @@
 
 	const MAX_AVATAR_SIZE = 2 * 1024 * 1024   // 2 Mo, comme le back
 	const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+	const MAX_AVATAR_DIMENSIONS = 2048 // 2048 x 2048 pixels, comme le back
 
 	const selectedAvatar = ref<{ name: string; url: string } | null>(null)   // avatar choisi dans la liste
 	const uploadedFile = ref<File | null>(null)                              // fichier perso choisi
@@ -103,7 +104,7 @@
 			avatarFileInput.value.value = ''
 	}
 
-	function handleSelectAvatar(avatar: { name: string; url: string })
+	async function handleSelectAvatar(avatar: { name: string; url: string })
 	{
 		selectedAvatar.value = avatar
 		// choisir dans la liste annule le fichier perso
@@ -112,24 +113,50 @@
 	}
 
 	// event.target = l'input type="file" ; files[0] = le fichier choisi
-	function handleAvatarFileChange(event: Event)
+	async function handleAvatarFileChange(event: Event)
 	{
-		const input = event.target as HTMLInputElement
-		const file = input.files?.[0]
+		//Qd fichier choisi, avent change declenché sur <input type="file">
+		const input = event.target as HTMLInputElement	// element <input> cliqué 
+		const file = input.files?.[0]					// le fichier choisi ou undefined
+		errorMessage.value = ''
 		if (!file)
 			return
+		// check l'extension
 		if (!ALLOWED_AVATAR_TYPES.includes(file.type))
 		{
+			clearUpload()
 			errorMessage.value = 'Formats acceptés : PNG, JPEG ou WebP.'
-			input.value = ''
 			return
 		}
+		// check la taille 
 		if (file.size > MAX_AVATAR_SIZE)
 		{
+			clearUpload()
 			errorMessage.value = 'Image trop lourde (2 Mo maximum).'
-			input.value = ''
 			return
 		}
+		let image : ImageBitmap
+		try 
+		{
+			image = await createImageBitmap(file)
+
+		}
+		catch
+		{
+			clearUpload()
+			errorMessage.value = 'Transférez une image valide. Le fichier que vous avez transféré n\'est pas une image, ou il est corrompu.'
+			return
+		}
+		const imageTooBig = image.height > MAX_AVATAR_DIMENSIONS || image.width > MAX_AVATAR_DIMENSIONS
+		image.close()
+		if (imageTooBig)
+		{
+			//libere memoire de image décodée
+			clearUpload()
+			errorMessage.value ='Dimensions maximales : 2048 x 2048 pixels.'
+			return
+		}
+
 		errorMessage.value = ''
 		// libère l'ancien aperçu avant d'en créer un nouveau
 		if (uploadPreview.value)
@@ -414,7 +441,7 @@
 				</button>
 			</div>
 
-			<label for="avatarFile" class="form-label">Ou téléverser le mien (PNG, JPEG, WebP, 2 Mo max) :</label>
+			<label for="avatarFile" class="form-label">Ou téléverse le tien (PNG, JPEG, WebP, 2 Mo max) :</label>
 			<input id="avatarFile" ref="avatarFileInput" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" @change="handleAvatarFileChange"/>
 		</template>
 <!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->

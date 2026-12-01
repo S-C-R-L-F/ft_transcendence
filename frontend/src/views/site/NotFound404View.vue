@@ -1,6 +1,6 @@
 <script setup lang="ts">
 	import BackLink from '@/components/site/BackLink.vue'
-	import error404Image from '@/assets/site/Erreur_404.png'
+	import error404Image from '@/assets/site/Erreur_404.svg'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 	const authentificationStore = useAuthentificationStore()
