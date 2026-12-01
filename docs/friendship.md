@@ -42,7 +42,10 @@ Toutes les routes sont accessibles sous `/api/`.
 
 `POST /api/friendships/`
 
-Corps JSON :
+Le destinataire peut être identifé par son ID ou par son username.
+
+**Demande par ID :**
+
 
 ```json
 {
@@ -50,8 +53,23 @@ Corps JSON :
 }
 ```
 
-Réponse HTTP 201 :
+** Demande par username :**
 
+```json
+{
+  "addressee_username": "Perceval"
+}
+```
+
+- Un seul des 2 champs doit être renseigné.
+- La recherche par username est insensible à la casse.
+- Lesespaces en début et fin de username sont ignorés.
+- Les validations métier sont identiques pour les 2 modes.
+- Le requester est automatiquement déterminé à partir de l'utilisateur connecté.
+
+Succès : Réponse HTTP 201 :
+
+Le format est idéntique pour les 2 modes d'identification.
 ```json
 {
   "id": 5,
@@ -61,7 +79,47 @@ Réponse HTTP 201 :
 }
 ```
 
-Le `requester` est automatiquement déterminé à partir de l'utilisateur connecté.
+Echec de validation : HTTP 202
+Les échecs retournent un http 202 accompagné du champ success: false :
+
+Ex pour un utilisateur inexistant :
+
+```json
+{
+  "success": false,
+  "detail": "La demande d'amitié est invalide.",
+  "errors": {
+    "addressee_username": [
+      "Utilisateur introuvable."
+    ]
+  }
+}
+```
+
+Ex pour une demande en doublon :
+
+```json
+{
+  "success": false,
+  "detail": "La demande d'amitié est invalide.",
+  "errors": {
+    "addressee": [
+      "Demande d'ajout déjà faite."
+    ]
+  }
+}
+```
+
+Les erreurs concernent :
+- Un destinataire inexistant, manquant ou invalide.
+- Si les deux modes d'identifications sont utilisés en même temps.
+- Une invitation à soi-même
+- Une relation déjà existante.
+Aucune relation n'est créee en cas d'échec.
+
+Attention côté frontend : un http 202 est considéré comme un success http : response.ok retourne true. Il faut donc vérifier si le champ success vaut explicitement false pour identifier un échec fonctionnel.
+Les http 201 conservent leur logique normale et ne contiennent pas de champ success.
+
 
 ### Consulter les relations
 
@@ -118,17 +176,26 @@ Retourne **HTTP 204 No Content**, sans corps de réponse.
 - Les relations `REJECTED` et `BLOCKED` ne peuvent pas être supprimées via le DELETE actuel.
 - Les listes ne retournent que les relations de l'utilisateur connecté.
 
-**Principaux codes HTTP :** `200` (succès), `201` (création), `204` (suppression), `400` (validation), `401` (non authentifié), `403` (CSRF invalide ou absent), `404` (relation introuvable ou action non autorisée).
+**Principaux codes HTTP :** `200` (succès), `201` (création), `204` (suppression), `400` (validation refusée, json invalide), `401` (non authentifié), `403` (CSRF invalide ou absent), `404` (relation introuvable ou action non autorisée).
 
 ## Tests
 
 Tests unitaires et d'intégration réalisés avec Django et DRF :
 
-- Validation des demandes, doublons et invitations à soi-même.
+- Création d'une demande par ID ou par username.
+- Recherche du username insensible à la casse.
+- Gestion des espaces en début et en fin de username.
+- Validation des destinataires inexistants, manquants ou invalides.
+- Interdiction d'utiliser simultanément les deux modes d'identification.
+- Validation des doublons, demandes inversées et invitations à soi-même.
+- Vérification des relations existantes selon leur statut.
+- Conservation du format de réponse HTTP 201.
+- Vérification des réponses HTTP 202 et du champ `success: false`.
 - Permissions selon les utilisateurs et les statuts.
 - Authentification JWT et protection CSRF.
 - Création, acceptation, refus, annulation et suppression.
 - Consultation des invitations et des amis dans les deux sens.
+
 
 Exécution :
 
@@ -141,5 +208,5 @@ make test
 
 ## Limites
 
-- Le statut `BLOCKED` est réservé à une future implémentation.
+- Le statut `BLOCKED` est laissé pour le moment en legacy, mais est destiné à disparaitre puisqu'on ne compte plus implémenter le module en question.
 - Les relations `REJECTED` sont conservées en base et empêchent actuellement une nouvelle invitation entre les mêmes utilisateurs.
