@@ -31,14 +31,38 @@
 		router.push(`/users/${userId.value}`)
 	}
 
-// Analytics section ---------------------------> Replace and remove by Lyes
+//Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
+	import AnalyticsChart from '@/components/analytics/AnalyticsChart.vue'
+	import ResultsDistributionChart from '@/components/analytics/ResultsDistributionChart.vue'
+
+	const demoResults = {
+	  wins: 18,
+	  losses: 7,
+	  draws: 3
+	}
+
 	const gameStats = ref([
 	{ label: 'Parties jouées', value: '—' },
 	{ label: 'Victoires', value: '—' },
 	{ label: 'Défaites', value: '—' },
 	])
 
-// Friends list section ------------------------> Replace and remove by Ferdinand
+	const demoLoginActivity = {
+	  dates: [
+	    '25 Nov',
+	    '26 Nov',
+	    '27 Nov',
+	    '28 Nov',
+	    '29 Nov',
+	    '30 Nov'
+	  ],
+	  logins: [2, 1, 4, 0, 3, 2]
+	}
+
+	const demoGameDates = ['Nov 25', 'Nov 26', 'Nov 27', 'Nov 28', 'Nov 29']
+	const demoGamesPlayed = [5, 8, 3, 7, 4]
+
+//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
 	interface Friend { id: number; name: string; online: boolean }
 	// Raw data ==> replace with a request to and response from the backend
 	const friends = ref<Friend[]>([
@@ -135,7 +159,41 @@
 						<section class="profil-card" aria-labelledby="statsTitle">
 							<h3 id="statsTitle" class="card-title">Mes statistiques de jeu</h3>
 							<BRow class="g-3">
-								<!-- v-for = one tile per item in gameStats; :key = unique identifier for Vue -->
+								<div class="mt-4">
+								  <h4 class="mb-3">Parties jouées au fil du temps</h4>
+
+								  <AnalyticsChart
+								    type="line"
+								    :labels="demoGameDates"
+								    :datasets="[
+								      {
+								        label: 'Parties jouées',
+								        data: demoGamesPlayed,
+								        borderColor: '#3b5bdb',
+								        backgroundColor: 'rgba(59, 91, 219, 0.15)',
+								        tension: 0.3
+								      }
+								    ]"
+								  />
+								</div>
+								<div class="mt-4">
+								  <h4 class="mb-3">Répartition des résultats</h4>
+
+								  <ResultsDistributionChart
+								    :wins="demoResults.wins"
+								    :losses="demoResults.losses"
+								    :draws="demoResults.draws"
+								  />
+								</div>
+								<div class="mt-4">
+								  <h4 class="mb-3">Activité de connexion</h4>
+																
+								  <LoginActivityChart
+								    :dates="demoLoginActivity.dates"
+								    :logins="demoLoginActivity.logins"
+								  />
+								</div>
+								<!-- v-for = une tuile par élément de gameStats ; :key = identifiant unique pour Vue -->
 								<BCol v-for="stat in gameStats" :key="stat.label" cols="6">
 										<!-- v-for="stat in gameStats" generates one Bootstrap grid column for each item in gameStats -->
 									<div class="stat-tile">
