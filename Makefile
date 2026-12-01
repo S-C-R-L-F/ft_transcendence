@@ -49,6 +49,8 @@ help:
 	@echo ""
 	@echo "make django-help    CMDs Django"
 	@echo "make vault-help     CMDs Vault"
+	@echo "make grafana-password	Print generated grafana passsword (Access dev page)"
+	@echo "make mailpit-password	Print generated mailpit password (Access website's moderation)"
 	@echo "make check-prom	   Apply Promtool to check prometheus.yml file"
 
 .PHONY: all ps logs down re help check-prom grafana-password mailpit-password
