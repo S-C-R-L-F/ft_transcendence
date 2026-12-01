@@ -27,6 +27,7 @@ export async function handleLogin(page: Page, userMail: string, userPassword: st
 //  await submitButton.click()
    await page.goto('/login')
   await expect(page).toHaveURL(/login/);
+//   console.log('DEBUG : ', page.url());
 // click input mail + fill mail 
   const emailInput = page.locator('#userMail');
   const passwordInput = page.locator('#userPassword');
@@ -155,10 +156,6 @@ export async function goToLocalhost(page: Page){
 	await page.goto('/')
 	await expect(page).toHaveURL('/')
 }
-export async function goToDashboard(page: Page){
-	await page.goto('/dashboard')
-	await expect(page).toHaveURL('/dashboard')
-}
 export async function goToLogin(page: Page){
 	await page.goto('/login')
 	await expect(page).toHaveURL('/login')
@@ -166,6 +163,10 @@ export async function goToLogin(page: Page){
 export async function goToRegister(page: Page){
 	await page.goto('/register')
 	await expect(page).toHaveURL('/register')
+}
+export async function goToDashboard(page: Page){
+	await page.goto('/dashboard')
+	await expect(page).toHaveURL('/dashboard')
 }
 export async function goToChat(page: Page){
 	await page.goto('/chat')
@@ -179,9 +180,9 @@ export async function goToProfil(page: Page){
 	await page.goto('/profil')
 	await expect(page).toHaveURL('/profil')
 }
-export async function goToPublicProfil(page: Page){
-	await page.goto('/userProfile')
-	await expect(page).toHaveURL('/userProfile')
+export async function goToPublicProfil(page: Page, id: number){
+	await page.goto(`/users/${id}`)
+	await expect(page).toHaveURL(`/users/${id}`)
 }
 export async function goToSetting(page: Page){
 	await page.goto('/settings')
