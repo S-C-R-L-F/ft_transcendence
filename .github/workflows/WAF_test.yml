@@ -5,7 +5,7 @@ name: WAF/NGINX tests
 
 on:
   push:
-    branche-ignore:
+    branches-ignore:
       - 'CI/CD'
   pull_request:
   workflow_dispatch:
