@@ -2,9 +2,11 @@ import type { Conversation, Message } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { onMounted, onUnmounted, ref } from 'vue'
+import { watch, nextTick } from 'vue';
 
-const API_ROOT = 'https://localhost:8443/api/chat'
-const MESSAGE_REFRESH_INTERVAL = 5000
+const API_ROOT = '/api/chat'
+const MESSAGE_REFRESH_INTERVAL = 1000
+
 
 interface RawMessage {
 	id: number
@@ -27,6 +29,28 @@ export async function getConversations(): Promise<Conversation[]> {
 
 	await requireResponse(response, 'Unable to load conversations')
 	return response.json()
+}
+
+export function useChaty() {
+  const chatContainer = ref<HTMLElement | null>(null)
+
+  const scrollToBottom = async () => {
+    await nextTick()
+
+    const container = chatContainer.value
+
+    if (!container) return
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: 'smooth'
+    })
+  }
+
+  return {
+    chatContainer,
+    scrollToBottom
+  }
 }
 
 export async function getMessages(conversationId: number): Promise<Message[]> {
@@ -177,6 +201,8 @@ export function useChat() {
 				: 'Unable to delete the message.'
 		}
 	}
+
+	
 
 	return {
 		displayedMessages: messages,

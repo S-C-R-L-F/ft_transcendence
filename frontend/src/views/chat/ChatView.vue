@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import MessageList from '../../components/chat/MessageList.vue'
 import MessageInput from '../../components/chat/MessageInput.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
-import { useChat } from '@/services/chat/chat'
+import { useChat, useChaty } from '@/services/chat/chat'
+
+const { chatContainer, scrollToBottom } = useChaty()
 
 const authentificationStore = useAuthentificationStore()
 const {
@@ -11,17 +14,26 @@ const {
   sendMessage,
   removeMessage,
 } = useChat()
+
+watch(
+  () => displayedMessages.value[displayedMessages.value.length - 1]?.id,
+  () => void scrollToBottom(),
+  { flush: 'post', immediate: true },
+)
+
 </script>
 <template>
 
 	<main class="chat-page">
 		<section class="chat-content">
       <p v-if="chatError" class="chat-error">{{ chatError }}</p>
-      <MessageList
-        :messages="displayedMessages"
-        :current-user-name="authentificationStore.currentUserName"
-        @delete="removeMessage"
-      />
+      <div ref="chatContainer" class="chat-messages">
+        <MessageList
+          :messages="displayedMessages"
+          :current-user-name="authentificationStore.currentUserName"
+          @delete="removeMessage"
+        />
+      </div>
       <MessageInput @send="sendMessage" />
 		</section>
 	</main>
@@ -43,12 +55,21 @@ const {
   box-shadow: 0 12px 30px rgba(0,0,0, 0.1);
 }
 
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 16px 24px;
+}
+
 .chat-content {
   display: flex;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
+  scroll-behavior: smooth;
   background: #f8f9fa;
 }
 

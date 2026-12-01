@@ -50,7 +50,6 @@ function formatMessageDate(createdAt: string) {
   min-height: 0;
   flex-direction: column;
   gap: 16px;
-  overflow-y: auto;
   padding: 24px;
 }
 
