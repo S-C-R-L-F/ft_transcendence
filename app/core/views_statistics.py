@@ -9,6 +9,7 @@ from core.models import User
 from core.services.statistics import (
     get_user_statistics,
     get_user_match_history,
+    get_leaderboard,
 )
 
 
@@ -49,5 +50,14 @@ class UserMatchHistoryView(APIView):
 
         return Response(
             get_user_match_history(user),
+            status=status.HTTP_200_OK,
+        )
+
+class LeaderboardView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(
+            get_leaderboard(),
             status=status.HTTP_200_OK,
         )

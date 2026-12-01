@@ -42,6 +42,7 @@ from core.views_game import (
 from core.views_statistics import (
     UserStatisticsView,
     UserMatchHistoryView,
+    LeaderboardView,
 )
 from core.views_heartbeat import (
     GeneralHeartbeatView,
@@ -173,6 +174,7 @@ urlpatterns = [
         PasswordChangeView.as_view(),
         name="password-change",
     ),
+    #stats individuelles
     path(
         "users/<int:id>/stats/",
         UserStatisticsView.as_view(),
@@ -182,5 +184,11 @@ urlpatterns = [
         "users/<int:id>/matches/",
         UserMatchHistoryView.as_view(),
         name="user-match-history",
+    ),
+    #stats générales
+    path(
+        "stats/leaderboard/",
+        LeaderboardView.as_view(),
+        name="leaderboard",
     ),
 ]
