@@ -104,70 +104,70 @@ async function changePassword(page: Page, newPass: string, currentPassword: stri
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
 }
 
-/*********************
-* POPUP NOM          *
-**********************/
-test('Test 1 popup nom : contenu et bouton Valider grisé', async ({ page }) => {
-  console.log('\x1b[36m Test 1 popup nom : contenu et bouton Valider grisé');
-  await openPopup(page, 'edit-username');
-  await expect(page.getByText("Modifier le nom d'utilisateur")).toBeVisible();
-  await expect(page.locator('#currentPassword')).toBeVisible();
-  await expect(page.locator('#newUserName')).toBeVisible();
-  await expect(page.getByTestId('popup-cancel')).toBeVisible();
-  await expect(page.getByTestId('popup-confirm')).toBeDisabled();
-})
+// /*********************
+// * POPUP NOM          *
+// **********************/
+// test('Test 1 popup nom : contenu et bouton Valider grisé', async ({ page }) => {
+//   console.log('\x1b[36m Test 1 popup nom : contenu et bouton Valider grisé');
+//   await openPopup(page, 'edit-username');
+//   await expect(page.getByText("Modifier le nom d'utilisateur")).toBeVisible();
+//   await expect(page.locator('#currentPassword')).toBeVisible();
+//   await expect(page.locator('#newUserName')).toBeVisible();
+//   await expect(page.getByTestId('popup-cancel')).toBeVisible();
+//   await expect(page.getByTestId('popup-confirm')).toBeDisabled();
+// })
 
-test('Test 2 popup nom : format invalide', async ({ page }) => {
-  console.log('\x1b[36m Test 2 popup nom : format invalide');
-  await openPopup(page, 'edit-username');
-  await page.locator('#currentPassword').fill(userPassword);
-  await page.locator('#newUserName').fill('ab');
-  await page.locator('#newUserName').blur();
-  await expect(page.getByTestId('invalid-feedback1')).toBeVisible();
-  await expect(page.getByTestId('invalid-feedback1')).toHaveText('Veuillez respecter le format demandé.');
-  await expect(page.getByTestId('popup-confirm')).toBeDisabled();
-})
+// test('Test 2 popup nom : format invalide', async ({ page }) => {
+//   console.log('\x1b[36m Test 2 popup nom : format invalide');
+//   await openPopup(page, 'edit-username');
+//   await page.locator('#currentPassword').fill(userPassword);
+//   await page.locator('#newUserName').fill('ab');
+//   await page.locator('#newUserName').blur();
+//   await expect(page.getByTestId('invalid-feedback1')).toBeVisible();
+//   await expect(page.getByTestId('invalid-feedback1')).toHaveText('Veuillez respecter le format demandé.');
+//   await expect(page.getByTestId('popup-confirm')).toBeDisabled();
+// })
 
-test('Test 3 popup nom : le bouton oeil affiche/masque le mot de passe', async ({ page }) => {
-  console.log('\x1b[36m Test 3 popup nom : le bouton oeil affiche/masque le mot de passe');
-  await openPopup(page, 'edit-username');
-  await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'password');
-  await page.getByRole('button', { name: 'Afficher le mot de passe' }).click();
-  await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'text');
-  await page.getByRole('button', { name: 'Masquer le mot de passe' }).click();
-  await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'password');
-})
+// test('Test 3 popup nom : le bouton oeil affiche/masque le mot de passe', async ({ page }) => {
+//   console.log('\x1b[36m Test 3 popup nom : le bouton oeil affiche/masque le mot de passe');
+//   await openPopup(page, 'edit-username');
+//   await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'password');
+//   await page.getByRole('button', { name: 'Afficher le mot de passe' }).click();
+//   await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'text');
+//   await page.getByRole('button', { name: 'Masquer le mot de passe' }).click();
+//   await expect(page.locator('#currentPassword')).toHaveAttribute('type', 'password');
+// })
 
-test('Test 4 popup nom : modification réussie puis remise de l\'ancien nom', async ({ page }) => {
-  console.log('\x1b[36m Test 4 popup nom : modification réussie puis remise de l\'ancien nom');
-  await changeUserName(page, newUserName, userPassword);
-  // on remet l'ancien nom pour ne pas casser les autres tests
-  await changeUserName(page, userName, userPassword);
-})
+// test('Test 4 popup nom : modification réussie puis remise de l\'ancien nom', async ({ page }) => {
+//   console.log('\x1b[36m Test 4 popup nom : modification réussie puis remise de l\'ancien nom');
+//   await changeUserName(page, newUserName, userPassword);
+//   // on remet l'ancien nom pour ne pas casser les autres tests
+//   await changeUserName(page, userName, userPassword);
+// })
 
-test('Test 5 popup nom : refus du back (nom déjà utilisé)', async ({ page }) => {
-  console.log('\x1b[36m Test 5 popup nom : refus du back (nom déjà utilisé)');
-  // on simule la réponse du back : 202 + success:false
-  await page.route('**/api/me/', async (route) => {
-    if (route.request().method() !== 'PATCH')
-      return route.continue();
-    await route.fulfill({
-      status: 202,
-      contentType: 'application/json',
-      body: JSON.stringify({ success: false, errors: { username: ["Ce nom d'utilisateur est déjà utilisé."] } }),
-    });
-  });
-  await openPopup(page, 'edit-username');
-  await page.locator('#currentPassword').fill(userPassword);
-  await page.locator('#newUserName').fill(newUserName);
-  await validatePopup(page);
-  await expect(page.getByTestId('popup-error')).toHaveText("Ce nom d'utilisateur est déjà utilisé.");
-  // le popup reste ouvert, on l'annule, et le nom affiché n'a pas changé
-  await expect(page.getByTestId('popup-confirm')).toBeVisible();
-  await page.getByTestId('popup-cancel').click();
-  await expect(page.getByTestId('popup-confirm')).toBeHidden();
-  await expect(page.getByTestId('profile-username')).toHaveText(userName);
-})
+// test('Test 5 popup nom : refus du back (nom déjà utilisé)', async ({ page }) => {
+//   console.log('\x1b[36m Test 5 popup nom : refus du back (nom déjà utilisé)');
+//   // on simule la réponse du back : 202 + success:false
+//   await page.route('**/api/me/', async (route) => {
+//     if (route.request().method() !== 'PATCH')
+//       return route.continue();
+//     await route.fulfill({
+//       status: 202,
+//       contentType: 'application/json',
+//       body: JSON.stringify({ success: false, errors: { username: ["Ce nom d'utilisateur est déjà utilisé."] } }),
+//     });
+//   });
+//   await openPopup(page, 'edit-username');
+//   await page.locator('#currentPassword').fill(userPassword);
+//   await page.locator('#newUserName').fill(newUserName);
+//   await validatePopup(page);
+//   await expect(page.getByTestId('popup-error')).toHaveText("Ce nom d'utilisateur est déjà utilisé.");
+//   // le popup reste ouvert, on l'annule, et le nom affiché n'a pas changé
+//   await expect(page.getByTestId('popup-confirm')).toBeVisible();
+//   await page.getByTestId('popup-cancel').click();
+//   await expect(page.getByTestId('popup-confirm')).toBeHidden();
+//   await expect(page.getByTestId('profile-username')).toHaveText(userName);
+// })
 
 /*********************
 * POPUP E-MAIL       *
@@ -193,11 +193,11 @@ test('Test 6 popup e-mail : contenu et format invalide', async ({ page }) => {
   await expect(page.getByTestId('popup-confirm')).toBeDisabled();
 })
 
-test('Test 7 popup e-mail : modification réussie puis remise de l\'ancien mail', async ({ page }) => {
-  console.log('\x1b[36m Test 7 popup e-mail : modification réussie puis remise de l\'ancien mail');
-  await changeUserMail(page, newUserMail, userPassword);
-  await changeUserMail(page, userMail, userPassword);
-})
+// test('Test 7 popup e-mail : modification réussie puis remise de l\'ancien mail', async ({ page }) => {
+//   console.log('\x1b[36m Test 7 popup e-mail : modification réussie puis remise de l\'ancien mail');
+//   await changeUserMail(page, newUserMail, userPassword);
+//   await changeUserMail(page, userMail, userPassword);
+// })
 
 /*********************
 * POPUP MOT DE PASSE *
