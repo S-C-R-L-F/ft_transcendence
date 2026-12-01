@@ -5,6 +5,8 @@ name: Vault & Cleanup tests
 
 on: 
   push:
+    branches-ignore:
+      - 'CI/CD'
   pull_request:
   workflow_dispatch:
 

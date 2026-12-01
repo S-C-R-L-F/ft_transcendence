@@ -35,7 +35,7 @@ jobs:
           EOF
 
       - name: Start Partial Stack
-        run: podman-compose up -f compose.yaml -f compose.ci.yaml -d --build certs db nginx web vite 
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web vite 
 
       - name: Waiting website to answer
         run: bash scripts/waiting_website.sh
