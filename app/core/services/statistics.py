@@ -108,6 +108,7 @@ def get_user_match_history(user):
         "matches": matches,
     }
 
+
 def init_statistics():
     stats = {}
     for user in User.objects.only("id", "username"):
@@ -122,14 +123,23 @@ def init_statistics():
         }
     return stats
 
+
 def get_finished_sessions():
-    sessions = GameSession.objects.filter(status=GameSessionStatus.FINISHED).select_related("party")
+    sessions = GameSession.objects.filter(
+        status=GameSessionStatus.FINISHED,
+    ).select_related("party")
+
     return sessions
+
 
 def update_player_statistics(stats, session, player_slot):
     stats["games_played"] += 1
 
-    if session.result == GameSessionResult.DRAW or (session.result == GameSessionResult.FORFEIT and session.winner_slot is None):
+    if (
+        session.result == GameSessionResult.DRAW
+        or (session.result == GameSessionResult.FORFEIT
+            and session.winner_slot is None)
+    ):
         stats["draws"] += 1
 
     elif session.winner_slot == player_slot:
@@ -137,6 +147,7 @@ def update_player_statistics(stats, session, player_slot):
 
     elif session.winner_slot is not None:
         stats["losses"] += 1
+
 
 def update_leaderboard(leaderboard, finished_sessions):
     for session in finished_sessions:
@@ -146,6 +157,7 @@ def update_leaderboard(leaderboard, finished_sessions):
             update_player_statistics(leaderboard[player_1_id], session, 1)
         if player_2_id in leaderboard:
             update_player_statistics(leaderboard[player_2_id], session, 2)
+
 
 def calculate_win_rates(leaderboard):
     for stats in leaderboard.values():
@@ -166,6 +178,7 @@ def leaderboard_sort_key(stats):
         stats["user_id"],
     )
 
+
 def sort_leaderboard(leaderboard):
     leaderboard = list(leaderboard.values())
     leaderboard.sort(key=leaderboard_sort_key)
@@ -179,21 +192,12 @@ def sort_leaderboard(leaderboard):
 
     return leaderboard
 
-def get_leaderboard():
-    # # récupérer les users
-    # # trier par ... ? à déterminer logique de tri
-    # # default trié par user.pk
-    # for user in User.objects.all():
-    #     stats = get_user_statistics(user)
-    #     leaderboard.append(stats)
-    # return leaderboard
 
+def get_leaderboard():
     leaderboard = init_statistics()
     finished_sessions= get_finished_sessions()
-    update_leaderboard(leaderboard, finished_sessions)
 
-    #
+    update_leaderboard(leaderboard, finished_sessions)
     calculate_win_rates(leaderboard)
-    #
 
     return sort_leaderboard(leaderboard)

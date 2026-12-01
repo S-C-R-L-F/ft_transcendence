@@ -1,15 +1,12 @@
-# récupération ok
-# format response ok
-# user n'ayant jamais joué
-# auth obligatoire
-# method post non autorisée
-# check sur le nb query sql
+from datetime import timedelta
 
 from django.test import TestCase
 from django.urls import reverse
+from django.conf import settings
 
 from rest_framework import status
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APITestCase
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from core.models import (
     User,
@@ -168,3 +165,97 @@ class LeaderboardApiTest(TestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 3)
+
+
+class LeaderboardJwtIntegrationTest(APITestCase):
+
+    def setUp(self):
+        self.client = APIClient(enforce_csrf_checks=True)
+
+        self.karadoc = User.objects.create_user(
+            username="Karadoc",
+            email="karadoc@example.com",
+            password="TestPassword123!",
+        )
+
+        self.perceval = User.objects.create_user(
+            username="Perceval",
+            email="perceval@example.com",
+            password="TestPassword123!",
+        )
+
+        self.url = reverse("leaderboard")
+        self.access = AccessToken.for_user(self.karadoc)
+
+
+    #jwt sans csrf
+    def test_leaderboard_with_valid_jwt_without_csrf(self):
+        self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(
+            self.access
+        )
+
+        self.assertNotIn("csrftoken", self.client.cookies)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(
+            response.data[0]["user_id"],
+            self.karadoc.pk,
+        )
+        self.assertEqual(
+            response.data[1]["user_id"],
+            self.perceval.pk,
+        )
+
+
+#jwt invalide
+    def test_leaderboard_with_invalid_access_token(self):
+        self.client.cookies[settings.JWT_ACCESS_COOKIE] = (
+            "invalid-access-token"
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+
+#jwt valide expiré
+    def test_leaderboard_with_expired_access_token(self):
+        self.access.set_exp(
+            lifetime=timedelta(seconds=-1)
+        )
+
+        self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(
+            self.access
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+
+#refresh token utilisé comme access
+    def test_leaderboard_with_refresh_as_access(self):
+        refresh = RefreshToken.for_user(self.karadoc)
+
+        self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(
+            refresh
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
