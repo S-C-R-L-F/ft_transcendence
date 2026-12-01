@@ -1,7 +1,7 @@
 # Infrastructure (Vault & cleanup) tests
 #
 
-name: Tests Infrastructure (Vault)
+name: Vault & Cleanup tests
 
 on: 
   push:

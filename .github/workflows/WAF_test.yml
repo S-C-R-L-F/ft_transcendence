@@ -1,7 +1,7 @@
 # Infrastructure (WAF) tests
 #
 
-name: Tests Infrastructure (WAF)
+name: WAF/NGINX tests
 
 on:
   push:

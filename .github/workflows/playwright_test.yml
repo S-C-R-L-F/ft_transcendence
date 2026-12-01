@@ -1,6 +1,7 @@
 # Playwright Test
 #
 
+name: Playwright tests
 
 on:
   push:
@@ -14,13 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create file .env for tests
+      - name: Install podman-compose
+        run: pip install podman-compose
+
+      - name: Create file .env of testing 
         run: |
           cat > .env <<EOF
           DB_NAME=test_trance
           DB_USER=django
           DB_PASSWORD=${{ secrets.DB_PASSWORD }}
-          DB_ROOT_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
           DJANGO_DEBUG=0
           DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
           USE_VAULT=0
@@ -30,11 +34,8 @@ jobs:
           GRAFANA_ADMIN_PASSWORD=admin
           EOF
 
-      - name: Install podman-compose
-        run: pip install podman-compose
-
-      - name: Start Stack
-        run: podman-compose up -d --build certs db nginx web vite 
+      - name: Start Partial Stack
+        run: podman-compose up -f compose.yaml -f compose.ci.yaml -d --build certs db nginx web vite 
 
       - name: Waiting website to answer
         run: bash scripts/waiting_website.sh

@@ -1,10 +1,11 @@
-# Test Django (only init)
-name: Tests Django
+# Test Django 
+name: DJANGO(back) and Vite(frontend) Tests 
 
-on: # A quel moment les tests sont executes
-  push:   # a un push sur branch
-  pull_request: # a la requete d'une pull request
-  workflow_dispatch: # Manuellement si desiree
+#When job runs
+on: 
+  push:  
+  pull_request: 
+  workflow_dispatch: 
 
 jobs:
   django:
