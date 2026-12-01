@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    # en attente du merge de heartbeat
     dependencies = [
         ('core', '0005_party_gamesession_party_party_different_players_and_more'),
     ]
