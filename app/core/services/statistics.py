@@ -142,8 +142,9 @@ def update_leaderboard(leaderboard, finished_sessions):
     for session in finished_sessions:
         player_1_id = session.party.player_1_id
         player_2_id = session.party.player_2_id
-        update_player_statistics(leaderboard[player_1_id], session, 1)
-        if player_2_id is not None:
+        if player_1_id in leaderboard:
+            update_player_statistics(leaderboard[player_1_id], session, 1)
+        if player_2_id in leaderboard:
             update_player_statistics(leaderboard[player_2_id], session, 2)
 
 def calculate_win_rates(leaderboard):
