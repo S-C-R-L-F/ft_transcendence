@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('core', '0005_party_gamesession_party_party_different_players_and_more'),
+        ('core', '0006_user_last_seen'),
     ]
 
     operations = [

@@ -36,7 +36,7 @@ def populate_general_chat(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0006_change_chatconversation_type"),
+        ("core", "0007_change_chatconversation_type"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
