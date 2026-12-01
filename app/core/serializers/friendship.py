@@ -78,3 +78,19 @@ class FriendshipListSerializer(serializers.ModelSerializer):
             "status",
             "created_at",
         ]
+
+
+class FriendshipFriendsSerializer(FriendshipListSerializer):
+    is_online = serializers.SerializerMethodField()
+
+    class Meta(FriendshipListSerializer.Meta):
+        fields = FriendshipListSerializer.Meta.fields + [
+            "is_online",
+        ]
+
+    def get_is_online(self, obj):
+        user = self.context["request"].user
+
+        if obj.requester_id == user.pk:
+            return obj.addressee.is_online
+        return obj.requester.is_online

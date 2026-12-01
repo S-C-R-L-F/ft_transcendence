@@ -116,7 +116,8 @@ dump-chatmessage:
 	$(DJANGO) dumpdata core.ChatMessage --indent 2 > fixtures/chat_messages.json
 
 retest:
-	cd .. && $(MAKE) re && $(MAKE) -C "$(CURDIR)" test
+	podman compose -f ../compose.yaml up -d --build --no-deps --force-recreate web
+	$(MAKE) test
 
 logs-avatar:
 	$(COMPOSE) logs --tail=100 web | grep -E "avatar|Avatar|ERROR|Traceback"
