@@ -14,7 +14,7 @@ const userPassword = 'aaaaaaA0&';
 test('Test 1 : contenu de la page /privacy', async ({ page }) => {
 	console.log('\x1b[36m Test 1 : /privacy affiche son titre et les deux boutons retour');
 	await goToPrivacy(page);
-	await expect(page.getByRole('heading', { level: 1, name: 'POLITIQUE DE CONFIDENTIALITÉ' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 }).filter({ hasText: 'POLITIQUE DE CONFIDENTIALITÉ' })).toBeVisible();
 	await expect(page.getByTestId('toplink')).toBeVisible();
 	await expect(page.getByTestId('bottomlink')).toBeVisible();
 });
