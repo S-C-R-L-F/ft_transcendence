@@ -54,8 +54,8 @@ jobs:
       - name: Waiting Mariadb/databse to be ready
         run: bash scripts/waiting_database.sh
 
-        - name: Create test user hello and hello66
-          run: |
+      - name: Create test user hello and hello66
+        run: |
           podman exec -i web python -c "
           import django, os
           os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
