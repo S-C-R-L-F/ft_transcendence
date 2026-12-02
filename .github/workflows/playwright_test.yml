@@ -54,7 +54,7 @@ jobs:
       - name: Waiting Mariadb/databse to be ready
         run: bash scripts/waiting_database.sh
 
-      - name: Create test user hello and hello66
+        - name: Create test user hello and hello66
         run: |
           podman exec -i web python -c "
           import django, os
@@ -64,8 +64,8 @@ jobs:
           U = get_user_model()
           U.objects.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&')" && 
           U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
-          "
           print(list(U.objects.values_list('id', 'username', 'email')))
+          "
       
       - name: Setup Node
         uses: actions/setup-node@v4
