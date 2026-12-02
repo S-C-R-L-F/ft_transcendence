@@ -85,7 +85,7 @@ urlpatterns = [
     ),
     # route pour obtenir l'avatar d'un utilisateur spécifique par son ID
     path(
-        "profile/<int:id>/avatar/",      # GET
+        "profile/<int:id>/avatar/",
         UserAvatarView.as_view(),
         name="user-avatar",
     ),
@@ -173,6 +173,12 @@ urlpatterns = [
         "parties/<int:pk>/heartbeat/",
         PartyHeartbeatView.as_view(),
         name="party-heartbeat",
+    ),
+    #POST /api/hearbeat/ heartbeat global témoin de la présence du user sur le site
+    path(
+        "heartbeat/",
+        GeneralHeartbeatView.as_view(),
+        name="general-heartbeat",
     ),
     path(
         "auth/session/",
