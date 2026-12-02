@@ -221,6 +221,7 @@ services:
   grafana:
     container_name: grafana
     image: docker.io/grafana/grafana:13.2
+    entrypoint: ["/bin/sh", "/usr/local/bin/wait-secrets.sh"]
     environment:
       GF_SECURITY_ADMIN_USER: Anafarg
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/grafana-secrets/admin_password
@@ -236,6 +237,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro,Z
       - grafana_data:/var/lib/grafana
       - grafana_secrets:/run/grafana-secrets:ro
+      - ./grafana/wait-secrets.sh:/usr/local/bin/wait-secrets.sh:ro,Z
     ports:
       - "127.0.0.1:3000:3000" # For dev only, later by Nginx with HTTPS
     networks:
