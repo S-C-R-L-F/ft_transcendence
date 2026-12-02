@@ -4,8 +4,6 @@ name: DJANGO(back) and Vite(frontend) Tests
 #When job runs
 on: 
   push:  
-    branches-ignore:
-      - 'CI/CD'
   pull_request: 
   workflow_dispatch: 
 
