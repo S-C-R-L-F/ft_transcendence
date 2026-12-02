@@ -7,7 +7,8 @@ import { watch, nextTick } from 'vue';
 const API_ROOT = '/api/chat'
 const MESSAGE_REFRESH_INTERVAL = 3000
 
-async function requireResponse(response: Response, action: string): Promise<void> {
+async function HTTPcheckResponse(response: Response, action: string): Promise<void> {
+	// const data = await response.json()
 	if (!response.ok) {
 		throw new Error(`${action} (${response.status})`)
 	}
@@ -18,7 +19,7 @@ export async function getConversations(): Promise<Conversation[]> {
 		`${API_ROOT}/conversations/`,
 	)
 
-	await requireResponse(response, 'Impossible de charger la conversation')
+	await HTTPcheckResponse(response, 'Impossible de charger la conversation')
 	return response.json()
 }
 
@@ -49,7 +50,7 @@ export async function getMessages(conversationId: number): Promise<Message[]> {
 		`${API_ROOT}/conversations/${conversationId}/messages/`,
 	)
 
-	await requireResponse(response, 'Impossible d`envoyer un message')
+	await HTTPcheckResponse(response, 'Impossible d`envoyer un message')
 
 	const data: RawMessage[] = await response.json()
 	return data.map((message) => ({
@@ -76,8 +77,13 @@ export async function sendMessageApi(
 			body: JSON.stringify({ content }),
 		},
 	)
+	await HTTPcheckResponse(response, 'impossible d`envoyer un message')
 
-	await requireResponse(response, 'impossible d`envoyer un message')
+	const data = await response.json()
+	if (data.success === false)
+	{
+		throw new Error(`(${response.status})`)
+	}
 }
 
 export async function deleteMessageApi(messageId: number): Promise<void> {
@@ -91,7 +97,7 @@ export async function deleteMessageApi(messageId: number): Promise<void> {
 		},
 	)
 
-	await requireResponse(response, 'Impossible de supprimer ce message')
+	await HTTPcheckResponse(response, 'Impossible de supprimer ce message')
 }
 
 export function useChat() {
