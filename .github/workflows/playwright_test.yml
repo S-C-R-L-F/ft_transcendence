@@ -55,7 +55,7 @@ jobs:
         run: bash scripts/waiting_database.sh
 
         - name: Create test user hello and hello66
-        run: |
+          run: |
           podman exec -i web python -c "
           import django, os
           os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
