@@ -1,4 +1,4 @@
-import type { RawMessage, Message } from '@/types/chat'
+import type { RawMessage, Conversation, Message } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { onMounted, onUnmounted, ref } from 'vue'
