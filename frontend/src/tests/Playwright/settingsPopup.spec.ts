@@ -13,7 +13,7 @@ const newUserName = 'nouveauNom1';
 const newUserMail = 'nouveau.mail@test.com';
 const newPassword = 'Nouveau1234!';
 
-const AVATAR_TEST_DIR = 'Playwright/images_TEST';
+const AVATAR_TEST_DIR = 'public/images_TEST';
 
 const ERROR_FORMAT = 'Formats acceptés : PNG, JPEG ou WebP.';
 const ERROR_SIZE = 'Image trop lourde (2 Mo maximum).';
