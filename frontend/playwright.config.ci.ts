@@ -16,7 +16,7 @@ export default defineConfig({
 		use: {
 				baseURL: 'https://localhost:8443',
 				ignoreHTTPSErrors: true,
-				trace: 'on-first-retry',
+				trace: 'retain-on-failure',
 				screenshot: 'only-on-failure',
 				video: 'off',
 		},
