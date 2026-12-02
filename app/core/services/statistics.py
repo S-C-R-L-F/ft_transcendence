@@ -5,6 +5,7 @@ from core.models import (
     GameSession,
     GameSessionResult,
     GameSessionStatus,
+    User,
 )
 
 
@@ -106,3 +107,97 @@ def get_user_match_history(user):
         "user_id": user.pk,
         "matches": matches,
     }
+
+
+def init_statistics():
+    stats = {}
+    for user in User.objects.only("id", "username"):
+        stats[user.pk] = {
+            "user_id": user.pk,
+            "username": user.username,
+            "games_played": 0,
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": None,
+        }
+    return stats
+
+
+def get_finished_sessions():
+    sessions = GameSession.objects.filter(
+        status=GameSessionStatus.FINISHED,
+    ).select_related("party")
+
+    return sessions
+
+
+def update_player_statistics(stats, session, player_slot):
+    stats["games_played"] += 1
+
+    if (
+        session.result == GameSessionResult.DRAW
+        or (session.result == GameSessionResult.FORFEIT
+            and session.winner_slot is None)
+    ):
+        stats["draws"] += 1
+
+    elif session.winner_slot == player_slot:
+        stats["wins"] += 1
+
+    elif session.winner_slot is not None:
+        stats["losses"] += 1
+
+
+def update_leaderboard(leaderboard, finished_sessions):
+    for session in finished_sessions:
+        player_1_id = session.party.player_1_id
+        player_2_id = session.party.player_2_id
+        if player_1_id in leaderboard:
+            update_player_statistics(leaderboard[player_1_id], session, 1)
+        if player_2_id in leaderboard:
+            update_player_statistics(leaderboard[player_2_id], session, 2)
+
+
+def calculate_win_rates(leaderboard):
+    for stats in leaderboard.values():
+        if stats["games_played"] > 0:
+            stats["win_rate"] = (stats["wins"] / stats["games_played"]) * 100
+
+
+def leaderboard_sort_key(stats):
+    win_rate = stats["win_rate"]
+
+    if win_rate is None:
+        win_rate = -1
+
+    # prio nb win, puis winrate si égalité, puis id si égalité
+    return (
+        -stats["wins"],
+        -win_rate,
+        stats["user_id"],
+    )
+
+
+def sort_leaderboard(leaderboard):
+    leaderboard = list(leaderboard.values())
+    leaderboard.sort(key=leaderboard_sort_key)
+
+    rank = 1
+    for stats in leaderboard:
+        stats["rank"] = rank
+        if stats["win_rate"] is not None:
+            stats["win_rate"] = round(stats["win_rate"], 2)
+        rank += 1
+
+    return leaderboard
+
+
+def get_leaderboard():
+    leaderboard = init_statistics()
+    finished_sessions= get_finished_sessions()
+
+    update_leaderboard(leaderboard, finished_sessions)
+    calculate_win_rates(leaderboard)
+
+    return sort_leaderboard(leaderboard)
