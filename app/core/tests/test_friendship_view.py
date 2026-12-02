@@ -1,15 +1,12 @@
-from datetime import timedelta
-from unittest.mock import patch
 
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
-from django.conf import settings
-from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import AccessToken
 
+from django.conf import settings
 
 from core.models.user import User
 from core.models.friendship import Friendship, FriendshipStatus
@@ -324,6 +321,11 @@ class FriendshipRequestViewTests(FriendshipTestBase):
             ).exists()
         )
 
+
+
+
+
+
 class FriendshipListViewTests(FriendshipTestBase):
 
     def setUp(self):
@@ -506,7 +508,7 @@ class FriendshipDecisionViewTests(TestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-@override_settings(USER_STATUS_TIMEOUT=30)
+
 class FriendshipFriendsViewTests(TestCase):
 
     def setUp(self):
@@ -585,119 +587,6 @@ class FriendshipFriendsViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_friends_list_returns_online_friend(self):
-        now = timezone.now()
-
-        self.perceval.last_seen = now
-        self.perceval.save(update_fields=["last_seen"])
-
-        Friendship.objects.create(
-            requester=self.karadoc,
-            addressee=self.perceval,
-            status=FriendshipStatus.ACCEPTED,
-        )
-
-        with patch(
-            "core.models.user.timezone.now",
-            return_value=now,
-        ):
-            response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertIs(response.data[0]["is_online"], True)
-
-    def test_friends_list_returns_offline_friend(self):
-        now = timezone.now()
-
-        self.perceval.last_seen = now - timedelta(seconds=60)
-        self.perceval.save(update_fields=["last_seen"])
-
-        Friendship.objects.create(
-            requester=self.perceval,
-            addressee=self.karadoc,
-            status=FriendshipStatus.ACCEPTED,
-        )
-
-        with patch(
-            "core.models.user.timezone.now",
-            return_value=now,
-        ):
-            response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertIs(response.data[0]["is_online"], False)
-
-    def test_friend_without_last_seen_is_offline(self):
-        self.assertIsNone(self.perceval.last_seen)
-
-        Friendship.objects.create(
-            requester=self.karadoc,
-            addressee=self.perceval,
-            status=FriendshipStatus.ACCEPTED,
-        )
-
-        response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertIs(response.data[0]["is_online"], False)
-
-    def test_pending_invitations_do_not_expose_online_status(self):
-        self.perceval.last_seen = timezone.now()
-        self.perceval.save(update_fields=["last_seen"])
-
-        Friendship.objects.create(
-            requester=self.karadoc,
-            addressee=self.perceval,
-            status=FriendshipStatus.PENDING,
-        )
-
-        Friendship.objects.create(
-            requester=self.other,
-            addressee=self.karadoc,
-            status=FriendshipStatus.PENDING,
-        )
-
-        for route in ("friendship-sent", "friendship-received"):
-            with self.subTest(route=route):
-                response = self.client.get(reverse(route))
-
-                self.assertEqual(
-                    response.status_code,
-                    status.HTTP_200_OK,
-                )
-                self.assertEqual(len(response.data), 1)
-                self.assertNotIn("is_online", response.data[0])
-                self.assertNotIn("last_seen", response.data[0])
-
-    def test_friends_list_does_not_generate_n_plus_one_queries(self):
-        Friendship.objects.create(
-            requester=self.karadoc,
-            addressee=self.perceval,
-            status=FriendshipStatus.ACCEPTED,
-        )
-
-        with self.assertNumQueries(1):
-            response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-
-        # ajout d'un deuxième ami
-        Friendship.objects.create(
-            requester=self.other,
-            addressee=self.karadoc,
-            status=FriendshipStatus.ACCEPTED,
-        )
-
-        with self.assertNumQueries(1): #compter nombre de query sql
-            response = self.client.get(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)
 
 class FriendshipDeleteViewTests(TestCase):
 

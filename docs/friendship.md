@@ -134,51 +134,12 @@ Exemple de réponse de `GET /api/friendships/friends/` :
     "addressee": 6,
     "addressee_username": "Perceval",
     "status": "ACCEPTED",
-    "created_at": "2026-11-09T09:32:48.625104Z",
-    "is_online": true
+    "created_at": "2026-11-09T09:32:48.625104Z"
   }
 ]
 ```
 
-Le champ `is_online` est un booléen qui indique le statut
-de connexion de l'ami :
-
-- `true` : utilisateur ONLINE.
-- `false` : utilisateur OFFLINE.
-
-Le statut retourné est toujours celui de l'autre utilisateur
-de la relation, que l'utilisateur connecté soit le requester
-ou l'addressee.
-
-Le backend calcule ce statut à partir du champ `last_seen`
-du modèle `User`, mis à jour par le heartbeat général
-(`POST /api/heartbeat/`).
-
-Un utilisateur est considéré comme OFFLINE si :
-
-- Il n'a encore envoyé aucun heartbeat (`last_seen` à NULL).
-- Son dernier heartbeat remonte à 30 secondes ou plus.
-
-Le délai est configurable dans les settings Django via
-`USER_STATUS_TIMEOUT`.
-
-Le champ `last_seen` n'est pas exposé dans la réponse API.
-Le frontend n'a aucun calcul de présence à effectuer,
-il utilise directement le booléen `is_online`.
-
-Le statut est recalculé à chaque récupération de la liste d'amis.
-Le frontend doit donc rafraîchir cette liste périodiquement
-pour actualiser l'affichage.
-
-Les listes reçues et envoyées utilisent le même format,
-à l'exception du champ `is_online`, et retournent uniquement
-les demandes `PENDING`.
-
-Le statut de connexion est uniquement accessible pour les
-relations `ACCEPTED`.
-
-Voir [Heartbeat général](heartbeat.md) pour le fonctionnement
-de la gestion de présence.
+Les listes reçues et envoyées utilisent le même format, mais retournent uniquement les demandes `PENDING`.
 
 ### Accepter ou refuser
 
@@ -214,20 +175,8 @@ Retourne **HTTP 204 No Content**, sans corps de réponse.
 - Les deux utilisateurs peuvent supprimer une relation `ACCEPTED`.
 - Les relations `REJECTED` et `BLOCKED` ne peuvent pas être supprimées via le DELETE actuel.
 - Les listes ne retournent que les relations de l'utilisateur connecté.
-- Le statut de connexion est uniquement accessible aux amis
-  dont la relation est `ACCEPTED`.
-- Les invitations reçues et envoyées n'exposent ni `is_online`
-  ni `last_seen`.
 
-**Principaux codes HTTP :** 
-`200` (succès),
-`201` (création),
-`202` (échec fonctionnel, success: false), 
-`204` (suppression),
-`400` (requête invalide),
-`401` (non authentifié),
-`403` (CSRF invalide ou absent), 
-`404` (relation introuvable ou action non autorisée).
+**Principaux codes HTTP :** `200` (succès), `201` (création), `204` (suppression), `400` (validation refusée, json invalide), `401` (non authentifié), `403` (CSRF invalide ou absent), `404` (relation introuvable ou action non autorisée).
 
 ## Tests
 
@@ -246,15 +195,7 @@ Tests unitaires et d'intégration réalisés avec Django et DRF :
 - Authentification JWT et protection CSRF.
 - Création, acceptation, refus, annulation et suppression.
 - Consultation des invitations et des amis dans les deux sens.
-- Récupération du statut ONLINE/OFFLINE des amis.
-- Identification de l'ami indépendamment du sens de la relation.
-- Gestion des utilisateurs n'ayant jamais envoyé de heartbeat.
-- Conservation du format de réponse des invitations.
-- Confidentialité du statut pour les relations `PENDING`.
-- Vérification de l'absence de requêtes SQL supplémentaires
-  lors de la sérialisation des relations préchargées.
-- Vérification de l'absence de requêtes N+1 lors de la
-  récupération de la liste d'amis.
+
 
 Exécution :
 
@@ -269,11 +210,3 @@ make test
 
 - Le statut `BLOCKED` est laissé pour le moment en legacy, mais est destiné à disparaitre puisqu'on ne compte plus implémenter le module en question.
 - Les relations `REJECTED` sont conservées en base et empêchent actuellement une nouvelle invitation entre les mêmes utilisateurs.
-- Le statut ONLINE/OFFLINE n'est pas transmis en temps réel :
-  il est recalculé à chaque récupération de la liste d'amis.
-- Une fermeture du navigateur ou une perte de connexion
-  n'entraîne pas un passage immédiat au statut OFFLINE.
-  Le backend attend l'expiration du délai de présence.
-- Le statut ONLINE indique une présence récemment confirmée
-  sur le site, et non une activité effective de l'utilisateur
-  ou sa présence dans une partie.
