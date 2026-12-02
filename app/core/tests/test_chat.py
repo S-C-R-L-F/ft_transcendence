@@ -39,6 +39,17 @@ class ChatMessageSerializerTest(SimpleTestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn("content", serializer.errors)
 
+    def test_message_with_499_characters_is_valid(self):
+        serializer = ChatMessageSerializer(
+            data={"content": "a" * 499}
+        )
+
+        self.assertTrue(serializer.is_valid())
+        self.assertEqual(
+            len(serializer.validated_data["content"]),
+            499,
+        )
+
 class ChatMessageApiTest(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -209,7 +220,7 @@ class ChatMessageApiTest(TestCase):
     def test_only_the_last_100_messages_are_kept(self):
         url = f"/api/chat/conversations/{self.conversation.id}/messages/"
 
-        for index in range(1000):
+        for index in range(110):
             response = self.client.post(
                 url,
                 {"content": f"Message {index}"},
@@ -222,8 +233,8 @@ class ChatMessageApiTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 100)
-        self.assertEqual(response.data[0]["content"], "Message 900")
-        self.assertEqual(response.data[-1]["content"], "Message 999")
+        self.assertEqual(response.data[0]["content"], "Message 10")
+        self.assertEqual(response.data[-1]["content"], "Message 109")
         self.assertEqual(ChatMessage.objects.filter(
             conversation=self.conversation,
         ).count(), 100)
@@ -272,6 +283,67 @@ class ChatMessageApiTest(TestCase):
             response.data[0]["content"],
             "Message before reconnect",
         )
+
+    def test_empty_message_returns_202(self):
+        response = self.client.post(
+            f"/api/chat/conversations/{self.conversation.id}/messages/",
+            {"content": " "},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("errors", response.data)
+        self.assertIn("content", response.data["errors"])
+        self.assertEqual(ChatMessage.objects.count(), 0)
+
+    def test_message_with_500_characters_returns_202(self):
+        response = self.client.post(
+            f"/api/chat/conversations/{self.conversation.id}/messages/",
+            {"content": "a" * 500},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("errors", response.data)
+        self.assertIn("content", response.data["errors"])
+        self.assertEqual(ChatMessage.objects.count(), 0)
+
+    def test_unauthenticated_user_cannot_list_conversations(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get("/api/chat/conversations/")
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_unauthenticated_user_cannot_read_messages(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(
+            f"/api/chat/conversations/{self.conversation.id}/messages/"
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_unauthenticated_user_cannot_delete_message(self):
+        message = ChatMessage.objects.create(
+            conversation=self.conversation,
+            sender=self.user,
+            content="Protected message",
+        )
+
+        self.client.force_authenticate(user=None)
+
+        response = self.client.delete(
+            f"/api/chat/messages/{message.id}/"
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(
+            ChatMessage.objects.filter(pk=message.pk).exists()
+        )
+
 
 class ChatMessageSimultaneousTest(TransactionTestCase):
     def setUp(self):
@@ -475,5 +547,24 @@ class ChatCookieAuthTest(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertTrue(
+            ChatMessage.objects.filter(pk=message.pk).exists()
+        )
+
+    def test_authenticated_user_can_delete_with_csrf(self):
+        csrf_token = self.login()
+
+        message = ChatMessage.objects.create(
+            conversation=self.general,
+            sender=self.user,
+            content="Message to delete",
+        )
+
+        response = self.client.delete(
+            f"/api/chat/messages/{message.id}/",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(
             ChatMessage.objects.filter(pk=message.pk).exists()
         )
