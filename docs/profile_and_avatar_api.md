@@ -46,7 +46,11 @@ X-CSRFToken: <csrftoken>
 ```
 
 ```json
-{"username": "Nouveau123", "email": "NOUVEAU@example.com"}
+{
+    "username": "Nouveau123", 
+    "email": "NOUVEAU@example.com",
+    "current_password": "Password123!"
+}
 ```
 
 **Succès — `200`** (les données mises à jour sont sous `user`) :
@@ -77,14 +81,31 @@ X-CSRFToken: <csrftoken>
 }
 ```
 
-Les champs de `errors` dépendent de la validation échouée. Le PATCH est partiel : on peut n'envoyer que `username` ou `email`.
+Les champs de `errors` dépendent de la validation échouée. Le PATCH est partiel : on peut modifier uniquement `username`, uniquement `email`, ou les deux en même temps. Dans tous les cas le champ current_password est obligatoire.
 
-**Règles communes à l'inscription :**
+Mot de passe incorrect - 202 :
+```json
+{
+  "success": false,
+  "detail": "Les données du profil sont invalides.",
+  "errors": {
+    "current_password": ["Le mot de passe actuel est incorrect."]
+  }
+}
+```
+Si le mot de passe est absent, le message retourné est "Le mot de passe actuel est obligatoire.".
+
+
+**Règles de validation :**
 
 - `username` : **6 à 15 caractères**, lettres ASCII et chiffres uniquement ; unique sans tenir compte de la casse, mais casse saisie conservée pour l'affichage.
 - `email` : format email valide ; unique sans tenir compte de la casse ; normalisé en minuscules avant enregistrement.
+- `current_password` : obligatoire pour toute modification du username ou de l'email. Doit correspondre au mot de passe actuel de l'utilisateur, sans suppression des espaces.
 - Le compte en cours est exclu des contrôles de doublon : conserver ses valeurs ou changer uniquement la casse de son pseudo est autorisé.
+- En cas d'échec de validation, aucune modification du profil n'est effectuée.
+- `current_password` sert uniquement à la validation : il n'est ni enregistré en base ni retourné dans la réponse.
 - Les champs sensibles (`password`, `is_staff`, `is_superuser`) ne font pas partie du serializer de modification et ne sont pas modifiables par cet endpoint.
+
 
 ## 3. Avatar — `/api/me/avatar/`
 
@@ -155,16 +176,10 @@ Utiliser l'URL `avatar` renvoyée par le profil ou l'upload. L'endpoint de lectu
 - Pour **GET et PATCH** sur `/api/me/`, lire `data.user.username`, `data.user.email`, etc. **et non** `data.username`. Le profil public `GET /api/profile/{id}/` conserve ses champs à la racine.
 - Après un upload réussi : utiliser `data.avatar` pour l'URL de l'image ; après un DELETE, mettre à jour l'état d'affichage de l'avatar.
 - Les `401` (authentification), `403` (CSRF), `404` (ressource absente) et `5xx` (erreur technique) gardent leur propre traitement.
+- Pour toute modification du username ou de l'email via `PATCH /api/me/`, transmettre le mot de passe actuel dans `current_password`. En cas de refus, consulter notamment `data.errors.current_password`. Ne pas conserver le mot de passe dans Pinia ni dans le stockage local du navigateur.
 
 ## 5. Vérifications
 
 ```bash
 # Depuis app/ : tests backend complets
 make test
-
-# Depuis la racine du dépôt : test HTTP via Nginx
-./scripts/test_profile_avatar_http.sh
-```
-
-Concernant le script HTTP : **Utiliser exclusivement un compte de test dédié sans avatar à conserver** : le script téléverse puis supprime un avatar.
-

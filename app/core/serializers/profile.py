@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.urls import reverse
 from rest_framework import serializers
 from core.utils.avatar import get_avatar_url
 
@@ -31,11 +29,16 @@ class CurrentUserSerializer(UserProfileSerializer):
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
     username = username_field()
+    current_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
     class Meta:
         model = User
         fields = [
             "username",
             "email",
+            "current_password",
         ]
         extra_kwargs = {
             "email": {"validators": []},
@@ -52,6 +55,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
 
         return value
 
+
     def validate_email(self, value):
         # même logique pour l'adresse email
         value = value.strip().lower()
@@ -63,3 +67,24 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+    
+    def validate_current_password(self, value):
+        user = self.instance
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                "Le mot de passe actuel est incorrect."
+            )
+        return value
+
+
+    def validate(self, attrs):
+        if "username" in attrs or "email" in attrs:
+            if "current_password" not in attrs:
+                raise serializers.ValidationError({"current_password":"Le mot de passe actuel est obligatoire."})
+        return attrs
+
+    def update(self, instance, validated_data):
+        validated_data.pop("current_password", None)
+        return super().update(instance, validated_data)
