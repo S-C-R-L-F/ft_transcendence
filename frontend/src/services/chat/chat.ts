@@ -8,7 +8,6 @@ const API_ROOT = '/api/chat'
 const MESSAGE_REFRESH_INTERVAL = 3000
 
 async function HTTPcheckResponse(response: Response, action: string): Promise<void> {
-	// const data = await response.json()
 	if (!response.ok) {
 		throw new Error(`${action} (${response.status})`)
 	}
@@ -50,7 +49,7 @@ export async function getMessages(conversationId: number): Promise<Message[]> {
 		`${API_ROOT}/conversations/${conversationId}/messages/`,
 	)
 
-	await HTTPcheckResponse(response, 'Impossible d`envoyer un message')
+	await HTTPcheckResponse(response, 'Impossible de charger les messages du chat')
 
 	const data: RawMessage[] = await response.json()
 	return data.map((message) => ({
