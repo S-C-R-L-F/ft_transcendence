@@ -62,7 +62,7 @@ jobs:
           django.setup()
           from django.contrib.auth import get_user_model
           U = get_user_model()
-          U.object.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&')
+          U.object.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&')" && 
           podman exec -i web python -c "
           import django, os
           os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
