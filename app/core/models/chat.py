@@ -3,15 +3,15 @@ from django.db import models
 
 
 class ConversationType(models.TextChoices):
-    PRIVATE = "PRIVATE", "Private"
-    GROUP = "GROUP", "Group"
-    PARTY = "PARTY", "Party"
-
+    GENERAL = "GENERAL", "GENERAL"
+    # PARTY = "PARTY", "Party"
+    # PRIVATE = "PRIVATE", "Private"
 
 class ChatConversation(models.Model):
     type = models.CharField(
         max_length=20,
         choices=ConversationType.choices,
+        unique=True,
     )
 
     name = models.CharField(
