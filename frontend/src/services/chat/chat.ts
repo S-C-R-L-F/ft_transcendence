@@ -1,4 +1,4 @@
-import type { Conversation, Message } from '@/types/chat'
+import type { RawMessage, Message } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { onMounted, onUnmounted, ref } from 'vue'
@@ -6,15 +6,6 @@ import { watch, nextTick } from 'vue';
 
 const API_ROOT = '/api/chat'
 const MESSAGE_REFRESH_INTERVAL = 1000
-
-
-interface RawMessage {
-	id: number
-	conversation: number
-	sender: { username: string }
-	content: string
-	created_at: string
-}
 
 async function requireResponse(response: Response, action: string): Promise<void> {
 	if (!response.ok) {

@@ -16,8 +16,10 @@ export interface Message{
     createdAt: string
 }
 
-// si besoin d'ajout de conv privée
-export interface User{
-    id: number
-    name: string
+interface RawMessage {
+	id: number
+	conversation: number
+	sender: { username: string }
+	content: string
+	created_at: string
 }
