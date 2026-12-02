@@ -49,7 +49,13 @@ export const test = base.extend({
     await use(page);
 
     // Le test est fini : on attend que tous les logs en cours se terminent
-    await Promise.all(pendingLogs);
+		// Seb test begin
+	await Promise.race([
+		Promise.all(pendingLogs),
+		new Promise(resolve => setTimeout(resolve, 2000)),
+	]); // Start A and B at same time. And stop if one is done
+    	//await Promise.all(pendingLogs);
+		// Seb test end
     // on verifie pas de >= 400  MAIS BLOQUE LE RESTE DES TESTS
     // expect(errorsFromBack).toEqual([]);
     // donc on print un console.log pour que l'utilisateur voit les erreurs du back

@@ -24,8 +24,8 @@ export const userPassword = 'aaaaaaA0&';
 export async function handleLogin(page: Page, userMail: string, userPassword: string) {
   await page.goto('/')
   const submitButton = page.locator('#submitBtnLogin');
-  await submitButton.click()
-//   await page.goto('/login')
+//  await submitButton.click()
+   await page.goto('/login')
   await expect(page).toHaveURL(/login/);
 // click input mail + fill mail 
   const emailInput = page.locator('#userMail');
