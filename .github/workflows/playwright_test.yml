@@ -5,6 +5,7 @@ name: Playwright tests
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -71,6 +72,7 @@ jobs:
           U = get_user_model()
           U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
           "
+          print(list(U.objects.values_list('id', 'username', 'email')))
       
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -89,10 +91,20 @@ jobs:
         working-directory: frontend
         run: npx playwright test --config=playwright.config.ci.ts src/tests/Playwright/privacy.spec.ts
       
-      - name: Upload Playwright artifacts
+      - name: Report Playwright
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-results
-          path: frontend/test-results/
+          path: | 
+            frontend/report-playwright/
+            frontend/test-results/
+          retention-days: 7
+
+      - name: Stack logs (in case of failure)
+        if: failure()
+        run: |
+          for c in web nginx vite database; do
+            echo "=== $c ==="; podman logs "$c" 2>&1 | tail -50
+          done
 

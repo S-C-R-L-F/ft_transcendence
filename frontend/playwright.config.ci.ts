@@ -2,10 +2,16 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
 		testDir: './src/tests/Playwright',
-		timout: 30_000,
+		timeout: 30_000,
+
+		workers: 1,
+		retries: 0,
 
 		// Result in Logs Actions
-		reporter: 'list',
+		reporter: [
+				['list'],
+				['html', { outputFolder: 'report-playwright', open: 'never' }],
+			],
 
 		use: {
 				baseURL: 'https://localhost:8443',
@@ -13,11 +19,10 @@ export default defineConfig({
 				trace: 'on-first-retry',
 				screenshot: 'only-on-failure',
 				video: 'off',
-				// Remove slowMo in CI
 		},
 
 		// Choice Nav : Chromium
-		project: [
+		projects: [
 			{
 				name: 'chromium',
 				use: { ...devices['Desktop Chrome'] },
