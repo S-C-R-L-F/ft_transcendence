@@ -1,3 +1,7 @@
+import { getUserStats } from '@/services/analytics/AnalyticsRequests'
+import type { UserStats } from '@/services/analytics/AnalyticsTypes'
+import { useAuthentificationStore } from '@/stores/site/authentificationState'
+
 
 <script setup lang="ts">
 import AnalyticsChart from './AnalyticsChart.vue'
