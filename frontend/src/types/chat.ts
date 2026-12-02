@@ -16,7 +16,7 @@ export interface Message{
     createdAt: string
 }
 
-interface RawMessage {
+export interface RawMessage {
 	id: number
 	conversation: number
 	sender: { username: string }

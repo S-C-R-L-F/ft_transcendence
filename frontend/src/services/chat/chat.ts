@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { watch, nextTick } from 'vue';
 
 const API_ROOT = '/api/chat'
-const MESSAGE_REFRESH_INTERVAL = 1000
+const MESSAGE_REFRESH_INTERVAL = 3000
 
 async function requireResponse(response: Response, action: string): Promise<void> {
 	if (!response.ok) {
@@ -18,7 +18,7 @@ export async function getConversations(): Promise<Conversation[]> {
 		`${API_ROOT}/conversations/`,
 	)
 
-	await requireResponse(response, 'Unable to load conversations')
+	await requireResponse(response, 'Impossible de charger la conversation')
 	return response.json()
 }
 
@@ -49,7 +49,7 @@ export async function getMessages(conversationId: number): Promise<Message[]> {
 		`${API_ROOT}/conversations/${conversationId}/messages/`,
 	)
 
-	await requireResponse(response, 'Unable to load messages')
+	await requireResponse(response, 'Impossible d`envoyer un message')
 
 	const data: RawMessage[] = await response.json()
 	return data.map((message) => ({
@@ -77,7 +77,7 @@ export async function sendMessageApi(
 		},
 	)
 
-	await requireResponse(response, 'Unable to send message')
+	await requireResponse(response, 'impossible d`envoyer un message')
 }
 
 export async function deleteMessageApi(messageId: number): Promise<void> {
@@ -91,7 +91,7 @@ export async function deleteMessageApi(messageId: number): Promise<void> {
 		},
 	)
 
-	await requireResponse(response, 'Unable to delete message')
+	await requireResponse(response, 'Impossible de supprimer ce message')
 }
 
 export function useChat() {
@@ -121,7 +121,7 @@ export function useChat() {
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
-				: 'Unable to refresh the chat.'
+				: 'impossible de rafraichir le chat.'
 		}
 	}
 
@@ -132,7 +132,7 @@ export function useChat() {
 			const firstConversation = conversations[0]
 
 			if (!firstConversation) {
-				throw new Error('No conversation is available.')
+				throw new Error('Pas de conversation disponible.')
 			}
 
 			conversationId.value = firstConversation.id
@@ -146,7 +146,7 @@ export function useChat() {
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
-				: 'Unable to load the chat.'
+				: 'Impossible de charger le chat.'
 		}
 	})
 
@@ -159,12 +159,12 @@ export function useChat() {
 	
 	async function sendMessage(content: string): Promise<void> {
 		if (content.length > maxMessageLength) {
-			chatError.value = 'Messages must contain fewer than 500 characters.'
+			chatError.value = 'Les messages doivent contenir moins de 500 caractères.'
 			return
 		}
 
 		if (conversationId.value === null) {
-			chatError.value = 'No conversation is available.'
+			chatError.value = 'Pas de conversation disponible.'
 			return
 		}
 
@@ -174,12 +174,12 @@ export function useChat() {
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
-				: 'Unable to send the message.'
+				: 'Impossible d`envoyer un message.'
 		}
 	}
 
 	async function removeMessage(messageId: number): Promise<void> {
-		if (!window.confirm('Delete this message?')) return
+		if (!window.confirm('Supprimer ce message?')) return
 
 		try {
 			await deleteMessageApi(messageId)
@@ -189,7 +189,7 @@ export function useChat() {
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
-				: 'Unable to delete the message.'
+				: 'Impossible de supprimer ce message.'
 		}
 	}
 

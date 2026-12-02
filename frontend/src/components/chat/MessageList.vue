@@ -37,7 +37,7 @@ function formatMessageDate(createdAt: string) {
 				class="delete-message"
 				@click="emit('delete', message.id)"
 			>
-				Delete
+				Supprimer
 			</button>
 		</article>
 	</section>

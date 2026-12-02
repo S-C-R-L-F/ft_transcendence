@@ -26,9 +26,9 @@ function submitMessage() {
 			type="text"
 			:maxlength="maxMessageLength"
 			@input="content = content.slice(0, maxMessageLength)"
-			placeholder="Write a message"
+			placeholder="Écrire un message"
 		/>
-		<button type="submit">Send</button>
+		<button type="submit">Envoyer</button>
 	</form>
 </template>
 
