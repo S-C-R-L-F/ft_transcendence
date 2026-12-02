@@ -56,7 +56,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "NouveauToto"},
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            },
             csrf,
         )
 
@@ -69,7 +72,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"email": "NOUVEAU@EXAMPLE.COM"},
+            {
+                "email": "NOUVEAU@EXAMPLE.COM",
+                "current_password": "Password123!",
+            },
             csrf,
         )
 
@@ -79,10 +85,12 @@ class UserProfileUpdateTests(APITestCase):
 
     def test_update_username_and_email(self):
         csrf = self.authenticate(self.user)
+        old_password_hashed= self.user.password
 
         response = self.patch_profile({
             "username": "NouveauToto",
             "email": "nouveau@example.com",
+            "current_password": "Password123!",
         }, csrf)
 
         self.assertEqual(response.status_code, 200)
@@ -91,11 +99,24 @@ class UserProfileUpdateTests(APITestCase):
         self.assertEqual(response.data["user"]["username"], "NouveauToto")
         self.assertEqual(response.data["user"]["email"], "nouveau@example.com")
 
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "NouveauToto")
+        self.assertEqual(self.user.email, "nouveau@example.com")
+        self.assertEqual(self.user.password, old_password_hashed)
+        self.assertTrue(self.user.check_password("Password123!"))
+        self.assertNotIn("current_password", response.data)
+        self.assertNotIn("current_password", response.data["user"])
+        self.assertNotIn("password", response.data["user"])
+
+
     def test_duplicate_username_case_insensitive(self):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "autreuser"},
+            {
+                "username": "autreuser",
+                "current_password": "Password123!",
+            },
             csrf,
         )
         self.assertEqual(response.status_code, 202)
@@ -107,7 +128,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"email": "AUTRE@example.com"},
+            {
+                "email": "AUTRE@example.com",
+                "current_password":"Password123!",
+            },
             csrf,
         )
         self.assertEqual(response.status_code, 202)
@@ -119,7 +143,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "TOTO123"},
+            {
+                "username": "TOTO123",
+                "current_password": "Password123!",
+            },
             csrf,
         )
 
@@ -131,7 +158,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"email": "invalid-email"},
+            {
+                "email": "invalid-email",
+                "current_password":"Password123!",
+            },
             csrf,
         )
         self.assertEqual(response.status_code, 202)
@@ -141,7 +171,10 @@ class UserProfileUpdateTests(APITestCase):
 
     def test_update_unauthenticated(self):
         response = self.patch_profile(
-            {"username": "NouveauToto"}
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            }
         )
 
         self.assertEqual(response.status_code, 401)
@@ -153,7 +186,10 @@ class UserProfileUpdateTests(APITestCase):
         self.assertNotIn("csrftoken", self.client.cookies)
 
         response = self.patch_profile(
-            {"username": "NouveauToto"}
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            }
         )
 
         self.assertEqual(response.status_code, 403)
@@ -165,7 +201,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "NouveauToto"},
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            },
             csrf,
         )
 
@@ -199,7 +238,10 @@ class UserProfileUpdateTests(APITestCase):
         self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "NouveauToto"},
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            },
             csrf_token="invalid-token",
         )
 
@@ -211,7 +253,10 @@ class UserProfileUpdateTests(APITestCase):
 
         response = self.client.patch(
             self.url,
-            {"username": "NouveauToto"},
+            {
+                "username": "NouveauToto",
+                "current_password": "Password123!",
+            },
             format="json",
             HTTP_X_CSRFTOKEN=csrf,
             HTTP_ORIGIN="https://malicious.example",
@@ -224,7 +269,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "Toto"},
+            {
+                "username": "Toto",
+                "current_password": "Password123!",
+            },
             csrf,
         )
 
@@ -240,7 +288,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "UsernameTooLong123"},
+            {
+                "username": "UsernameTooLong123",
+                "current_password":"Password123!",
+            },
             csrf,
         )
 
@@ -256,7 +307,10 @@ class UserProfileUpdateTests(APITestCase):
         csrf = self.authenticate(self.user)
 
         response = self.patch_profile(
-            {"username": "Toto_123"},
+            {
+                "username": "Toto_123",
+                "current_password":"Password123!",
+            },
             csrf,
         )
 
@@ -267,3 +321,134 @@ class UserProfileUpdateTests(APITestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.username, "Toto123")
 
+
+
+    def test_update_username_without_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile(
+            {"username": "NouveauToto"},
+            csrf,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+        self.assertEqual(
+            response.data["errors"]["current_password"][0],
+            "Le mot de passe actuel est obligatoire.",
+        )
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+
+
+    def test_update_email_without_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile(
+            {"email": "nouveau@example.com"},
+            csrf,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+        self.assertEqual(
+            response.data["errors"]["current_password"][0],
+            "Le mot de passe actuel est obligatoire.",
+        )
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "toto@example.com")
+
+
+    def test_update_with_incorrect_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile({
+            "username": "NouveauToto",
+            "email": "nouveau@example.com",
+            "current_password": "WrongPassword123!",
+        }, csrf)
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+        self.assertEqual(
+            response.data["errors"]["current_password"][0],
+            "Le mot de passe actuel est incorrect.",
+        )
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+        self.assertEqual(self.user.email, "toto@example.com")
+        self.assertTrue(self.user.check_password("Password123!"))
+
+
+    def test_update_with_empty_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile({
+            "username": "NouveauToto",
+            "current_password": "",
+        }, csrf)
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")
+
+
+    def test_update_with_null_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile({
+            "email": "nouveau@example.com",
+            "current_password": None,
+        }, csrf)
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "toto@example.com")
+
+
+    def test_update_with_password_containing_spaces(self):
+        password = " Password123! "
+
+        self.user.set_password(password)
+        self.user.save(update_fields=["password"])
+
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile({
+            "username": "NouveauToto",
+            "current_password": password,
+        }, csrf)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "NouveauToto")
+        self.assertTrue(self.user.check_password(password))
+
+
+    def test_update_with_extra_spaces_in_password(self):
+        csrf = self.authenticate(self.user)
+
+        response = self.patch_profile({
+            "username": "NouveauToto",
+            "current_password": " Password123! ",
+        }, csrf)
+
+        self.assertEqual(response.status_code, 202)
+        self.assertIs(response.data["success"], False)
+        self.assertIn("current_password", response.data["errors"])
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "Toto123")

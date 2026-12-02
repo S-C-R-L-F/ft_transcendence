@@ -138,7 +138,6 @@ La déconnexion blackliste le refresh valide et demande l'expiration des cookies
 ## 5. Validation et tests
 
 - **Django :** `make test` depuis `app/` — dernier résultat communiqué : **263/263 tests réussis** (16 novembre 2026).
-- **HTTP via Nginx :** `scripts/test_auth_cookies.sh` depuis la racine — scénario validé : CSRF `200`, mauvais mot de passe `202` et `success:false`, connexion `200` et `success:true`, cookies JWT, refresh sans CSRF `403`, refresh valide `200`, logout `200`, suppression des cookies, ancien refresh blacklisté `401`, second logout `200`.
 - Les réponses `403` (CSRF), `405` (méthode non autorisée) et les éventuelles erreurs serveur restent des **erreurs HTTP réelles**. Le choix de `202` ne garantit pas une console navigateur sans aucune erreur.
 
 **Hors périmètre de cette version :** contrat détaillé de modification de profil/avatar et autres endpoints métier. Les documenter séparément à partir de leurs vues et tests.
