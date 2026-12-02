@@ -31,6 +31,7 @@ from rest_framework.exceptions import (
 from core.serializers.login import EmailTokenObtainPairSerializer
 from core.serializers.profile import CurrentUserSerializer
 from core.serializers.password import PasswordChangeSerializer
+from core.models import LoginActivity
 
 @require_GET
 @ensure_csrf_cookie
@@ -55,8 +56,11 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
     serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        
         try:
-            response = super().post(request, *args, **kwargs)
+            serializer.is_valid(raise_exception=True)
+            # response = super().post(request, *args, **kwargs)
         except AuthenticationFailed:
             # identifiants incorrects, ou compte non autorisé, même message
             return Response(
@@ -76,9 +80,18 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
                 },
                 status=status.HTTP_202_ACCEPTED,
             )
+        except TokenError as exc:
+            raise InvalidToken(exc.args[0]) from exc
+
         #sinon auth réussie : 200 OK
-        access = response.data["access"]
-        refresh = response.data["refresh"]
+        access = serializer.validated_data["access"]
+        refresh = serializer.validated_data["refresh"]
+        response = Response(
+            {
+                "success": True,
+                "detail": "Connexion réussie.",
+            },
+        )
 
         #django va placer les tokens dans les header set-cookie de la response http
         set_jwt_cookie(
@@ -93,11 +106,9 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
             refresh,
             api_settings.REFRESH_TOKEN_LIFETIME,
         )
+        # ajout de l'enregistrement de la connexion réussie pour les analytics
+        LoginActivity.objects.create(user=serializer.user)
 
-        response.data = {
-            "success": True,
-            "detail": "Connexion réussie."
-        }
         # on remplace les données renvoyées par simplejwt pour ne pas exposer les tokens dans le json
         return response
 
