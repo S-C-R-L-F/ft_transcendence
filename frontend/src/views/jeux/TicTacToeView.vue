@@ -198,7 +198,7 @@ function startHeartbeat(partyId: number)
     }
     catch (error)
     {
-      console.error('Heartbeat failed:', error)
+      //Heartbeat retries 10s later
     }
   }
 
