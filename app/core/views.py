@@ -1,16 +1,27 @@
 from django.shortcuts import render
+from django.shortcuts import get_object_or_404
+from django.db import IntegrityError, transaction
 
 # Create your views here.
 
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView #django fournit cette class pour construire des endpoints api
 # la class permet de transofrmer une requete django classique en objet drf "Request" (qui permet de return "Response")
 # elle distribue automatiquement les requetes http vers les méthodes get(), post(), etc ...
-
-
+from core.models.chat import (
+    ChatConversation,
+    ChatConversationMember,
+    ChatMessage,
+)
+from core.serializers.chat import (
+    ChatConversationSerializer,
+    ChatMessageSerializer,
+    )
 from core.serializers.user import UserRegisterSerializer
 from rest_framework.permissions import AllowAny
+from core.services.chat import create_chat_message
 
 class UserRegisterView(APIView):
     authentication_classes = []
@@ -23,8 +34,27 @@ class UserRegisterView(APIView):
 
 		#si les validations email password etc sont correctes
         if serializer.is_valid():
-            user = serializer.save() # alors on appelle le create qu'on a créé dans le serializer
-#on return la response http django , on lui passe les données python
+            try:
+                with transaction.atomic():
+                    user = serializer.save()
+
+                    general_conversation, _ = ChatConversation.objects.get_or_create(
+                        type="GENERAL",
+                        defaults={"name": "General Chat"},
+                    )
+                    ChatConversationMember.objects.get_or_create(
+                        conversation=general_conversation,
+                        user=user,
+                    )
+            except IntegrityError:
+                return Response(
+                    {
+                        "success": False,
+                        "detail": "Inscription et adhésion au chat impossible.",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             return Response(
                 {
                     "success": True,

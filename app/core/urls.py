@@ -4,7 +4,13 @@ from django.urls import path
 # access token : permet de s'authentifier auprès des endpoints protégés
 # refresh token : demande un nouvel access token sans redemander le password
 
-from core.views import UserRegisterView
+from core.views import (
+    UserRegisterView,
+    ChatConversationListView,
+    ChatMessageDetailView,
+    ChatMessageListView,
+)
+
 from core.views_auth import (
     CookieTokenObtainPairView,
     CookieTokenRefreshView,
