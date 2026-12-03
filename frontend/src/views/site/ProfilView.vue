@@ -166,10 +166,9 @@
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
 									<div class="d-flex align-items-center gap-2">
 										<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
-										 <!-- ajouter les greens dots et red dot pour online /offline apporterait bien trop de modification dans le code pour une element non obligatoire -->
-										<!-- <span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span> -->
+										<span class="status-dot" :class="friend.is_online ? 'is-online' : 'is-offline'" aria-hidden="true"></span> 
 										<span>{{ friend.name }}</span>
-										<!-- <span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span> -->
+										<span class="text-muted small">{{ friend.is_online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
 									<BButton variant="outline-danger" size="sm" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)"> 
 										Supprimer

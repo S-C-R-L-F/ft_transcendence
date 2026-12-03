@@ -11,6 +11,7 @@ export interface Friendship {
 	addressee_username: string
 	status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'BLOCKED'
 	created_at: string
+	is_online?: boolean
 }
 
 interface CreatedFriendRequest {
