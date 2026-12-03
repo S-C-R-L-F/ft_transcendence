@@ -45,31 +45,22 @@ export default defineConfig({
     
   },
 
-// Test sur Google Chrome
-  // projects: [
-  //   {
-  //     name: 'google-chrome',
-  //     use: { 
-  //       ...devices['Desktop Chrome'], 
-  //       // Force l'utilisation du vrai Google Chrome installé sur le système
-  //       channel: 'chrome' 
-  //     },
-  //   },
-  // ],
-// // Test sur firefox
-//     projects: [
-//     {
-//       name: 'firefox',
-//       use: { ...devices['Desktop Firefox'] },
-//     },
-//   ],
-// // Test sur webkit (Safari)
-//     projects: [
-//     {
-//       name: 'webkit',
-//       use: { ...devices['Desktop Safari'] },
-//     },
-//   ],
+  projects: [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+//   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+//   { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+//   { name: 'microsoft-edge', use: { ...devices['Desktop Edge'] } },
+//   { name: 'opera', use: { ...devices['Desktop Chrome'], launchOptions: {
+//       executablePath: 'C:\\Users\\VOTRE_NOM\\AppData\\Local\\Programs\\Opera\\opera.exe'}},
+//       // Adaptez le chemin selon votre système d'exploitation :
+//   }
+]
+
+
+
+
+// projects: [
+//   {
 // // Test sur mobile (Pixel 5)
 //     projects: [
 //     // Optionnel : tester aussi sur mobile si besoin
