@@ -47,3 +47,29 @@ export interface LeaderboardEntry {
 }
 
 export type Leaderboard = LeaderboardEntry[]
+
+export interface LoginActivityDay {
+  date: string
+  logins: number
+}
+
+export interface UserActivitySummary {
+  total_logins: number
+  active_days: number
+}
+
+export interface UserActivitySuccess {
+  success: true
+  summary: UserActivitySummary
+  activity_over_time: LoginActivityDay[]
+}
+
+export interface UserActivityError {
+  success: false
+  detail: string
+  errors?: Record<string, unknown>
+}
+
+export type UserActivityResponse =
+  | UserActivitySuccess
+  | UserActivityError

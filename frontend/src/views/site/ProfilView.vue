@@ -32,11 +32,13 @@
 	}
 
 //Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
-	import { getUserStats, getUserMatches, getLeaderboard } from '@/services/analytics/AnalyticsRequests'
-	import type { UserStats, UserMatch, UserMatches, LeaderboardEntry, MatchResult } from '@/services/analytics/AnalyticsTypes'
+	import { getUserStats, getUserMatches, getLeaderboard, getUserActivity } from '@/services/analytics/AnalyticsRequests'
 	import AnalyticsChart from '@/components/analytics/AnalyticsChart.vue'
 	import ResultsDistributionChart from '@/components/analytics/ResultsDistributionChart.vue'
-
+	import { calculateXp, calculateProgression, calculateAchievements } from '@/services/analytics/AnalyticsProgression'
+	import type { UserStats, UserMatch, UserMatches, LeaderboardEntry, MatchResult, UserActivityResponse, UserActivitySummary } from '@/services/analytics/AnalyticsTypes'
+	import type { Achievement, PlayerProgression } from '@/services/analytics/AnalyticsProgression'
+	type ActivityRange = '7' | '30' | '90' | 'all' | 'custom'
 
 	const userStats = ref<UserStats | null>(null)
 	const statsLoading = ref(false)
@@ -49,6 +51,76 @@
 	const leaderboard = ref<LeaderboardEntry[]>([])
 	const leaderboardLoading = ref(false)
 	const leaderboardError = ref('')
+
+	const activitySummary = ref<UserActivitySummary | null>(null)
+	const activityDates = ref<string[]>([])
+	const activityLogins = ref<number[]>([])
+
+	const activityLoading = ref(false)
+	const activityError = ref('')
+
+	const selectedActivityRange = ref<ActivityRange>('30')
+
+	const customActivityFrom = ref('')
+	const customActivityTo = ref('')
+
+	const winRate = computed(() => {
+	  if (!userStats.value || userStats.value.games_played === 0) {
+	    return null
+	  }
+  
+	  return (userStats.value.wins / userStats.value.games_played) * 100
+	})
+	
+	const currentRank = computed(() => {
+	  const userId = authentificationStore.currentUserId
+	
+	  if (userId === null) {
+	    return null
+	  }
+  
+	  const player = leaderboard.value.find(
+	    entry => entry.user_id === userId
+	  )
+  
+	  if (!player) {
+	    return null
+	  }
+  
+	  return player.rank
+	})
+	
+	const recentForm = computed(() => {
+	  return userMatches.value.slice(0, 5)
+	})
+
+	const playerProgression = computed<PlayerProgression | null>(() => {
+	  if (!userStats.value) {
+	    return null
+	  }
+
+	  const xp = calculateXp(userStats.value)
+
+	  return calculateProgression(xp)
+	})
+
+	const playerAchievements = computed<Achievement[]>(() => {
+	  if (!userStats.value) {
+	    return []
+	  }
+
+	  return calculateAchievements(
+	    userStats.value,
+	    userMatches.value
+	  )
+	})
+
+	const activityChartLabels = computed(() => {
+	  return activityDates.value.map(date => {
+	    const [year, month, day] = date.split('-')
+	    return `${day}/${month}`
+	  })
+	})
 
 	async function loadUserStats() {
 	  const userId = authentificationStore.currentUserId
@@ -84,112 +156,188 @@
 	}
 
 	async function loadUserMatches() {
-  const userId = authentificationStore.currentUserId
+	  const userId = authentificationStore.currentUserId
 
-  if (userId === null) {
-    matchesError.value = 'Utilisateur non connecté.'
-    return
-  }
+	  if (userId === null) {
+	    matchesError.value = 'Utilisateur non connecté.'
+	    return
+	  }
 
-  matchesLoading.value = true
-  matchesError.value = ''
+	  matchesLoading.value = true
+	  matchesError.value = ''
 
-  try {
-    const response = await getUserMatches(userId)
+	  try {
+	    const response = await getUserMatches(userId)
 
-    if (response.status === 200) {
-      const data = await response.json()
-      userMatches.value = data.matches
-    }
-    else if (response.status === 202) {
-      matchesError.value = 'Utilisateur introuvable.'
-    }
-    else {
-      matchesError.value = 'Impossible de charger l’historique.'
-    }
-  }
-  catch (error) {
-    console.error('Error loading user matches:', error)
-    matchesError.value = 'Une erreur est survenue.'
-  }
-  finally {
-    matchesLoading.value = false
-  }
-}
+	    if (response.status === 200) {
+	      const data = await response.json()
+	      userMatches.value = data.matches
+	    }
+	    else if (response.status === 202) {
+	      matchesError.value = 'Utilisateur introuvable.'
+	    }
+	    else {
+	      matchesError.value = 'Impossible de charger l’historique.'
+	    }
+	  }
+	  catch (error) {
+	    console.error('Error loading user matches:', error)
+	    matchesError.value = 'Une erreur est survenue.'
+	  }
+	  finally {
+	    matchesLoading.value = false
+	  }
+	}
 
-async function loadLeaderboard() {
-  leaderboardLoading.value = true
-  leaderboardError.value = ''
+	async function loadLeaderboard() {
+	  leaderboardLoading.value = true
+	  leaderboardError.value = ''
 
-  try {
-    const response = await getLeaderboard()
+	  try {
+	    const response = await getLeaderboard()
 
-    if (response.status === 200) {
-      leaderboard.value = await response.json() as LeaderboardEntry[]
-    }
-    else {
-      leaderboardError.value = 'Impossible de charger le classement.'
-    }
-  }
-  catch (error) {
-    console.error('Error loading leaderboard:', error)
-    leaderboardError.value = 'Une erreur est survenue.'
-  }
-  finally {
-    leaderboardLoading.value = false
-  }
-}
+	    if (response.status === 200) {
+	      leaderboard.value = await response.json() as LeaderboardEntry[]
+	    }
+	    else {
+	      leaderboardError.value = 'Impossible de charger le classement.'
+	    }
+	  }
+	  catch (error) {
+	    console.error('Error loading leaderboard:', error)
+	    leaderboardError.value = 'Une erreur est survenue.'
+	  }
+	  finally {
+	    leaderboardLoading.value = false
+	  }
+	}
 
-function formatMatchDate(date: string): string {
-  return new Date(date).toLocaleDateString('fr-FR')
-}
+	async function loadUserActivity(from?: string, to?: string) {
+	  activityLoading.value = true
+	  activityError.value = ''
 
-function getMatchResultLabel(result: MatchResult): string {
-  if (result === 'WIN') return 'Victoire'
-  if (result === 'LOSS') return 'Défaite'
-  return 'Égalité'
-}
+	  try {
+	    const response = await getUserActivity(from, to)
 
-const winRate = computed(() => {
-  if (!userStats.value || userStats.value.games_played === 0) {
-    return null
-  }
+	    if (response.status !== 200 && response.status !== 202) {
+	      activityError.value = 'Impossible de charger l’activité.'
+	      return
+	    }
 
-  return (userStats.value.wins / userStats.value.games_played) * 100
-})
+	    const data = await response.json() as UserActivityResponse
 
-const currentRank = computed(() => {
-  const userId = authentificationStore.currentUserId
+	    if (!data.success) {
+	      activityError.value = data.detail
+	      return
+	    }
 
-  if (userId === null) {
-    return null
-  }
+	    activitySummary.value = data.summary
+	    activityDates.value = data.activity_over_time.map(day => day.date)
+	    activityLogins.value = data.activity_over_time.map(day => day.logins)
+	  }
+	  catch (error) {
+	    console.error('Error loading user activity:', error)
+	    activityError.value = 'Une erreur est survenue.'
+	  }
+	  finally {
+	    activityLoading.value = false
+	  }
+	}
 
-  const player = leaderboard.value.find(
-    entry => entry.user_id === userId
-  )
+	async function changeActivityRange(range: ActivityRange) {
+	  selectedActivityRange.value = range
 
-  if (!player) {
-    return null
-  }
+	  if (range === 'all') {
+	    await loadUserActivity()
+	    return
+	  }
 
-  return player.rank
-})
+	  if (range === 'custom') {
+	    return
+	  }
 
-const recentForm = computed(() => {
-  return userMatches.value.slice(0, 5)
-})
+	  const today = new Date()
+	  const from = new Date(today)
 
-function getMatchResultClass(result: MatchResult): string {
-  if (result === 'WIN') return 'bg-success'
-  if (result === 'LOSS') return 'bg-danger'
-  return 'bg-secondary'
-}
+	  from.setDate(today.getDate() - Number(range) + 1)
+
+	  const accountDate = authentificationStore.currentUserDateJoined
+
+	  if (accountDate) {
+	    const accountCreationDate = accountDate.split('T')[0]
+		const calculatedFrom = formatLocalDate(from)
+
+		if (accountCreationDate && calculatedFrom < accountCreationDate) {
+		  await loadUserActivity(accountCreationDate, formatLocalDate(today))
+		  return
+		}
+	  }
+
+	  await loadUserActivity(formatLocalDate(from), formatLocalDate(today))
+	}
+
+	async function applyCustomActivityRange() {
+	  if (!customActivityFrom.value || !customActivityTo.value) {
+	    activityError.value = 'Veuillez sélectionner les deux dates.'
+	    return
+	  }
+  
+	  if (customActivityFrom.value > customActivityTo.value) {
+	    activityError.value = 'La date de début doit précéder la date de fin.'
+	    return
+	  }
+  
+	  const today = formatLocalDate(new Date())
+  
+	  if (customActivityTo.value > today) {
+	    activityError.value = 'La date de fin ne peut pas être dans le futur.'
+	    return
+	  }
+  
+	  const accountDate = authentificationStore.currentUserDateJoined
+  
+	  if (accountDate) {
+	    const accountCreationDate = accountDate.split('T')[0]
+	
+	    if (accountCreationDate && customActivityFrom.value < accountCreationDate) {
+	      activityError.value = 'La date de début ne peut pas précéder la création du compte.'
+	      return
+	    }
+	  }
+  
+	  selectedActivityRange.value = 'custom'
+	  await loadUserActivity(customActivityFrom.value, customActivityTo.value)
+	}
+
+	function formatMatchDate(date: string): string {
+	  return new Date(date).toLocaleDateString('fr-FR')
+	}
+
+	function getMatchResultLabel(result: MatchResult): string {
+	  if (result === 'WIN') return 'Victoire'
+	  if (result === 'LOSS') return 'Défaite'
+	  return 'Égalité'
+	}
+
+	function getMatchResultClass(result: MatchResult): string {
+	  if (result === 'WIN') return 'bg-success'
+	  if (result === 'LOSS') return 'bg-danger'
+	  return 'bg-secondary'
+	}
+
+	function formatLocalDate(date: Date): string {
+	  const year = date.getFullYear()
+	  const month = String(date.getMonth() + 1).padStart(2, '0')
+	  const day = String(date.getDate()).padStart(2, '0')
+
+	  return `${year}-${month}-${day}`
+	}
 
 onMounted(() => {
   loadUserStats()
   loadUserMatches()
   loadLeaderboard()
+  changeActivityRange('30')
 })
 
 
@@ -289,31 +437,108 @@ onMounted(() => {
 <!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
 						<section class="profil-card" aria-labelledby="statsTitle">							
-							<h3 class="mb-3">Répartition des résultats</h3>
-							<BRow class="g-3">
-								<div class="mt-4">
-									<div v-if="userStats && !statsLoading" class="stat-tile mb-4">
-									  <div class="stat-value">{{ userStats.games_played }}</div>
-									  <div class="stat-label">Total parties jouées</div>
-									</div>
-									  <p v-if="statsLoading">
-									    Chargement des statistiques...
-									  </p>
+							<!-- Player progression -->
+							<h3 class="mt-4 mb-3">Progression</h3>
+
+							<div v-if="statsLoading" class="mb-3">
+							  Chargement de la progression...
+							</div>
+
+							<div v-else-if="playerProgression" class="stat-tile mb-4">
+							  <div class="d-flex justify-content-between align-items-center mb-3">
+							    <div>
+							      <div class="stat-label">Niveau {{ playerProgression.level }}</div>
+							      <div class="stat-value">{{ playerProgression.levelName }}</div>
+							    </div>
+							
+							    <div class="text-end">
+							      <div class="stat-value">{{ playerProgression.xp }}</div>
+							      <div class="stat-label">XP</div>
+							    </div>
+							  </div>
+						  
+							  <div class="progress" style="height: 12px;">
+							    <div
+							      class="progress-bar"
+							      role="progressbar"
+							      :style="{ width: `${playerProgression.progressPercent}%` }"
+							      :aria-valuenow="playerProgression.progressPercent"
+							      aria-valuemin="0"
+							      aria-valuemax="100"
+							    ></div>
+							  </div>
+						  
+							  <p v-if="playerProgression.isMaxLevel" class="mt-2 mb-0">
+							    Niveau maximum atteint !
+							  </p>
+						  
+							  <p v-else class="mt-2 mb-0 text-muted">
+							    {{ playerProgression.xp }} / {{ playerProgression.nextLevelXp }} XP
+							    pour atteindre le niveau suivant
+							  </p>
+							</div>
+							<!-- Achievements -->
+							<h3 class="mt-4 mb-3">Succès</h3>
+
+							<p v-if="statsLoading || matchesLoading">
+							  Chargement des succès...
+							</p>
+
+							<div v-else-if="playerAchievements.length > 0">
+							  <BRow class="g-3">
+							    <BCol
+							      v-for="achievement in playerAchievements"
+							      :key="achievement.id"
+							      cols="12"
+							      md="6"
+							    >
+							      <div
+							        class="stat-tile h-100"
+							        :class="{ 'border border-success': achievement.unlocked }"
+							      >
+							        <div class="d-flex justify-content-between align-items-center mb-2">
+							          <strong>{{ achievement.title }}</strong>
+									
+							          <span
+							            v-if="achievement.unlocked"
+							            class="badge bg-success"
+							          >
+							            Débloqué
+							          </span>
 								  
-									  <p v-else-if="statsError">
-									    {{ statsError }}
-									  </p>
-								  
-									  <ResultsDistributionChart
-									    v-else-if="userStats"
-									    :wins="userStats.wins"
-									    :losses="userStats.losses"
-									    :draws="userStats.draws"
-									  />
-								</div>
-							</BRow>
+							          <span
+							            v-else
+							            class="badge bg-secondary"
+							          >
+							            Verrouillé
+							          </span>
+							        </div>
+								
+							        <p class="mb-2">{{ achievement.description }}</p>
+								
+							        <div class="progress" style="height: 8px;">
+							          <div
+							            class="progress-bar"
+							            role="progressbar"
+							            :style="{
+							              width: `${(achievement.progress / achievement.target) * 100}%`
+							            }"
+							            :aria-valuenow="achievement.progress"
+							            :aria-valuemin="0"
+							            :aria-valuemax="achievement.target"
+							          ></div>
+							        </div>
+								
+							        <small class="text-muted">
+							          {{ achievement.progress }} / {{ achievement.target }}
+							        </small>
+							      </div>
+							    </BCol>
+							  </BRow>
+							</div>
+							<h3 class="mt-4 mb-1">Répartition des résultats</h3>
 							<!-- Additional game statistics -->
-							<BRow class="g-3 mt-3">
+							<BRow class="g-3 mb-4 mt-0">
 							
 							  <!-- Win rate -->
 							  <BCol cols="6" md="4">
@@ -343,34 +568,41 @@ onMounted(() => {
 							    </div>
 							  </BCol>
 						  
-							  <!-- Recent form -->
-							  <BCol cols="12" md="4">
-							    <div class="stat-tile h-100">
-							      <div class="stat-label mb-3">Forme récente</div>
-								
-							      <p v-if="matchesLoading">Chargement...</p>
-								
-							      <p v-else-if="recentForm.length === 0">
-							        Aucun match
-							      </p>
-							  
-							      <div v-else class="d-flex flex-wrap gap-2">
-							        <span
-							          v-for="match in recentForm"
-							          :key="match.id"
-							          class="badge"
-							          :class="getMatchResultClass(match.result)"
-							          :title="`${getMatchResultLabel(match.result)} contre ${match.opponent.username}`"
-							        >
-							          {{ getMatchResultLabel(match.result) }}
-							        </span>
-							      </div>
-							    </div>
-							  </BCol>
+							  <!-- Total matches played -->
+								<BCol cols="6" md="4">
+								  <div class="stat-tile h-100">
+								    <div class="stat-value">
+								      <span v-if="statsLoading">—</span>
+								      <span v-else-if="userStats">
+								        {{ userStats.games_played }}
+								      </span>
+								      <span v-else>—</span>
+								    </div>
+								    <div class="stat-label">Total parties jouées</div>
+								  </div>
+								</BCol>
 						  
 							</BRow>
+							<BRow class="g-3">
+							  <BCol cols="12">
+							    <p v-if="statsLoading">
+							      Chargement des statistiques...
+							    </p>
+							
+							    <p v-else-if="statsError">
+							      {{ statsError }}
+							    </p>
+							
+							    <ResultsDistributionChart
+							      v-else-if="userStats"
+							      :wins="userStats.wins"
+							      :losses="userStats.losses"
+							      :draws="userStats.draws"
+							    />
+							  </BCol>
+							</BRow>
 							<!-- Match history -->
-						    <h3 class="mt-5 mb-3">Historique des matchs</h3>
+						    <h3 class="mt-4 mb-3">Historique des matchs</h3>
 
 						    <p v-if="matchesLoading">
 						      Chargement de l'historique...
@@ -407,7 +639,7 @@ onMounted(() => {
 						    </div>
 						
 						    <!-- Global leaderboard -->
-						    <h3 class="mt-5 mb-3">Classement général</h3>
+						    <h3 class="mt-4 mb-3">Classement général</h3>
 						
 						    <p v-if="leaderboardLoading">
 						      Chargement du classement...
@@ -448,7 +680,124 @@ onMounted(() => {
 						          </tr>
 						        </tbody>
 						      </table>
-						    </div>
+						    </div>							
+							<!-- User activity analytics -->
+							<h3 class="mt-4 mb-3">Activité de connexion</h3>
+
+							<!-- Activity date filters: always visible -->
+							<div class="mb-4">
+							  <div class="d-flex flex-wrap gap-2 mb-3">
+							    <BButton
+							      size="sm"
+							      :variant="selectedActivityRange === '7' ? 'primary' : 'outline-secondary'"
+							      @click="changeActivityRange('7')"
+							    >
+							      7 jours
+							    </BButton>
+							
+							    <BButton
+							      size="sm"
+							      :variant="selectedActivityRange === '30' ? 'primary' : 'outline-secondary'"
+							      @click="changeActivityRange('30')"
+							    >
+							      30 jours
+							    </BButton>
+							
+							    <BButton
+							      size="sm"
+							      :variant="selectedActivityRange === '90' ? 'primary' : 'outline-secondary'"
+							      @click="changeActivityRange('90')"
+							    >
+							      90 jours
+							    </BButton>
+							
+							    <BButton
+							      size="sm"
+							      :variant="selectedActivityRange === 'all' ? 'primary' : 'outline-secondary'"
+							      @click="changeActivityRange('all')"
+							    >
+							      Tout l'historique
+							    </BButton>
+							  </div>
+						  
+							  <!-- Custom date range -->
+							  <div class="d-flex flex-wrap align-items-end gap-2">
+							    <div>
+							      <label for="activity-from" class="form-label">Du</label>
+							      <input
+							        id="activity-from"
+							        v-model="customActivityFrom"
+							        type="date"
+							        class="form-control form-control-sm"
+							      />
+							    </div>
+							
+							    <div>
+							      <label for="activity-to" class="form-label">Au</label>
+							      <input
+							        id="activity-to"
+							        v-model="customActivityTo"
+							        type="date"
+							        class="form-control form-control-sm"
+							      />
+							    </div>
+							
+							    <BButton
+							      size="sm"
+							      variant="outline-primary"
+							      @click="applyCustomActivityRange"
+							    >
+							      Appliquer
+							    </BButton>
+							  </div>
+							</div>
+
+							<!-- Loading and error messages: independent of the chart -->
+							<p v-if="activityLoading">
+							  Chargement de l'activité...
+							</p>
+
+							<p v-if="activityError" class="text-danger">
+							  {{ activityError }}
+							</p>
+
+							<!-- Activity summary and chart: keep previous valid data visible -->
+							<template v-if="activitySummary">
+							  <!-- Activity summary -->
+							  <BRow class="g-3 mb-4">
+							    <BCol cols="6" md="6">
+							      <div class="stat-tile h-100">
+							        <div class="stat-value">
+							          {{ activitySummary.total_logins }}
+							        </div>
+							        <div class="stat-label">Total connexions</div>
+							      </div>
+							    </BCol>
+							
+							    <BCol cols="6" md="6">
+							      <div class="stat-tile h-100">
+							        <div class="stat-value">
+							          {{ activitySummary.active_days }}
+							        </div>
+							        <div class="stat-label">Jours actifs</div>
+							      </div>
+							    </BCol>
+							  </BRow>
+						  
+							  <!-- Login activity chart -->
+							  <AnalyticsChart
+							    type="bar"
+							    :labels="activityChartLabels"
+							    :datasets="[
+							      {
+							        label: 'Connexions',
+							        data: activityLogins,
+							        backgroundColor: '#4c6ef5',
+							        borderRadius: 5
+							      }
+							    ]"
+							  />
+							</template>
 						</section>
 					</BCol>
 <!-- Column 3 - FRIENDS SECTION ---------------- > Replace and remove by Ferdinand -->
