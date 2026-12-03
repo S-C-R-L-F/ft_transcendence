@@ -193,7 +193,6 @@ urlpatterns = [
         UserMatchHistoryView.as_view(),
         name="user-match-history",
     ),
-<<<<<<< HEAD
     #stats générales
     path(
         "stats/leaderboard/",
@@ -205,6 +204,7 @@ urlpatterns = [
         ChatMessageListView.as_view(),
         name="chat-message-list", # => sans name on peut pas utiliser reverse, notamment pour les tests
     ),
+    
     path(
         "chat/messages/<int:message_id>/",
         ChatMessageDetailView.as_view(),
