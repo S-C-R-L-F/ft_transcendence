@@ -23,7 +23,7 @@
 	  }
 	  catch (error)
 	  {
-		console.error('General heartbeat failed:', error)
+		//Heartbeat retries 10s later
 	  }
 	}
 
