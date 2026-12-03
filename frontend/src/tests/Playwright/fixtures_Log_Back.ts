@@ -89,7 +89,7 @@ export const test = base.extend({
     // on verifie pas de >= 400  MAIS BLOQUE LE RESTE DES TESTS
     // expect(errorsFromBack).toEqual([]);
     // donc on print un console.log pour que l'utilisateur voit les erreurs du back
-    if (errorsFromBack.length > 0) {
+
     const rougeGras = '\x1b[1;31m';
     const jauneGras = '\x1b[1;33m';
     const reset = '\x1b[0m';
@@ -116,7 +116,7 @@ export const test = base.extend({
       expect.soft(errorsFromBack, "Le back a renvoyé un statut d'erreur (>= 400) :").toEqual([]);
       expect.soft(consoleProblems, 'La console du navigateur contient des erreurs ou des avertissements :').toEqual([]);
     }
-  },
-});
+  }
+})
 
 export { expect };
