@@ -335,31 +335,4 @@ class CurrentUserAvatarView(APIView):
             },
             status=status.HTTP_200_OK,
         )
-
-# ajout d'un username name check pour retourner le username et l'id necessaire pour ajouter un nom d'utilisateur en ami
-# GET /api/users/lookup/?username=alex
-# class UserLookupView(APIView):
-#     permission_classes = [IsAuthenticated]
-
-#     def get(self, request):
-#         username = request.query_params.get("username", "").strip()
-#         if not username:
-#             return Response(
-#                 {"detail": "Username is required."},
-#                 status=status.HTTP_202_ACCEPTED,
-#             )
-
-#         user = User.objects.filter(username=username).first()
-#         if user is None:
-#             return Response(
-#                 { "success": false,
-#                     "detail": "User not found."},
-#                 status=status.HTTP_202_ACCEPTED,
-#                 # CODE d'erreur mais remplacé en 202
-#             )
-
-#         return Response(
-#             {"id": user.id, "username": user.username},
-#             status=status.HTTP_200_OK,
-#         )
     
