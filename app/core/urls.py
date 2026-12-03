@@ -53,6 +53,8 @@ from core.views_statistics import (
 from core.views_heartbeat import (
     GeneralHeartbeatView,
 )
+from core.views_analytics import LoginActivityView
+
 # toutes les routes qui commencent par api/ seront traitées par ici
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
@@ -202,7 +204,6 @@ urlpatterns = [
         ChatMessageListView.as_view(),
         name="chat-message-list", # => sans name on peut pas utiliser reverse, notamment pour les tests
     ),
-    
     path(
         "chat/messages/<int:message_id>/",
         ChatMessageDetailView.as_view(),
@@ -212,5 +213,10 @@ urlpatterns = [
         "chat/conversations/",
         ChatConversationListView.as_view(),
         name="chat-conversation-list",
+    ),
+    path(
+        "analytics/activity/",
+        LoginActivityView.as_view(),
+        name="analytics-activity",
     ),
 ]
