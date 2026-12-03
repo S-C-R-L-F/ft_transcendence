@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test';
 import { handleLogin, handleLogout, checkCSRFcookie, checkJWTcookies, 
 	openDropDownMenu, findmenuItem, goToLocalhost, goToLogin, goToRegister, 
 	goToDashboard, goToChat, goToTictactoe, goToProfil, goToPublicProfil, 
-	goToSetting , goToTerms, goToPrivacy, goToAbout} from './helpers'
+	goToSetting , goToTerms, goToPrivacy, goToAbout } from './helpers'
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -37,7 +37,7 @@ async function expectImageLoaded(img: ReturnType<typeof avatar>)
 	await expect
 		.poll(() => img.evaluate(el => (el as { naturalWidth?: number }).naturalWidth ?? 0))
 		.toBeGreaterThan(0);
-	}
+}
 
 // Charge la route et renvoie l'avatar que le back a envoyé (null si l'utilisateur n'en a pas)
 async function gotoAndGetBackendAvatar(page: Page, route: string)

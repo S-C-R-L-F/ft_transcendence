@@ -12,6 +12,7 @@ const userPassword = 'aaaaaaA0&';
 const newUserName = 'nouveauNom1';
 const newUserMail = 'nouveau.mail@test.com';
 const newPassword = 'Nouveau1234!';
+const wrongPassword = 'Mauvais1234!';
 
 const AVATAR_TEST_DIR = 'public/images_TEST';
 
@@ -380,4 +381,40 @@ test('Test 18 popup de confirmation : Non annule l\'envoi', async ({ page }) => 
   // on est revenu sur le formulaire, avec les valeurs saisies
   await expect(page.locator('#newUserName')).toHaveValue(newUserName);
   expect(patchCount).toBe(0);
+})
+
+
+/**************************************************
+* MAUVAIS MOT DE PASSE ACTUEL (nom et e-mail)      *
+***************************************************/
+/**************************************************
+* MAUVAIS MOT DE PASSE ACTUEL (nom et e-mail)      *
+***************************************************/
+test('Test 19 popup nom : mauvais mot de passe actuel refusé par le back', async ({ page }) => {
+  console.log('\x1b[36m Test 19 popup nom : mauvais mot de passe actuel refusé par le back');
+  await openPopup(page, 'edit-username');
+  await page.locator('#currentPassword').fill(wrongPassword);
+  await page.locator('#newUserName').fill(newUserName);
+  await validatePopup(page);
+  // message renvoyé par validate_current_password du back
+  await expect(page.getByTestId('popup-error')).toHaveText('Le mot de passe actuel est incorrect.');
+  // le popup reste ouvert
+  await expect(page.getByTestId('popup-confirm')).toBeVisible();
+  await page.getByTestId('popup-cancel').click();
+  // après rechargement (le guard de /settings relit le back), le nom est inchangé
+  await page.reload();
+  await expect(page.getByTestId('profile-username')).toHaveText(userName);
+})
+
+test('Test 20 popup e-mail : mauvais mot de passe actuel refusé par le back', async ({ page }) => {
+  console.log('\x1b[36m Test 20 popup e-mail : mauvais mot de passe actuel refusé par le back');
+  await openPopup(page, 'edit-mail');
+  await page.locator('#currentPassword').fill(wrongPassword);
+  await page.locator('#newUserMail').fill(newUserMail);
+  await validatePopup(page);
+  await expect(page.getByTestId('popup-error')).toHaveText('Le mot de passe actuel est incorrect.');
+  await expect(page.getByTestId('popup-confirm')).toBeVisible();
+  await page.getByTestId('popup-cancel').click();
+  await page.reload();
+  await expect(page.getByTestId('profile-mail')).toHaveText(userMail);
 })
