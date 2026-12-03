@@ -24,7 +24,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 
 	const friends = computed(() =>
 		acceptedFriendships.value.map((friendship) => ({
-			id: friendship.id, name: friendship.requester === userId.value ? friendship.addressee_username : friendship.requester_username,
+			id: friendship.id, name: friendship.requester === userId.value ? friendship.addressee_username : friendship.requester_username, is_online: friendship.is_online,
 		})),
 	)
 
