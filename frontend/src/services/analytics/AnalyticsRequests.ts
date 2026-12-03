@@ -27,3 +27,25 @@ export function getLeaderboard() {
     }
   )
 }
+
+export function getUserActivity(from?: string, to?: string) {
+  const params = new URLSearchParams()
+
+  if (from) {
+    params.set('from', from)
+  }
+
+  if (to) {
+    params.set('to', to)
+  }
+
+  let endpoint = '/api/analytics/activity/'
+
+  if (params.toString()) {
+    endpoint += `?${params.toString()}`
+  }
+
+  return sendAuthRequestToBack(endpoint, {
+    method: 'GET'
+  })
+}
