@@ -1,7 +1,8 @@
 
 import type {
   UserStats,
-  UserMatch
+  UserMatch,
+  LoginActivityDay
 } from './AnalyticsTypes'
 
 export interface Achievement {
@@ -106,34 +107,65 @@ function calculateCurrentLoseStreak(matches: UserMatch[]): number {
   return streak
 }
 
+function calculateNoGameLoginDays(
+  activityDays: LoginActivityDay[],
+  matches: UserMatch[]
+): number {
+  const matchDates = new Set<string>()
+
+  for (const match of matches) {
+    const matchDate = new Date(match.ended_at)
+
+    if (Number.isNaN(matchDate.getTime())) {
+      continue
+    }
+
+    matchDates.add(matchDate.toISOString().slice(0, 10))
+  }
+
+  return activityDays.filter(day => {
+    return day.logins > 0 && !matchDates.has(day.date)
+  }).length
+}
+
 // Calculate achievement progress
 export function calculateAchievements(
   stats: UserStats,
-  matches: UserMatch[]
+  matches: UserMatch[],
+  activityDays: LoginActivityDay[] = []
 ): Achievement[] {
   const winStreak = calculateCurrentWinStreak(matches)
   const loseStreak = calculateCurrentLoseStreak(matches)
+  const noGameLoginDays = calculateNoGameLoginDays(activityDays, matches)
 
   return [
-    {
-      id: 'first-steps',
-      title: 'First Steps',
+     {
+      id: 'premiers-pas',
+      title: 'Ce n\'était pas si horrible que ça, si ?',
       description: 'Terminer votre premier match',
       unlocked: stats.games_played >= 1,
       progress: Math.min(stats.games_played, 1),
       target: 1
     },
     {
-      id: 'first-victory',
-      title: 'First Victory',
+      id: 'premiere-victoire',
+      title: 'Quelle belle couronne !!!',
       description: 'Remporter votre premier match',
       unlocked: stats.wins >= 1,
       progress: Math.min(stats.wins, 1),
       target: 1
     },
     {
+      id: 'premiere-defaite',
+      title: 'Ne désespérez pas.',
+      description: 'Perdre un match',
+      unlocked: stats.losses >= 1,
+      progress: Math.min(stats.losses, 1),
+      target: 1
+    },
+    {
       id: 'veteran',
-      title: 'Veteran',
+      title: 'Quel acharnement !.',
       description: 'Terminer 5 matchs',
       unlocked: stats.games_played >= 5,
       progress: Math.min(stats.games_played, 5),
@@ -141,7 +173,7 @@ export function calculateAchievements(
     },
     {
       id: 'champion',
-      title: 'Champion',
+      title: 'CHAMPIOOOOOOON !!',
       description: 'Remporter 5 matchs',
       unlocked: stats.wins >= 5,
       progress: Math.min(stats.wins, 5),
@@ -149,7 +181,7 @@ export function calculateAchievements(
     },
     {
       id: 'on-fire',
-      title: 'On Fire',
+      title: 'N\'y a-t-il donc personne pour l\'arrêter ???',
       description: 'Remporter 3 matchs consécutifs',
       unlocked: winStreak >= 3,
       progress: Math.min(winStreak, 3),
@@ -157,11 +189,23 @@ export function calculateAchievements(
     },
     {
       id: 'on-water',
-      title: 'On Water',
+      title: 'Bon à un moment il faut gagner quand même. :)',
       description: 'Perdre 3 matchs consécutifs',
       unlocked: loseStreak >= 3,
       progress: Math.min(loseStreak, 3),
       target: 3
-    }
+    },
+    {
+    id: 'visiteur-fidele',
+    title: 'Bon, ça joue ?',
+    description: 'Se connecter pendant 3 jours distincts sans terminer de match',
+    unlocked: noGameLoginDays >= 3,
+    progress: Math.min(noGameLoginDays, 3),
+    target: 3
+  }
   ]
 }
+// 	title: 'Bon, ça joue ?'
+// 	description: '3 connexions sans lancer de partie'
+//   ]
+// }

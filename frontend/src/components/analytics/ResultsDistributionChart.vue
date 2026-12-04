@@ -1,8 +1,3 @@
-import { getUserStats } from '@/services/analytics/AnalyticsRequests'
-import type { UserStats } from '@/services/analytics/AnalyticsTypes'
-import { useAuthentificationStore } from '@/stores/site/authentificationState'
-
-
 <script setup lang="ts">
 import AnalyticsChart from './AnalyticsChart.vue'
 
@@ -18,6 +13,7 @@ const props = defineProps<Props>()
 <template>
   <div class="results-chart">
     <AnalyticsChart
+      v-if="props.wins + props.losses + props.draws > 0"
       type="doughnut"
       :labels="['Victoires', 'Défaites', 'Égalités']"
       :datasets="[
@@ -33,11 +29,51 @@ const props = defineProps<Props>()
         }
       ]"
     />
+    <div v-else class="empty-results">
+      <div class="empty-results-icon" aria-hidden="true">
+        🎮
+      </div>
+
+      <h4>Aucune partie jouée pour le moment</h4>
+
+      <p>
+        Jouez votre première partie pour découvrir
+        vos statistiques et votre répartition des résultats !
+      </p>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .results-chart {
   width: 100%;
+}
+
+.empty-results {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  background-color: #f8f9fa;
+  border-radius: 0.75rem;
+}
+
+.empty-results-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.empty-results h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty-results p {
+  color: #6c757d;
+  max-width: 400px;
+  margin-bottom: 0;
 }
 </style>
