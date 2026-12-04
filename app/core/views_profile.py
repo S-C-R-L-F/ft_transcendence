@@ -118,24 +118,36 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
 class UserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
 
+    def avatar_not_found(seld):
+        return Response(
+            {
+                "success": False,
+                "detail": "Avatar introuvable.",
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+
     def get(self, request, id):
         # print("[DEBUG AVATAR 01] UserAvatarView.get()", flush=True)
         # print(f"[DEBUG AVATAR 02] ID : {id}", flush=True)
 
-        # récupère le joueur dont on souhaite consulter l'avatar
-        user = get_object_or_404(User, pk=id)
+        try:
+            # récupère le joueur dont on souhaite consulter l'avatar
+            user = get_object_or_404(User, pk=id)
+        except Http404:
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Utilisateur introuvable",
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
         # print("[DEBUG AVATAR 03] user trouvé", flush=True)
 
         if not user.avatar:
             # print("[DEBUG AVATAR] Aucun avatar enregistré", flush=True)
             # return HttpResponse(status=404)
-            return Response(
-                {
-                    "success" : False,
-                    "detail" : "Avatar introuvable."
-                },
-                status=status.HTTP_202_ACCEPTED,
-            )
+            return self.avatar_not_found()
 
         # print(f"[DEBUG AVATAR 04] Avatar : {user.avatar.name}", flush=True)
         # on autorise uniquement les fichiers du dossier avatars/
@@ -160,26 +172,13 @@ class UserAvatarView(APIView):
         ):
             # print("[DEBUG AVATAR] chemin OU extension invalide", flush=True)
             # return HttpResponse(status=404)
-            return Response(
-                {
-                    "success": False,
-                    "detail": "Avatar introuvable.",
-                },
-                status=status.HTTP_202_ACCEPTED,
-            )
-
+            return self.avatar_not_found()
         # print("[DEBUG AVATAR 07] chemin et extension VALIDES", flush=True)
 
         # vérifie que le fichier existe réellement dans le volume
         if not user.avatar.storage.exists(user.avatar.name):
             # return HttpResponse(status=404)
-            return Response(
-                {
-                    "success": False,
-                    "detail": "Avatar introuvable.",
-                },
-                status=status.HTTP_202_ACCEPTED,
-            )
+            return self.avatar_not_found()
 
         # django autorise l'accès, nginx transmettra le fichier
         response = HttpResponse(

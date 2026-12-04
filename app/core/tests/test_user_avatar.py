@@ -67,15 +67,21 @@ class UserAvatarTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("detail", response.data)
+        self.assertNotIn("X-Accel-Redirect", response.headers)
 
-    def test_unknown_user_returns_404(self):
+    def test_unknown_user_returns_202(self):
         self.authenticate()
 
         response = self.client.get(
             reverse("user-avatar", kwargs={"id": 999999})
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("detail", response.data)
+        self.assertNotIn("X-Accel-Redirect", response.headers)
 
     def test_avatar_returns_internal_redirect(self):
         self.create_avatar()
@@ -102,6 +108,9 @@ class UserAvatarTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("detail", response.data)
+        self.assertNotIn("X-Accel-Redirect", response.headers)
 
     def test_invalid_avatar_path_returns_202(self):
         self.authenticate()
@@ -112,6 +121,10 @@ class UserAvatarTests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 202)
+        self.assertFalse(response.data["success"])
+        self.assertIn("detail", response.data)
+        self.assertNotIn("X-Accel-Redirect", response.headers)
+
 
     def test_profile_returns_private_avatar_url(self):
         self.create_avatar()
