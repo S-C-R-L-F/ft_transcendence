@@ -147,14 +147,14 @@
 						</section>
 					</BCol>
 <!-- col 3 - BLOC AMIS   ---------------- > A remplacer et supprimer par Ferdinand  -->
-					<BCol cols="12" md="12" lg="4">
+					<!-- <BCol cols="12" md="12" lg="4">
 						<section class="profil-card" aria-labelledby="friendsTitle">
 							<h3 id="friendsTitle" class="card-title">
 								Mes amis
 								<span class="text-muted fs-6 ms-2">{{ onlineCount }} en ligne sur {{ friends.length }}</span>
-							</h3>
+							</h3> -->
 		<!-- Ajout d'un ami -->
-							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
+							<!-- <form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
 								<input
 									id="newFriendName"
@@ -165,15 +165,15 @@
 								/>
 								<BButton type="submit" variant="primary" data-testid="add-friend">Ajouter</BButton>
 							</form>
-							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
+							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div> -->
 		<!-- Liste d'amis -->
 							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
-									<div class="d-flex align-items-center gap-2">
+									<div class="d-flex align-items-center gap-2"> -->
 										<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
-										<span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
+										<!-- <span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 										<span>{{ friend.name }}</span>
 										<span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
@@ -184,9 +184,9 @@
 										@click="handleRemoveFriend()"
 									>Supprimer</BButton>
 								</li>
-							</ul>
-						</section>
-					</BCol>
+							</ul> -->
+						<!-- </section> -->
+					<!-- </BCol> -->
 				</BRow>
 			</BContainer>
 	</div>
