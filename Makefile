@@ -1,7 +1,7 @@
 # Makefile centrale (Launch containers)
 
 COMPOSE = podman-compose
-.DEFAULT_GLOBAL := all
+.DEFAULT_GOAL := all
 
 all: podman-socket
 	$(COMPOSE) up -d --build
