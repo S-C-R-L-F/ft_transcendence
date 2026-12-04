@@ -23,7 +23,11 @@ watch(
 
 </script>
 <template>
-
+  <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
+			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+			</BackLink>
+		</nav>
 	<main class="chat-page">
 		<section class="chat-content">
       <p v-if="chatError" class="chat-error">{{ chatError }}</p>

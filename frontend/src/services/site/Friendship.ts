@@ -1,0 +1,120 @@
+import { extractBackendMessage } from '@/services/site/extractBackendMessage'
+import { getCookie } from '@/services/site/getCookie'
+import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
+
+// interface de ma Friendship necessaire aux demandes
+export interface Friendship {
+	id: number
+	requester: number
+	requester_username: string
+	addressee: number
+	addressee_username: string
+	status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'BLOCKED'
+	created_at: string
+	is_online?: boolean
+}
+
+interface CreatedFriendRequest {
+  id: number
+  addressee: number
+  status: Friendship['status']
+  created_at: string
+}
+
+interface CurrentUserResponse {
+	user: {
+		id: number
+	}
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+	let data: any;
+	try {
+		data = await response.json()
+	} catch {
+		throw new Error('Reponse invalide')
+	}
+
+	// si 202 success false -> error code
+	if (data.success === false)  {
+		let message: string | null = null
+		message = extractBackendMessage(data)
+		throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
+	}
+
+    // si mauvaise réponse renvoie le json
+	return data as Promise<T>
+}
+
+// 
+async function sendMutation<T>( path: string, method: 'POST' | 'DELETE', body?: object, ): Promise<T | undefined> {
+    // demande de fetch csrf pour envoyer et recevoir cookies
+	const csrfResponse = await fetch(`/api/csrf/`, { credentials: 'include' })
+	if (!csrfResponse.ok) {
+		throw new Error(`Impossible d'obtenir le jeton CSRF (HTTP ${csrfResponse.status}).`)
+	}
+    // lit le jeton csrf -> x-csrfToken
+	const headers: Record<string, string> = {
+		'X-CSRFToken': getCookie('csrftoken') ?? '',
+	}
+    // si contenu alors transforme en json
+	if (body) {
+		headers['Content-Type'] = 'application/json'
+	}
+
+    //  envoie de la requete protegée
+	const response = await sendAuthRequestToBack(`/api${path}`, {
+		method,
+		headers,
+		...(body ? { body: JSON.stringify(body) } : {}),
+	})
+
+	if (response.status === 204)
+		return undefined
+
+    // parsing par la fonction si contenu
+	return parseResponse<T>(response)
+}
+
+// recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
+// renaming en getRequesterUserId
+export async function getCurrentUserId(): Promise<number> {
+	const response = await sendAuthRequestToBack(`/api/me/`)
+	const data = await parseResponse<CurrentUserResponse>(response)
+	return data.user.id
+}
+
+// appel du GET/friendship
+export async function getFriendships(path: 'friends/' | 'received/' | 'sent/'): Promise<Friendship[]> {
+	const response = await sendAuthRequestToBack(`/api/friendships/${path}`)
+	return parseResponse<Friendship[]>(response)
+}
+
+// envoie d'une invitation d'ami par appel au back, POST /friendship en utilisant l'id récupéré
+export function sendFriendRequest(addressee: number): Promise<Friendship> {
+	return sendMutation<Friendship>('/friendships/', 'POST', { addressee }) as Promise<Friendship>
+}
+
+// nouvel appel au backend au lieu de passer par lookup
+export async function sendFriendRequestByUsername(username: string,) : Promise<CreatedFriendRequest>{
+	const cleanUsername = username.trim()
+	if (!cleanUsername){
+		throw new Error('Saisis un nom d`utilisateur.')
+	}
+
+	const result = await sendMutation<CreatedFriendRequest>( '/friendships/', 'POST', {addressee_username: cleanUsername},)
+	if (!result){
+		throw new Error('Le backend n`a pas renvoye la demande creee')
+	}
+	return result
+}
+
+// Accepte ou rejette une demande d'ami POST/friendship/id/accept||reject
+export function decideFriendRequest(id: number, decision: 'accept' | 'reject'): Promise<unknown> {
+	return sendMutation(`/friendships/${id}/${decision}/`, 'POST')
+}
+
+// WIP supprime une relation acceptée appel de DELETE/friendship/id
+export function deleteFriendship(id: number): Promise<void> {
+	return sendMutation(`/friendships/${id}/`, 'DELETE').then(() => undefined)
+}
