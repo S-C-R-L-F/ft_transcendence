@@ -37,7 +37,7 @@
     {
       "type": "row",
       "id": 1,
-      "title": "État",
+      "title": "State",
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
       "panels": []
@@ -45,7 +45,7 @@
     {
       "type": "state-timeline",
       "id": 2,
-      "title": "État des conteneurs",
+      "title": "Containers State",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 1 },
       "targets": [
@@ -71,13 +71,13 @@
             {
               "type": "value",
               "options": {
-                "-1": { "text": "Inconnu", "color": "#808080", "index": 0 },
-                "2": { "text": "En cours", "color": "green", "index": 1 },
-                "3": { "text": "Arrêté", "color": "red", "index": 2 },
-                "4": { "text": "En pause", "color": "blue", "index": 3 },
-                "5": { "text": "Terminé", "color": "red", "index": 4 },
-                "6": { "text": "Suppression", "color": "orange", "index": 5 },
-                "7": { "text": "Arrêt en cours", "color": "orange", "index": 6 }
+                "-1": { "text": "Not known", "color": "#808080", "index": 0 },
+                "2": { "text": "In progress", "color": "green", "index": 1 },
+                "3": { "text": "Shutdown", "color": "red", "index": 2 },
+                "4": { "text": "Stopped", "color": "blue", "index": 3 },
+                "5": { "text": "Done", "color": "red", "index": 4 },
+                "6": { "text": "Deletion", "color": "orange", "index": 5 },
+                "7": { "text": "Shutdown in progress", "color": "orange", "index": 6 }
               }
             },
             {
@@ -85,7 +85,7 @@
               "options": {
                 "from": 0,
                 "to": 1,
-                "result": { "text": "Démarrage", "color": "orange", "index": 7 }
+                "result": { "text": "Starting", "color": "orange", "index": 7 }
               }
             }
           ]
@@ -104,7 +104,7 @@
     {
       "type": "stat",
       "id": 3,
-      "title": "Redémarrages (1 h)",
+      "title": "Restart (1 h)",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 6, "w": 12, "x": 0, "y": 9 },
       "targets": [
@@ -146,7 +146,7 @@
     {
       "type": "stat",
       "id": 4,
-      "title": "Santé (healthcheck)",
+      "title": "Health State (healthcheck)",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 6, "w": 12, "x": 12, "y": 9 },
       "targets": [
@@ -171,7 +171,7 @@
             {
               "type": "value",
               "options": {
-                "-1": { "text": "Pas de healthcheck", "color": "#808080", "index": 0 },
+                "-1": { "text": "No healthcheck", "color": "#808080", "index": 0 },
                 "0": { "text": "Healthy", "color": "green", "index": 1 },
                 "1": { "text": "Unhealthy", "color": "red", "index": 2 },
                 "2": { "text": "Starting", "color": "orange", "index": 3 }
@@ -193,7 +193,7 @@
     {
       "type": "row",
       "id": 5,
-      "title": "Ressources",
+      "title": "Resources",
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
       "panels": []
@@ -237,7 +237,7 @@
     {
       "type": "timeseries",
       "id": 7,
-      "title": "Mémoire",
+      "title": "Memory",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 9, "w": 12, "x": 12, "y": 16 },
       "targets": [
@@ -273,7 +273,7 @@
     {
       "type": "timeseries",
       "id": 8,
-      "title": "Réseau",
+      "title": "Network",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 25 },
       "targets": [
@@ -318,7 +318,7 @@
     {
       "type": "row",
       "id": 9,
-      "title": "Inventaire",
+      "title": "Inventory",
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
       "panels": []
