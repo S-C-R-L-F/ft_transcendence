@@ -165,7 +165,7 @@ logs-avatar:
 	checkmigrations makemigrations migrate showmigrations \
 	build check superuser shell \
 	tests test retest \
-	clean fclean precommit logs-avatar \
+	clean fclean logs-avatar \
 	seed-demo fixtures dump-fixtures \
 	dump-users dump-friendships dump-party dump-gamesession \
 	dump-chatconversations dump-chatconversationmembers \
