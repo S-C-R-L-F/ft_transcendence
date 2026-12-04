@@ -27,7 +27,7 @@
  * 
 
  *  doit avoir un utilisateur existant
- *  const alreadyUsedname = `helloOOO`;
+ *  const alreadyUsedname = `helloOOO`;${id}
  *  const alreadyUsedEmail = `hello@yahoo.fr;
  */
 
@@ -42,18 +42,13 @@ import { goToRegister, goToLocalhost } from './helpers'
 // const id = Date.now();
 
 const existingUsername = 'hello66';     // existe en base (confirmé par la sortie API)
-const existingEmail = 'Hello66@hello.fr';  // existe en base
+const existingEmail = 'Hello66@yahoo.fr';  // existe en base
 
-const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 const password = 'aaaaaaA0&';
 
-const badUsername = `hello`;
-const badEmail = `Hello66@hello.f`;
+const badUsername = `hella`;
 const badPassword = 'aaaaaA0&';
-
-const alreadyUsedname = `hello000`;
-const alreadyUsedEmail = `hello@yahoo.fr`;
 
 // Remplit le formulaire : valeurs valides et uniques par défaut
 async function fillRegisterForm(page: Page, fields: { username?: string; email?: string; pwd?: string; confirm?: string; terms?: boolean } = {})
@@ -654,3 +649,49 @@ test('Test 18 : pas de double envoi, alerte effacée au nouvel essai', async ({ 
 	await expect(alert).toBeVisible();                    // la réponse du 2e envoi arrive
 	expect(registerCalls, 'envois en trop pendant l\'attente').toBe(2);
 });
+
+
+/*
+voila mes user existant avant le test
+hello	hello@yahoo.fr	True	30 novembre 2026 06:38
+hello66	Hello66@yahoo.fr	True	
+et apres le test j'ai
+1796405925401A	1796405925401a@hello.fr	True	4 décembre 2026 17:38
+1796405931313B	1796405931313b@hello.fr	True	4 décembre 2026 17:38
+1796405938748C	1796405938748c@hello.fr	True	4 décembre 2026 17:39
+1796405954574D	1796405954574d@hello.fr	True	4 décembre 2026 17:39
+1796405961350D	1796405961350d@hello.fr	True	4 décembre 2026 17:39
+1796405964320E	1796405964320e@hello.fr	True	4 décembre 2026 17:39
+1796405968913H	hello66@hello.fr	True	4 décembre 2026 17:39
+hello	hello@yahoo.fr	True	30 novembre 2026 06:38
+hello66	Hello66@yahoo.fr	True	1 décembre 2026 11:12
+avec l'erreur suivante dans le terminal
+ BACKEND POST 201 https://localhost:8443/api/register/ {"success":true,"detail":"Inscription réussie.","id":132,"username":"1796405968913H","email":"hello66@hello.fr"}
+1) [chromium] › src/tests/Playwright/register.spec.ts:472:1 › Test 10 register avec email déjà utilisé 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.alert.alert-danger')
+    Expected: "Cette adresse email est déjà utilisée."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.alert.alert-danger') with timeout 5000ms
+      - waiting for locator('.alert.alert-danger')
+
+
+      72 | {
+      73 | 	const alert = page.locator('.alert.alert-danger');
+    > 74 | 	await expect(alert).toHaveText(expectedMessage);
+         | 	                    ^
+      75 | 	console.log('\x1b[33m Message du back récupéré :\x1b[0m', (await alert.textContent())?.trim());
+      76 | 	await expect(page).toHaveURL(/register/);
+      77 | 	await expect(page.locator('#submitBtn')).toBeEnabled();
+        at expectRegisterRefused (/home/celine/Bureau/NouveauNewWEB0_T_front/frontend/src/tests/Playwright/register.spec.ts:74:22)
+        at /home/celine/Bureau/NouveauNewWEB0_T_front/frontend/src/tests/Playwright/register.spec.ts:477:8
+
+    Error Context: test-results/register-Test-10-register-avec-email-déjà-utilisé-chromium/error-context.md
+
+
+*/
