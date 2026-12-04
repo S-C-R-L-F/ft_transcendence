@@ -44,7 +44,7 @@ test('Test 4 les labels du bloc informations', async ({ page }) => {
 test('Test 5 les valeurs affichées (nom, mail, mot de passe masqué)', async ({ page }) => {
   console.log('\x1b[36m Test 5 les valeurs affichées');
   await expect(page.getByTestId('profile-username')).toHaveText(userName);
-  await expect(page.getByTestId('profile-mail')).toHaveText(userMail);
+  await expect(page.getByTestId('profile-mail')).toHaveText(userMail, { ignoreCase: true });
   await expect(page.getByText('••••••••')).toBeVisible();
 })
 

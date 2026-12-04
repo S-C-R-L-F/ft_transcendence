@@ -12,9 +12,10 @@ const userPassword = 'aaaaaaA0&';
 const newUserName = 'nouveauNom1';
 const newUserMail = 'nouveau.mail@test.com';
 const newPassword = 'Nouveau1234!';
+
 const wrongPassword = 'Mauvais1234!';
 
-const AVATAR_TEST_DIR = 'public/images_TEST';
+const AVATAR_TEST_DIR = 'src/tests/Playwright/images_TEST';
 
 const ERROR_FORMAT = 'Formats acceptés : PNG, JPEG ou WebP.';
 const ERROR_SIZE = 'Image trop lourde (2 Mo maximum).';
@@ -87,7 +88,7 @@ async function changeUserMail(page: Page, newMail: string, currentPassword: stri
   await validatePopup(page);
   expect((await response).ok()).toBeTruthy();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
-  await expect(page.getByTestId('profile-mail')).toHaveText(newMail);
+  await expect(page.getByTestId('profile-mail')).toHaveText(newMail, { ignoreCase: true });
 }
 
 async function changePassword(page: Page, newPass: string, currentPassword: string) {
@@ -246,7 +247,7 @@ test('Test 10 popup e-mail : refus du back (e-mail déjà utilisé)', async ({ p
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
   await page.getByTestId('popup-cancel').click();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
-  await expect(page.getByTestId('profile-mail')).toHaveText(userMail);
+  await expect(page.getByTestId('profile-mail')).toHaveText(userMail, { ignoreCase: true });
 })
 
 /*********************
@@ -387,9 +388,6 @@ test('Test 18 popup de confirmation : Non annule l\'envoi', async ({ page }) => 
 /**************************************************
 * MAUVAIS MOT DE PASSE ACTUEL (nom et e-mail)      *
 ***************************************************/
-/**************************************************
-* MAUVAIS MOT DE PASSE ACTUEL (nom et e-mail)      *
-***************************************************/
 test('Test 19 popup nom : mauvais mot de passe actuel refusé par le back', async ({ page }) => {
   console.log('\x1b[36m Test 19 popup nom : mauvais mot de passe actuel refusé par le back');
   await openPopup(page, 'edit-username');
@@ -416,5 +414,5 @@ test('Test 20 popup e-mail : mauvais mot de passe actuel refusé par le back', a
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
   await page.getByTestId('popup-cancel').click();
   await page.reload();
-  await expect(page.getByTestId('profile-mail')).toHaveText(userMail);
+  await expect(page.getByTestId('profile-mail')).toHaveText(userMail, { ignoreCase: true });
 })

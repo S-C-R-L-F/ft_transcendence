@@ -4,7 +4,7 @@ import { handleLogin, handleLogout, goToPublicProfil } from './helpers';
 const userName = 'hello66';
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
-const ownId = 2
+const ownId = 6
 
 const otherUserName = 'hello';
 const otherMail = 'hello@yahoo.fr';
@@ -205,10 +205,10 @@ test.describe('connecté', () => {
   })
 })
 
-// test('DEBUG user inexistant', async ({ page }) => {
-//   await handleLogin(page, userMail, userPassword);
-//   const response = page.waitForResponse(r => r.url().includes('/api/profile/999999/'));
-//   await page.goto('/users/999999');
-//   console.log('STATUS :', (await response).status());
-//   console.log('URL :', page.url());
-// })
+test('DEBUG user inexistant', async ({ page }) => {
+  await handleLogin(page, userMail, userPassword);
+  const response = page.waitForResponse(r => r.url().includes('/api/profile/999999/'));
+  await page.goto('/users/999999');
+  console.log('STATUS :', (await response).status());
+  console.log('URL :', page.url());
+})

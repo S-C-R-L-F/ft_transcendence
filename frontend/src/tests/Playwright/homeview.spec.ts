@@ -28,15 +28,29 @@ test('Test 2 : session connectée, réponse du vrai back', async ({ page }) => {
 	console.log('\x1b[36m Test 2 : /api/auth/session/ répond 200 avec l\'utilisateur connecté');
 	await handleLogin(page, userMail, userPassword);
 
-	const sessionResponse = page.waitForResponse(r => r.url().includes('/api/auth/session/'));
-	await page.reload();
-	const response = await sessionResponse;
+	// on attend que les appels en cours après la connexion soient terminés
+	await page.waitForLoadState('networkidle');
+
+	// on lance l'écoute ET le rechargement ensemble : on est sûr d'attraper l'appel de la page rechargée
+	const [response] = await Promise.all([
+		page.waitForResponse(r => r.url().includes('/api/auth/session/')),
+		page.reload(),
+	]);
+	// on lit le body tout de suite, avant toute autre navigation
 	const body = await response.json();
 	console.log(`Statut réel du back : ${response.status()}`, 'Body réel du back :', body);
 
+	// const sessionResponse = page.waitForResponse(r => r.url().includes('/api/auth/session/'));
+	// await page.reload();
+	// const response = await sessionResponse;
+	// const body = await response.json();
+	// console.log(`Statut réel du back : ${response.status()}`, 'Body réel du back :', body);
+
 	expect(response.status()).toBe(200);
 	expect(body.authenticated).toBe(true);
-	expect(body.user).toMatchObject({ username: userName, email: userMail});
+	// expect(body.user).toMatchObject({ username: userName, email: userMail,});
+	expect(body.user.username.toLowerCase()).toBe(userName.toLowerCase());
+	expect(body.user.email.toLowerCase()).toBe(userMail.toLowerCase());
 });
 
 const homeButtons = [

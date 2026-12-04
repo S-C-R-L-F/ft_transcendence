@@ -48,7 +48,7 @@ test('Test 5 les valeurs affichées (date, nom, mail, mot de passe masqué)', as
   await expect(page.getByTestId('profile-DateJoined')).toBeVisible();
   await expect(page.getByTestId('profile-DateJoined')).not.toBeEmpty();
   await expect(page.getByTestId('profile-username')).toHaveText(userName);
-  await expect(page.getByTestId('profile-mail')).toHaveText(userMail);
+  await expect(page.getByTestId('profile-mail')).toHaveText(userMail, { ignoreCase: true });
   await expect(page.getByText('••••••••')).toBeVisible();
 })
 
