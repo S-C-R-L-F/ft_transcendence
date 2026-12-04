@@ -128,7 +128,14 @@ class UserAvatarView(APIView):
 
         if not user.avatar:
             # print("[DEBUG AVATAR] Aucun avatar enregistré", flush=True)
-            return HttpResponse(status=404)
+            # return HttpResponse(status=404)
+            return Response(
+                {
+                    "success" : False,
+                    "detail" : "Avatar introuvable."
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # print(f"[DEBUG AVATAR 04] Avatar : {user.avatar.name}", flush=True)
         # on autorise uniquement les fichiers du dossier avatars/
@@ -152,13 +159,27 @@ class UserAvatarView(APIView):
             or extension not in content_types
         ):
             # print("[DEBUG AVATAR] chemin OU extension invalide", flush=True)
-            return HttpResponse(status=404)
+            # return HttpResponse(status=404)
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Avatar introuvable.",
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # print("[DEBUG AVATAR 07] chemin et extension VALIDES", flush=True)
 
         # vérifie que le fichier existe réellement dans le volume
         if not user.avatar.storage.exists(user.avatar.name):
-            return HttpResponse(status=404)
+            # return HttpResponse(status=404)
+            return Response(
+                {
+                    "success": False,
+                    "detail": "Avatar introuvable.",
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         # django autorise l'accès, nginx transmettra le fichier
         response = HttpResponse(
