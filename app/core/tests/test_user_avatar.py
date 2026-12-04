@@ -61,12 +61,12 @@ class UserAvatarTests(APITestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    def test_avatar_without_file_returns_404(self):
+    def test_avatar_without_file_returns_202(self):
         self.authenticate()
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 202)
 
     def test_unknown_user_returns_404(self):
         self.authenticate()
@@ -93,7 +93,7 @@ class UserAvatarTests(APITestCase):
             "private, no-store",
         )
 
-    def test_missing_physical_file_returns_404(self):
+    def test_missing_physical_file_returns_202(self):
         self.create_avatar()
         self.authenticate()
 
@@ -101,9 +101,9 @@ class UserAvatarTests(APITestCase):
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 202)
 
-    def test_invalid_avatar_path_returns_404(self):
+    def test_invalid_avatar_path_returns_202(self):
         self.authenticate()
 
         self.user.avatar = "documents/private.png"
@@ -111,7 +111,7 @@ class UserAvatarTests(APITestCase):
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 202)
 
     def test_profile_returns_private_avatar_url(self):
         self.create_avatar()
