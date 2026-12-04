@@ -36,9 +36,10 @@
 	import AnalyticsChart from '@/components/analytics/AnalyticsChart.vue'
 	import ResultsDistributionChart from '@/components/analytics/ResultsDistributionChart.vue'
 	import { calculateXp, calculateProgression, calculateAchievements } from '@/services/analytics/AnalyticsProgression'
-	import type { UserStats, UserMatch, UserMatches, LeaderboardEntry, MatchResult, UserActivityResponse, UserActivitySummary } from '@/services/analytics/AnalyticsTypes'
+	import type { UserStats, UserMatch, UserMatches, LeaderboardEntry, MatchResult, UserActivityResponse, UserActivitySummary, LoginActivityDay } from '@/services/analytics/AnalyticsTypes'
 	import type { Achievement, PlayerProgression } from '@/services/analytics/AnalyticsProgression'
 	type ActivityRange = '7' | '30' | '90' | 'all' | 'custom'
+	type ActivityDatasetKey = 'logins' | 'played' | 'wins' | 'losses' | 'draws'
 
 	const userStats = ref<UserStats | null>(null)
 	const statsLoading = ref(false)
@@ -59,10 +60,21 @@
 	const activityLoading = ref(false)
 	const activityError = ref('')
 
+	const allTimeActivityDays = ref<LoginActivityDay[]>([])
+	const achievementActivityLoading = ref(true)
+
 	const selectedActivityRange = ref<ActivityRange>('30')
 
 	const customActivityFrom = ref('')
 	const customActivityTo = ref('')
+
+	const activityDatasetVisibility = ref<Record<ActivityDatasetKey, boolean>>({
+	  logins: true,
+	  played: true,
+	  wins: true,
+	  losses: true,
+	  draws: true
+	})
 
 	const winRate = computed(() => {
 	  if (!userStats.value || userStats.value.games_played === 0) {
@@ -111,7 +123,8 @@
 
 	  return calculateAchievements(
 	    userStats.value,
-	    userMatches.value
+	    userMatches.value,
+		allTimeActivityDays.value
 	  )
 	})
 
@@ -120,6 +133,116 @@
 	    const [year, month, day] = date.split('-')
 	    return `${day}/${month}`
 	  })
+	})
+
+	const dailyGameStats = computed(() => {
+	  const dailyStats = new Map<string, {
+	    played: number
+	    wins: number
+	    losses: number
+	    draws: number
+	  }>()
+
+	  // Initialize every date in the selected activity range
+	  for (const date of activityDates.value) {
+	    dailyStats.set(date, {
+	      played: 0,
+	      wins: 0,
+	      losses: 0,
+	      draws: 0
+	    })
+	  }
+
+	  // Group completed matches by their ending date
+	  for (const match of userMatches.value) {
+	    const matchDate = new Date(match.ended_at)
+
+	    if (Number.isNaN(matchDate.getTime())) {
+	      continue
+	    }
+
+	    const date = matchDate.toISOString().slice(0, 10)
+	    const dayStats = dailyStats.get(date)
+
+	    if (!dayStats) {
+	      continue
+	    }
+
+	    dayStats.played++
+
+	    if (match.result === 'WIN') {
+	      dayStats.wins++
+	    }
+
+	    if (match.result === 'LOSS') {
+	      dayStats.losses++
+	    }
+
+	    if (match.result === 'DRAW') {
+	      dayStats.draws++
+	    }
+	  }
+
+	  return activityDates.value.map(date => ({
+	    date,
+	    ...dailyStats.get(date)!
+	  }))
+	})
+
+	const activityChartDatasets = computed(() => {
+	  const datasets: {
+	    label: string
+	    data: number[]
+	    backgroundColor: string
+	    borderRadius: number
+	  }[] = []
+
+	  if (activityDatasetVisibility.value.logins) {
+	    datasets.push({
+	      label: 'Connexions',
+	      data: activityLogins.value,
+	      backgroundColor: '#4c6ef5',
+	      borderRadius: 5
+	    })
+	  }
+
+	  if (activityDatasetVisibility.value.played) {
+	    datasets.push({
+	      label: 'Parties jouées',
+	      data: dailyGameStats.value.map(day => day.played),
+	      backgroundColor: '#7950f2',
+	      borderRadius: 5
+	    })
+	  }
+
+	  if (activityDatasetVisibility.value.wins) {
+	    datasets.push({
+	      label: 'Victoires',
+	      data: dailyGameStats.value.map(day => day.wins),
+	      backgroundColor: '#2f9e44',
+	      borderRadius: 5
+	    })
+	  }
+
+	  if (activityDatasetVisibility.value.losses) {
+	    datasets.push({
+	      label: 'Défaites',
+	      data: dailyGameStats.value.map(day => day.losses),
+	      backgroundColor: '#e03131',
+	      borderRadius: 5
+	    })
+	  }
+
+	  if (activityDatasetVisibility.value.draws) {
+	    datasets.push({
+	      label: 'Égalités',
+	      data: dailyGameStats.value.map(day => day.draws),
+	      backgroundColor: '#868e96',
+	      borderRadius: 5
+	    })
+	  }
+
+	  return datasets
 	})
 
 	async function loadUserStats() {
@@ -212,7 +335,7 @@
 	  }
 	}
 
-	async function loadUserActivity(from?: string, to?: string) {
+	async function loadUserActivity(from?: string, to?: string, chartFrom?: string) {
 	  activityLoading.value = true
 	  activityError.value = ''
 
@@ -232,8 +355,30 @@
 	    }
 
 	    activitySummary.value = data.summary
-	    activityDates.value = data.activity_over_time.map(day => day.date)
-	    activityLogins.value = data.activity_over_time.map(day => day.logins)
+
+		const accountDate = authentificationStore.currentUserDateJoined
+		const today = formatLocalDate(new Date())
+
+		let startDate = chartFrom ?? from
+
+		if (!startDate && accountDate) {
+		  startDate = accountDate.split('T')[0]
+		}
+
+		if (!startDate) {
+		  startDate = data.activity_over_time[0]?.date ?? today
+		}
+
+		const endDate = to ?? today
+
+		const completeActivity = fillMissingActivityDays(
+		  data.activity_over_time,
+		  startDate,
+		  endDate
+		)
+
+		activityDates.value = completeActivity.map(day => day.date)
+		activityLogins.value = completeActivity.map(day => day.logins)
 	  }
 	  catch (error) {
 	    console.error('Error loading user activity:', error)
@@ -241,6 +386,33 @@
 	  }
 	  finally {
 	    activityLoading.value = false
+	  }
+	}
+
+	async function loadAchievementActivity() {
+	  achievementActivityLoading.value = true
+
+	  try {
+	    // No date parameters: retrieve the full available history
+	    const response = await getUserActivity()
+
+	    if (response.status !== 200) {
+	      return
+	    }
+
+	    const data = await response.json() as UserActivityResponse
+
+	    if (!data.success) {
+	      return
+	    }
+
+	    allTimeActivityDays.value = data.activity_over_time
+	  }
+	  catch (error) {
+	    console.error('Error loading achievement activity:', error)
+	  }
+	  finally {
+	    achievementActivityLoading.value = false
 	  }
 	}
 
@@ -261,19 +433,20 @@
 
 	  from.setDate(today.getDate() - Number(range) + 1)
 
+	  const chartFrom = formatLocalDate(from)
+	  let requestFrom = chartFrom
+
 	  const accountDate = authentificationStore.currentUserDateJoined
 
 	  if (accountDate) {
 	    const accountCreationDate = accountDate.split('T')[0]
-		const calculatedFrom = formatLocalDate(from)
 
-		if (accountCreationDate && calculatedFrom < accountCreationDate) {
-		  await loadUserActivity(accountCreationDate, formatLocalDate(today))
-		  return
+		if (accountCreationDate && requestFrom < accountCreationDate) {
+		  requestFrom = accountCreationDate
 		}
 	  }
 
-	  await loadUserActivity(formatLocalDate(from), formatLocalDate(today))
+	  await loadUserActivity(requestFrom, formatLocalDate(today), chartFrom)
 	}
 
 	async function applyCustomActivityRange() {
@@ -281,32 +454,59 @@
 	    activityError.value = 'Veuillez sélectionner les deux dates.'
 	    return
 	  }
-  
+
 	  if (customActivityFrom.value > customActivityTo.value) {
 	    activityError.value = 'La date de début doit précéder la date de fin.'
 	    return
 	  }
-  
+
 	  const today = formatLocalDate(new Date())
-  
+
 	  if (customActivityTo.value > today) {
 	    activityError.value = 'La date de fin ne peut pas être dans le futur.'
 	    return
 	  }
-  
+
+	  selectedActivityRange.value = 'custom'
+
 	  const accountDate = authentificationStore.currentUserDateJoined
-  
+	  let requestFrom = customActivityFrom.value
+
 	  if (accountDate) {
 	    const accountCreationDate = accountDate.split('T')[0]
-	
-	    if (accountCreationDate && customActivityFrom.value < accountCreationDate) {
-	      activityError.value = 'La date de début ne peut pas précéder la création du compte.'
+
+	    if (accountCreationDate && requestFrom < accountCreationDate) {
+	      requestFrom = accountCreationDate
+	    }
+
+	    // The entire selected period precedes account creation.
+	    if (accountCreationDate && customActivityTo.value < accountCreationDate) {
+	      activityLoading.value = false
+	      activityError.value = ''
+
+	      activitySummary.value = {
+	        total_logins: 0,
+	        active_days: 0
+	      }
+
+	      const completeActivity = fillMissingActivityDays(
+	        [],
+	        customActivityFrom.value,
+	        customActivityTo.value
+	      )
+
+	      activityDates.value = completeActivity.map(day => day.date)
+	      activityLogins.value = completeActivity.map(day => day.logins)
+
 	      return
 	    }
 	  }
-  
-	  selectedActivityRange.value = 'custom'
-	  await loadUserActivity(customActivityFrom.value, customActivityTo.value)
+
+	  await loadUserActivity(
+	    requestFrom,
+	    customActivityTo.value,
+	    customActivityFrom.value
+	  )
 	}
 
 	function formatMatchDate(date: string): string {
@@ -333,11 +533,42 @@
 	  return `${year}-${month}-${day}`
 	}
 
+	function fillMissingActivityDays(
+	  activityData: LoginActivityDay[],
+	  from: string,
+	  to: string
+	): LoginActivityDay[] {
+	  const loginsByDate = new Map(
+	    activityData.map(day => [day.date, day.logins])
+	  )
+
+	  const completeActivity: LoginActivityDay[] = []
+
+	  const currentDate = new Date(`${from}T00:00:00Z`)
+	  const endDate = new Date(`${to}T00:00:00Z`)
+
+	  while (currentDate <= endDate) {
+	    const date = currentDate.toISOString().split('T')[0]
+
+	    if (date) {
+	      completeActivity.push({
+	        date,
+	        logins: loginsByDate.get(date) ?? 0
+	      })
+	    }
+
+	    currentDate.setUTCDate(currentDate.getUTCDate() + 1)
+	  }
+
+	  return completeActivity
+	}
+
 onMounted(() => {
   loadUserStats()
   loadUserMatches()
   loadLeaderboard()
-  changeActivityRange('30')
+  changeActivityRange('7')
+  loadAchievementActivity()
 })
 
 
@@ -480,7 +711,7 @@ onMounted(() => {
 							<!-- Achievements -->
 							<h3 class="mt-4 mb-3">Succès</h3>
 
-							<p v-if="statsLoading || matchesLoading">
+							<p v-if="statsLoading || matchesLoading || achievementActivityLoading">
 							  Chargement des succès...
 							</p>
 
@@ -616,7 +847,7 @@ onMounted(() => {
 						      Aucun match terminé pour le moment.
 						    </p>
 						
-						    <div v-else class="table-responsive">
+						    <div v-else class="table-responsive table-scroll match-history-scroll">
 						      <table class="table">
 						        <thead>
 						          <tr>
@@ -653,7 +884,7 @@ onMounted(() => {
 						      Aucun joueur dans le classement.
 						    </p>
 						
-						    <div v-else class="table-responsive">
+						    <div v-else class="table-responsive table-scroll leaderboard-scroll">
 						      <table class="table">
 						        <thead>
 						          <tr>
@@ -783,19 +1014,75 @@ onMounted(() => {
 							      </div>
 							    </BCol>
 							  </BRow>
-						  
+							  
+								<!-- Activity dataset filters -->
+								<div class="d-flex flex-wrap gap-3 mb-3">
+								  <div class="form-check">
+								    <input
+								      id="filter-logins"
+								      v-model="activityDatasetVisibility.logins"
+								      class="form-check-input"
+								      type="checkbox"
+								    />
+								    <label class="form-check-label" for="filter-logins">
+								      Connexions
+								    </label>
+								  </div>
+							  
+								  <div class="form-check">
+								    <input
+								      id="filter-played"
+								      v-model="activityDatasetVisibility.played"
+								      class="form-check-input"
+								      type="checkbox"
+								    />
+								    <label class="form-check-label" for="filter-played">
+								      Parties jouées
+								    </label>
+								  </div>
+							  
+								  <div class="form-check">
+								    <input
+								      id="filter-wins"
+								      v-model="activityDatasetVisibility.wins"
+								      class="form-check-input"
+								      type="checkbox"
+								    />
+								    <label class="form-check-label" for="filter-wins">
+								      Victoires
+								    </label>
+								  </div>
+							  
+								  <div class="form-check">
+								    <input
+								      id="filter-losses"
+								      v-model="activityDatasetVisibility.losses"
+								      class="form-check-input"
+								      type="checkbox"
+								    />
+								    <label class="form-check-label" for="filter-losses">
+								      Défaites
+								    </label>
+								  </div>
+							  
+								  <div class="form-check">
+								    <input
+								      id="filter-draws"
+								      v-model="activityDatasetVisibility.draws"
+								      class="form-check-input"
+								      type="checkbox"
+								    />
+								    <label class="form-check-label" for="filter-draws">
+								      Égalités
+								    </label>
+								  </div>
+								</div>
+
 							  <!-- Login activity chart -->
 							  <AnalyticsChart
 							    type="bar"
 							    :labels="activityChartLabels"
-							    :datasets="[
-							      {
-							        label: 'Connexions',
-							        data: activityLogins,
-							        backgroundColor: '#4c6ef5',
-							        borderRadius: 5
-							      }
-							    ]"
+								:datasets="activityChartDatasets"
 							  />
 							</template>
 						</section>
@@ -957,6 +1244,26 @@ onMounted(() => {
 .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .status-dot.is-online { background: var(--online); }
 .status-dot.is-offline { background: var(--offline); }
+
+.table-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.match-history-scroll {
+  max-height: 300px;
+}
+
+.leaderboard-scroll {
+  max-height: 450px;
+}
+
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #ffffff;
+}
 
 /* Même mécanisme que RegisterView : le message d'erreur s'affiche avec la classe is-visible */
 .invalid-feedback.is-visible { display: block; }
