@@ -1,5 +1,5 @@
 # Test Django 
-name: DJANGO(back) and Vite(frontend) Tests 
+name: Django and Vite Tests 
 
 #When job runs
 on: 
