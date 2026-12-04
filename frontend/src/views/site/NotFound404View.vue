@@ -17,9 +17,9 @@
 				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 			</BackLink>
 		</nav>
-		<div class="not-found-content ">
-			<!-- <p>Cette page n'existe pas.</p> -->
-		</div>
+		<!-- <div class="not-found-content ">
+			<p>Cette page n'existe pas.</p>
+		</div> -->
   </div>
 </template>
 
