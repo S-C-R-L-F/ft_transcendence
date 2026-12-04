@@ -1,6 +1,7 @@
 import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue'
 import {
 	decideFriendRequest,
+	acceptedFriendships,
 	deleteFriendship,
 	getFriendships,
 	sendFriendRequestByUsername,
