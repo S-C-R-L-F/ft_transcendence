@@ -102,7 +102,7 @@
       <p>
         En vertu de la loi Informatique et Libertés, en date du 6 janvier 1978, l'Utilisateur
         dispose d'un droit d'accès, de rectification, de suppression et d'opposition de ses données
-        personnelles. L'Utilisateur exerce ce droit en se rendant sur son porfil
+        personnelles. L'Utilisateur exerce ce droit en se rendant sur son profil.
       </p>
 
       <h3 class="h5 mt-4">ARTICLE 4 : Propriété intellectuelle</h3>

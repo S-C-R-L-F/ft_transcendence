@@ -91,7 +91,7 @@
 								<h3 id="infoTitle" class="card-title mb-0">
 									Mes informations
 								</h3>
-								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToPublicProfil">
+								<BButton variant="outline-secondary" class="btn-custom" size="sm" data-testid="go-to-public-profil" @click="handleGoToPublicProfil">
 									profil public
 								</BButton>
 							</div>
@@ -124,7 +124,7 @@
 							</div>
 			<!-- Bouton vers settings -->												
 							<div class="d-flex justify-content-center">
-								<BButton variant="outline-secondary btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
+								<BButton variant="outline-secondary" class="btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
 									Modifier mes informations
 								</BButton>
 							</div>
@@ -167,7 +167,7 @@
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
 		<!-- Liste d'amis -->
-							<FriendRequests @accepted="handleRequestAccepted" />
+							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">

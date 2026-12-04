@@ -57,6 +57,7 @@ function handleFinalConfirm() {
 		<template #footer>
 			<BButton data-testid="popup-cancel" variant="outline-secondary" @click="handleCancel">Annuler</BButton>
 			<BButton
+				class="validate-btn"
 				data-testid="popup-confirm"
 				variant="primary"
 				:disabled="confirmDisabled"
@@ -75,8 +76,9 @@ function handleFinalConfirm() {
 	>
 		<p class="mb-0">{{ confirmMessage }}</p>
 		<template #footer>
-			<BButton data-testid="popup-confirm-no" variant="outline-secondary" @click="showConfirm = false">Non</BButton>
-			<BButton data-testid="popup-confirm-yes" variant="primary" @click="handleFinalConfirm">Oui</BButton>
+			<BButton data-testid="popup-confirm-no" variant="outline-secondary"  @click="showConfirm = false">Non</BButton>
+			<BButton data-testid="popup-confirm-yes" variant="primary"  class="btn-custom" @click="handleFinalConfirm">Oui</BButton>
+			
 		</template>
 	</BModal>
 </template>
@@ -86,5 +88,29 @@ function handleFinalConfirm() {
 	background: #fff4e8;
 	border-color: #f1721d;
 }
+/*
+.validate-btn {
+	color: #bd6b35;
+	border-color: #bd6b35;
+	background-color: #fbd5b5;
+}
+.validate-btn:hover,
+.validate-btn:focus-visible,
+.validate-btn:active {
+  color: #ffffff;
+  border-color: #bd6b35;
+  
+  --bs-btn-hover-color: #;
+  --bs-btn-hover-bg: #bd6b35;
 
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #bd6b35;
+  --bs-btn-active-border-color: #bd6b35;
+  background-color: #fbd5b5;
+
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: #bd6b35;
+  --bs-btn-disabled-border-color: #bd6b35;
+}
+*/
 </style>

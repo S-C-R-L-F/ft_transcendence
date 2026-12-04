@@ -4,15 +4,16 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { formattedDate } from '@/services/site/formatted_date'
+import headerLogo from '@/assets/site/Avatar/AvatarJeton.svg'
 import BackLink from '@/components/site/BackLink.vue'
 
 const route = useRoute()
 const router = useRouter()
 const authentificationStore = useAuthentificationStore()
 
-
+const defaultAvatar = headerLogo
 /*CHARGEMENT DU PROFIL -> id, username, avatar, date_joined, (route profile/<id>/)*/
-interface PublicProfile { id: number; username: string; avatar: string; date_joined: string }
+interface PublicProfile { id: number; username: string; avatar: string | null; date_joined: string }
 
 // ref crée la valeur reactive
 const profile = ref<PublicProfile | null>(null)
@@ -22,7 +23,7 @@ const errorMessage = ref('')
 // route.params.id = le ":id" de la route /users/:id (toujours du texte -> on le convertit en nombre)
 const profileId = computed(() => Number(route.params.id))
 // si pas avatar choisi alors avatar par defaut
-const profilAvatar = computed(() => profile.value?.avatar)
+const profilAvatar = computed(() => profile.value?.avatar || defaultAvatar)
 const joinedDate = computed(() => formattedDate(profile.value?.date_joined))
 
 // Si on regarde son propre profil public : on masque la demande en ami
@@ -36,6 +37,7 @@ async function loadPublicProfile() {
 	if (Number.isNaN(profileId.value)) {
 		errorMessage.value = 'L\'utilisateur n\'existe pas.'
 		isLoading.value = false
+		await router.push('/not-found')
 		return
 	}
 	isLoading.value = true
@@ -44,7 +46,7 @@ async function loadPublicProfile() {
 	try {
 		const response = await sendAuthRequestToBack(`/api/profile/${profileId.value}/`)
 		//code erreur 404 dans console
-		if (response.status === 404) {
+		if (response.status === 404 || response.status === 202) {
 			errorMessage.value = 'L\'utilisateur n\'existe pas.'
 			await router.push('/not-found')
 			return
@@ -144,7 +146,15 @@ const gameStats = ref([
 							</div>
 							<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
 				<!-- in/off line -->
-							<div class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot is-online" aria-hidden="true"></span>
+								<span class="text-muted small">En ligne</span>
+							</div>
+							<div v-else-if="isOnline" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot is-online" aria-hidden="true"></span>
+								<span class="text-muted small">En ligne</span>
+							</div>
+							<div v-else class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot" :class="isOnline ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
 							</div>

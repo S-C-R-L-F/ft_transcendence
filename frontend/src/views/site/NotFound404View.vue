@@ -1,6 +1,6 @@
 <script setup lang="ts">
 	import BackLink from '@/components/site/BackLink.vue'
-	import error404Image from '@/assets/site/Erreur_404.png'
+	import error404Image from '@/assets/site/Erreur_404.svg'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 	const authentificationStore = useAuthentificationStore()
@@ -8,18 +8,18 @@
 
 <template>
 	<div
-		class="not-found-page"
+		class="not-found-page" 
 		:style="{ backgroundImage: `url(${error404Image})` }"
 	>
-		<div class="not-found-content ">
+		<!-- Retour à l'accueil ou sur /dashboard si utilisateur connecté  -->
+		<nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
+			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+			</BackLink>
+		</nav>
+		<!-- <div class="not-found-content ">
 			<p>Cette page n'existe pas.</p>
-			<!-- Retour à l'accueil ou sur /dashboard si utilisateur connecté  -->
-			<nav aria-label="Return-home" class="d-flex justify-content-center">
-				<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
-					{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
-				</BackLink>
-			</nav>
-		</div>
+		</div> -->
   </div>
 </template>
 
@@ -48,5 +48,17 @@
 
 .not-found-content p {
 	margin-bottom: 1rem;
+}
+
+.back-link {
+  border-color: #82f04a;
+  color : #82f04a;
+}
+
+.back-link:hover {
+  color: #caf794;
+  background-color: #82f04a;
+  border-color: #82f04a;
+  color : black
 }
 </style>

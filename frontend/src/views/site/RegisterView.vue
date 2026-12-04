@@ -284,7 +284,7 @@ try
 									{{ errorMessage }}
 								</div>
 			<!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
-								<BButton id="submitBtn" class="btn-custom mt-1" type="submit" variant="primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
+								<BButton id="submitBtn" class="btn-custom mt-1" type="submit" variant="outline-primary" :disabled="!isFormValid  || submitState">Envoyer</BButton>
 									<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
 							</form>
 						</BCol>

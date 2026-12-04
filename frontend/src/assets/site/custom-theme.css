@@ -4,13 +4,13 @@
 .btn-custom,
 .btn-custom:disabled,
 .btn-custom.disabled {
-	background-color: #fbd5b5;
+	/* background-color: #fbd5b5; */
   --bs-btn-color: #bd6b35;
   --bs-btn-bg: #fbd5b5;
   --bs-btn-border-color: #b84d06;
 
   --bs-btn-disabled-color: #bd6b35;
-  --bs-btn-disabled-bg: #fbd5b5;
+  /* --bs-btn-disabled-bg: #fbd5b5; */
   --bs-btn-disabled-border-color: #b84d06;
 
   --bs-btn-hover-color: #ffffff;
@@ -60,4 +60,100 @@ a.info-custom:visited,
   color: #ffffff;
   background-color: #963d03;
   border-color: #963d03;
+}
+
+.form-control{
+	border-color: #bd6b35;
+}
+.btn-outline-secondary {
+  color: #bd6b35;
+  border-color: #bd6b35;
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus-visible,
+.btn-outline-secondary:active {
+  border-color: #bd6b35;
+  color: #ffffff;
+  --bs-btn-hover-bg: #bd6b35;
+  --bs-btn-hover-color: #ffffff;
+}
+/* Annuler et Non */
+/* État normal */
+.popup-content .btn[data-testid="popup-cancel"],
+.popup-content .btn[data-testid="popup-confirm-no"] {
+  color: #bd6b35;
+  background-color: transparent;
+  border-color: #bd6b35;
+}
+/* Survol */
+.popup-content .btn[data-testid="popup-cancel"]:hover,
+.popup-content .btn[data-testid="popup-confirm-no"]:hover {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+}
+/* Focus */
+.popup-content .btn[data-testid="popup-cancel"]:focus,
+.popup-content .btn[data-testid="popup-confirm-no"]:focus {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+  box-shadow: 0 0 0 0.25rem rgba(189, 107, 53, 0.25);
+}
+/* Clic */
+.popup-content .btn[data-testid="popup-cancel"]:active,
+.popup-content .btn[data-testid="popup-confirm-no"]:active {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+}
+/* Désactivé */
+.popup-content .btn[data-testid="popup-cancel"]:disabled,
+.popup-content .btn[data-testid="popup-confirm-no"]:disabled {
+  color: #bd6b35;
+  background-color: transparent;
+  border-color: #bd6b35;
+}
+
+/* Valider et Oui */
+/* État normal */
+.popup-content .btn[data-testid="popup-confirm"],
+.popup-content .btn[data-testid="popup-confirm-yes"] {
+  color: #bd6b35;
+  background-color: #fbd5b5;
+  border-color: #bd6b35;
+}
+
+/* Survol */
+.popup-content .btn[data-testid="popup-confirm"]:hover,
+.popup-content .btn[data-testid="popup-confirm-yes"]:hover {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+}
+
+/* Focus */
+.popup-content .btn[data-testid="popup-confirm"]:focus,
+.popup-content .btn[data-testid="popup-confirm-yes"]:focus {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+  box-shadow: 0 0 0 0.25rem rgba(189, 107, 53, 0.25);
+}
+
+/* Clic */
+.popup-content .btn[data-testid="popup-confirm"]:active,
+.popup-content .btn[data-testid="popup-confirm-yes"]:active {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #bd6b35;
+}
+
+/* Désactivé */
+.popup-content .btn[data-testid="popup-confirm"]:disabled,
+.popup-content .btn[data-testid="popup-confirm-yes"]:disabled {
+  color: #bd6b35;
+  background-color: #fff4e8;
+  border-color: #bd6b35;
 }
