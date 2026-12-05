@@ -1,6 +1,6 @@
-<!-- utilisé dans RegisterView.vue et LoginView.vue pour 
- - l'infobulle "i" du username
- - password et pour le eyeIcon du password 
+<!-- Used in RegisterView.vue and LoginView.vue for:
+ - the username information tooltip
+ - the password field and its eye icon
 -->
  
 <script setup lang="ts">
@@ -23,21 +23,16 @@ defineProps<{
   </button>
 </template>
 
-<style scoped>
-/* Supprime les effets de focus agressifs des boutons Bootstrap si besoin */
-/* .btn-link:focus {
-  box-shadow: none;
-} */
-</style>
 
-<!-- sans l'attribut scoped = le code CSS n'est plus isolé : il devient global pour toute l'application -->
+
+<!-- Without the scoped attribute, the CSS is no longer isolated and becomes global across the application -->
 <style>
-/* Ajustement du conteneur global des infobulles pour éviter les césures inopinées */
+
 .tooltip {
-	word-wrap: normal !important; /* Empêche de couper les mots au milieu  */
-    overflow-wrap: normal !important; /* Empêche le découpage forcé des mots */
+	word-wrap: normal !important; /* Prevents words from breaking in the middle */
+    overflow-wrap: normal !important; /* Prevents forced word breaks */
 }
-/* Personnalisation du contenu interne de l'infobulle (largeur fixe et retours à la ligne propres) */
+
 .tooltip-inner {
 	max-width: 230px !important;
 	white-space: normal !important;

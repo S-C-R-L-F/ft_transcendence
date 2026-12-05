@@ -4,7 +4,7 @@
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import BackLink from '@/components/site/BackLink.vue'
 
-	// Le popup de modification est un composant : toute la logique (formulaires, appels au back) est dedans
+	// The edit popup is a component that contains all the logic (forms and backend calls)
 	import EditProfilPopup from '@/components/site/EditProfilPopup.vue'
 	import type { UpdatedUser } from '@/services/site/updateProfil'
 
@@ -12,35 +12,35 @@
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
-	// Bloc Informations user
+	// User information section
 	const userId = computed(() => authentificationStore.currentUserId)
 	const userName = computed(() => authentificationStore.currentUserName)
 	const userMail = computed(() => authentificationStore.currentUserMail)
 	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
 
-	// Message d'erreur à afficher si l'inscription échoue
+	// Error message to display if the update fails
 	const errorMessage = ref('')
 
-	// Popup de modification
+	// Edit popup
 	type EditField = 'userName' | 'userMail' | 'password' | 'avatar'
-	const isEditPopupOpen = ref(false)             // true = popup ouvert (lié au v-model du composant)
-	const editingField = ref<EditField>('userName') // ce que le popup doit modifier
+	const isEditPopupOpen = ref(false)             // true = popup is open (bound to the component's v-model)
+	const editingField = ref<EditField>('userName') // the field the popup should edit
 
-	// Appelée par les 4 boutons "Modifier" : on choisit le champ puis on ouvre le popup
+	// Called by the four "Edit" buttons: select the field and open the popup
 	function handleOpenEditPopup(field: EditField) {
 		editingField.value = field
 		isEditPopupOpen.value = true
 	}
 
-	// Appelée par le popup quand le back a accepté la modification
+	// Called by the popup when the backend accepts the update
 	function handleProfilUpdated(payload: { field: string; user?: any; avatar?: string })
 	{
-		// Recupere l'objet currentUser dans le store
+		// Get the currentUser object from the store
 		const storedUser = authentificationStore.currentUser
 		if (!storedUser)
 			return
 
-		// Nom ou e-mail modifié : le back renvoie l'utilisateur mis à jour
+		// Username or email changed: the backend returns the updated user
 		if (payload.user)
 		{
 			authentificationStore.setLogIn(storedUser.id,
@@ -49,7 +49,7 @@
 											storedUser.avatar,
 											storedUser.date_joined)
 		}
-		// Avatar modifié
+		// Avatar changed
 		if (payload.avatar) {
 			authentificationStore.setLogIn(storedUser.id, 
 											storedUser.userName,
@@ -69,7 +69,7 @@
 			</BackLink>
 		</nav>
 		<BContainer class="pb-5 px-3">
-<!--  Titre de bienvenue  -->
+<!-- Welcome heading -->
 			<div class="flex-grow-1 d-flex justify-content-center flex-column align-items-center w-100 px-3">
 				<h1 class="display-5 fw-bold">Modifie tes paramètres</h1>
 				<h1>
@@ -77,9 +77,9 @@
 					{{ authentificationStore.currentUserName }}
 				</h1>
 			</div>
-<!-- Bloc info -->
+<!-- Information section -->
 			<BRow class="justify-content-center g-4">
-	<!-- Col 1 - BLOC INFORMATIONS-->
+	<!-- Column 1 - INFORMATION SECTION -->
 				<BCol cols="12" lg="6">
 					<section class="settings-card" aria-labelledby="infoTitle">
 						<h3 id="infoTitle" class="card-title">Mes informations</h3>
@@ -90,9 +90,9 @@
 								<img :src="userAvatar" alt="Mon avatar" class="avatar-img2" data-testid="current-avatar" />
 							</div>
 							<BButton class="btn-edit" variant="danger" size="sm" aria-label="Modifier l'avatar" data-testid="edit-avatar" @click="handleOpenEditPopup('avatar')">Modifier</BButton>
-									<!-- outline (style contour/transparent) et secondary (palette sémantique secondaire/grise) -->
+									<!-- outline (outlined/transparent style) and secondary (semantic secondary/gray palette) -->
 						</div>
-			<!-- Nom d'utilisateur -->
+			<!-- Username -->
 						<div class="info-row">
 							<div class="d-flex align-items-center justify-content-between flex-grow-1 me-3">
 								<div class="info-label">Nom d'utilisateur</div>
@@ -100,7 +100,7 @@
 							</div>
 							<BButton class="btn-edit" variant="danger" size="sm" aria-label="Modifier le nom d'utilisateur" data-testid="edit-username" @click="handleOpenEditPopup('userName')">Modifier</BButton>
 						</div>
-			<!-- E-mail -->
+			<!-- Email -->
 						<div class="info-row">
 							<div class="d-flex align-items-center justify-content-between flex-grow-1 me-3">
 								<div class="info-label">E-mail</div>
@@ -108,7 +108,7 @@
 							</div>
 							<BButton class="btn-edit" variant="danger" size="sm" aria-label="Modifier l'e-mail" data-testid="edit-mail" @click="handleOpenEditPopup('userMail')">Modifier</BButton>
 						</div>
-			<!-- Mot de passe -->
+			<!-- Password -->
 						<div class="info-row">
 							<div class="d-flex align-items-center justify-content-between flex-grow-1 me-3">
 								<div class="info-label">Mot de passe</div>
@@ -119,13 +119,13 @@
 					</section>
 				</BCol>
 			</BRow>
-<!-- comme dans register -->
+<!-- As in RegisterView -->
 			<div v-if="errorMessage" class="alert alert-danger mt-3">
 				{{ errorMessage }}
 			</div>
 		</BContainer>
-<!-- Popup de modification : un seul composant pour les 4 champs -->
-		<!-- v-model="isEditPopupOpen" : ouvre/ferme le popup ; :field = ce qu'il modifie ; @updated = modification réussie -->
+<!-- Edit popup: one component for all four fields -->
+		<!-- v-model="isEditPopupOpen" opens/closes the popup; :field specifies what it edits; @updated indicates a successful update -->
 		<EditProfilPopup v-model="isEditPopupOpen" :field="editingField" @updated="handleProfilUpdated" />
 	</div>
 </template>
@@ -142,7 +142,7 @@
 	--online: #2f9e44;
 	--offline: #adb5bd;
 }
-/* cadre autour des blocs */
+/* Frame around the sections */
 .settings-card {
 	background: #fff4e8;
 	border: 1px solid var(--card-border);
@@ -163,7 +163,7 @@
 	margin-bottom: 1.25rem;
 }
 
-/* Avatar rond */
+/* Circular avatar */
 .avatar-img {
 	width: 72px;
 	height: 72px;

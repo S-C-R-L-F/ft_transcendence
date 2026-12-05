@@ -3,7 +3,7 @@ import { computed } from 'vue'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import ChatCard from '@/assets/site/CardBack/ChatCard.svg'
 	import GameCard from '@/assets/site/CardBack/GameCard.svg'
-	// recupere le store d'authentification pour l'utiliser dans le composant
+	// Get the authentication store for use in this component
 	const authentificationStore = useAuthentificationStore()
 
 	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
@@ -14,7 +14,7 @@ import { computed } from 'vue'
 	<div class="profil-page flex-grow-1 d-flex flex-column">
 		<!-- <BContainer class="py-5"> -->
 			<BContainer class="pb-5 px-3">
-			<!-- Titre de bienvenue -->
+			<!-- Welcome heading -->
 			<div class="text-center mb-5">
 				<h1 class="display-5 fw-bold">Bienvenue sur ta session</h1>
 				<h1>
@@ -23,7 +23,7 @@ import { computed } from 'vue'
 				</h1>
 			</div>
 
-			<!-- Deux cartes côte à côte (empilées sur mobile) -->
+			<!-- Two side-by-side cards (stacked on mobile) -->
 			<BRow class="justify-content-center g-4 mb-4">
 				<BCol md="5" lg="4">
 					<RouterLink to="/chat" id="chat" class="card-link bchat">
@@ -50,7 +50,7 @@ import { computed } from 'vue'
 								/>
 							</div>
 							<div class="card-label">Commencer une partie</div>
-						<!-- <BButton class="btic w-100" id="tictac" squared to="/tictactoe" >Commencer une partie</BButton> -->
+						<!-- <BButton class="btic w-100" id="tictac" squared to="/tictactoe" >Start a game</BButton> -->
 					<!-- </BCard> -->
 					</RouterLink>
 				</BCol>
@@ -76,8 +76,8 @@ import { computed } from 'vue'
 	display: block;
 	background: black;
 	border: 1px solid var(--card-border);
-	border-radius: 20px;        /* coins arrondis */
-	overflow: hidden;           /* l'image suit les angles arrondis */
+	border-radius: 20px;        /* rounded corners */
+	overflow: hidden;           /* the image follows the rounded corners */
 	text-decoration: none;
 	color: var(--card-text);
 	transition: transform 0.2s, background 0.2s;

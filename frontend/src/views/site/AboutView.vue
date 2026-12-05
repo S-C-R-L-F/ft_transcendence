@@ -15,12 +15,12 @@
 		</nav>
 		<div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center mb-5">
 			<BContainer class="text-center">
-				<!-- Titre de la page -->
+				<!-- Page heading -->
 				<div class="mb-4">
 					<h1 class="display-5 fw-bold text-white">L'Équipe</h1>
 					<p class="lead fw-bold text-white">Découvrez les créateurs du projet.</p>
 				</div>
-				<!-- Affichage de l'image -->
+				<!-- Display image -->
 				<div class="image-container">
 					<img
 					:src="aboutWallpaper"

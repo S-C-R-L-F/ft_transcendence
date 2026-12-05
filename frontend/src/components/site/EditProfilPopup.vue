@@ -10,51 +10,51 @@
 	import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 	import eyeIcon from '@/assets/site/icons/eye.svg?raw'
 	import eyeSlashIcon from '@/assets/site/icons/eye-slash-fill.svg?raw'
-	// ?raw = modificateur qui permet de charger le fichier comme du simple texte brut et mets son contenu dans une variable. cela permet de personnaliser l'icône directement via le CSS
+	// ?raw = modifier that loads the file as plain text and stores its contents in a variable, allowing the icon to be customized directly with CSS
 
 
-	// defineProps et defineEmits = macros de compilation qui permet communication entre composant parent et enfant
-	// defineProps fait descendre des données du parent vers l'enfant
-	// defineEmits fait remonter des événements de l'enfant vers le parent
-	// popup Receive From SettingsView.vue
-	const props = defineProps<{ modelValue: boolean           	// popup ouvert (true) ou fermé (false), lié au v-model du parent
-		field: 'userName' | 'userMail' | 'password' | 'avatar'	// ce qu'on est en train de modifier
+	// defineProps and defineEmits = compiler macros that enable communication between parent and child components
+	// defineProps passes data from the parent to the child
+	// defineEmits sends events from the child to the parent
+	// Popup receives data from SettingsView.vue
+	const props = defineProps<{ modelValue: boolean           	// popup open (true) or closed (false), bound to the parent's v-model
+		field: 'userName' | 'userMail' | 'password' | 'avatar'	// the field currently being edited
 	}>()
 
-	// emit = popup envoie à SettingsView.vue
+	// emit = the popup sends data to SettingsView.vue
 	const emit = defineEmits<{
 		(e: 'update:modelValue', value: boolean): void
-		(e: 'updated', payload: { field: string; user?: any; avatar?: string }): void   // modification acceptée par le back
+		(e: 'updated', payload: { field: string; user?: any; avatar?: string }): void   // change accepted by the backend
 	}>()
 
-	// infos actuelles
+	// Current information
 	const currentPassword = ref('')
-	// Nouvelles infos
+	// New information
 	const newUserName = ref('')
 	const newUserMail = ref('')
 	const newPassword = ref('')
 	const newPassword2 = ref('')
-	// Bouton oeil du password
+	// Password visibility buttons
 	const showCurrentPassword = ref(false)
 	const showPassword = ref(false)
 	const showPassword2 = ref(false)
-	// Indicateur de touch des champs
+	// Field interaction indicators
 	const userNameTouched = ref(false)
 	const mailTouched = ref(false)
 	const passwordTouched = ref(false)
 	const password2Touched = ref(false)
-	// Validation des champs selon regex
+	// Validate fields against regular expressions
 	const isUserNameValid = computed(() => USERNAME_REGEX.test(newUserName.value))
 	const isMailValid = computed(() => MAIL_REGEX.test(newUserMail.value))
 	const isPasswordValid = computed(() => PASSWORD_REGEX.test(newPassword.value))
 	const isPassword2Valid = computed(() => newPassword.value === newPassword2.value)
 	const isCurrentPasswordValid = computed(() => PASSWORD_REGEX.test(currentPassword.value))
-	// Etat de chargement en cours(le boutton "envoyer" a été cliqué et on attend la réponse du serveur)
+	// Loading state (the Submit button was clicked and the server response is pending)
 	const submitState = ref(false)
-	// Message d'erreur à afficher si la modif échoue
+	// Error message to display if the update fails
 	const errorMessage = ref('')
 
-	// field reprend les var declaré dans type EditField de settingsView
+	// field uses the variables declared in the EditField type in SettingsView
 	const isFormValid = computed(() =>{
 		if (props.field === 'userName')
 			return isUserNameValid.value && isCurrentPasswordValid.value
@@ -62,15 +62,15 @@
 			return isMailValid.value && isCurrentPasswordValid.value
 		if (props.field === 'password')
 			return isPasswordValid.value && isPassword2Valid.value && isCurrentPasswordValid.value
-		// avatar : un avatar de la liste OU un fichier perso
+		// Avatar: either an avatar from the list OR a custom file
 		return selectedAvatar.value !== null || uploadedFile.value !== null
 	})
 
 	/******************************************************************
-	* Gestion de l'Avatar : liste d'images du dossier + fichier perso *
+	* Avatar management: image list from the folder + custom file *
 	*******************************************************************/
-	// import.meta.glob : Vite liste tous les fichiers du dossier (ajouter une image = elle apparaît toute seule)
-	// Le back n'accepte que PNG / JPEG / WebP (pas de SVG)
+	// import.meta.glob: Vite lists all files in the folder (adding an image makes it appear automatically)
+	// The backend only accepts PNG / JPEG / WebP (not SVG)
 	const avatarFiles = import.meta.glob('/src/assets/site/Avatar/*.{png,jpg,jpeg,webp}', {
 		eager: true,
 		query: '?url',
@@ -81,19 +81,19 @@
 		url: url,
 	}))
 
-	const MAX_AVATAR_SIZE = 2 * 1024 * 1024   // 2 Mo, comme le back
+	const MAX_AVATAR_SIZE = 2 * 1024 * 1024   // 2 MB, matching the backend limit
 	const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-	const MAX_AVATAR_DIMENSIONS = 2048 // 2048 x 2048 pixels, comme le back
+	const MAX_AVATAR_DIMENSIONS = 2048 // 2048 x 2048 pixels, matching the backend limit
 
-	const selectedAvatar = ref<{ name: string; url: string } | null>(null)   // avatar choisi dans la liste
-	const uploadedFile = ref<File | null>(null)                              // fichier perso choisi
-	const uploadPreview = ref('')                                            // aperçu du fichier perso
-	const avatarFileInput = ref<HTMLInputElement | null>(null)               // l'<input type="file">
+	const selectedAvatar = ref<{ name: string; url: string } | null>(null)   // avatar selected from the list
+	const uploadedFile = ref<File | null>(null)                              // selected custom file
+	const uploadPreview = ref('')                                            // preview of the custom file
+	const avatarFileInput = ref<HTMLInputElement | null>(null)               // the <input type="file">
 
-	// Ce qui est montré dans l'aperçu : le fichier perso s'il existe, sinon l'avatar choisi
+	// Preview the custom file if present; otherwise, preview the selected avatar
 	const avatarPreview = computed(() => uploadPreview.value || selectedAvatar.value?.url || '')
 
-	// Libère l'URL temporaire de l'aperçu et vide le champ fichier
+	// Release the preview's temporary URL and clear the file input
 	function clearUpload()
 	{
 		if (uploadPreview.value)
@@ -107,28 +107,28 @@
 	async function handleSelectAvatar(avatar: { name: string; url: string })
 	{
 		selectedAvatar.value = avatar
-		// choisir dans la liste annule le fichier perso
+		// Selecting from the list cancels the custom file
 		clearUpload()
 		errorMessage.value = ''
 	}
 
-	// event.target = l'input type="file" ; files[0] = le fichier choisi
+	// event.target = the <input type="file">; files[0] = the selected file
 	async function handleAvatarFileChange(event: Event)
 	{
-		//Qd fichier choisi, avent change declenché sur <input type="file">
-		const input = event.target as HTMLInputElement	// element <input> cliqué 
-		const file = input.files?.[0]					// le fichier choisi ou undefined
+		// When a file is selected, the change event is triggered on <input type="file">
+		const input = event.target as HTMLInputElement	// The clicked <input> element
+		const file = input.files?.[0]					// The selected file, or undefined
 		errorMessage.value = ''
 		if (!file)
 			return
-		// check l'extension
+		// Check the file type
 		if (!ALLOWED_AVATAR_TYPES.includes(file.type))
 		{
 			clearUpload()
 			errorMessage.value = 'Formats acceptés : PNG, JPEG ou WebP.'
 			return
 		}
-		// check la taille 
+		// Check the file size
 		if (file.size > MAX_AVATAR_SIZE)
 		{
 			clearUpload()
@@ -151,24 +151,24 @@
 		image.close()
 		if (imageTooBig)
 		{
-			//libere memoire de image décodée
+			// Free memory used by the decoded image
 			clearUpload()
 			errorMessage.value ='Dimensions maximales : 2048 x 2048 pixels.'
 			return
 		}
 
 		errorMessage.value = ''
-		// libère l'ancien aperçu avant d'en créer un nouveau
+		// Release the previous preview before creating a new one
 		if (uploadPreview.value)
 			URL.revokeObjectURL(uploadPreview.value)
 		uploadedFile.value = file
 		selectedAvatar.value = null
-		// URL temporaire pour l'aperçu
+		// Temporary URL for the preview
 		uploadPreview.value = URL.createObjectURL(file)
 	}
 
 	/*****************
-	* Choix du popup *
+	* Choose the popup title *
 	******************/
 	const popupTitle = computed(() =>
 	{
@@ -182,7 +182,7 @@
 	})
 
 	/**********************************************************
-	* Mise à zero du popup (pour repartir d'un formulaire vide*
+	* Reset the popup (to start with an empty form) *
 	***********************************************************/
 	watch(() => props.modelValue, (isOpen) =>
 	{
@@ -209,25 +209,25 @@
 		clearUpload()
 	})
 
-	// Fonction pour gérer la validation du popup (clic sur "Valider")
+	// Handle popup confirmation (clicking "Confirm")
 	async function handleConfirm()
 	{
 		if (submitState.value)
 			return
-		// On réinitialise le message d'erreur avant de tenter la modification
+		// Clear the error message before attempting the update
 		errorMessage.value = ''
-		// Re-check de la validité du formulaire avant de soumettre les données
+		// Recheck form validity before submitting the data
 		if (!isFormValid.value)
 			return
-		// On met l'état de soumission à true pour désactiver le bouton et indiquer un chargement
+		// Set the submission state to true to disable the button and indicate loading
 		submitState.value = true
 		try
 		{
-			// Ce que le back renvoie après la modification (rempli selon le champ modifié)
+			// What the backend returns after the update (depends on the field being updated)
 			let updatedUser = undefined
 			let updatedAvatar = undefined
 
-			// On appelle le service qui correspond au champ modifié
+			// Call the service corresponding to the field being updated
 			if (props.field === 'userName')
 				updatedUser = await sendUserNameToBack(newUserName.value, currentPassword.value)
 			else if (props.field === 'userMail')
@@ -241,44 +241,39 @@
 				else if (selectedAvatar.value)
 					updatedAvatar = await sendListAvatarToBack(selectedAvatar.value.url, selectedAvatar.value.name)
 			}
-			// Si le back accepte la modification, on prévient SettingsView (qui met à jour le store) puis on ferme le popup
+			// If the backend accepts the update, notify SettingsView (which updates the store) and close the popup
 			emit('updated', { field: props.field, user: updatedUser, avatar: updatedAvatar })
 			emit('update:modelValue', false)
 		}
 		catch (receivedError)
 		{
-			// console.error = console.log mais en rouge
-			console.log('DEBUG: Erreur reçue par le catch:', receivedError)
-			// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+			// If fetch could not reach the server (network, CORS, or server is down)
 			if (receivedError instanceof TypeError)
 			{
-				console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
 				errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
 			}
-			// Si le back renvoie une erreur avec un message, on l'affiche
-			// instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+			// If the backend returns an error with a message, display it
+			// instanceof Error checks whether receivedError is an instance of the Error class; if so, the object has a message property
 			else if (receivedError instanceof Error)
 			{
-				console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
 				errorMessage.value = receivedError.message
 			}
 			else
 			{
-				console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
 				errorMessage.value = 'Erreur inconnue lors de la modification.'
 			}
 		}
 		finally
 		{
-			// dégrise le bouton Valider
+			// Re-enable the Confirm button
 			submitState.value = false
 		}
 	}
 </script>
 
 <template>
-		<!-- :model-value + @update:model-value = v-model "écrit à la main" pour le transmettre au PopupModal -->
-	<!-- :confirm-disabled = bouton Valider grisé tant que le formulaire n'est pas valide ou pendant l'envoi -->
+		<!-- :model-value + @update:model-value = v-model written out manually to pass it to PopupModal -->
+	<!-- :confirm-disabled = disable the Confirm button while the form is invalid or submitting -->
 	<popUpModal
 		:model-value="modelValue"
 		:title="popupTitle"
@@ -287,10 +282,10 @@
 		@update:model-value="emit('update:modelValue', $event)"
 		@confirm="handleConfirm"
 	>
- <!-- INPUT MOT DE PASSE ACTUEL (demandé pour nom, e-mail et mot de passe) -->
+ <!-- CURRENT PASSWORD INPUT (required for username, email, and password changes) -->
 		<div v-if="field !== 'avatar'" class="form-field">
 			<label for="currentPassword">Mot de passe actuel</label>
- <!-- Champ de saisie -->
+ <!-- Input field -->
 			<div class="input-group password-input-group has-validation">
 				<input
 					id="currentPassword"
@@ -310,9 +305,9 @@
 			</div>
 		</div>
 
-<!-- MODIF POPUP  USERNAME -->
+<!-- USERNAME EDIT POPUP -->
 		<div v-if="field === 'userName'" class="form-field">
-	<!-- Label avec icône d'information des regles-->
+	<!-- Label with an information icon about the rules -->
 			<label for="newUserName" class="form-label d-flex align-items-center gap-1">
 				<span>Nouveau nom d'utilisateur</span>
 				<IconButton
@@ -321,7 +316,7 @@
 					tooltipText="Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères."
 				/>
 			</label>
-<!-- Champ de saisie -->
+<!-- Input field -->
 			<div class="input-group has-validation">
 				<input
 					id="newUserName"
@@ -329,17 +324,17 @@
 					class="form-control"
 					@blur="userNameTouched = true"
 					:class="{ 'is-invalid': userNameTouched && !isUserNameValid }"/>
-	<!-- Message d'erreur en cas d'invalidation -->
+	<!-- Error message when the input is invalid -->
 				<div data-testid="invalid-feedback1" class="invalid-feedback" :class="{ 'is-visible': userNameTouched && !isUserNameValid }">
 					Veuillez respecter le format demandé.
 				</div>
 			</div>
 		</div>
 
-	<!-- INPUT NOUVEAU MAIL -->
+	<!-- NEW EMAIL INPUT -->
 		<div v-else-if="field === 'userMail'" class="form-field">
 			<label for="newUserMail">Nouvel e-mail</label>
-	<!-- Champ de saisie -->
+	<!-- Input field -->
 			<div class="input-group has-validation">
 				<input
 					id="newUserMail"
@@ -347,16 +342,16 @@
 					class="form-control"
 					@blur="mailTouched = true"
 					:class="{ 'is-invalid': mailTouched && !isMailValid }"/>
-	<!-- Message d'erreur en cas d'invalidation -->
+	<!-- Error message when the input is invalid -->
 				<div data-testid="invalid-feedback2" class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
 					Veuillez saisir une adresse mail valide.
 				</div>
 			</div>
 		</div>
-<!-- MODIF POPUP  MOT DE PASSE + CONFIRMATION -->
+<!-- PASSWORD EDIT POPUP + CONFIRMATION -->
 		<template v-else-if="field === 'password'">
 			<div class="form-field">
-	<!-- Label avec icône d'information des regles-->
+	<!-- Label with an information icon about the rules -->
 				<label for="userPassword" class="form-label d-flex align-items-center gap-1">
 					<span>Nouveau mot de passe</span>
 					<IconButton
@@ -365,7 +360,7 @@
 						tooltipText="Minimum 8 caractères, Maximum 40 caractères. Au moins une majuscule, une minuscule, un chiffre et un caractère spécial."
 					/>
 				</label>
-	<!-- Champ de saisie -->
+	<!-- Input field -->
 				<div class="input-group password-input-group has-validation">
 					<input
 						id="userPassword"
@@ -383,17 +378,17 @@
 						aria-controls="userPassword"
 						:aria-pressed="showPassword"
 						@click="showPassword = !showPassword"/>
-	<!-- Message d'erreur en cas d'invalidation -->
+	<!-- Error message when the input is invalid -->
 					<div data-testid="invalid-feedback3" class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
 						Veuillez respecter le format demandé.
 					</div>
 				</div>
 			</div>
 
-	<!-- 2nd INPUT PASSWORD -->
+	<!-- SECOND PASSWORD INPUT -->
 			<div class="form-field">
 				<label for="userPassword2">Confirmer le nouveau mot de passe</label>
-	<!-- Champ de saisie -->
+	<!-- Input field -->
 				<div class="input-group password-input-group has-validation">
 					<input
 						id="userPassword2"
@@ -411,22 +406,22 @@
 						aria-controls="userPassword2"
 						:aria-pressed="showPassword2"
 						@click="showPassword2 = !showPassword2"/>
-	<!-- Message d'erreur en cas d'invalidation -->
+	<!-- Error message when the input is invalid -->
 					<div data-testid="invalid-feedback4" class="invalid-feedback" :class="{ 'is-visible': password2Touched && !isPassword2Valid }">
 						Les mots de passe ne correspondent pas.
 					</div>
 				</div>
 			</div>
 		</template>
-<!-- MODIF POPUP AVATAR : liste du dossier + fichier perso -->
+<!-- AVATAR EDIT POPUP: folder list + custom file -->
 		<template v-else-if="field === 'avatar'">
 			<div v-if="avatarPreview" class="text-center mb-3">
 				<img :src="avatarPreview" alt="Aperçu de l'avatar" class="avatar-img avatar-preview" />
 			</div>
 			<p class="mb-2">Choisir dans la liste :</p>
 			<div class="avatar-grid mb-3">
-				<!-- v-for = un bouton par avatar du tableau avatarList ; :key = identifiant unique pour Vue -->
-				<!-- Chaque avatar est un bouton : accessible au clavier. aria-pressed = bouton "sélectionné" -->
+				<!-- v-for = one button per avatar in the avatarList array; :key = unique identifier for Vue -->
+				<!-- Each avatar is a keyboard-accessible button. aria-pressed indicates whether the button is selected -->
 				<button
 					v-for="avatar in avatarList"
 					:key="avatar.name"
@@ -444,8 +439,8 @@
 			<label for="avatarFile" class="form-label">Ou téléverse le tien (PNG, JPEG, WebP, 2 Mo max) :</label>
 			<input id="avatarFile" ref="avatarFileInput" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" @change="handleAvatarFileChange"/>
 		</template>
-<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
-		<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
+<!-- IF THE BACKEND REJECTS THE UPDATE, DISPLAY THE ERROR MESSAGE CAUGHT IN THE CATCH BLOCK -->
+		<!-- alert alert-danger = Bootstrap class that colors the alert red -->
 		<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0" data-testid="popup-error">
 			{{ errorMessage }}
 		</div>
@@ -453,30 +448,30 @@
 </template>
 
 <style scoped>
-/* Style de base pour les champs de saisie du formulaire */
+/* Base styles for form input fields */
 .form-field {
 	width: 100%;
-	min-height: 100px; /* Garantit une hauteur minimale confortable */
+	min-height: 100px; /* Ensures a comfortable minimum height */
 }
 
-/* Zone d'affichage des messages d'erreur de validation (gestion de l'espace et des retours à la ligne) */
+/* Validation error message area (manages spacing and line wrapping) */
 .invalid-feedback {
 	display: block;
-	visibility: hidden;       /* Invisible par défaut */
-	opacity: 0;               /* Totalement transparent */
+	visibility: hidden;       /* Hidden by default */
+	opacity: 0;               /* Fully transparent */
 	width: 100%;
-	min-height: 26px;          /* Réserve une hauteur fixe pour éviter les sauts de contenu inopinés */
-	white-space: normal;       /* Autorise les retours à la ligne naturels */
-	overflow-wrap: break-word; /* Force la coupe des mots trop longs pour éviter les dépassements */
+	min-height: 26px;          /* Reserves a fixed height to prevent unexpected content shifts */
+	white-space: normal;       /* Allows natural line wrapping */
+	overflow-wrap: break-word; /* Wraps long words to prevent overflow */
 }
 
-/* Classe active pour afficher l'erreur proprement */
+/* Active class for displaying the error neatly */
 .invalid-feedback.is-visible {
 	visibility: visible;
 	opacity: 1;
 }
 
-/* Conteneur de groupe de champs (input group) s'adaptant à la largeur disponible */
+/* Input group container that adapts to the available width */
 .input-group {
 	width: 100%;
 	min-width: 0;
@@ -499,7 +494,7 @@
 	border-bottom-left-radius: 0 !important;
 }
 
-/* Avatar rond */
+/* Circular avatar */
 .avatar-img {
 	width: 72px;
 	height: 72px;

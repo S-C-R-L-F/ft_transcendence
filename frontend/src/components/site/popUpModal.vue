@@ -2,33 +2,33 @@
 import { ref } from 'vue'
 import { BModal, BButton } from 'bootstrap-vue-next'
 
-// PROPS = ce que le parent ENVOIE au composant
-// "?" = la prop est facultative
+// PROPS = data the parent PASSES to the component
+// "?" = the prop is optional
 const props = defineProps<{
-	modelValue: boolean         // true = popup ouvert, false = fermé (lié au v-model du parent)
-	title: string               // titre affiché en haut du popup
-	confirmLabel?: string       // texte du bouton de validation
-	confirmDisabled?: boolean   // true = bouton Valider grisé
-	confirmMessage?: string     // si renseigné → 2e popup de confirmation avant d'émettre "confirm"
+	modelValue: boolean         // true = popup open, false = closed (bound to the parent's v-model)
+	title: string               // title displayed at the top of the popup
+	confirmLabel?: string       // text displayed on the confirmation button
+	confirmDisabled?: boolean   // true = disable the confirmation button
+	confirmMessage?: string     // if provided, show a second confirmation popup before emitting "confirm"
 }>()
 
-// EMITS = ce que le composant RENVOIE au parent
+// EMITS = data the component SENDS BACK to the parent
 const emit = defineEmits<{
-	(e: 'update:modelValue', value: boolean): void  // pour que v-model fonctionne
-	//avec <PopUpModal v-model="showConfirm" /> equivaut à <PopUpModal :model-value="showConfirm" @update:model-value="showConfirm = $event" />
-	(e: 'confirm'): void                            // le parent décide quoi faire au clic sur Valider
+	(e: 'update:modelValue', value: boolean): void  // required for v-model to work
+	// <PopUpModal v-model="showConfirm" /> is equivalent to <PopUpModal :model-value="showConfirm" @update:model-value="showConfirm = $event" />
+	(e: 'confirm'): void                            // the parent decides what to do when Confirm is clicked
 }>()
 
 const showConfirm = ref(false)
 
-// Annule demande = on ferme juste le popup (le parent vide ses champs à la réouverture)
+// Cancel the request by closing the popup; the parent clears its fields when it reopens
 function handleCancel() {
 	emit('update:modelValue', false)
 }
 
 function handleValidate() {
 	if (props.confirmMessage)
-	//on n'envoie rien au parent, ça ouvre le 2ᵉ popup
+	// Do not send anything to the parent; open the second popup instead
 		showConfirm.value = true
 	else
 		emit('confirm')
@@ -41,7 +41,8 @@ function handleFinalConfirm() {
 </script>
 
 <template>
-		<!-- :model-value + @update:model-value = v-model écrit "à la main" pour le transmettre au BModal -->
+		<!-- :model-value + @update:model-value = v-model (not allowed here in Vue 3)
+		 => two-way binding: the variable fills the field and the input updates the variable -->
 	<BModal 
 		:model-value="modelValue"
 		:title="title"
@@ -50,10 +51,10 @@ function handleFinalConfirm() {
 		no-close-on-backdrop
 		@update:model-value="emit('update:modelValue', $event)"
 	>
-	<!-- <slot /> = emplacement où le parent met le contenu (les champs du formulaire) -->
+	<!-- <slot /> = the place where the parent inserts content (the form fields) -->
 		<slot />
 
-		<!-- #footer = emplacement du bas du popup, on y met les 2 boutons -->
+		<!-- #footer = the bottom section of the popup, where the two buttons go -->
 		<template #footer>
 			<BButton data-testid="popup-cancel" variant="outline-secondary" @click="handleCancel">Annuler</BButton>
 			<BButton
@@ -66,7 +67,7 @@ function handleFinalConfirm() {
 		</template>
 	</BModal>
 
-	<!-- 2e popup : frère du 1er, pas imbriqué dedans -->
+	<!-- Second popup: a sibling of the first, not nested inside it -->
 	<BModal
 		v-model="showConfirm"
 		title="Confirmation"
@@ -88,29 +89,4 @@ function handleFinalConfirm() {
 	background: #fff4e8;
 	border-color: #f1721d;
 }
-/*
-.validate-btn {
-	color: #bd6b35;
-	border-color: #bd6b35;
-	background-color: #fbd5b5;
-}
-.validate-btn:hover,
-.validate-btn:focus-visible,
-.validate-btn:active {
-  color: #ffffff;
-  border-color: #bd6b35;
-  
-  --bs-btn-hover-color: #;
-  --bs-btn-hover-bg: #bd6b35;
-
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: #bd6b35;
-  --bs-btn-active-border-color: #bd6b35;
-  background-color: #fbd5b5;
-
-  --bs-btn-disabled-color: #ffffff;
-  --bs-btn-disabled-bg: #bd6b35;
-  --bs-btn-disabled-border-color: #bd6b35;
-}
-*/
 </style>

@@ -12,28 +12,28 @@ const router = useRouter()
 const authentificationStore = useAuthentificationStore()
 
 const defaultAvatar = headerLogo
-/*CHARGEMENT DU PROFIL -> id, username, avatar, date_joined, (route profile/<id>/)*/
+/* LOAD PROFILE -> id, username, avatar, date_joined (profile/<id>/ route) */
 interface PublicProfile { id: number; username: string; avatar: string | null; date_joined: string }
 
-// ref crée la valeur reactive
+// ref creates a reactive value
 const profile = ref<PublicProfile | null>(null)
 const isLoading = ref(true)
 const errorMessage = ref('')
 
-// route.params.id = le ":id" de la route /users/:id (toujours du texte -> on le convertit en nombre)
+// route.params.id = the ":id" from the /users/:id route (always text, so convert it to a number)
 const profileId = computed(() => Number(route.params.id))
-// si pas avatar choisi alors avatar par defaut
+// If no avatar is selected, use the default avatar
 const profilAvatar = computed(() => profile.value?.avatar || defaultAvatar)
 const joinedDate = computed(() => formattedDate(profile.value?.date_joined))
 
-// Si on regarde son propre profil public : on masque la demande en ami
-// On compare avec l'id renvoyé par le back avec celui du store
+// If viewing your own public profile, hide the friend request option
+// Compare the ID returned by the backend with the ID in the store
 const isOwnProfile = computed(() =>
 	profile.value !== null && profile.value.id === authentificationStore.currentUserId
 )
 // 
 async function loadPublicProfile() {
-	// Si id demandée n'est pas un nombre
+	// If the requested ID is not a number
 	if (Number.isNaN(profileId.value)) {
 		errorMessage.value = 'L\'utilisateur n\'existe pas.'
 		isLoading.value = false
@@ -45,49 +45,49 @@ async function loadPublicProfile() {
 	profile.value = null
 	try {
 		const response = await sendAuthRequestToBack(`/api/profile/${profileId.value}/`)
-		//code erreur 404 dans console
+		// Log a 404 error to the console
 		if (response.status === 404 || response.status === 202) {
 			errorMessage.value = 'L\'utilisateur n\'existe pas.'
 			await router.push('/not-found')
 			return
 		}
-		//pas de code erreur dans console
+		// No error code in the console
 		if (response.status === 401 || response.status === 403) {
 			errorMessage.value = 'Session expirée, veuillez vous reconnecter.'
 			return
 		}
-		//pas de code erreur dans console
+		// No error code in the console
 		if (response.status === 503) {
 			errorMessage.value = 'Service momentanément indisponible.'
 			return
 		}
 		if (!response.ok) throw new Error()
-			// UserProfileView renvoie directement { id, username, avatar, date_joined }
+			// UserProfileView directly returns { id, username, avatar, date_joined }
 			profile.value = await response.json()
 	} catch (error) {
 		errorMessage.value = 'Impossible de charger ce profil'
 	} finally {
-		// sans remise a false, chargement sans fin de la page
+		// Without resetting this to false, the page will load indefinitely
 		isLoading.value = false
 	}
 }
 
-// watch + immediate : charge au premier affichage ET quand l'id change (ex : /users/3 -> /users/5)
+// watch + immediate: loads on the first render AND whenever the ID changes (e.g. /users/3 -> /users/5)
 watch(profileId, loadPublicProfile, { immediate: true })
 
 /* **************************************************
    2. STATUT EN LIGNE
    ************************************************** */
-// TODO : à remplir quand le back renverra le statut (absent du serializer public pour l'instant)
+// TODO: populate this when the backend returns the status (not currently included in the public serializer)
 const isOnline = ref(false)
 
 /* **************************************************
    3. RELATION D'AMITIÉ + BOUTONS
    ************************************************** */
   
-  // quelle est le statut d'amitié -> pas ami / en attente d'acceptation / ami
+  // Friendship status -> not friends / awaiting acceptance / friends
   const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
-  // état de la demande/suppression d'amitié pour ne pas appuyer plusieurs fois sur le bouton
+  // Track the friend request/removal state to prevent repeated button clicks
   const isAddDeleteFriendLoading = ref(false)
 
 async function handleAddFriend() {
@@ -95,7 +95,7 @@ async function handleAddFriend() {
 	try {}
 	catch {}
 	finally {
-		isAddDeleteFriendLoading.value = false  // <- ICI, il repasse à false
+		isAddDeleteFriendLoading.value = false  // <- Set back to false here
 	}
 }
 async function handleRemoveFriend() {
@@ -103,7 +103,7 @@ async function handleRemoveFriend() {
 	try {}
 	catch {}
 	finally {
-		isAddDeleteFriendLoading.value = false  // <- ICI, il repasse à false
+		isAddDeleteFriendLoading.value = false  // <- Set back to false here
 	}
 
 }
@@ -123,28 +123,28 @@ const gameStats = ref([
 				{{ 'Retour au profil' }}
 			</BackLink>
 		</nav>
-<!-- BContainer centre le contenu et gère les marges sur mobile -->
+<!-- BContainer centers the content and manages margins on mobile -->
 		<BContainer class="pb-5 px-3">
 			<div class="text-center mb-5">
 				<h1 class="display-5 fw-bold">Profil de {{ profile?.username }}</h1>
 			</div>
 
-<!-- Chargement / erreur -->
+<!-- Loading / error -->
 			<p v-if="isLoading" class="text-center text-muted">Chargement…</p>
 			<div v-else-if="errorMessage && !profile" class="alert alert-danger text-center">{{ errorMessage }}</div>
-<!-- Profil chargé -->
+<!-- Profile loaded -->
 			<BRow v-else-if="profile" class="g-4">
-<!-- Col 1 - BLOC INFORMATIONS -->
+<!-- Column 1 - INFORMATION SECTION -->
 				<BCol cols="12" md="5" lg="4">
 					<section class="profile-card" aria-labelledby="infoTitle">
 						<h3 id="infoTitle" class="card-title">Informations</h3>
 						<div class="text-center mb-3">
-				<!-- Avatar + userName -->
+				<!-- Avatar + username -->
 							<img :src="profilAvatar" :alt="`Avatar de ${profile.username}`" class="avatar-img avatar-large" data-testid="public-avatar" />
 							<div class="info-value mt-2" data-testid="public-username">
 								{{ profile.username }}
 							</div>
-							<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
+							<!-- Badge + text: status is not conveyed by color alone -->
 				<!-- in/off line -->
 							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot is-online" aria-hidden="true"></span>
@@ -159,13 +159,13 @@ const gameStats = ref([
 								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
 							</div>
 						</div>
-				<!-- Membre depuis -->
+				<!-- Member since -->
 						<div class="info-row">
 							<div class="info-label">Membre depuis</div>
 							<div class="info-value">{{ joinedDate }}</div>
 						</div>
-				<!-- Boutons demande/suppression de la liste d'ami -->
-<!--  A adapter par Ferdinand -------------------------------------------------------->
+				<!-- Friend request/removal buttons -->
+<!-- To be adapted by Ferdinand -------------------------------------------------------->
 						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
 							<BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
 								Ajouter en ami
@@ -184,12 +184,12 @@ const gameStats = ref([
 					</section>
 				</BCol>
 
-<!-- Col 2 - BLOC STATISTIQUES RÉDUITES ----------- > A remplacer et supprimer par Lyes -->
+<!-- Column 2 - SUMMARY STATISTICS ----------- > Replace and remove by Lyes -->
 				<BCol cols="12" md="7" lg="8">
 					<section class="profile-card" aria-labelledby="statsTitle">
 						<h3 id="statsTitle" class="card-title">Statistiques de jeu</h3>
 						<BRow class="g-3">
-							<!-- v-for = une tuile par élément de gameStats -->
+							<!-- v-for = one tile per item in gameStats -->
 							<BCol v-for="stat in gameStats" :key="stat.label" cols="6">
 								<div class="stat-tile">
 									<div class="stat-value">{{ stat.value }}</div>
@@ -205,7 +205,7 @@ const gameStats = ref([
 </template>
 
 <style scoped>
-/* Palette sobre : fond clair, bordures fines, un seul accent (bleu) */
+/* Subtle palette: light background, thin borders, a single accent color (blue) */
 .profil-page {
 	--page-bg: #e6965c;
 	background: var(--page-bg);
@@ -241,7 +241,7 @@ const gameStats = ref([
 .info-label { font-size: 0.85rem; color: var(--text-muted); }
 .info-value { font-weight: 500; word-break: break-all; }
 
-/* Avatar rond */
+/* Circular avatar */
 .avatar-img {
 	width: 72px;
 	height: 72px;
@@ -250,7 +250,7 @@ const gameStats = ref([
 }
 .avatar-large { width: 112px; height: 112px; }
 
-/* Tuiles de statistiques */
+/* Statistics tiles */
 .stat-tile {
 	background: #f8f9fb;
 	border-radius: 10px;
@@ -260,7 +260,7 @@ const gameStats = ref([
 .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
-/* Pastille de statut */
+/* Status badge */
 .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .status-dot.is-online { background: var(--online); }
 .status-dot.is-offline { background: var(--offline); }

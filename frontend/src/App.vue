@@ -7,7 +7,7 @@
 	const authentificationStore = useAuthentificationStore()
 
 	const route = useRoute();
-	// propriété qui extrait proprement l'image de fond en garantissant une string ou undefined
+	// Extracts the background image while ensuring the result is a string or undefined
 	const navBackground = computed<string | undefined>(() =>
 	typeof route.meta.navBackground === 'string'
 		? route.meta.navBackground
@@ -67,18 +67,18 @@
 </script>
 
 <template>
-  <!-- Le HTML affiché -->
+  <!-- Rendered HTML -->
   <BApp>
-	<!-- d-flex flex-column min-vh-100 : la page fait au moins la hauteur de l'écran,
-	ce qui permet de coller le footer en bas -->
+	<!-- d-flex flex-column min-vh-100: the page is at least as tall as the screen,
+	which keeps the footer at the bottom -->
 	<div class="d-flex flex-column min-vh-100">
-<!-- HEADER : logo + titre du site -->
+<!-- HEADER: site logo + title -->
 		<SiteHeader
 			v-if="route.name !== undefined && route.name !== 'not-found'"
 			:backgroundImage="navBackground" >
 		</SiteHeader>
-<!-- BODY : la page choisie par le routeur s'affiche ici -->
-		<!-- Message d'erreur si AtStartInitStore échoue -->
+<!-- BODY: the page selected by the router is displayed here -->
+		<!-- Error message if AtStartInitStore fails -->
 		<div v-if="authentificationStore.sessionError"
 			class="alert alert-warning alert-dismissible text-center rounded-0 mb-0"
 			role="alert" data-testid="session-error">
@@ -88,18 +88,18 @@
 	  <main class="flex-grow-1 d-flex flex-column">
 	    <RouterView />
 	  </main>
-<!-- FOOTER : liens vers les conditions d'utilisation et la confidentialité -->
+<!-- FOOTER: links to the terms of use and privacy policy -->
 	  <footer class="bg-light border-top py-3 mt-auto" v-if="route.name != 'not-found'">
 	    <BContainer class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center">
-	      <!-- d-flex : Active le display flex  -->
-	      <!-- flex-column : Les éléments enfants sont empilés verticalement -->
-	      <!-- flex-sm-row : Sur les écrans moyens et plus grands, les éléments enfants sont disposés horizontalement -->
-	      <!-- justify-content-center : Centre les éléments horizontalement -->
-	      <!-- align-items-center : Centre les éléments verticalement -->
+	      <!-- d-flex: enables flex display -->
+	      <!-- flex-column: stacks child elements vertically -->
+	      <!-- flex-sm-row: lays out child elements horizontally on medium and larger screens -->
+	      <!-- justify-content-center: centers elements horizontally -->
+	      <!-- align-items-center: centers elements vertically -->
 	      <RouterLink to="/terms" id='link-terms' class="text-muted me-3">
 			Conditions d'utilisation
 		  </RouterLink>
-	      <!-- me-3 : Margin-end (à droite) de niveau 3. Cela crée un espace entre les liens. -->
+	      <!-- me-3: level 3 margin-end (right); adds spacing between the links -->
 	      <RouterLink to="/privacy" id='link-privacy' class="text-muted me-3">
 			Politique de confidentialité
 		  </RouterLink>
@@ -113,5 +113,5 @@
 </template>
 
 <style scoped>
-/* Le CSS de ce composant */
+/* Styles for this component */
 </style>

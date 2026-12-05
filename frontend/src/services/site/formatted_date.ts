@@ -1,4 +1,4 @@
-// formattage de la date reçu brute du back par un format jour mois année (ex: 11 novemmbre 2026)
+// Formats the raw date received from the backend as day, month, and year (e.g. November 11, 2026)
 export const formattedDate = (rawDate: string | null | undefined, locale = 'fr-FR'): string => {
 	if (!rawDate)
 		return ''
@@ -6,7 +6,7 @@ export const formattedDate = (rawDate: string | null | undefined, locale = 'fr-F
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
-		// même jour affiché quel que soit le fuseau du navigateur
+		// Display the same day regardless of the browser's time zone
 		timeZone: 'UTC',
 	})
 	return newDate

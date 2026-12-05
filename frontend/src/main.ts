@@ -1,77 +1,78 @@
-// demande à l'ouverture de l'application si un utilisateur est déjà connecté (cookie de session valide) et met à jour le store en conséquence
+// On app startup, checks whether a user is already logged in (valid session cookie) and updates the store accordingly
 /**********************************
- * main.ts = point d’entrée de l’application
- * crée l’instance Vue et monte App.vue
- * router/index.ts = gère la navigation entre les pages (routes)
+ * main.ts = application entry point
+ * creates the Vue instance and mounts App.vue
+ * router/index.ts = handles navigation between pages (routes)
  ***********************************/
-// import 'bootstrap' et 'bootstrap-vue-next' pour activer les composants interactifs de Bootstrap (menus déroulants, modales, collapse, etc.);
+// Import 'bootstrap' and 'bootstrap-vue-next' to enable Bootstrap's interactive components (dropdowns, modals, collapse, etc.)
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 import './assets/site/custom-theme.css'
 
-// Fonctions de création : l'application Vue, et les plugins à brancher dessus
-import { createApp } from 'vue'                       // l'application
-import { createPinia } from 'pinia'                   // plugin : état global
+// Creation functions: the Vue application and the plugins to attach to it
+import { createApp } from 'vue'                       // The application
+import { createPinia } from 'pinia'                   // Global state plugin
 
-// Importe les fichiers du projet : le composant racine (App.vue) et le routeur (router/index.ts)
+// Import project files: the root component (App.vue) and the router (router/index.ts)
 import App from './App.vue'
 import router from './router/index.ts'
 
-// Importe le store d'authentification pour vérifier si un utilisateur est déjà connecté
+// Import the authentication store to check whether a user is already logged in
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
-// Importe la fonction qui demande au back qui, est connecté (si cookie JWT (access_token et refresh_token) valide)
+// Import the function that asks the backend who is logged in (if the JWT cookies, access_token and refresh_token, are valid)
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 
-// fonction qui verifie au demarrage si un user est deja connecté (cookie de session valide) et met à jour le store en conséquence
-// important si un F5 est fait ou si une adresse est directement tapé dans la barre de recherche du navigateur,
-// car le store est réinitialisé et on perd l'information de connexion
+// Checks on startup whether a user is already logged in (valid session cookie) and updates the store accordingly
+// This is important after a page refresh or when an address is entered directly in the browser,
+// because the store is reset and the login state is lost
 
-// pas de check si le user est deja connecté resultat erreur 401
+// Without checking whether the user is already logged in, the result would be a 401 error
 async function AtStartInitStore()
 {
-    // Création de l'instance principale de l'application Vue à partir du composant racine App
+    // Create the main Vue application instance from the root App component
     const app = createApp(App)
-    // Installation de Pinia (gestionnaire d'état global) avant d'accéder aux stores
+    // Install Pinia (global state manager) before accessing the stores
     app.use(createPinia())
 
-    // On récupère le store d'authentification = l'état d'authentification
+    // Get the authentication store = the authentication state
     const authentificationStore = useAuthentificationStore()
 
     try
     {
         const backendResponse = await getCookieInfoFromBack()
-        // Si django répond un pseudo, on met à jour le store pour dire que l'utilisateur est connecté
-        // - Si connecté : back renvoie un objet JSON (username/email/avatar)
-        // - Si non connecté/expiré : Le back renvoie null, undefined, ou un objet vide {}
-        // double vérif évite erreur(TypeError) si backendResponse est null ou undefined
+        // If Django returns a username, update the store to indicate that the user is logged in
+        // - If logged in: the backend returns a JSON object (username/email/avatar)
+        // - If not logged in or the session has expired: the backend returns null, undefined, or an empty object {}
+        // This extra check prevents a TypeError if backendResponse is null or undefined
         if (backendResponse && backendResponse.id && backendResponse.name && backendResponse.email)
             {
-                // MàJ du store user authentifié
+                // Update the store with the authenticated user
                 authentificationStore.setLogIn(backendResponse.id ?? '', backendResponse.name ?? '', backendResponse.email ?? '', backendResponse.avatar ?? null,  backendResponse.date_joined ?? null)
-                // console.log('DEBUG: id récupéré depuis le back :', backendResponse.id)
-                // console.log('DEBUG: username récupéré depuis le back :', backendResponse.name)
-                // console.log('DEBUG: email récupéré depuis le back :', backendResponse.email)
-                // console.log('DEBUG: avatar récupéré depuis le back :', backendResponse.avatar)
+                // console.log('DEBUG: ID retrieved from the backend:', backendResponse.id)
+                // console.log('DEBUG: Username retrieved from the backend:', backendResponse.name)
+                // console.log('DEBUG: Email retrieved from the backend:', backendResponse.email)
+                // console.log('DEBUG: Avatar retrieved from the backend:', backendResponse.avatar)
         }
     }
     catch(receivedError)
     {
-        // Gestion des erreurs techniques (ex: serveur injoignable, erreur réseau, erreur 500 ou rejet de promesse)
-        // si erreur alors le serveur est injoignable: on demarre avec un store vide
-        // retour d'erreur dans le store pour affichage d'un message d'erreur à l'utilisateur
-        // serveur injoignable (réseau coupé, back éteint) 
-        // console.log('DEBUG: Impossible de joindre le serveur. Réessaie plus tard. :', receivedErrror)
+        // Handle technical errors (e.g. unreachable server, network error, HTTP 500, or rejected promise)
+        // If an error occurs, the server is unreachable: start with an empty store
+        // Save the error in the store so an error message can be displayed to the user
+        // Server unreachable (network disconnected, backend down)
+        // console.log('DEBUG: Unable to reach the server. Please try again later:', receivedErrror)
         if (receivedError instanceof TypeError)
             authentificationStore.SetSessionError('Impossible de joindre le serveur. Réessaie plus tard.')
-        // le back a répondu avec une erreur (500, 403...) : on ne montre pas le statut technique
+        // The backend returned an error (500, 403, etc.); do not show the technical status
         else
-            // le back a répondu avec une erreur (500, 403...)
-            // console.log('DEBUG: Impossible de vérifier ta session pour le moment. Recharge la page dans un instant. :', receivedErrror)
+            // The backend returned an error (500, 403, etc.)
+            // console.log('DEBUG: Unable to verify your session right now. Reload the page in a moment:', receivedErrror)
 		    authentificationStore.SetSessionError('Impossible de vérifier ta session pour le moment. Recharge la page dans un instant.')
     }
-    // L'erreur est affichée au user sans bloquer la suite : l'application démarre simplement en mode non connecté.console.log('DEBUG: impossible de vérifier la session- Erreur lors de la récupération de l’utilisateur connecté depuis le back :', receivedErrror)
-    // On démarre Le router aprés MàJ du store
-    // en connaissant l'état de connexion du user dès la première route
+    // The error is shown to the user without blocking startup: the app simply starts in signed-out mode.
+    // console.log('DEBUG: Unable to verify the session - Error retrieving the logged-in user from the backend:', receivedErrror)
+    // Start the router after updating the store,
+    // so the user's login state is known when the first route loads
     app.use(router)
     app.mount('#app')
 }
@@ -80,28 +81,28 @@ AtStartInitStore()
 
 
 
-// // Importe fichier CSS de Bootstrap : applique les styles (boutons, grille, cartes, etc.) à toute l'application
+// // Import Bootstrap CSS: applies styles (buttons, grid, cards, etc.) throughout the application
 // import 'bootstrap/dist/css/bootstrap.min.css';
-// // Importe JavaScript de Bootstrap : active les composants interactifs (menus déroulants, modales, collapse, etc.)
+// // Import Bootstrap JavaScript: enables interactive components (dropdowns, modals, collapse, etc.)
 // // import 'bootstrap';
 
-// // Importe la fonction createApp de Vue, qui sert à créer l'application
+// // Import Vue's createApp function, which creates the application
 // import { createApp } from 'vue'
-// // Importe createPinia, qui sert à créer le "store" Pinia (la gestion de l'état global partagé entre composants)
+// // Import createPinia, which creates the Pinia store (global state shared between components)
 // import { createPinia } from 'pinia'
 
-// // Importe le composant racine App.vue : c'est le composant principal qui contient toute l'interface
+// // Import the root App.vue component, which contains the entire interface
 // import App from './App.vue'
-// // Importe le routeur (défini dans ./router) : il gère la navigation entre les pages sans recharger le navigateur
+// // Import the router (defined in ./router), which handles page navigation without reloading the browser
 // import router from './router'
 
-// // Crée l'application Vue en lui donnant App.vue comme composant racine
+// // Create the Vue application with App.vue as its root component
 // const app = createApp(App)
 
-// // Branche Pinia sur l'application : tous les composants pourront utiliser les stores (ex : utilisateur connecté, données partagées)
+// // Attach Pinia to the application: all components can use the stores (e.g. logged-in user, shared data)
 // app.use(createPinia())
-// // Branche le routeur sur l'application : active <RouterView> et <RouterLink> et la navigation par URL
+// // Attach the router to the application: enables <RouterView>, <RouterLink>, and URL navigation
 // app.use(router)
 
-// // "Monte" l'application dans la page HTML : Vue remplit <div id="app"> (de index.html) et y affiche l'interface
+// // Mount the application in the HTML page: Vue fills <div id="app"> (from index.html) and displays the interface there
 // app.mount('#app')

@@ -1,61 +1,61 @@
-// Permet de mettre à jour le store d'authentification avec setLogIn() ou setLogOut()
-// Permet de ne pas appeler le back à chaque refresh pour savoir si l'utilisateur est connecté ou non
-// Contient les infos: currentUser, isLoggedIn, currentUserName, currentUserMail, avatar
-// Ref definie l'état (sans lui, rien ne serait réactif)
-// computed sont les getters
+// Updates the authentication store with setLogIn() or setLogOut()
+// Avoids calling the backend after every refresh to check whether the user is logged in
+// Contains: currentUser, isLoggedIn, currentUserName, currentUserMail, and avatar
+// ref defines the state; without it, nothing would be reactive
+// computed properties are getters
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import defaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
 
 const DefaultAvatar = defaultAvatar
 
-// Remplit le store avec les info de l'utilisateur connecté
+// Populates the store with information about the logged-in user
 export const useAuthentificationStore = defineStore('authentification', () => 
 {
-    // La donnée partagée : nom du user qui est connecté ou null(= personne)
+    // Shared data: the logged-in user's information, or null (= no one)
     const currentUser = ref<{ id: number; userName: string; userMail: string, avatar?: string , date_joined?: string} | null>(null)
-    //si erreur de connexion au demarrage
+    // Connection error during startup
     const sessionError = ref<string | null>(null)
 
-    // Une valeur calculée : true si quelqu'un est connecté, false si null
-    // si currentUser change alors isLoggedIn est recalculé automatiquement grâce à computed()
+    // A computed value: true if someone is logged in, false if the value is null
+    // When currentUser changes, isLoggedIn is automatically recalculated by computed()
     const isLoggedIn = computed(() => currentUser.value !== null)
-    // Le pseudo de l'utilisateur connecté, ou '' si personne n'est connecté (simplifie l'affichage dans les template)
+    // The logged-in user's username, or '' if no one is logged in (simplifies display in templates)
     const currentUserId = computed(() => currentUser.value?.id ?? null)
     const currentUserName = computed(() => currentUser.value?.userName ?? '')
     const currentUserMail = computed(() => currentUser.value?.userMail ?? '')
-    // si currentUser.value?.avatar null, undefined ou '' on met l'avatar par défaut(DefaultAvatar)
+    // If currentUser.value?.avatar is null, undefined, or '', use the default avatar (DefaultAvatar)
     const currentUserAvatar = computed(() => currentUser.value?.avatar || DefaultAvatar)
     const currentUserDateJoined = computed(() => currentUser.value?.date_joined ?? '')
 
-    // Fonction qui enregistre un message d'erreur de session
+    // Stores a session error message
     function SetSessionError(message: string | null)
     {
 	    sessionError.value = message
     }
-    // Fonction qui enregistre l'utilisateur comme connecté
+    // Stores the user as logged in
    function setLogIn(id: number, userName: string, userMail: string, avatar?: string, date_joined?: string)
     {
         SetSessionError(null)
         currentUser.value = { id, userName, userMail, avatar, date_joined }
     }
 
-    // Fonction qui enregistre que personne n'est connecté
+    // Stores that no one is logged in
     function setLogOut() 
     {
         currentUser.value = null
     }
 
-    // Ce qu'on rend accessible aux autres composants
+    // Expose these values to other components
     return { currentUser, sessionError, isLoggedIn, currentUserId, currentUserName, currentUserMail, currentUserAvatar, currentUserDateJoined, SetSessionError, setLogIn, setLogOut }
-    // tout ce qui est retourné est exposé et rendu accessible au reste de votre application
+    // Everything returned here is exposed and made available to the rest of the application
 })
 
 
-// // La donnée partagée : nom du user qui est connecté ou null(= personne)
+// // Shared data: the logged-in user's information, or null (= no one)
 // const currentUserEmail = ref<{ userEmail: string } | null>(null)
-// // Une valeur calculée : true si quelqu'un est connecté, false si null
-// // si currentUser change alors isLoggedIn est recalculé automatiquement grâce à computed()
+// // A computed value: true if someone is logged in, false if the value is null
+// // When currentUser changes, isLoggedIn is automatically recalculated by computed()
 // const isLoggedIn = computed(() => currentUserEmail.value !== null)
-// // Le pseudo de l'utilisateur connecté, ou '' si personne n'est connecté (simplifie l'affichage dans les template)
+// // The logged-in user's username, or '' if no one is logged in (simplifies display in templates)
 // const currentUserEmailName = computed(() => currentUserEmail.value?.userEmail ?? '')

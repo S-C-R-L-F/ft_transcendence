@@ -241,5 +241,5 @@
 </template>
 
 <style scoped>
-/* Le CSS de ce composant */
+/* Styles for this component */
 </style>

@@ -3,13 +3,13 @@
 	import {useRoute } from 'vue-router'
 	import { handleLogOut } from '@/services/site/handleLogOut'
 
-	// renvoie la route actuelle
+	// Returns the current route
 	const route = useRoute()
 	
-	// Message affiché à l'utilisateur si la déconnexion échoue ('' = rien à afficher)
+	// Message displayed to the user if sign-out fails ('' = nothing to display)
 	const errorMessage = ref('')
 
-	// Appelée par le clic sur "Déconnexion" : handleLogOut renvoie null si OK, sinon le message d'erreur
+	// Called when "Sign out" is clicked: handleLogOut returns null on success, otherwise an error message
 	async function handleLogOutClick()
 	{
 		errorMessage.value = await handleLogOut() ?? ''
@@ -30,7 +30,7 @@
 			<BDropdownDivider />
 			<BDropdownItem id="out" @click="handleLogOutClick">Déconnexion</BDropdownItem>
 	</BDropdown>
-	<!-- Alerte affichée en haut de la page, seulement si la déconnexion a échoué -->
+	<!-- Alert displayed at the top of the page only if sign-out failed -->
 	<div v-if="errorMessage" class="alert alert-danger alert-dismissible position-fixed top-50 start-50 
 			translate-middle text-center shadow" style="z-index: 2000; width: max-content; max-width: 90vw" role="alert">
 		{{ errorMessage }}

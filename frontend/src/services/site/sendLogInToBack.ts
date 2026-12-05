@@ -2,59 +2,58 @@ import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { getCookie } from '@/services/site/getCookie'
 
 
-// Fonction qui envoie les identifiants au back, récupére et renvoie sa réponse (ou lance une erreur)
+// Sends the credentials to the backend and returns its response (or throws an error)
 export async function sendLogInToBack(userMail: string, userPassword: string) 
 {
 	const url = '/api/login/'
-	// 1. On demande au back de poser le cookie CSRF(jeton)
+	// 1. Ask the backend to set the CSRF cookie (token)
 	await fetch('/api/csrf/', { credentials: 'include' })
-	// 2. On envoie la connexion avec le jeton dans un en-tête
+	// 2. Send the login request with the token in a header
 	const response = await fetch(url, 
 	{
-	  // on precise un envoi au serveur avec POST
+	  // Specify a POST request to the server
 	  method: 'POST',
-	  // on précise que les cookies doivent être inclus dans la requête
+	  // Include cookies in the request
 	  credentials: 'include',
-	  // on precise au serveur que le corps de la requête est en JSON(Content-Type)
-	  // et que le cookie CSRF doit être envoyé dans l'en-tête X-CSRFToken
+	  // Specify that the request body is JSON (Content-Type)
+	  // and that the CSRF cookie must be sent in the X-CSRFToken header
 	  headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') ?? '' },
-	  // on fournit les données dans body de la requête, on les convertit en JSON avec JSON.stringify
+	  // Add the data to the request body, converting it to JSON with JSON.stringify
 	  body: JSON.stringify(
 		{ email: userMail, 
 		  password: userPassword })
 	})
 
-	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-	// si n'est pas du JSON valide, donne null à la place d'une exception
+	// Get the backend response and convert it to JSON to display a success message or other information
+	// If it is not valid JSON, return null instead of throwing an exception
 	const backendResponse = await response.json().catch(() => null)
 
-console.log(`Retour du backend login`, backendResponse, 'Statut :', response.status)
+// console.log(`Retour du backend login`, backendResponse, 'Statut :', response.status)
 // console.log('Back succes : ', backendResponse?.success )
 // console.log('Back detail : ', backendResponse?.detail )
 // console.log('Back status : ', response.status )
+// console.log(`Backend login response: ${JSON.stringify(backendResponse)}`,, backendResponse, 'Status:', response.status)
 
-// console.log(`Retour du backend login : ${JSON.stringify(backendResponse)}`,, backendResponse, 'Statut :', response.status)
-
-	// si response 202 et succes = false
+	// If the response status is 202 and success is false
 	if (response.status === 202 && !backendResponse?.success)
 	{
-		//msg pour le cas ou backendResponse.detail soit null
+		// Message to use if backendResponse.detail is null
 		const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 		throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
-		// throw new Error(backendResponse?.detail ?? 'Une erreur est survenue, réessaie plus tard.')
+		// throw new Error(backendResponse?.detail ?? 'An error occurred. Please try again later.')
 	}
 
 
-	// si le back refuse (identifiants incorrects, erreur de format ...) on lance une erreur pour le catch de LoginView.vue
+	// If the backend rejects the request (invalid credentials, format error, etc.), throw an error for LoginView.vue to catch
 	if (!response.ok) 
 	{
-	  // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-	  console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
-	  //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-	  // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue...'
+	  // Log the backend response and HTTP status (400, 404, 500, etc.) to the console for debugging
+	  // console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
+	  // Or: console.error('DEBUG: Backend response:', backendResponse, `Status: ${ response.status }`)
+	  // If extractBackendMessage(backendResponse) is defined, use it; otherwise, use the default message 'An error occurred...'
 	  const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 	  throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
 	}
-	//renvoie la reponse du back pour l'utiliser dans le composant LoginView.vue
+	// Return the backend response for use in LoginView.vue
 	return backendResponse
 } 
