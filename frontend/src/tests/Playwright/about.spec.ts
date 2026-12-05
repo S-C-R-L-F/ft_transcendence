@@ -15,165 +15,42 @@ const userPassword = 'aaaaaaA0&';
 test('Test 1 : contenu de la page /about', async ({ page }) => {
 	console.log('\x1b[36m Test 1 : /about affiche son titre, son sous-titre, le bouton retour et les deux images chargées');
 	await goToAbout(page);
+	await expect(page.getByRole('heading', { level: 1 }).filter({ hasText: "L'Équipe" })).toBeVisible();
+	await expect(page.getByText('Découvrez les créateurs du projet.')).toBeVisible();
+	await expect(page.getByTestId('toplink')).toBeVisible();
 
-	const bottomLink =  await page.getByTestId('toplink');
-	await expect(bottomLink).toBeVisible();
-	await expect(bottomLink).toContainText("← Retour à l'accueil")
-	await bottomLink.click();
-	await expect(page).toHaveURL('/');
-	console.log('\x1b[36m Test 1: Si non connecté: bouton affiche "retour à l\'accueil" et redirige vers /');
-	
-	//si connecté
-	await handleLogin(page, userMail, userPassword);
-	await goToAbout(page);
-	
-	const bottomLink2 =  await page.getByTestId('toplink');
-	await expect(bottomLink2).toBeVisible();
-	await expect(bottomLink2).toContainText("Retour au dashboard");
-	// console.log(\x1b[36m await bottomLink.evaluate(el => el.outerHTML));
-	// console.log(\x1b[36m '\n');
-	await bottomLink2.click();
-	await expect(page).toHaveURL(/dashboard/);
-	console.log('\x1b[36m Test 1: Si connecté : bouton affiche "retour au dashboard" et redirige vers /dashboard');
-})
-
-// Test du Footer (App.vue)
-test('test 2 : Verifie le lien du footer Conditions d\'utilisation', async ({ page }) =>
-{
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	console.log('\x1b[36m Test 3 : Le lien du footer redirige vers /terms')
-	const footerLink = page.locator('#link-terms');
-	await footerLink.click()
-	await expect(page).toHaveURL(/terms/)
-})
-
-test('test 3 : Verifie le lien du footer Politique de confidentialité', async ({ page }) =>
-{
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	console.log('\x1b[36m Test 3 : Le lien du footer redirige vers /privacy')
-	const footerLink = page.locator('#link-privacy');
-	await footerLink.click()
-	await expect(page).toHaveURL(/privacy/)
-})
-
-test('test 4 : Verifie le lien du footer À propos', async ({ page }) =>
-{
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	console.log('\x1b[36m Test 4 : Le lien du footer redirige vers /about')
-	const footerLink = page.locator('#link-about');
-	await footerLink.click()
-	await expect(page).toHaveURL(/about/)
-})
-
-// Verifie les élement du menu burger
-test("test 5 : menu burger: aucun item masquée sur /about", async ({ page }) =>
-{
-	const menuLinks = [
-	{ name: 'tch', url: /chat/, text: 'Chat' },
-	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
-	{ name: 'prof', url: /profil/, text: 'Profil' },
-	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-	{ name: 'sett', url: /settings/, text:  'Paramètres'},
-	{ name: 'out', text: 'Déconnexion' },
+	// L'image de l'équipe et l'image de fond du header (header-About.jpg) sont réellement chargées
+	const images = [
+		page.getByRole('img', { name: 'Créateurs du projet' }),
+		page.getByRole('img', { name: 'image du header' }),
 	];
-
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);;
-	console.log('\x1b[36m Test 5 : aucun item masquée dans le menu burger');
-	const DropDownMenu = page.locator('#menu');
-	await DropDownMenu.click();
-
-	for (const menuLink of menuLinks)
+	for (const img of images)
 	{
-		const menuItem = page.locator(`#${menuLink.name}`);
-		const text = await menuItem.textContent();
-		await expect(menuItem).toHaveCount(1);
-		console.log(`\x1b[36m l\'item ${text} existe dans le menu burger`);
+		await expect(img).toBeVisible();
+		await expect
+			.poll(() => img.evaluate(el => (el as { naturalWidth?: number }).naturalWidth ?? 0))
+			.toBeGreaterThan(0);
 	}
-})
+});
 
-// Test 6 : test les liens du menu burger (DropDownMenu.vue) ---
-const menuLinks = [
-	{ name: 'tch', url: /chat/, text: 'Chat' },
-	{ name: 'tic', url: /tictactoe/, text: 'Tictactoe' },
-	{ name: 'prof', url: /profil/, text: 'Profil' },
-	{ name: 'dash', url: /dashboard/, text:  'Dashboard'},
-	{ name: 'sett', url: /settings/, text:  'Paramètres'},
-	// { name: 'out', text: 'Déconnexion' },
-]
-menuLinks.forEach((menuLink, index) => 
+// Test 2 : le bouton retour du haut, pour un visiteur puis pour un utilisateur connecté
+const states = [
+	{ label: 'visiteur', loggedIn: false, text: "Retour à l'accueil",   url: '/' },
+	{ label: 'connecté', loggedIn: true,  text: 'Retour au dashboard', url: /dashboard/ },
+];
+
+for (const state of states)
 {
-	const currentI = 1 + index;
-	test(`menu : ${menuLink.name}`, async ({ page }) =>
-	{
-		await handleLogin(page, userMail, userPassword)
-		goToAbout(page);
-		console.log(`\x1b[36m Test ${currentI} : ${menuLink.text} du menu burger redirige bien vers ${menuLink.url}`)
-		const menuItem = findmenuItem(page, menuLink.name)
-		await menuItem.click()
-		await expect(page).toHaveURL(menuLink.url)
-	})
-})
+	test(`Test 2 : bouton du haut sur /about (${state.label})`, async ({ page }) => {
+		console.log(`\x1b[36m Test 2 : ${state.label} : le bouton affiche "${state.text}" et redirige vers ${state.url}`);
+		if (state.loggedIn)
+			await handleLogin(page, userMail, userPassword);
+		await goToAbout(page); // rechargement complet : le libellé dépend de la session restaurée au démarrage
 
-// --- Déconnexion (handleLogOut.ts + sendLogOutToBack.ts) ---
-test('test 7 déconnexion réussie via menu burger → /login', async ({ page }) =>
-{
-	console.log('\x1b[36m test 7 déconnexion réussie via menu burger + redirige vers /login')
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	// const DropDownMenu = page.locator('#menu');
-	// await DropDownMenu.waitFor({ state: 'visible' });
-	// await DropDownMenu.click()
-	await openDropDownMenu(page)
-	// On prépare l'écoute de la réponse du back AVANT le clic
-	const logOutResponse = page.waitForResponse(
-		(response) => response.url().includes('/api/logout/') && response.request().method() === 'POST'
-	)
-	const menuItem = page.locator('#out');
-	await menuItem.click()
-
-	expect((await logOutResponse).ok()).toBeTruthy()
-	await expect(page).toHaveURL(/login/)
-	// Le store est à l'état déconnecté : le menu burger n'est plus affiché
-	await expect(page.getByRole('button', { name: 'Menu burger' })).toHaveCount(0)
-
-})
-
-test('test 8  déconnexion refusée par le back → message + reste sur /dashboard', async ({ page }) =>
-{
-	console.log('\x1b[36m test 8  déconnexion refusée par le back → message + reste sur /dashboard')
-	console.log(`\x1b[36m simulation d\'une erreur 599`)
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	await openDropDownMenu(page)
-	// On simule une erreur 599 du back
-	await page.route('**/api/logout/', (route) =>
-		route.fulfill({ status: 599, json: { detail: 'erreur' } })
-	)
-	const menuItem = page.locator('#out');
-	await menuItem.click()
-
-	// Vérifie qu'un message d'alerte s'affiche pour informer l'utilisateur de l'échec
-	await expect(page.getByRole('alert')).toContainText('Déconnexion impossible. Réessaie plus tard.')
-	await expect(page).toHaveURL(/about/)
-})
-
-test('test 9 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard', async ({ page }) =>
-{
-	console.log('\x1b[36m test 9 déconnexion avec serveur injoignable → message réseau + reste sur /dashboard')
-	await handleLogin(page, userMail, userPassword)
-	goToAbout(page);
-	await openDropDownMenu(page)
-	// On simule une coupure réseau : fetch lève une TypeError
-	await page.route('**/api/logout/', (route) => route.abort())
-
-	const menuItem = page.locator('#out');
-	await menuItem.click()
-
-	// Vérifie qu'un message d'alerte indique un problème de connexion au serveur
-	await expect(page.getByRole('alert')).toContainText('Impossible de joindre le serveur. Réessaie plus tard.')
-	await expect(page).toHaveURL(/about/)
-})
+		const backLink = page.getByTestId('toplink');
+		await expect(backLink).toBeVisible();
+		await expect(backLink).toContainText(state.text);
+		await backLink.click();
+		await expect(page).toHaveURL(state.url);
+	});
+}

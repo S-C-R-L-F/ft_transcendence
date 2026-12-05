@@ -168,10 +168,10 @@
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div> -->
 		<!-- Liste d'amis -->
 							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
-							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
+							<!-- <p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
-									<div class="d-flex align-items-center gap-2"> -->
+									<div class="d-flex align-items-center gap-2"> --> -->
 										<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
 										<!-- <span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 										<span>{{ friend.name }}</span>
