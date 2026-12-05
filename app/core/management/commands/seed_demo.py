@@ -9,18 +9,21 @@ from core.services.demo_data import (
     DEMO_USERNAMES,
 )
 
-
+#base command fournit plusieurs args par defaut et les gère avec argparse : 
+# --help, version, verbosity, settings, traceback, no-color
+# (testé avec --help seulement pour l'instant)
 class Command(BaseCommand):
     help = "Generate demonstration data for Transcendence."
 
     def add_arguments(self, parser):
+        #ajoute args input aux args gérés de base déjà par django
         parser.add_argument(
             "--seed",
             type=int,
             default=DEMO_RANDOM_SEED,
             help="Random seed used to generate demonstration data.",
         )
-
+        #make seed-demo ARGS="--seed 123"
     def handle(self, *args, **options):
         self.stdout.write("Generating demonstration data...")
 
