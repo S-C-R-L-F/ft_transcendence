@@ -6,7 +6,7 @@ const userName = 'hello66';
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
-const ownId = 6;
+const ownId = 2;
 const otherId = 1; // id d'un autre compte (pour la route /users/:id)
 
 // Pages avec meta requiresAuth
