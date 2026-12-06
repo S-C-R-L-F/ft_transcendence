@@ -1,0 +1,3186 @@
+[
+{
+  "model": "core.gamesession",
+  "pk": 1,
+  "fields": {
+    "party": 1,
+    "x_player_slot": 1,
+    "board": "O.OXO.XXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:52:48.872Z",
+    "ended_at": "2026-11-30T19:55:39.872Z",
+    "updated_at": "2026-11-30T19:55:39.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 2,
+  "fields": {
+    "party": 1,
+    "x_player_slot": 2,
+    "board": ".OX.X.X.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:55:52.872Z",
+    "ended_at": "2026-11-30T19:58:50.872Z",
+    "updated_at": "2026-11-30T19:58:50.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 3,
+  "fields": {
+    "party": 1,
+    "x_player_slot": 1,
+    "board": "OOX..X..X",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:58:59.872Z",
+    "ended_at": "2026-11-30T19:59:40.872Z",
+    "updated_at": "2026-11-30T19:59:40.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 4,
+  "fields": {
+    "party": 2,
+    "x_player_slot": 1,
+    "board": "OXOOXXXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-11T19:52:48.872Z",
+    "ended_at": "2026-11-11T19:54:20.872Z",
+    "updated_at": "2026-11-11T19:54:20.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 5,
+  "fields": {
+    "party": 2,
+    "x_player_slot": 2,
+    "board": "OX.XOOXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-11T19:54:50.872Z",
+    "ended_at": "2026-11-11T19:57:23.872Z",
+    "updated_at": "2026-11-11T19:57:23.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 6,
+  "fields": {
+    "party": 2,
+    "x_player_slot": 1,
+    "board": "OXXXOXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-11T19:57:42.872Z",
+    "ended_at": "2026-11-11T20:00:23.872Z",
+    "updated_at": "2026-11-11T20:00:23.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 7,
+  "fields": {
+    "party": 3,
+    "x_player_slot": 1,
+    "board": "XOOX..X..",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-02T19:52:48.872Z",
+    "ended_at": "2026-12-02T19:54:56.872Z",
+    "updated_at": "2026-12-02T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 8,
+  "fields": {
+    "party": 3,
+    "x_player_slot": 2,
+    "board": "XOXX.XOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-02T19:55:20.872Z",
+    "ended_at": "2026-12-02T19:58:01.872Z",
+    "updated_at": "2026-12-02T19:58:01.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 9,
+  "fields": {
+    "party": 4,
+    "x_player_slot": 1,
+    "board": "XXOOOXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-20T19:52:48.872Z",
+    "ended_at": "2026-11-20T19:55:24.872Z",
+    "updated_at": "2026-11-20T19:55:24.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 10,
+  "fields": {
+    "party": 5,
+    "x_player_slot": 1,
+    "board": "OXOXXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-07T19:52:48.872Z",
+    "ended_at": "2026-11-07T19:53:31.872Z",
+    "updated_at": "2026-11-07T19:53:31.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 11,
+  "fields": {
+    "party": 5,
+    "x_player_slot": 2,
+    "board": "X.OXOXOOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-07T19:53:54.872Z",
+    "ended_at": "2026-11-07T19:54:54.872Z",
+    "updated_at": "2026-11-07T19:54:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 12,
+  "fields": {
+    "party": 5,
+    "x_player_slot": 1,
+    "board": "..O..OXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-07T19:55:03.872Z",
+    "ended_at": "2026-11-07T19:57:06.872Z",
+    "updated_at": "2026-11-07T19:57:06.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 13,
+  "fields": {
+    "party": 6,
+    "x_player_slot": 1,
+    "board": ".....X...",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-12-01T19:52:48.872Z",
+    "ended_at": "2026-12-01T19:53:56.872Z",
+    "updated_at": "2026-12-01T19:53:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 14,
+  "fields": {
+    "party": 7,
+    "x_player_slot": 2,
+    "board": "..XOXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:55:42.872Z",
+    "updated_at": "2026-11-16T19:55:42.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 15,
+  "fields": {
+    "party": 7,
+    "x_player_slot": 1,
+    "board": "XX.X..OOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:55:56.872Z",
+    "ended_at": "2026-11-16T19:58:55.872Z",
+    "updated_at": "2026-11-16T19:58:55.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 16,
+  "fields": {
+    "party": 8,
+    "x_player_slot": 1,
+    "board": "XOOXOXXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-10T19:52:48.872Z",
+    "ended_at": "2026-11-10T19:55:44.872Z",
+    "updated_at": "2026-11-10T19:55:44.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 17,
+  "fields": {
+    "party": 8,
+    "x_player_slot": 2,
+    "board": "X.XX.OXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-10T19:56:11.872Z",
+    "ended_at": "2026-11-10T19:57:33.872Z",
+    "updated_at": "2026-11-10T19:57:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 18,
+  "fields": {
+    "party": 9,
+    "x_player_slot": 1,
+    "board": "OXOOXXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-19T19:52:48.872Z",
+    "ended_at": "2026-11-19T19:55:34.872Z",
+    "updated_at": "2026-11-19T19:55:34.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 19,
+  "fields": {
+    "party": 9,
+    "x_player_slot": 2,
+    "board": "XXO.XXOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-19T19:55:49.872Z",
+    "ended_at": "2026-11-19T19:57:32.872Z",
+    "updated_at": "2026-11-19T19:57:32.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 20,
+  "fields": {
+    "party": 9,
+    "x_player_slot": 1,
+    "board": "OXOXOOXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-19T19:57:59.872Z",
+    "ended_at": "2026-11-19T20:00:10.872Z",
+    "updated_at": "2026-11-19T20:00:10.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 21,
+  "fields": {
+    "party": 10,
+    "x_player_slot": 2,
+    "board": ".X.XX.OOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-11T19:52:48.872Z",
+    "ended_at": "2026-11-11T19:54:12.872Z",
+    "updated_at": "2026-11-11T19:54:12.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 22,
+  "fields": {
+    "party": 11,
+    "x_player_slot": 2,
+    "board": "X.OXO.XXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:52:48.872Z",
+    "ended_at": "2026-11-09T19:54:17.872Z",
+    "updated_at": "2026-11-09T19:54:17.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 23,
+  "fields": {
+    "party": 11,
+    "x_player_slot": 1,
+    "board": "XOXOXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:54:23.872Z",
+    "ended_at": "2026-11-09T19:56:54.872Z",
+    "updated_at": "2026-11-09T19:56:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 24,
+  "fields": {
+    "party": 11,
+    "x_player_slot": 2,
+    "board": "XOXOXXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-09T19:57:14.872Z",
+    "ended_at": "2026-11-09T19:58:28.872Z",
+    "updated_at": "2026-11-09T19:58:28.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 25,
+  "fields": {
+    "party": 12,
+    "x_player_slot": 2,
+    "board": "OXOXXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-07T19:52:48.872Z",
+    "ended_at": "2026-11-07T19:55:37.872Z",
+    "updated_at": "2026-11-07T19:55:37.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 26,
+  "fields": {
+    "party": 12,
+    "x_player_slot": 1,
+    "board": "XOXXX.OOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-07T19:55:58.872Z",
+    "ended_at": "2026-11-07T19:57:33.872Z",
+    "updated_at": "2026-11-07T19:57:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 27,
+  "fields": {
+    "party": 13,
+    "x_player_slot": 1,
+    "board": "XOOXXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:52:48.872Z",
+    "ended_at": "2026-11-30T19:53:53.872Z",
+    "updated_at": "2026-11-30T19:53:53.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 28,
+  "fields": {
+    "party": 13,
+    "x_player_slot": 2,
+    "board": "O.XXXXO.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:54:13.872Z",
+    "ended_at": "2026-11-30T19:56:07.872Z",
+    "updated_at": "2026-11-30T19:56:07.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 29,
+  "fields": {
+    "party": 14,
+    "x_player_slot": 2,
+    "board": "X.OXOXOXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-17T19:52:48.872Z",
+    "ended_at": "2026-11-17T19:53:48.872Z",
+    "updated_at": "2026-11-17T19:53:48.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 30,
+  "fields": {
+    "party": 14,
+    "x_player_slot": 1,
+    "board": "OOXOXXOX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-17T19:54:13.872Z",
+    "ended_at": "2026-11-17T19:56:39.872Z",
+    "updated_at": "2026-11-17T19:56:39.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 31,
+  "fields": {
+    "party": 15,
+    "x_player_slot": 2,
+    "board": "X.OXOXOXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:53:37.872Z",
+    "updated_at": "2026-11-16T19:53:37.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 32,
+  "fields": {
+    "party": 15,
+    "x_player_slot": 1,
+    "board": "XXOOXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-16T19:54:00.872Z",
+    "ended_at": "2026-11-16T19:55:22.872Z",
+    "updated_at": "2026-11-16T19:55:22.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 33,
+  "fields": {
+    "party": 15,
+    "x_player_slot": 2,
+    "board": "OX.OOXXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:55:49.872Z",
+    "ended_at": "2026-11-16T19:58:15.872Z",
+    "updated_at": "2026-11-16T19:58:15.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 34,
+  "fields": {
+    "party": 16,
+    "x_player_slot": 2,
+    "board": "OOXXO.XOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:54:46.872Z",
+    "updated_at": "2026-12-04T19:54:46.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 35,
+  "fields": {
+    "party": 16,
+    "x_player_slot": 1,
+    "board": ".........",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "FORFEIT",
+    "started_at": "2026-12-04T19:55:13.872Z",
+    "ended_at": "2026-12-04T19:57:43.872Z",
+    "updated_at": "2026-12-04T19:57:43.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 36,
+  "fields": {
+    "party": 17,
+    "x_player_slot": 1,
+    "board": "X..XOOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:55:36.872Z",
+    "updated_at": "2026-12-04T19:55:36.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 37,
+  "fields": {
+    "party": 18,
+    "x_player_slot": 2,
+    "board": "OO.XOXXOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-15T19:52:48.872Z",
+    "ended_at": "2026-11-15T19:55:34.872Z",
+    "updated_at": "2026-11-15T19:55:34.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 38,
+  "fields": {
+    "party": 19,
+    "x_player_slot": 2,
+    "board": "XO.X..X.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:52:48.872Z",
+    "ended_at": "2026-11-09T19:53:22.872Z",
+    "updated_at": "2026-11-09T19:53:22.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 39,
+  "fields": {
+    "party": 19,
+    "x_player_slot": 1,
+    "board": "OXX.OX.OX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:53:34.872Z",
+    "ended_at": "2026-11-09T19:54:15.872Z",
+    "updated_at": "2026-11-09T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 40,
+  "fields": {
+    "party": 20,
+    "x_player_slot": 1,
+    "board": "XOOOXXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-21T19:52:48.872Z",
+    "ended_at": "2026-11-21T19:54:35.872Z",
+    "updated_at": "2026-11-21T19:54:35.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 41,
+  "fields": {
+    "party": 21,
+    "x_player_slot": 2,
+    "board": "X.O.XOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-14T19:52:48.872Z",
+    "ended_at": "2026-11-14T19:54:46.872Z",
+    "updated_at": "2026-11-14T19:54:46.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 42,
+  "fields": {
+    "party": 21,
+    "x_player_slot": 1,
+    "board": ".OXOXOX.X",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-14T19:55:11.872Z",
+    "ended_at": "2026-11-14T19:57:17.872Z",
+    "updated_at": "2026-11-14T19:57:17.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 43,
+  "fields": {
+    "party": 22,
+    "x_player_slot": 1,
+    "board": "X.X..XOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-11T19:52:48.872Z",
+    "ended_at": "2026-11-11T19:55:40.872Z",
+    "updated_at": "2026-11-11T19:55:40.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 44,
+  "fields": {
+    "party": 23,
+    "x_player_slot": 1,
+    "board": "XXXOO..XO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-01T19:52:48.872Z",
+    "ended_at": "2026-12-01T19:54:26.872Z",
+    "updated_at": "2026-12-01T19:54:26.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 45,
+  "fields": {
+    "party": 23,
+    "x_player_slot": 2,
+    "board": "XOOXOX.OX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-01T19:54:43.872Z",
+    "ended_at": "2026-12-01T19:56:38.872Z",
+    "updated_at": "2026-12-01T19:56:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 46,
+  "fields": {
+    "party": 24,
+    "x_player_slot": 1,
+    "board": "XX.OOOXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-06T19:52:48.872Z",
+    "ended_at": "2026-11-06T19:54:30.872Z",
+    "updated_at": "2026-11-06T19:54:30.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 47,
+  "fields": {
+    "party": 25,
+    "x_player_slot": 2,
+    "board": "XX.OX.OXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-21T19:52:48.872Z",
+    "ended_at": "2026-11-21T19:54:52.872Z",
+    "updated_at": "2026-11-21T19:54:52.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 48,
+  "fields": {
+    "party": 25,
+    "x_player_slot": 1,
+    "board": "X.OXXO.OX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-21T19:55:07.872Z",
+    "ended_at": "2026-11-21T19:56:16.872Z",
+    "updated_at": "2026-11-21T19:56:16.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 49,
+  "fields": {
+    "party": 26,
+    "x_player_slot": 1,
+    "board": "XXOOOXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:53:53.872Z",
+    "updated_at": "2026-11-25T19:53:53.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 50,
+  "fields": {
+    "party": 26,
+    "x_player_slot": 2,
+    "board": "OOXXOXX.O",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:54:21.872Z",
+    "ended_at": "2026-11-25T19:55:26.872Z",
+    "updated_at": "2026-11-25T19:55:26.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 51,
+  "fields": {
+    "party": 26,
+    "x_player_slot": 1,
+    "board": "OXXXXOXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:55:51.872Z",
+    "ended_at": "2026-11-25T19:56:25.872Z",
+    "updated_at": "2026-11-25T19:56:25.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 52,
+  "fields": {
+    "party": 27,
+    "x_player_slot": 1,
+    "board": "XXOOXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:52:48.872Z",
+    "ended_at": "2026-11-18T19:54:19.872Z",
+    "updated_at": "2026-11-18T19:54:19.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 53,
+  "fields": {
+    "party": 28,
+    "x_player_slot": 2,
+    "board": ".XO.XOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:54:15.872Z",
+    "updated_at": "2026-11-16T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 54,
+  "fields": {
+    "party": 28,
+    "x_player_slot": 1,
+    "board": "OXX.OXOXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:54:29.872Z",
+    "ended_at": "2026-11-16T19:55:13.872Z",
+    "updated_at": "2026-11-16T19:55:13.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 55,
+  "fields": {
+    "party": 29,
+    "x_player_slot": 2,
+    "board": "OO.XOXXOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-05T19:52:48.872Z",
+    "ended_at": "2026-12-05T19:54:27.872Z",
+    "updated_at": "2026-12-05T19:54:27.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 56,
+  "fields": {
+    "party": 29,
+    "x_player_slot": 1,
+    "board": "OXXOXOO.X",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-05T19:54:33.872Z",
+    "ended_at": "2026-12-05T19:56:44.872Z",
+    "updated_at": "2026-12-05T19:56:44.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 57,
+  "fields": {
+    "party": 30,
+    "x_player_slot": 2,
+    "board": "OXXXOOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-26T19:52:48.872Z",
+    "ended_at": "2026-11-26T19:53:43.872Z",
+    "updated_at": "2026-11-26T19:53:43.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 58,
+  "fields": {
+    "party": 30,
+    "x_player_slot": 1,
+    "board": ".XX.OXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-26T19:54:01.872Z",
+    "ended_at": "2026-11-26T19:54:38.872Z",
+    "updated_at": "2026-11-26T19:54:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 59,
+  "fields": {
+    "party": 30,
+    "x_player_slot": 2,
+    "board": "OXXOXOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-26T19:55:03.872Z",
+    "ended_at": "2026-11-26T19:55:54.872Z",
+    "updated_at": "2026-11-26T19:55:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 60,
+  "fields": {
+    "party": 31,
+    "x_player_slot": 1,
+    "board": "......X..",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "FORFEIT",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:54:57.872Z",
+    "updated_at": "2026-11-16T19:54:57.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 61,
+  "fields": {
+    "party": 32,
+    "x_player_slot": 1,
+    "board": "XXOOOO.XX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:55:08.872Z",
+    "updated_at": "2026-11-25T19:55:08.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 62,
+  "fields": {
+    "party": 33,
+    "x_player_slot": 1,
+    "board": ".O......X",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-11-18T19:52:48.872Z",
+    "ended_at": "2026-11-18T19:54:56.872Z",
+    "updated_at": "2026-11-18T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 63,
+  "fields": {
+    "party": 34,
+    "x_player_slot": 1,
+    "board": "XXOOXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-05T19:52:48.872Z",
+    "ended_at": "2026-12-05T19:54:35.872Z",
+    "updated_at": "2026-12-05T19:54:35.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 64,
+  "fields": {
+    "party": 34,
+    "x_player_slot": 2,
+    "board": "OXXOOXOX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-05T19:54:48.872Z",
+    "ended_at": "2026-12-05T19:56:50.872Z",
+    "updated_at": "2026-12-05T19:56:50.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 65,
+  "fields": {
+    "party": 35,
+    "x_player_slot": 1,
+    "board": "X.XXOXOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-28T19:52:48.872Z",
+    "ended_at": "2026-11-28T19:55:08.872Z",
+    "updated_at": "2026-11-28T19:55:08.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 66,
+  "fields": {
+    "party": 35,
+    "x_player_slot": 2,
+    "board": "OXXXXOXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-28T19:55:33.872Z",
+    "ended_at": "2026-11-28T19:57:24.872Z",
+    "updated_at": "2026-11-28T19:57:24.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 67,
+  "fields": {
+    "party": 36,
+    "x_player_slot": 2,
+    "board": "XOXOXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-12T19:52:48.872Z",
+    "ended_at": "2026-11-12T19:54:11.872Z",
+    "updated_at": "2026-11-12T19:54:11.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 68,
+  "fields": {
+    "party": 36,
+    "x_player_slot": 1,
+    "board": "XXX.OOXO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-12T19:54:30.872Z",
+    "ended_at": "2026-11-12T19:56:04.872Z",
+    "updated_at": "2026-11-12T19:56:04.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 69,
+  "fields": {
+    "party": 37,
+    "x_player_slot": 2,
+    "board": "OOXXXOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-12-01T19:52:48.872Z",
+    "ended_at": "2026-12-01T19:54:21.872Z",
+    "updated_at": "2026-12-01T19:54:21.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 70,
+  "fields": {
+    "party": 38,
+    "x_player_slot": 1,
+    "board": "XOXOXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-14T19:52:48.872Z",
+    "ended_at": "2026-11-14T19:55:28.872Z",
+    "updated_at": "2026-11-14T19:55:28.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 71,
+  "fields": {
+    "party": 38,
+    "x_player_slot": 2,
+    "board": ".OXXXOX.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-14T19:55:56.872Z",
+    "ended_at": "2026-11-14T19:56:32.872Z",
+    "updated_at": "2026-11-14T19:56:32.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 72,
+  "fields": {
+    "party": 38,
+    "x_player_slot": 1,
+    "board": "XO.X..X.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-14T19:56:52.872Z",
+    "ended_at": "2026-11-14T19:58:51.872Z",
+    "updated_at": "2026-11-14T19:58:51.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 73,
+  "fields": {
+    "party": 39,
+    "x_player_slot": 2,
+    "board": "XXXOXOXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:53:47.872Z",
+    "updated_at": "2026-11-25T19:53:47.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 74,
+  "fields": {
+    "party": 39,
+    "x_player_slot": 1,
+    "board": ".XOOO.XXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:53:52.872Z",
+    "ended_at": "2026-11-25T19:55:02.872Z",
+    "updated_at": "2026-11-25T19:55:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 75,
+  "fields": {
+    "party": 39,
+    "x_player_slot": 2,
+    "board": ".XOOO.XXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:55:17.872Z",
+    "ended_at": "2026-11-25T19:57:37.872Z",
+    "updated_at": "2026-11-25T19:57:37.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 76,
+  "fields": {
+    "party": 40,
+    "x_player_slot": 2,
+    "board": "XOXXOOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-05T19:52:48.872Z",
+    "ended_at": "2026-12-05T19:54:41.872Z",
+    "updated_at": "2026-12-05T19:54:41.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 77,
+  "fields": {
+    "party": 40,
+    "x_player_slot": 1,
+    "board": "..X.XXOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-05T19:54:52.872Z",
+    "ended_at": "2026-12-05T19:57:02.872Z",
+    "updated_at": "2026-12-05T19:57:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 78,
+  "fields": {
+    "party": 41,
+    "x_player_slot": 1,
+    "board": "OOO.XX.X.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-02T19:52:48.872Z",
+    "ended_at": "2026-12-02T19:54:19.872Z",
+    "updated_at": "2026-12-02T19:54:19.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 79,
+  "fields": {
+    "party": 41,
+    "x_player_slot": 2,
+    "board": ".OO.OXXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-02T19:54:33.872Z",
+    "ended_at": "2026-12-02T19:56:41.872Z",
+    "updated_at": "2026-12-02T19:56:41.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 80,
+  "fields": {
+    "party": 42,
+    "x_player_slot": 1,
+    "board": "OXO.OXXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-30T19:52:48.872Z",
+    "ended_at": "2026-11-30T19:54:49.872Z",
+    "updated_at": "2026-11-30T19:54:49.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 81,
+  "fields": {
+    "party": 42,
+    "x_player_slot": 2,
+    "board": "...XXXOO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:54:54.872Z",
+    "ended_at": "2026-11-30T19:57:08.872Z",
+    "updated_at": "2026-11-30T19:57:08.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 82,
+  "fields": {
+    "party": 42,
+    "x_player_slot": 1,
+    "board": "OXOX.OXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-30T19:57:34.872Z",
+    "ended_at": "2026-11-30T19:58:12.872Z",
+    "updated_at": "2026-11-30T19:58:12.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 83,
+  "fields": {
+    "party": 43,
+    "x_player_slot": 2,
+    "board": "OOO.XXOXX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-28T19:52:48.872Z",
+    "ended_at": "2026-11-28T19:55:10.872Z",
+    "updated_at": "2026-11-28T19:55:10.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 84,
+  "fields": {
+    "party": 44,
+    "x_player_slot": 1,
+    "board": "XXXXO..OO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:52:48.872Z",
+    "ended_at": "2026-11-29T19:54:18.872Z",
+    "updated_at": "2026-11-29T19:54:18.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 85,
+  "fields": {
+    "party": 44,
+    "x_player_slot": 2,
+    "board": "XXXO.XOO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:54:29.872Z",
+    "ended_at": "2026-11-29T19:55:14.872Z",
+    "updated_at": "2026-11-29T19:55:14.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 86,
+  "fields": {
+    "party": 44,
+    "x_player_slot": 1,
+    "board": "..OXXX..O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:55:37.872Z",
+    "ended_at": "2026-11-29T19:57:21.872Z",
+    "updated_at": "2026-11-29T19:57:21.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 87,
+  "fields": {
+    "party": 45,
+    "x_player_slot": 2,
+    "board": "XOOXXOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-27T19:52:48.872Z",
+    "ended_at": "2026-11-27T19:54:58.872Z",
+    "updated_at": "2026-11-27T19:54:58.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 88,
+  "fields": {
+    "party": 46,
+    "x_player_slot": 2,
+    "board": ".XOXXXOO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-01T19:52:48.872Z",
+    "ended_at": "2026-12-01T19:55:22.872Z",
+    "updated_at": "2026-12-01T19:55:22.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 89,
+  "fields": {
+    "party": 46,
+    "x_player_slot": 1,
+    "board": "OX.XOXXOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-01T19:55:37.872Z",
+    "ended_at": "2026-12-01T19:57:02.872Z",
+    "updated_at": "2026-12-01T19:57:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 90,
+  "fields": {
+    "party": 46,
+    "x_player_slot": 2,
+    "board": ".OXOOX.XX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-01T19:57:20.872Z",
+    "ended_at": "2026-12-01T19:59:54.872Z",
+    "updated_at": "2026-12-01T19:59:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 91,
+  "fields": {
+    "party": 47,
+    "x_player_slot": 2,
+    "board": ".......X.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:54:09.872Z",
+    "updated_at": "2026-11-25T19:54:09.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 92,
+  "fields": {
+    "party": 48,
+    "x_player_slot": 2,
+    "board": ".O..X....",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "FORFEIT",
+    "started_at": "2026-11-13T19:52:48.872Z",
+    "ended_at": "2026-11-13T19:53:31.872Z",
+    "updated_at": "2026-11-13T19:53:31.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 93,
+  "fields": {
+    "party": 49,
+    "x_player_slot": 1,
+    "board": "XO.XOXOOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-23T19:52:48.872Z",
+    "ended_at": "2026-11-23T19:53:20.872Z",
+    "updated_at": "2026-11-23T19:53:20.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 94,
+  "fields": {
+    "party": 49,
+    "x_player_slot": 2,
+    "board": "OXOXXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-23T19:53:25.872Z",
+    "ended_at": "2026-11-23T19:54:21.872Z",
+    "updated_at": "2026-11-23T19:54:21.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 95,
+  "fields": {
+    "party": 50,
+    "x_player_slot": 2,
+    "board": "XOXOO.XOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:55:10.872Z",
+    "updated_at": "2026-11-25T19:55:10.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 96,
+  "fields": {
+    "party": 51,
+    "x_player_slot": 2,
+    "board": "OXOXXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-12T19:52:48.872Z",
+    "ended_at": "2026-11-12T19:53:53.872Z",
+    "updated_at": "2026-11-12T19:53:53.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 97,
+  "fields": {
+    "party": 51,
+    "x_player_slot": 1,
+    "board": "OXXOOXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-12T19:54:05.872Z",
+    "ended_at": "2026-11-12T19:55:27.872Z",
+    "updated_at": "2026-11-12T19:55:27.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 98,
+  "fields": {
+    "party": 52,
+    "x_player_slot": 2,
+    "board": "XXOOOXOX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:55:33.872Z",
+    "updated_at": "2026-11-16T19:55:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 99,
+  "fields": {
+    "party": 52,
+    "x_player_slot": 1,
+    "board": "OXOOXXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-16T19:55:38.872Z",
+    "ended_at": "2026-11-16T19:56:26.872Z",
+    "updated_at": "2026-11-16T19:56:26.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 100,
+  "fields": {
+    "party": 52,
+    "x_player_slot": 2,
+    "board": "XOXXXOOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-16T19:56:31.872Z",
+    "ended_at": "2026-11-16T19:58:49.872Z",
+    "updated_at": "2026-11-16T19:58:49.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 101,
+  "fields": {
+    "party": 53,
+    "x_player_slot": 1,
+    "board": ".OOXXXXO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-23T19:52:48.872Z",
+    "ended_at": "2026-11-23T19:55:48.872Z",
+    "updated_at": "2026-11-23T19:55:48.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 102,
+  "fields": {
+    "party": 53,
+    "x_player_slot": 2,
+    "board": "OXXXOOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-23T19:56:13.872Z",
+    "ended_at": "2026-11-23T19:57:12.872Z",
+    "updated_at": "2026-11-23T19:57:12.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 103,
+  "fields": {
+    "party": 53,
+    "x_player_slot": 1,
+    "board": "XOXXOOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-23T19:57:31.872Z",
+    "ended_at": "2026-11-23T19:58:42.872Z",
+    "updated_at": "2026-11-23T19:58:42.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 104,
+  "fields": {
+    "party": 54,
+    "x_player_slot": 2,
+    "board": "OXX.XOOX.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-24T19:52:48.872Z",
+    "ended_at": "2026-11-24T19:54:27.872Z",
+    "updated_at": "2026-11-24T19:54:27.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 105,
+  "fields": {
+    "party": 54,
+    "x_player_slot": 1,
+    "board": ".X..X.O.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-11-24T19:54:48.872Z",
+    "ended_at": "2026-11-24T19:57:43.872Z",
+    "updated_at": "2026-11-24T19:57:43.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 106,
+  "fields": {
+    "party": 55,
+    "x_player_slot": 1,
+    "board": "XXO.O.OX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-30T19:52:48.872Z",
+    "ended_at": "2026-11-30T19:53:21.872Z",
+    "updated_at": "2026-11-30T19:53:21.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 107,
+  "fields": {
+    "party": 55,
+    "x_player_slot": 2,
+    "board": "..O...X..",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "FORFEIT",
+    "started_at": "2026-11-30T19:53:33.872Z",
+    "ended_at": "2026-11-30T19:54:12.872Z",
+    "updated_at": "2026-11-30T19:54:12.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 108,
+  "fields": {
+    "party": 56,
+    "x_player_slot": 1,
+    "board": "OXOOOXXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:52:48.872Z",
+    "ended_at": "2026-11-18T19:54:15.872Z",
+    "updated_at": "2026-11-18T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 109,
+  "fields": {
+    "party": 56,
+    "x_player_slot": 2,
+    "board": "XXOXXOOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:54:45.872Z",
+    "ended_at": "2026-11-18T19:55:17.872Z",
+    "updated_at": "2026-11-18T19:55:17.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 110,
+  "fields": {
+    "party": 57,
+    "x_player_slot": 1,
+    "board": "XXOO.OXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-29T19:52:48.872Z",
+    "ended_at": "2026-11-29T19:53:24.872Z",
+    "updated_at": "2026-11-29T19:53:24.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 111,
+  "fields": {
+    "party": 57,
+    "x_player_slot": 2,
+    "board": "XXX.OXO.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:53:36.872Z",
+    "ended_at": "2026-11-29T19:54:58.872Z",
+    "updated_at": "2026-11-29T19:54:58.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 112,
+  "fields": {
+    "party": 57,
+    "x_player_slot": 1,
+    "board": "XOOXX.X.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:55:19.872Z",
+    "ended_at": "2026-11-29T19:56:48.872Z",
+    "updated_at": "2026-11-29T19:56:48.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 113,
+  "fields": {
+    "party": 58,
+    "x_player_slot": 1,
+    "board": "XOOOOXXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-22T19:52:48.872Z",
+    "ended_at": "2026-11-22T19:54:32.872Z",
+    "updated_at": "2026-11-22T19:54:32.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 114,
+  "fields": {
+    "party": 58,
+    "x_player_slot": 2,
+    "board": "XOXXOOX..",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-22T19:54:45.872Z",
+    "ended_at": "2026-11-22T19:56:06.872Z",
+    "updated_at": "2026-11-22T19:56:06.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 115,
+  "fields": {
+    "party": 58,
+    "x_player_slot": 1,
+    "board": "XXXOOXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-22T19:56:15.872Z",
+    "ended_at": "2026-11-22T19:59:02.872Z",
+    "updated_at": "2026-11-22T19:59:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 116,
+  "fields": {
+    "party": 59,
+    "x_player_slot": 2,
+    "board": "OXOXXX..O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-11T19:52:48.872Z",
+    "ended_at": "2026-11-11T19:54:41.872Z",
+    "updated_at": "2026-11-11T19:54:41.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 117,
+  "fields": {
+    "party": 59,
+    "x_player_slot": 1,
+    "board": ".....X...",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "FORFEIT",
+    "started_at": "2026-11-11T19:54:50.872Z",
+    "ended_at": "2026-11-11T19:56:36.872Z",
+    "updated_at": "2026-11-11T19:56:36.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 118,
+  "fields": {
+    "party": 60,
+    "x_player_slot": 2,
+    "board": "XX.OOO..X",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-27T19:52:48.872Z",
+    "ended_at": "2026-11-27T19:53:49.872Z",
+    "updated_at": "2026-11-27T19:53:49.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 119,
+  "fields": {
+    "party": 60,
+    "x_player_slot": 1,
+    "board": "..X......",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "FORFEIT",
+    "started_at": "2026-11-27T19:53:54.872Z",
+    "ended_at": "2026-11-27T19:56:06.872Z",
+    "updated_at": "2026-11-27T19:56:06.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 120,
+  "fields": {
+    "party": 61,
+    "x_player_slot": 1,
+    "board": "XOXXOOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-24T19:52:48.872Z",
+    "ended_at": "2026-11-24T19:53:30.872Z",
+    "updated_at": "2026-11-24T19:53:30.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 121,
+  "fields": {
+    "party": 62,
+    "x_player_slot": 2,
+    "board": "XXXOOXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-06T19:52:48.872Z",
+    "ended_at": "2026-11-06T19:53:56.872Z",
+    "updated_at": "2026-11-06T19:53:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 122,
+  "fields": {
+    "party": 62,
+    "x_player_slot": 1,
+    "board": "X..XXOOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-06T19:54:02.872Z",
+    "ended_at": "2026-11-06T19:54:54.872Z",
+    "updated_at": "2026-11-06T19:54:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 123,
+  "fields": {
+    "party": 62,
+    "x_player_slot": 2,
+    "board": "OX.OXOXX.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-06T19:55:07.872Z",
+    "ended_at": "2026-11-06T19:57:08.872Z",
+    "updated_at": "2026-11-06T19:57:08.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 124,
+  "fields": {
+    "party": 63,
+    "x_player_slot": 2,
+    "board": "OOXXX.XO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:52:48.872Z",
+    "ended_at": "2026-11-18T19:53:32.872Z",
+    "updated_at": "2026-11-18T19:53:32.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 125,
+  "fields": {
+    "party": 63,
+    "x_player_slot": 1,
+    "board": "XXOOOO.XX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-18T19:54:02.872Z",
+    "ended_at": "2026-11-18T19:55:33.872Z",
+    "updated_at": "2026-11-18T19:55:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 126,
+  "fields": {
+    "party": 63,
+    "x_player_slot": 2,
+    "board": "X..XOOX..",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:55:46.872Z",
+    "ended_at": "2026-11-18T19:57:00.872Z",
+    "updated_at": "2026-11-18T19:57:00.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 127,
+  "fields": {
+    "party": 64,
+    "x_player_slot": 2,
+    "board": "X.XOXXOOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-28T19:52:48.872Z",
+    "ended_at": "2026-11-28T19:54:02.872Z",
+    "updated_at": "2026-11-28T19:54:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 128,
+  "fields": {
+    "party": 64,
+    "x_player_slot": 1,
+    "board": ".........",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "FORFEIT",
+    "started_at": "2026-11-28T19:54:22.872Z",
+    "ended_at": "2026-11-28T19:54:57.872Z",
+    "updated_at": "2026-11-28T19:54:57.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 129,
+  "fields": {
+    "party": 65,
+    "x_player_slot": 1,
+    "board": "XOOOXX..X",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-19T19:52:48.872Z",
+    "ended_at": "2026-11-19T19:55:48.872Z",
+    "updated_at": "2026-11-19T19:55:48.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 130,
+  "fields": {
+    "party": 65,
+    "x_player_slot": 2,
+    "board": "XXO.O.OX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-19T19:56:15.872Z",
+    "ended_at": "2026-11-19T19:58:11.872Z",
+    "updated_at": "2026-11-19T19:58:11.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 131,
+  "fields": {
+    "party": 66,
+    "x_player_slot": 2,
+    "board": "XXOO.OXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:54:54.872Z",
+    "updated_at": "2026-11-25T19:54:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 132,
+  "fields": {
+    "party": 66,
+    "x_player_slot": 1,
+    "board": "XXOOXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-25T19:55:08.872Z",
+    "ended_at": "2026-11-25T19:56:59.872Z",
+    "updated_at": "2026-11-25T19:56:59.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 133,
+  "fields": {
+    "party": 66,
+    "x_player_slot": 2,
+    "board": "OOOX.XX..",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:57:29.872Z",
+    "ended_at": "2026-11-25T19:58:59.872Z",
+    "updated_at": "2026-11-25T19:58:59.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 134,
+  "fields": {
+    "party": 67,
+    "x_player_slot": 2,
+    "board": "XXOOXXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:53:30.872Z",
+    "updated_at": "2026-11-25T19:53:30.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 135,
+  "fields": {
+    "party": 67,
+    "x_player_slot": 1,
+    "board": "..OOXOXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:53:47.872Z",
+    "ended_at": "2026-11-25T19:55:53.872Z",
+    "updated_at": "2026-11-25T19:55:53.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 136,
+  "fields": {
+    "party": 67,
+    "x_player_slot": 2,
+    "board": "OXOXXX.O.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:56:01.872Z",
+    "ended_at": "2026-11-25T19:57:52.872Z",
+    "updated_at": "2026-11-25T19:57:52.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 137,
+  "fields": {
+    "party": 68,
+    "x_player_slot": 2,
+    "board": "OXOXXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-02T19:52:48.872Z",
+    "ended_at": "2026-12-02T19:54:00.872Z",
+    "updated_at": "2026-12-02T19:54:00.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 138,
+  "fields": {
+    "party": 69,
+    "x_player_slot": 1,
+    "board": "XOOXXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-07T19:52:48.872Z",
+    "ended_at": "2026-11-07T19:54:18.872Z",
+    "updated_at": "2026-11-07T19:54:18.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 139,
+  "fields": {
+    "party": 70,
+    "x_player_slot": 1,
+    "board": ".........",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:55:20.872Z",
+    "updated_at": "2026-12-04T19:55:20.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 140,
+  "fields": {
+    "party": 71,
+    "x_player_slot": 1,
+    "board": "OX..X..XO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:52:48.872Z",
+    "ended_at": "2026-11-29T19:54:59.872Z",
+    "updated_at": "2026-11-29T19:54:59.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 141,
+  "fields": {
+    "party": 72,
+    "x_player_slot": 2,
+    "board": "XX.XOOXO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-20T19:52:48.872Z",
+    "ended_at": "2026-11-20T19:55:17.872Z",
+    "updated_at": "2026-11-20T19:55:17.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 142,
+  "fields": {
+    "party": 72,
+    "x_player_slot": 1,
+    "board": "OXXOX..XO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-20T19:55:30.872Z",
+    "ended_at": "2026-11-20T19:57:28.872Z",
+    "updated_at": "2026-11-20T19:57:28.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 143,
+  "fields": {
+    "party": 72,
+    "x_player_slot": 2,
+    "board": "OXOXXOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-20T19:57:58.872Z",
+    "ended_at": "2026-11-20T20:00:29.872Z",
+    "updated_at": "2026-11-20T20:00:29.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 144,
+  "fields": {
+    "party": 73,
+    "x_player_slot": 1,
+    "board": ".XOOX..X.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-03T19:52:48.872Z",
+    "ended_at": "2026-12-03T19:53:50.872Z",
+    "updated_at": "2026-12-03T19:53:50.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 145,
+  "fields": {
+    "party": 73,
+    "x_player_slot": 2,
+    "board": "OXXOOXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-03T19:53:56.872Z",
+    "ended_at": "2026-12-03T19:56:05.872Z",
+    "updated_at": "2026-12-03T19:56:05.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 146,
+  "fields": {
+    "party": 73,
+    "x_player_slot": 1,
+    "board": "XXXOOXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-03T19:56:27.872Z",
+    "ended_at": "2026-12-03T19:57:34.872Z",
+    "updated_at": "2026-12-03T19:57:34.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 147,
+  "fields": {
+    "party": 74,
+    "x_player_slot": 1,
+    "board": "XOOXXOXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-17T19:52:48.872Z",
+    "ended_at": "2026-11-17T19:54:02.872Z",
+    "updated_at": "2026-11-17T19:54:02.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 148,
+  "fields": {
+    "party": 75,
+    "x_player_slot": 2,
+    "board": "XOXOOXXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-23T19:52:48.872Z",
+    "ended_at": "2026-11-23T19:54:35.872Z",
+    "updated_at": "2026-11-23T19:54:35.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 149,
+  "fields": {
+    "party": 76,
+    "x_player_slot": 1,
+    "board": "OXX.XO.XO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-27T19:52:48.872Z",
+    "ended_at": "2026-11-27T19:55:11.872Z",
+    "updated_at": "2026-11-27T19:55:11.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 150,
+  "fields": {
+    "party": 77,
+    "x_player_slot": 2,
+    "board": "X.O.O.OXX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-06T19:52:48.872Z",
+    "ended_at": "2026-11-06T19:53:52.872Z",
+    "updated_at": "2026-11-06T19:53:52.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 151,
+  "fields": {
+    "party": 77,
+    "x_player_slot": 1,
+    "board": "XXXOO....",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-06T19:54:21.872Z",
+    "ended_at": "2026-11-06T19:55:54.872Z",
+    "updated_at": "2026-11-06T19:55:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 152,
+  "fields": {
+    "party": 77,
+    "x_player_slot": 2,
+    "board": "O.XOOXXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-06T19:56:00.872Z",
+    "ended_at": "2026-11-06T19:56:37.872Z",
+    "updated_at": "2026-11-06T19:56:37.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 153,
+  "fields": {
+    "party": 78,
+    "x_player_slot": 2,
+    "board": "XXXO.XOO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-24T19:52:48.872Z",
+    "ended_at": "2026-11-24T19:54:56.872Z",
+    "updated_at": "2026-11-24T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 154,
+  "fields": {
+    "party": 79,
+    "x_player_slot": 1,
+    "board": "OXXOXXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-30T19:52:48.872Z",
+    "ended_at": "2026-11-30T19:54:15.872Z",
+    "updated_at": "2026-11-30T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 155,
+  "fields": {
+    "party": 80,
+    "x_player_slot": 2,
+    "board": "OX.XOOXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:53:19.872Z",
+    "updated_at": "2026-11-16T19:53:19.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 156,
+  "fields": {
+    "party": 80,
+    "x_player_slot": 1,
+    "board": "XXX.OX.OO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-16T19:53:40.872Z",
+    "ended_at": "2026-11-16T19:55:36.872Z",
+    "updated_at": "2026-11-16T19:55:36.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 157,
+  "fields": {
+    "party": 81,
+    "x_player_slot": 2,
+    "board": "XOXOOXOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-15T19:52:48.872Z",
+    "ended_at": "2026-11-15T19:55:25.872Z",
+    "updated_at": "2026-11-15T19:55:25.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 158,
+  "fields": {
+    "party": 81,
+    "x_player_slot": 1,
+    "board": "X..X..XOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-15T19:55:39.872Z",
+    "ended_at": "2026-11-15T19:58:38.872Z",
+    "updated_at": "2026-11-15T19:58:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 159,
+  "fields": {
+    "party": 82,
+    "x_player_slot": 1,
+    "board": ".XO.XO.X.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-17T19:52:48.872Z",
+    "ended_at": "2026-11-17T19:55:40.872Z",
+    "updated_at": "2026-11-17T19:55:40.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 160,
+  "fields": {
+    "party": 82,
+    "x_player_slot": 2,
+    "board": "..OO..XXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-17T19:55:50.872Z",
+    "ended_at": "2026-11-17T19:57:06.872Z",
+    "updated_at": "2026-11-17T19:57:06.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 161,
+  "fields": {
+    "party": 82,
+    "x_player_slot": 1,
+    "board": "XXOXOXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-17T19:57:32.872Z",
+    "ended_at": "2026-11-17T20:00:31.872Z",
+    "updated_at": "2026-11-17T20:00:31.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 162,
+  "fields": {
+    "party": 83,
+    "x_player_slot": 1,
+    "board": ".O.XOX.OX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-21T19:52:48.872Z",
+    "ended_at": "2026-11-21T19:55:03.872Z",
+    "updated_at": "2026-11-21T19:55:03.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 163,
+  "fields": {
+    "party": 84,
+    "x_player_slot": 2,
+    "board": "OXOXXXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-08T19:52:48.872Z",
+    "ended_at": "2026-11-08T19:54:38.872Z",
+    "updated_at": "2026-11-08T19:54:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 164,
+  "fields": {
+    "party": 85,
+    "x_player_slot": 1,
+    "board": "O.XOXXOXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:55:01.872Z",
+    "updated_at": "2026-12-04T19:55:01.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 165,
+  "fields": {
+    "party": 85,
+    "x_player_slot": 2,
+    "board": "OXXXXOXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-04T19:55:19.872Z",
+    "ended_at": "2026-12-04T19:55:53.872Z",
+    "updated_at": "2026-12-04T19:55:53.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 166,
+  "fields": {
+    "party": 86,
+    "x_player_slot": 2,
+    "board": "XXOXOXOO.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-05T19:52:48.872Z",
+    "ended_at": "2026-12-05T19:54:34.872Z",
+    "updated_at": "2026-12-05T19:54:34.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 167,
+  "fields": {
+    "party": 86,
+    "x_player_slot": 1,
+    "board": "XXXXOOOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-05T19:54:48.872Z",
+    "ended_at": "2026-12-05T19:56:00.872Z",
+    "updated_at": "2026-12-05T19:56:00.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 168,
+  "fields": {
+    "party": 86,
+    "x_player_slot": 2,
+    "board": "OOXXOOXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-05T19:56:30.872Z",
+    "ended_at": "2026-12-05T19:58:33.872Z",
+    "updated_at": "2026-12-05T19:58:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 169,
+  "fields": {
+    "party": 87,
+    "x_player_slot": 2,
+    "board": "XOOXOOXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-15T19:52:48.872Z",
+    "ended_at": "2026-11-15T19:55:11.872Z",
+    "updated_at": "2026-11-15T19:55:11.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 170,
+  "fields": {
+    "party": 87,
+    "x_player_slot": 1,
+    "board": ".OX.X.X.O",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-15T19:55:28.872Z",
+    "ended_at": "2026-11-15T19:56:00.872Z",
+    "updated_at": "2026-11-15T19:56:00.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 171,
+  "fields": {
+    "party": 87,
+    "x_player_slot": 2,
+    "board": "XXX..OXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-15T19:56:14.872Z",
+    "ended_at": "2026-11-15T19:58:54.872Z",
+    "updated_at": "2026-11-15T19:58:54.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 172,
+  "fields": {
+    "party": 88,
+    "x_player_slot": 1,
+    "board": ".XOXOOOXX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-16T19:52:48.872Z",
+    "ended_at": "2026-11-16T19:54:33.872Z",
+    "updated_at": "2026-11-16T19:54:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 173,
+  "fields": {
+    "party": 89,
+    "x_player_slot": 2,
+    "board": "XOOXXO.XO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:55:28.872Z",
+    "updated_at": "2026-12-04T19:55:28.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 174,
+  "fields": {
+    "party": 90,
+    "x_player_slot": 1,
+    "board": "OXXXXOOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-12T19:52:48.872Z",
+    "ended_at": "2026-11-12T19:54:38.872Z",
+    "updated_at": "2026-11-12T19:54:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 175,
+  "fields": {
+    "party": 90,
+    "x_player_slot": 2,
+    "board": "OXX.OXXOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-12T19:54:56.872Z",
+    "ended_at": "2026-11-12T19:56:34.872Z",
+    "updated_at": "2026-11-12T19:56:34.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 176,
+  "fields": {
+    "party": 90,
+    "x_player_slot": 1,
+    "board": ".OX......",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "FORFEIT",
+    "started_at": "2026-11-12T19:57:02.872Z",
+    "ended_at": "2026-11-12T19:58:41.872Z",
+    "updated_at": "2026-11-12T19:58:41.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 177,
+  "fields": {
+    "party": 91,
+    "x_player_slot": 1,
+    "board": "XXXOOXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:52:48.872Z",
+    "ended_at": "2026-11-09T19:54:55.872Z",
+    "updated_at": "2026-11-09T19:54:55.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 178,
+  "fields": {
+    "party": 91,
+    "x_player_slot": 2,
+    "board": "XXOOXXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-09T19:55:24.872Z",
+    "ended_at": "2026-11-09T19:57:00.872Z",
+    "updated_at": "2026-11-09T19:57:00.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 179,
+  "fields": {
+    "party": 92,
+    "x_player_slot": 1,
+    "board": ".OXXXX.OO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:52:48.872Z",
+    "ended_at": "2026-11-25T19:54:56.872Z",
+    "updated_at": "2026-11-25T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 180,
+  "fields": {
+    "party": 92,
+    "x_player_slot": 2,
+    "board": "OXOXXXOOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-25T19:55:05.872Z",
+    "ended_at": "2026-11-25T19:57:40.872Z",
+    "updated_at": "2026-11-25T19:57:40.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 181,
+  "fields": {
+    "party": 92,
+    "x_player_slot": 1,
+    "board": "OOOXX.XOX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-11-25T19:57:55.872Z",
+    "ended_at": "2026-11-25T19:58:45.872Z",
+    "updated_at": "2026-11-25T19:58:45.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 182,
+  "fields": {
+    "party": 93,
+    "x_player_slot": 2,
+    "board": "XXO.XOXOO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-11-21T19:52:48.872Z",
+    "ended_at": "2026-11-21T19:53:27.872Z",
+    "updated_at": "2026-11-21T19:53:27.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 183,
+  "fields": {
+    "party": 94,
+    "x_player_slot": 2,
+    "board": "OXOOXXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-18T19:52:48.872Z",
+    "ended_at": "2026-11-18T19:55:14.872Z",
+    "updated_at": "2026-11-18T19:55:14.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 184,
+  "fields": {
+    "party": 94,
+    "x_player_slot": 1,
+    "board": "XO.O.OXXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:55:29.872Z",
+    "ended_at": "2026-11-18T19:56:55.872Z",
+    "updated_at": "2026-11-18T19:56:55.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 185,
+  "fields": {
+    "party": 94,
+    "x_player_slot": 2,
+    "board": "OX..X.OX.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-18T19:57:00.872Z",
+    "ended_at": "2026-11-18T19:58:12.872Z",
+    "updated_at": "2026-11-18T19:58:12.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 186,
+  "fields": {
+    "party": 95,
+    "x_player_slot": 1,
+    "board": "OOOOXXXX.",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-01T19:52:48.872Z",
+    "ended_at": "2026-12-01T19:55:48.872Z",
+    "updated_at": "2026-12-01T19:55:48.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 187,
+  "fields": {
+    "party": 95,
+    "x_player_slot": 2,
+    "board": "OOX.OXXXO",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-01T19:55:56.872Z",
+    "ended_at": "2026-12-01T19:58:41.872Z",
+    "updated_at": "2026-12-01T19:58:41.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 188,
+  "fields": {
+    "party": 96,
+    "x_player_slot": 2,
+    "board": "XOXOXOXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-12-04T19:52:48.872Z",
+    "ended_at": "2026-12-04T19:55:05.872Z",
+    "updated_at": "2026-12-04T19:55:05.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 189,
+  "fields": {
+    "party": 96,
+    "x_player_slot": 1,
+    "board": "..OXXOX.O",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "O_WIN",
+    "started_at": "2026-12-04T19:55:29.872Z",
+    "ended_at": "2026-12-04T19:56:33.872Z",
+    "updated_at": "2026-12-04T19:56:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 190,
+  "fields": {
+    "party": 96,
+    "x_player_slot": 2,
+    "board": "..O.OXOXX",
+    "current_turn": "O",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "O_WIN",
+    "started_at": "2026-12-04T19:56:42.872Z",
+    "ended_at": "2026-12-04T19:59:33.872Z",
+    "updated_at": "2026-12-04T19:59:33.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 191,
+  "fields": {
+    "party": 97,
+    "x_player_slot": 2,
+    "board": "..XOX.XO.",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:52:48.872Z",
+    "ended_at": "2026-11-29T19:53:47.872Z",
+    "updated_at": "2026-11-29T19:53:47.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 192,
+  "fields": {
+    "party": 97,
+    "x_player_slot": 1,
+    "board": ".XO.XXOXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-29T19:54:16.872Z",
+    "ended_at": "2026-11-29T19:54:49.872Z",
+    "updated_at": "2026-11-29T19:54:49.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 193,
+  "fields": {
+    "party": 97,
+    "x_player_slot": 2,
+    "board": "XXOOOXXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-29T19:55:10.872Z",
+    "ended_at": "2026-11-29T19:56:44.872Z",
+    "updated_at": "2026-11-29T19:56:44.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 194,
+  "fields": {
+    "party": 98,
+    "x_player_slot": 1,
+    "board": "XOOOXXXXO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-11-09T19:52:48.872Z",
+    "ended_at": "2026-11-09T19:55:28.872Z",
+    "updated_at": "2026-11-09T19:55:28.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 195,
+  "fields": {
+    "party": 99,
+    "x_player_slot": 2,
+    "board": "OX.OXX.XO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 2,
+    "result": "X_WIN",
+    "started_at": "2026-11-10T19:52:48.872Z",
+    "ended_at": "2026-11-10T19:55:11.872Z",
+    "updated_at": "2026-11-10T19:55:11.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 196,
+  "fields": {
+    "party": 99,
+    "x_player_slot": 1,
+    "board": ".XXOOX.OX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-11-10T19:55:23.872Z",
+    "ended_at": "2026-11-10T19:56:38.872Z",
+    "updated_at": "2026-11-10T19:56:38.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 197,
+  "fields": {
+    "party": 100,
+    "x_player_slot": 1,
+    "board": "XXOOOXXOX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-12-03T19:52:48.872Z",
+    "ended_at": "2026-12-03T19:54:42.872Z",
+    "updated_at": "2026-12-03T19:54:42.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 198,
+  "fields": {
+    "party": 100,
+    "x_player_slot": 2,
+    "board": "OOXXXOOXX",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": null,
+    "result": "DRAW",
+    "started_at": "2026-12-03T19:55:01.872Z",
+    "ended_at": "2026-12-03T19:57:57.872Z",
+    "updated_at": "2026-12-03T19:57:57.872Z"
+  }
+},
+{
+  "model": "core.gamesession",
+  "pk": 199,
+  "fields": {
+    "party": 100,
+    "x_player_slot": 1,
+    "board": "XXXOOXXOO",
+    "current_turn": "X",
+    "status": "FINISHED",
+    "winner_slot": 1,
+    "result": "X_WIN",
+    "started_at": "2026-12-03T19:58:19.872Z",
+    "ended_at": "2026-12-03T20:00:18.872Z",
+    "updated_at": "2026-12-03T20:00:18.872Z"
+  }
+}
+]

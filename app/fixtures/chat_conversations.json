@@ -1,0 +1,12 @@
+[
+{
+  "model": "core.chatconversation",
+  "pk": 1,
+  "fields": {
+    "type": "GENERAL",
+    "name": "General Chat",
+    "created_at": "2026-12-06T19:52:11.015Z",
+    "updated_at": "2026-12-06T19:52:11.015Z"
+  }
+}
+]

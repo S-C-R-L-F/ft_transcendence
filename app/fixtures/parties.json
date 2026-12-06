@@ -1,0 +1,1502 @@
+[
+{
+  "model": "core.party",
+  "pk": 1,
+  "fields": {
+    "player_1": 3,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-30T19:59:40.872Z",
+    "player_2_last_seen_at": "2026-11-30T19:59:40.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-30T19:52:48.872Z",
+    "updated_at": "2026-11-30T19:59:40.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 2,
+  "fields": {
+    "player_1": 10,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-11T20:00:23.872Z",
+    "player_2_last_seen_at": "2026-11-11T20:00:23.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T20:00:23.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 3,
+  "fields": {
+    "player_1": 6,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-02T19:58:01.872Z",
+    "player_2_last_seen_at": "2026-12-02T19:58:01.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-02T19:52:48.872Z",
+    "updated_at": "2026-12-02T19:58:01.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 4,
+  "fields": {
+    "player_1": 5,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-20T19:55:24.872Z",
+    "player_2_last_seen_at": "2026-11-20T19:55:24.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-20T19:52:48.872Z",
+    "updated_at": "2026-11-20T19:55:24.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 5,
+  "fields": {
+    "player_1": 8,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-07T19:57:06.872Z",
+    "player_2_last_seen_at": "2026-11-07T19:57:06.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-07T19:52:48.872Z",
+    "updated_at": "2026-11-07T19:57:06.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 6,
+  "fields": {
+    "player_1": 4,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-01T19:53:56.872Z",
+    "player_2_last_seen_at": "2026-12-01T19:53:56.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:53:56.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 7,
+  "fields": {
+    "player_1": 9,
+    "player_2": 3,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:58:55.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:58:55.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:58:55.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 8,
+  "fields": {
+    "player_1": 1,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-10T19:57:33.872Z",
+    "player_2_last_seen_at": "2026-11-10T19:57:33.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-10T19:52:48.872Z",
+    "updated_at": "2026-11-10T19:57:33.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 9,
+  "fields": {
+    "player_1": 10,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-19T20:00:10.872Z",
+    "player_2_last_seen_at": "2026-11-19T20:00:10.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-19T19:52:48.872Z",
+    "updated_at": "2026-11-19T20:00:10.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 10,
+  "fields": {
+    "player_1": 3,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-11T19:54:12.872Z",
+    "player_2_last_seen_at": "2026-11-11T19:54:12.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T19:54:12.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 11,
+  "fields": {
+    "player_1": 9,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-09T19:58:28.872Z",
+    "player_2_last_seen_at": "2026-11-09T19:58:28.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:58:28.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 12,
+  "fields": {
+    "player_1": 3,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-07T19:57:33.872Z",
+    "player_2_last_seen_at": "2026-11-07T19:57:33.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-07T19:52:48.872Z",
+    "updated_at": "2026-11-07T19:57:33.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 13,
+  "fields": {
+    "player_1": 1,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-30T19:56:07.872Z",
+    "player_2_last_seen_at": "2026-11-30T19:56:07.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-30T19:52:48.872Z",
+    "updated_at": "2026-11-30T19:56:07.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 14,
+  "fields": {
+    "player_1": 10,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-17T19:56:39.872Z",
+    "player_2_last_seen_at": "2026-11-17T19:56:39.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-17T19:52:48.872Z",
+    "updated_at": "2026-11-17T19:56:39.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 15,
+  "fields": {
+    "player_1": 6,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:58:15.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:58:15.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:58:15.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 16,
+  "fields": {
+    "player_1": 9,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:57:43.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:57:43.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:57:43.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 17,
+  "fields": {
+    "player_1": 5,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:55:36.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:55:36.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:55:36.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 18,
+  "fields": {
+    "player_1": 6,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-15T19:55:34.872Z",
+    "player_2_last_seen_at": "2026-11-15T19:55:34.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-15T19:52:48.872Z",
+    "updated_at": "2026-11-15T19:55:34.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 19,
+  "fields": {
+    "player_1": 4,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-09T19:54:15.872Z",
+    "player_2_last_seen_at": "2026-11-09T19:54:15.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 20,
+  "fields": {
+    "player_1": 4,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-21T19:54:35.872Z",
+    "player_2_last_seen_at": "2026-11-21T19:54:35.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:54:35.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 21,
+  "fields": {
+    "player_1": 9,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-14T19:57:17.872Z",
+    "player_2_last_seen_at": "2026-11-14T19:57:17.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-14T19:52:48.872Z",
+    "updated_at": "2026-11-14T19:57:17.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 22,
+  "fields": {
+    "player_1": 9,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-11T19:55:40.872Z",
+    "player_2_last_seen_at": "2026-11-11T19:55:40.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T19:55:40.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 23,
+  "fields": {
+    "player_1": 7,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-01T19:56:38.872Z",
+    "player_2_last_seen_at": "2026-12-01T19:56:38.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:56:38.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 24,
+  "fields": {
+    "player_1": 1,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-06T19:54:30.872Z",
+    "player_2_last_seen_at": "2026-11-06T19:54:30.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-06T19:52:48.872Z",
+    "updated_at": "2026-11-06T19:54:30.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 25,
+  "fields": {
+    "player_1": 9,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-21T19:56:16.872Z",
+    "player_2_last_seen_at": "2026-11-21T19:56:16.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:56:16.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 26,
+  "fields": {
+    "player_1": 4,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:56:25.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:56:25.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:56:25.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 27,
+  "fields": {
+    "player_1": 9,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-18T19:54:19.872Z",
+    "player_2_last_seen_at": "2026-11-18T19:54:19.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:54:19.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 28,
+  "fields": {
+    "player_1": 9,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:55:13.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:55:13.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:55:13.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 29,
+  "fields": {
+    "player_1": 3,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-05T19:56:44.872Z",
+    "player_2_last_seen_at": "2026-12-05T19:56:44.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-05T19:52:48.872Z",
+    "updated_at": "2026-12-05T19:56:44.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 30,
+  "fields": {
+    "player_1": 3,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-26T19:55:54.872Z",
+    "player_2_last_seen_at": "2026-11-26T19:55:54.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-26T19:52:48.872Z",
+    "updated_at": "2026-11-26T19:55:54.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 31,
+  "fields": {
+    "player_1": 5,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:54:57.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:54:57.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:54:57.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 32,
+  "fields": {
+    "player_1": 6,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:55:08.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:55:08.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:55:08.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 33,
+  "fields": {
+    "player_1": 9,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-18T19:54:56.872Z",
+    "player_2_last_seen_at": "2026-11-18T19:54:56.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 34,
+  "fields": {
+    "player_1": 5,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-05T19:56:50.872Z",
+    "player_2_last_seen_at": "2026-12-05T19:56:50.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-05T19:52:48.872Z",
+    "updated_at": "2026-12-05T19:56:50.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 35,
+  "fields": {
+    "player_1": 8,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-28T19:57:24.872Z",
+    "player_2_last_seen_at": "2026-11-28T19:57:24.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-28T19:52:48.872Z",
+    "updated_at": "2026-11-28T19:57:24.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 36,
+  "fields": {
+    "player_1": 8,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-12T19:56:04.872Z",
+    "player_2_last_seen_at": "2026-11-12T19:56:04.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-12T19:52:48.872Z",
+    "updated_at": "2026-11-12T19:56:04.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 37,
+  "fields": {
+    "player_1": 7,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-01T19:54:21.872Z",
+    "player_2_last_seen_at": "2026-12-01T19:54:21.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:54:21.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 38,
+  "fields": {
+    "player_1": 6,
+    "player_2": 3,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-14T19:58:51.872Z",
+    "player_2_last_seen_at": "2026-11-14T19:58:51.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-14T19:52:48.872Z",
+    "updated_at": "2026-11-14T19:58:51.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 39,
+  "fields": {
+    "player_1": 8,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:57:37.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:57:37.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:57:37.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 40,
+  "fields": {
+    "player_1": 10,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-05T19:57:02.872Z",
+    "player_2_last_seen_at": "2026-12-05T19:57:02.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-05T19:52:48.872Z",
+    "updated_at": "2026-12-05T19:57:02.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 41,
+  "fields": {
+    "player_1": 6,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-02T19:56:41.872Z",
+    "player_2_last_seen_at": "2026-12-02T19:56:41.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-02T19:52:48.872Z",
+    "updated_at": "2026-12-02T19:56:41.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 42,
+  "fields": {
+    "player_1": 8,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-30T19:58:12.872Z",
+    "player_2_last_seen_at": "2026-11-30T19:58:12.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-30T19:52:48.872Z",
+    "updated_at": "2026-11-30T19:58:12.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 43,
+  "fields": {
+    "player_1": 9,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-28T19:55:10.872Z",
+    "player_2_last_seen_at": "2026-11-28T19:55:10.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-28T19:52:48.872Z",
+    "updated_at": "2026-11-28T19:55:10.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 44,
+  "fields": {
+    "player_1": 7,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-29T19:57:21.872Z",
+    "player_2_last_seen_at": "2026-11-29T19:57:21.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-29T19:52:48.872Z",
+    "updated_at": "2026-11-29T19:57:21.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 45,
+  "fields": {
+    "player_1": 9,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-27T19:54:58.872Z",
+    "player_2_last_seen_at": "2026-11-27T19:54:58.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-27T19:52:48.872Z",
+    "updated_at": "2026-11-27T19:54:58.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 46,
+  "fields": {
+    "player_1": 10,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-01T19:59:54.872Z",
+    "player_2_last_seen_at": "2026-12-01T19:59:54.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:59:54.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 47,
+  "fields": {
+    "player_1": 1,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:54:09.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:54:09.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:54:09.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 48,
+  "fields": {
+    "player_1": 3,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-13T19:53:31.872Z",
+    "player_2_last_seen_at": "2026-11-13T19:53:31.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-13T19:52:48.872Z",
+    "updated_at": "2026-11-13T19:53:31.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 49,
+  "fields": {
+    "player_1": 5,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-23T19:54:21.872Z",
+    "player_2_last_seen_at": "2026-11-23T19:54:21.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-23T19:52:48.872Z",
+    "updated_at": "2026-11-23T19:54:21.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 50,
+  "fields": {
+    "player_1": 6,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:55:10.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:55:10.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:55:10.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 51,
+  "fields": {
+    "player_1": 4,
+    "player_2": 3,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-12T19:55:27.872Z",
+    "player_2_last_seen_at": "2026-11-12T19:55:27.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-12T19:52:48.872Z",
+    "updated_at": "2026-11-12T19:55:27.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 52,
+  "fields": {
+    "player_1": 9,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:58:49.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:58:49.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:58:49.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 53,
+  "fields": {
+    "player_1": 2,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-23T19:58:42.872Z",
+    "player_2_last_seen_at": "2026-11-23T19:58:42.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-23T19:52:48.872Z",
+    "updated_at": "2026-11-23T19:58:42.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 54,
+  "fields": {
+    "player_1": 9,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-24T19:57:43.872Z",
+    "player_2_last_seen_at": "2026-11-24T19:57:43.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-24T19:52:48.872Z",
+    "updated_at": "2026-11-24T19:57:43.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 55,
+  "fields": {
+    "player_1": 6,
+    "player_2": 3,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-30T19:54:12.872Z",
+    "player_2_last_seen_at": "2026-11-30T19:54:12.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-30T19:52:48.872Z",
+    "updated_at": "2026-11-30T19:54:12.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 56,
+  "fields": {
+    "player_1": 7,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-18T19:55:17.872Z",
+    "player_2_last_seen_at": "2026-11-18T19:55:17.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:55:17.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 57,
+  "fields": {
+    "player_1": 5,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-29T19:56:48.872Z",
+    "player_2_last_seen_at": "2026-11-29T19:56:48.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-29T19:52:48.872Z",
+    "updated_at": "2026-11-29T19:56:48.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 58,
+  "fields": {
+    "player_1": 6,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-22T19:59:02.872Z",
+    "player_2_last_seen_at": "2026-11-22T19:59:02.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-22T19:52:48.872Z",
+    "updated_at": "2026-11-22T19:59:02.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 59,
+  "fields": {
+    "player_1": 4,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-11T19:56:36.872Z",
+    "player_2_last_seen_at": "2026-11-11T19:56:36.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T19:56:36.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 60,
+  "fields": {
+    "player_1": 3,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-27T19:56:06.872Z",
+    "player_2_last_seen_at": "2026-11-27T19:56:06.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-27T19:52:48.872Z",
+    "updated_at": "2026-11-27T19:56:06.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 61,
+  "fields": {
+    "player_1": 2,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-24T19:53:30.872Z",
+    "player_2_last_seen_at": "2026-11-24T19:53:30.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-24T19:52:48.872Z",
+    "updated_at": "2026-11-24T19:53:30.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 62,
+  "fields": {
+    "player_1": 10,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-06T19:57:08.872Z",
+    "player_2_last_seen_at": "2026-11-06T19:57:08.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-06T19:52:48.872Z",
+    "updated_at": "2026-11-06T19:57:08.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 63,
+  "fields": {
+    "player_1": 8,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-18T19:57:00.872Z",
+    "player_2_last_seen_at": "2026-11-18T19:57:00.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:57:00.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 64,
+  "fields": {
+    "player_1": 10,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-28T19:54:57.872Z",
+    "player_2_last_seen_at": "2026-11-28T19:54:57.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-28T19:52:48.872Z",
+    "updated_at": "2026-11-28T19:54:57.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 65,
+  "fields": {
+    "player_1": 8,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-19T19:58:11.872Z",
+    "player_2_last_seen_at": "2026-11-19T19:58:11.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-19T19:52:48.872Z",
+    "updated_at": "2026-11-19T19:58:11.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 66,
+  "fields": {
+    "player_1": 3,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:58:59.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:58:59.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:58:59.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 67,
+  "fields": {
+    "player_1": 3,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:57:52.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:57:52.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:57:52.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 68,
+  "fields": {
+    "player_1": 2,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-02T19:54:00.872Z",
+    "player_2_last_seen_at": "2026-12-02T19:54:00.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-02T19:52:48.872Z",
+    "updated_at": "2026-12-02T19:54:00.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 69,
+  "fields": {
+    "player_1": 7,
+    "player_2": 3,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-07T19:54:18.872Z",
+    "player_2_last_seen_at": "2026-11-07T19:54:18.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-07T19:52:48.872Z",
+    "updated_at": "2026-11-07T19:54:18.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 70,
+  "fields": {
+    "player_1": 7,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:55:20.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:55:20.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:55:20.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 71,
+  "fields": {
+    "player_1": 2,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-29T19:54:59.872Z",
+    "player_2_last_seen_at": "2026-11-29T19:54:59.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-29T19:52:48.872Z",
+    "updated_at": "2026-11-29T19:54:59.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 72,
+  "fields": {
+    "player_1": 5,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-20T20:00:29.872Z",
+    "player_2_last_seen_at": "2026-11-20T20:00:29.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-20T19:52:48.872Z",
+    "updated_at": "2026-11-20T20:00:29.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 73,
+  "fields": {
+    "player_1": 7,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-03T19:57:34.872Z",
+    "player_2_last_seen_at": "2026-12-03T19:57:34.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-03T19:52:48.872Z",
+    "updated_at": "2026-12-03T19:57:34.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 74,
+  "fields": {
+    "player_1": 10,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-17T19:54:02.872Z",
+    "player_2_last_seen_at": "2026-11-17T19:54:02.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-17T19:52:48.872Z",
+    "updated_at": "2026-11-17T19:54:02.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 75,
+  "fields": {
+    "player_1": 3,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-23T19:54:35.872Z",
+    "player_2_last_seen_at": "2026-11-23T19:54:35.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-23T19:52:48.872Z",
+    "updated_at": "2026-11-23T19:54:35.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 76,
+  "fields": {
+    "player_1": 8,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-27T19:55:11.872Z",
+    "player_2_last_seen_at": "2026-11-27T19:55:11.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-27T19:52:48.872Z",
+    "updated_at": "2026-11-27T19:55:11.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 77,
+  "fields": {
+    "player_1": 7,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-06T19:56:37.872Z",
+    "player_2_last_seen_at": "2026-11-06T19:56:37.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-06T19:52:48.872Z",
+    "updated_at": "2026-11-06T19:56:37.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 78,
+  "fields": {
+    "player_1": 8,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-24T19:54:56.872Z",
+    "player_2_last_seen_at": "2026-11-24T19:54:56.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-24T19:52:48.872Z",
+    "updated_at": "2026-11-24T19:54:56.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 79,
+  "fields": {
+    "player_1": 10,
+    "player_2": 4,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-30T19:54:15.872Z",
+    "player_2_last_seen_at": "2026-11-30T19:54:15.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-30T19:52:48.872Z",
+    "updated_at": "2026-11-30T19:54:15.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 80,
+  "fields": {
+    "player_1": 5,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:55:36.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:55:36.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:55:36.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 81,
+  "fields": {
+    "player_1": 6,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-15T19:58:38.872Z",
+    "player_2_last_seen_at": "2026-11-15T19:58:38.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-15T19:52:48.872Z",
+    "updated_at": "2026-11-15T19:58:38.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 82,
+  "fields": {
+    "player_1": 4,
+    "player_2": 6,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-17T20:00:31.872Z",
+    "player_2_last_seen_at": "2026-11-17T20:00:31.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-17T19:52:48.872Z",
+    "updated_at": "2026-11-17T20:00:31.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 83,
+  "fields": {
+    "player_1": 2,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-21T19:55:03.872Z",
+    "player_2_last_seen_at": "2026-11-21T19:55:03.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:55:03.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 84,
+  "fields": {
+    "player_1": 3,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-08T19:54:38.872Z",
+    "player_2_last_seen_at": "2026-11-08T19:54:38.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-08T19:52:48.872Z",
+    "updated_at": "2026-11-08T19:54:38.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 85,
+  "fields": {
+    "player_1": 1,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:55:53.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:55:53.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:55:53.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 86,
+  "fields": {
+    "player_1": 4,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-05T19:58:33.872Z",
+    "player_2_last_seen_at": "2026-12-05T19:58:33.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-05T19:52:48.872Z",
+    "updated_at": "2026-12-05T19:58:33.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 87,
+  "fields": {
+    "player_1": 1,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-15T19:58:54.872Z",
+    "player_2_last_seen_at": "2026-11-15T19:58:54.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-15T19:52:48.872Z",
+    "updated_at": "2026-11-15T19:58:54.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 88,
+  "fields": {
+    "player_1": 2,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-16T19:54:33.872Z",
+    "player_2_last_seen_at": "2026-11-16T19:54:33.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:54:33.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 89,
+  "fields": {
+    "player_1": 9,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:55:28.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:55:28.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:55:28.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 90,
+  "fields": {
+    "player_1": 2,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-12T19:58:41.872Z",
+    "player_2_last_seen_at": "2026-11-12T19:58:41.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-12T19:52:48.872Z",
+    "updated_at": "2026-11-12T19:58:41.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 91,
+  "fields": {
+    "player_1": 7,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-09T19:57:00.872Z",
+    "player_2_last_seen_at": "2026-11-09T19:57:00.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:57:00.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 92,
+  "fields": {
+    "player_1": 1,
+    "player_2": 9,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-25T19:58:45.872Z",
+    "player_2_last_seen_at": "2026-11-25T19:58:45.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-25T19:52:48.872Z",
+    "updated_at": "2026-11-25T19:58:45.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 93,
+  "fields": {
+    "player_1": 10,
+    "player_2": 8,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-21T19:53:27.872Z",
+    "player_2_last_seen_at": "2026-11-21T19:53:27.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:53:27.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 94,
+  "fields": {
+    "player_1": 1,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-18T19:58:12.872Z",
+    "player_2_last_seen_at": "2026-11-18T19:58:12.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:58:12.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 95,
+  "fields": {
+    "player_1": 7,
+    "player_2": 2,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-01T19:58:41.872Z",
+    "player_2_last_seen_at": "2026-12-01T19:58:41.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:58:41.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 96,
+  "fields": {
+    "player_1": 9,
+    "player_2": 7,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-04T19:59:33.872Z",
+    "player_2_last_seen_at": "2026-12-04T19:59:33.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-04T19:52:48.872Z",
+    "updated_at": "2026-12-04T19:59:33.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 97,
+  "fields": {
+    "player_1": 4,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-29T19:56:44.872Z",
+    "player_2_last_seen_at": "2026-11-29T19:56:44.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-29T19:52:48.872Z",
+    "updated_at": "2026-11-29T19:56:44.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 98,
+  "fields": {
+    "player_1": 1,
+    "player_2": 5,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-09T19:55:28.872Z",
+    "player_2_last_seen_at": "2026-11-09T19:55:28.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:55:28.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 99,
+  "fields": {
+    "player_1": 5,
+    "player_2": 1,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-11-10T19:56:38.872Z",
+    "player_2_last_seen_at": "2026-11-10T19:56:38.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-11-10T19:52:48.872Z",
+    "updated_at": "2026-11-10T19:56:38.872Z"
+  }
+},
+{
+  "model": "core.party",
+  "pk": 100,
+  "fields": {
+    "player_1": 3,
+    "player_2": 10,
+    "status": "CLOSED",
+    "player_1_last_seen_at": "2026-12-03T20:00:18.872Z",
+    "player_2_last_seen_at": "2026-12-03T20:00:18.872Z",
+    "player_1_wants_rematch": false,
+    "player_2_wants_rematch": false,
+    "created_at": "2026-12-03T19:52:48.872Z",
+    "updated_at": "2026-12-03T20:00:18.872Z"
+  }
+}
+]

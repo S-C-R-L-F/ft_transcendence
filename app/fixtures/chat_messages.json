@@ -1,0 +1,552 @@
+[
+{
+  "model": "core.chatmessage",
+  "pk": 1,
+  "fields": {
+    "conversation": 1,
+    "sender": 4,
+    "content": "Le gras, c'est la vie.",
+    "created_at": "2026-12-06T19:02:48.872Z",
+    "updated_at": "2026-12-06T19:02:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 2,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "La neige ... On l'enlève, elle revient. Toujours ... encore et encore ... Et nous, pauvres âmes chagrines, nous perdons nos regards dans l'horizon blanc de notre solitude.",
+    "created_at": "2026-12-06T19:03:48.872Z",
+    "updated_at": "2026-12-06T19:03:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 3,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "La neige ... On l'enlève, elle revient. Toujours ... encore et encore ... Et nous, pauvres âmes chagrines, nous perdons nos regards dans l'horizon blanc de notre solitude.",
+    "created_at": "2026-12-06T19:04:48.872Z",
+    "updated_at": "2026-12-06T19:04:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 4,
+  "fields": {
+    "conversation": 1,
+    "sender": 4,
+    "content": "Le gras, c'est la vie.",
+    "created_at": "2026-12-06T19:05:48.872Z",
+    "updated_at": "2026-12-06T19:05:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 5,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Vous avez tué ma poule ?! Non mais est-ce que vous êtes pas un peu marteau, vous ? Parce que moi ça y est, j'ai les nerfs qui commencent à vriller ! Je vous montre : moi je bondis comme ça, et je vous arrive dessus en piqué diagonal. Et là c'est l'hymne à la cruauté, hein, un autel dressé au culte de la barbarie !",
+    "created_at": "2026-12-06T19:06:48.872Z",
+    "updated_at": "2026-12-06T19:06:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 6,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Je vais rentrer mes vaches là, elles sont accessibles ou faut que je fasse monter un échafaudage ?",
+    "created_at": "2026-12-06T19:07:48.872Z",
+    "updated_at": "2026-12-06T19:07:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 7,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "Moi, j'ai appris à lire, et ben je souhaite ça à personne !",
+    "created_at": "2026-12-06T19:08:48.872Z",
+    "updated_at": "2026-12-06T19:08:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 8,
+  "fields": {
+    "conversation": 1,
+    "sender": 8,
+    "content": "Truqué ! Ben tout de suite les grands mots ! Non, mon chien, il est entraîné, eux ils ont pas de chien, alors je leur en prête un que j'ai là, alors évidemment, il est à moitié crevé le machin il fait pas des miracles.",
+    "created_at": "2026-12-06T19:09:48.872Z",
+    "updated_at": "2026-12-06T19:09:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 9,
+  "fields": {
+    "conversation": 1,
+    "sender": 10,
+    "content": "Oui bien sûr, c'est au sujet de quoi t'est-ce ?",
+    "created_at": "2026-12-06T19:10:48.872Z",
+    "updated_at": "2026-12-06T19:10:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 10,
+  "fields": {
+    "conversation": 1,
+    "sender": 1,
+    "content": "Ah, mais des tanches pareilles, on devrait les mettre sous verre, hein !",
+    "created_at": "2026-12-06T19:11:48.872Z",
+    "updated_at": "2026-12-06T19:11:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 11,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "La neige ... On l'enlève, elle revient. Toujours ... encore et encore ... Et nous, pauvres âmes chagrines, nous perdons nos regards dans l'horizon blanc de notre solitude.",
+    "created_at": "2026-12-06T19:12:48.872Z",
+    "updated_at": "2026-12-06T19:12:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 12,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "Moi, j'ai appris à lire, et ben je souhaite ça à personne !",
+    "created_at": "2026-12-06T19:13:48.872Z",
+    "updated_at": "2026-12-06T19:13:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 13,
+  "fields": {
+    "conversation": 1,
+    "sender": 5,
+    "content": "Si votre but était de séduire les dames fallait faire chevalier, c'est tout !",
+    "created_at": "2026-12-06T19:14:48.872Z",
+    "updated_at": "2026-12-06T19:14:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 14,
+  "fields": {
+    "conversation": 1,
+    "sender": 1,
+    "content": "Ah, mais des tanches pareilles, on devrait les mettre sous verre, hein !",
+    "created_at": "2026-12-06T19:15:48.872Z",
+    "updated_at": "2026-12-06T19:15:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 15,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "La neige ... On l'enlève, elle revient. Toujours ... encore et encore ... Et nous, pauvres âmes chagrines, nous perdons nos regards dans l'horizon blanc de notre solitude.",
+    "created_at": "2026-12-06T19:16:48.872Z",
+    "updated_at": "2026-12-06T19:16:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 16,
+  "fields": {
+    "conversation": 1,
+    "sender": 8,
+    "content": "Truqué ! Ben tout de suite les grands mots ! Non, mon chien, il est entraîné, eux ils ont pas de chien, alors je leur en prête un que j'ai là, alors évidemment, il est à moitié crevé le machin il fait pas des miracles.",
+    "created_at": "2026-12-06T19:17:48.872Z",
+    "updated_at": "2026-12-06T19:17:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 17,
+  "fields": {
+    "conversation": 1,
+    "sender": 5,
+    "content": "Si votre but était de séduire les dames fallait faire chevalier, c'est tout !",
+    "created_at": "2026-12-06T19:18:48.872Z",
+    "updated_at": "2026-12-06T19:18:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 18,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "J'irai me coucher quand vous m'aurez juré qu'il n'y a pas dans cette forêt d'animal plus dangereux que le lapin adulte !",
+    "created_at": "2026-12-06T19:19:48.872Z",
+    "updated_at": "2026-12-06T19:19:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 19,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "J'pense pas que deux trous-du-cul soient plus efficaces qu'un seul !",
+    "created_at": "2026-12-06T19:20:48.872Z",
+    "updated_at": "2026-12-06T19:20:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 20,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Je vais rentrer mes vaches là, elles sont accessibles ou faut que je fasse monter un échafaudage ?",
+    "created_at": "2026-12-06T19:21:48.872Z",
+    "updated_at": "2026-12-06T19:21:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 21,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "J'pense pas que deux trous-du-cul soient plus efficaces qu'un seul !",
+    "created_at": "2026-12-06T19:22:48.872Z",
+    "updated_at": "2026-12-06T19:22:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 22,
+  "fields": {
+    "conversation": 1,
+    "sender": 4,
+    "content": "Le gras, c'est la vie.",
+    "created_at": "2026-12-06T19:23:48.872Z",
+    "updated_at": "2026-12-06T19:23:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 23,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Qu'est-ce qui est petit ... Et marron ?",
+    "created_at": "2026-12-06T19:24:48.872Z",
+    "updated_at": "2026-12-06T19:24:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 24,
+  "fields": {
+    "conversation": 1,
+    "sender": 4,
+    "content": "Le gras, c'est la vie.",
+    "created_at": "2026-12-06T19:25:48.872Z",
+    "updated_at": "2026-12-06T19:25:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 25,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Qu'est-ce qui est petit ... Et marron ?",
+    "created_at": "2026-12-06T19:26:48.872Z",
+    "updated_at": "2026-12-06T19:26:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 26,
+  "fields": {
+    "conversation": 1,
+    "sender": 3,
+    "content": "C'est pas faux.",
+    "created_at": "2026-12-06T19:27:48.872Z",
+    "updated_at": "2026-12-06T19:27:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 27,
+  "fields": {
+    "conversation": 1,
+    "sender": 8,
+    "content": "Truqué ! Ben tout de suite les grands mots ! Non, mon chien, il est entraîné, eux ils ont pas de chien, alors je leur en prête un que j'ai là, alors évidemment, il est à moitié crevé le machin il fait pas des miracles.",
+    "created_at": "2026-12-06T19:28:48.872Z",
+    "updated_at": "2026-12-06T19:28:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 28,
+  "fields": {
+    "conversation": 1,
+    "sender": 1,
+    "content": "J'suis pas roi moi ? Et ça c'est du nougat ?",
+    "created_at": "2026-12-06T19:29:48.872Z",
+    "updated_at": "2026-12-06T19:29:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 29,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "J'pense pas que deux trous-du-cul soient plus efficaces qu'un seul !",
+    "created_at": "2026-12-06T19:30:48.872Z",
+    "updated_at": "2026-12-06T19:30:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 30,
+  "fields": {
+    "conversation": 1,
+    "sender": 3,
+    "content": "C'est marrant les bouts de fromage par terre, c'est ça que vous appelez une fondue ?",
+    "created_at": "2026-12-06T19:31:48.872Z",
+    "updated_at": "2026-12-06T19:31:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 31,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Je vais rentrer mes vaches là, elles sont accessibles ou faut que je fasse monter un échafaudage ?",
+    "created_at": "2026-12-06T19:32:48.872Z",
+    "updated_at": "2026-12-06T19:32:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 32,
+  "fields": {
+    "conversation": 1,
+    "sender": 10,
+    "content": "Oui bien sûr, c'est au sujet de quoi t'est-ce ?",
+    "created_at": "2026-12-06T19:33:48.872Z",
+    "updated_at": "2026-12-06T19:33:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 33,
+  "fields": {
+    "conversation": 1,
+    "sender": 5,
+    "content": "Si votre but était de séduire les dames fallait faire chevalier, c'est tout !",
+    "created_at": "2026-12-06T19:34:48.872Z",
+    "updated_at": "2026-12-06T19:34:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 34,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Rendez-vous compte de la magnificence de ces colonnades ! L'imposant ne le dispute-t-il pas à la majesté ?",
+    "created_at": "2026-12-06T19:35:48.872Z",
+    "updated_at": "2026-12-06T19:35:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 35,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Rendez-vous compte de la magnificence de ces colonnades ! L'imposant ne le dispute-t-il pas à la majesté ?",
+    "created_at": "2026-12-06T19:36:48.872Z",
+    "updated_at": "2026-12-06T19:36:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 36,
+  "fields": {
+    "conversation": 1,
+    "sender": 6,
+    "content": "J'irai me coucher quand vous m'aurez juré qu'il n'y a pas dans cette forêt d'animal plus dangereux que le lapin adulte !",
+    "created_at": "2026-12-06T19:37:48.872Z",
+    "updated_at": "2026-12-06T19:37:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 37,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Qu'est-ce qui est petit ... Et marron ?",
+    "created_at": "2026-12-06T19:38:48.872Z",
+    "updated_at": "2026-12-06T19:38:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 38,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Je vais rentrer mes vaches là, elles sont accessibles ou faut que je fasse monter un échafaudage ?",
+    "created_at": "2026-12-06T19:39:48.872Z",
+    "updated_at": "2026-12-06T19:39:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 39,
+  "fields": {
+    "conversation": 1,
+    "sender": 10,
+    "content": "Oui bien sûr, c'est au sujet de quoi t'est-ce ?",
+    "created_at": "2026-12-06T19:40:48.872Z",
+    "updated_at": "2026-12-06T19:40:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 40,
+  "fields": {
+    "conversation": 1,
+    "sender": 10,
+    "content": "Oui bien sûr, c'est au sujet de quoi t'est-ce ?",
+    "created_at": "2026-12-06T19:41:48.872Z",
+    "updated_at": "2026-12-06T19:41:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 41,
+  "fields": {
+    "conversation": 1,
+    "sender": 2,
+    "content": "Moi, j'ai appris à lire, et ben je souhaite ça à personne !",
+    "created_at": "2026-12-06T19:42:48.872Z",
+    "updated_at": "2026-12-06T19:42:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 42,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Je vais rentrer mes vaches là, elles sont accessibles ou faut que je fasse monter un échafaudage ?",
+    "created_at": "2026-12-06T19:43:48.872Z",
+    "updated_at": "2026-12-06T19:43:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 43,
+  "fields": {
+    "conversation": 1,
+    "sender": 5,
+    "content": "Si votre but était de séduire les dames fallait faire chevalier, c'est tout !",
+    "created_at": "2026-12-06T19:44:48.872Z",
+    "updated_at": "2026-12-06T19:44:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 44,
+  "fields": {
+    "conversation": 1,
+    "sender": 10,
+    "content": "Oui bien sûr, c'est au sujet de quoi t'est-ce ?",
+    "created_at": "2026-12-06T19:45:48.872Z",
+    "updated_at": "2026-12-06T19:45:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 45,
+  "fields": {
+    "conversation": 1,
+    "sender": 5,
+    "content": "Si votre but était de séduire les dames fallait faire chevalier, c'est tout !",
+    "created_at": "2026-12-06T19:46:48.872Z",
+    "updated_at": "2026-12-06T19:46:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 46,
+  "fields": {
+    "conversation": 1,
+    "sender": 7,
+    "content": "Rendez-vous compte de la magnificence de ces colonnades ! L'imposant ne le dispute-t-il pas à la majesté ?",
+    "created_at": "2026-12-06T19:47:48.872Z",
+    "updated_at": "2026-12-06T19:47:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 47,
+  "fields": {
+    "conversation": 1,
+    "sender": 1,
+    "content": "Sortez vous les doigts du cuuuul !",
+    "created_at": "2026-12-06T19:48:48.872Z",
+    "updated_at": "2026-12-06T19:48:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 48,
+  "fields": {
+    "conversation": 1,
+    "sender": 3,
+    "content": "C'est pas faux.",
+    "created_at": "2026-12-06T19:49:48.872Z",
+    "updated_at": "2026-12-06T19:49:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 49,
+  "fields": {
+    "conversation": 1,
+    "sender": 3,
+    "content": "C'est marrant les bouts de fromage par terre, c'est ça que vous appelez une fondue ?",
+    "created_at": "2026-12-06T19:50:48.872Z",
+    "updated_at": "2026-12-06T19:50:48.872Z"
+  }
+},
+{
+  "model": "core.chatmessage",
+  "pk": 50,
+  "fields": {
+    "conversation": 1,
+    "sender": 9,
+    "content": "Vous avez tué ma poule ?! Non mais est-ce que vous êtes pas un peu marteau, vous ? Parce que moi ça y est, j'ai les nerfs qui commencent à vriller ! Je vous montre : moi je bondis comme ça, et je vous arrive dessus en piqué diagonal. Et là c'est l'hymne à la cruauté, hein, un autel dressé au culte de la barbarie !",
+    "created_at": "2026-12-06T19:51:48.872Z",
+    "updated_at": "2026-12-06T19:51:48.872Z"
+  }
+}
+]

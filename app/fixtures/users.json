@@ -1,0 +1,222 @@
+[
+{
+  "model": "core.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$bXE04oCZMLqZVAlUlkKEbG$Lm0+4Mf2vq5m+ULeM1+XrPPOunJ6qoVj8hQcIsfu4bE=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoArthur",
+    "email": "demoarthur@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ngqwxSsL2iROLTtAiCqaZP$TmokUkQnVd47+Cbu0wRLMEcx8/I6XW9Ho5hIx1YGTYw=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoLeodagan",
+    "email": "demoleodagan@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$SkxFkCQbzg2jjnmsOsPdWN$cV9/Za+DA9+ICV0f1tpW6ByO5xCdqi1qcThTwwTU+4Y=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoPerceval",
+    "email": "demoperceval@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ljoP8ZhyAeFt4Tpkli4ESI$3jCMLaeL4o/72gTcxErJowwVM5itiqCDv2wekay5ba8=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoKaradoc",
+    "email": "demokaradoc@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$1bYenISPpXaLOtV3lDihTr$+1lHDLVK+V6DVjSPbYDwyLBvGzNg8A0OcgZ2XHEAXEg=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoLancelot",
+    "email": "demolancelot@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$TKq1g6csna74KTDMbRTZVh$qJ0eIIDOw9tmg8KXY95MfLfBeYrZYPJrpLTM5O2cC/U=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoBohort",
+    "email": "demobohort@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$kbcNSvO26HxojLXtSBXoTY$hULtTzMJXSdMDVmeLTuX1uhpE8l1XN/V0+onbzloUiY=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoMerlin",
+    "email": "demomerlin@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$XGHSNzhUJOFYPM7o8JIRpj$VgdphQ5w8Kaf/M6hYaKBbfZO8mfporw87TGO8TtPNGs=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoVenec",
+    "email": "demovenec@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 9,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$XzJx4lgfrZmV2mCfIVY4Zp$ZopIdrySz6XUdToReb+pKuQwi7tAGFkTsv+HYAxX9Xk=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoGuethenoc",
+    "email": "demoguethenoc@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 10,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$A2YY749cvosoHOUReHRAhc$DXEK1I25e0+EhAOWz+GIgmKyPidsvGSc56WJLQIRGzw=",
+    "last_login": null,
+    "is_superuser": false,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-07T19:52:48.872Z",
+    "username": "DemoRoparzh",
+    "email": "demoroparzh@kaamelott.demo",
+    "avatar": "",
+    "created_at": "2026-09-07T19:52:48.872Z",
+    "updated_at": "2026-09-07T19:52:48.872Z",
+    "last_seen": null,
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]

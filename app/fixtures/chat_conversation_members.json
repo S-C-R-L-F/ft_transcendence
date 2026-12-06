@@ -1,0 +1,102 @@
+[
+{
+  "model": "core.chatconversationmember",
+  "pk": 1,
+  "fields": {
+    "conversation": 1,
+    "user": 1,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 2,
+  "fields": {
+    "conversation": 1,
+    "user": 2,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 3,
+  "fields": {
+    "conversation": 1,
+    "user": 3,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 4,
+  "fields": {
+    "conversation": 1,
+    "user": 4,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 5,
+  "fields": {
+    "conversation": 1,
+    "user": 5,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 6,
+  "fields": {
+    "conversation": 1,
+    "user": 6,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 7,
+  "fields": {
+    "conversation": 1,
+    "user": 7,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 8,
+  "fields": {
+    "conversation": 1,
+    "user": 8,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 9,
+  "fields": {
+    "conversation": 1,
+    "user": 9,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+},
+{
+  "model": "core.chatconversationmember",
+  "pk": 10,
+  "fields": {
+    "conversation": 1,
+    "user": 10,
+    "joined_at": "2026-09-07T19:52:48.872Z",
+    "last_read_at": null
+  }
+}
+]
