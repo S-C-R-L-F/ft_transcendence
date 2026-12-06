@@ -5,9 +5,9 @@ name: Playwright tests
 
 on:
   push:
-    branches-ignore:
-      - 'CI/CD'
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
