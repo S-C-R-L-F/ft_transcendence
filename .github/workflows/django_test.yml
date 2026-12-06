@@ -4,7 +4,9 @@ name: Django and Vite Tests
 #When job runs
 on: 
   push:  
-    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/test-django.yml'
   pull_request: 
     branches: [main]
   workflow_dispatch: 
