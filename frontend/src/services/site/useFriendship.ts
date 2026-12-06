@@ -61,16 +61,31 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		successMessage.value = ''
 		try {
 			// const requesterId = await getCurrentUserId()
-			const createdRequest = await sendFriendRequestByUsername(username)
+			// const createdRequest = 
+			await sendFriendRequestByUsername(username)
 			// const addresseId = createdRequest.addressee
 			newFriendName.value = ''
 			// successMessage.value = 'Demande envoyée.'  //(ID destinataire : ${addresseeId}) a ajouter apres
 			await loadFriendships()
+			showSuccessMessage('Demande envoyée.')
 		} catch (error) {
 			friendError.value = error instanceof Error ? error.message : 'Impossible d’envoyer la demande.'
 		} finally {
 			isLoading.value = false
 		}
+	}
+
+	function showSuccessMessage(message: string) {
+		successMessage.value = message
+
+		if (successMessageTimer !== undefined) {
+			clearTimeout(successMessageTimer)
+		}
+
+		successMessageTimer = setTimeout(() => {
+			successMessage.value = ''
+			successMessageTimer = undefined
+		}, 3000)
 	}
 
 	async function handleRequestDecision(id: number, decision: 'accept' | 'reject') {
@@ -80,21 +95,12 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		try {
 			await decideFriendRequest(id, decision)
 			await loadFriendships()
-			successMessage.value = decision === 'accept' ? 'Demande acceptee' : 'demande refusee'
-			
-			 if (successMessageTimer !== undefined) {
-            clearTimeout(successMessageTimer)
-        	}
 
-			successMessageTimer = setTimeout(() => {
-            successMessage.value = ''
-            successMessageTimer = undefined
-        }, 3000)
-
+			showSuccessMessage(
+				decision === 'accept' ? 'Demande acceptée.' : 'Demande refusée.',
+			)
 		} catch (error) {
-			errorMessage.value = error instanceof Error
-				? error.message
-				: 'Impossible de traiter la demande.'
+			errorMessage.value = error instanceof Error ? error.message: 'Impossible de traiter la demande.'
 		} finally {
 			isLoading.value = false
 		}
@@ -106,8 +112,8 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		successMessage.value = ''
 		try {
 			await deleteFriendship(id)
-			// successMessage.value = 'Relation supprimee.'
 			await loadFriendships()
+			showSuccessMessage('Relation supprimée.')
 		} catch (error) {
 			errorMessage.value = error instanceof Error ? error.message : 'Impossible de supprimer la relation.'
 		} finally {
@@ -137,9 +143,9 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		if (friendshipRefreshTimer !== undefined) {
 			window.clearInterval(friendshipRefreshTimer)
 		}
-		// if (successMessageTimer !== undefined){
-		// 	clearTimeout(successMessageTimer)
-		// }
+		if (successMessageTimer !== undefined){
+			clearTimeout(successMessageTimer)
+		}
 	})
 
 	return {
