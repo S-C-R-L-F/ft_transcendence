@@ -5,7 +5,9 @@ name: Vault & Cleanup tests
 
 on: 
   push:
-    branches: [main]
+    paths:
+      - 'vault/**'
+      - '.github/workflows/vault_test.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
