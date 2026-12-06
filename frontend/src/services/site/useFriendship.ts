@@ -79,8 +79,18 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		successMessage.value = ''
 		try {
 			await decideFriendRequest(id, decision)
-			successMessage.value = decision === 'accept' ? 'Demande acceptee' : 'demande refusee'
 			await loadFriendships()
+			successMessage.value = decision === 'accept' ? 'Demande acceptee' : 'demande refusee'
+			
+			 if (successMessageTimer !== undefined) {
+            clearTimeout(successMessageTimer)
+        	}
+
+			successMessageTimer = setTimeout(() => {
+            successMessage.value = ''
+            successMessageTimer = undefined
+        }, 3000)
+
 		} catch (error) {
 			errorMessage.value = error instanceof Error
 				? error.message
@@ -107,6 +117,8 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 
 	// on declare une variable dont la valeur peut changer du type setInterval sans etre defini 
 	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
+	// on declare une variable qui nous permettra de refresh les successmessage
+	let successMessageTimer: ReturnType<typeof setTimeout> | undefined
 
 	// a chaque refresh on charge les differentes "listes d'amis" , amis/en attente/reçue,
 	//  on lance ensuite un interval régulier pour actualiser les listes
@@ -125,6 +137,9 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		if (friendshipRefreshTimer !== undefined) {
 			window.clearInterval(friendshipRefreshTimer)
 		}
+		// if (successMessageTimer !== undefined){
+		// 	clearTimeout(successMessageTimer)
+		// }
 	})
 
 	return {
