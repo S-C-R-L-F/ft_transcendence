@@ -44,11 +44,11 @@ DEMO_CHAT_MESSAGES = {
     ],
     "DemoLeodagan": [
         "J'pense pas que deux trous-du-cul soient plus efficaces qu'un seul !",
+        "Moi, j'ai appris à lire, et ben je souhaite ça à personne !",
     ],
     "DemoPerceval": [
         "C'est pas faux.",
-        "C'est marrant ces bouts de fromage par terre, c'est ça que vous appelez une fondue ?",
-        "Moi, j'ai appris à lire, et ben je souhaite ça à personne !",
+        "C'est marrant les bouts de fromage par terre, c'est ça que vous appelez une fondue ?",
     ],
     "DemoKaradoc": [
         "Faut pas respirer la compote, ça fait tousser.",
