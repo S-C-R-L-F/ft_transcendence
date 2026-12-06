@@ -5,7 +5,9 @@ name: Playwright tests
 
 on:
   push:
-    branches: [main]
+    paths: 
+      - 'frontend/**'
+      - '.github/workflows/playwright_test.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
