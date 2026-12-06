@@ -37,7 +37,7 @@
 
 
 import { test, expect } from './fixtures_Log_Back';
-import { handleLogin, openDropDownMenu, checkCSRFcookie, checkJWTcookies, handleLogout, goToPublicProfil } from './helpers';
+import { handleLogin, checkCSRFcookie, checkJWTcookies, handleLogout } from './helpers';
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -64,10 +64,12 @@ test('Test 2 : le cookie CSRF est posé dès l\'arrivée sur chaque page publiqu
 	console.log(`\x1b[36m Test 2 : cookie CSRF posé à l'arrivée sans cookie sur ${publicRoutes.join(', ')}`);
 	for (const route of publicRoutes)
 	{
+		console.log(`\x1b[36m Test 2.1 : cookie CSRF posé à l'arrivée sur ${route}`);
 		await test.step(`CSRF à l'arrivée sur ${route}`, async () => {
 			await page.context().clearCookies(); // arrivée sans aucun cookie
-			await page.goto(route);
+			await page.goto(route, { waitUntil: 'networkidle' });
 			await checkCSRFcookie(page);
+			await page.waitForLoadState('networkidle');
 		});
 	}
 });
@@ -78,9 +80,10 @@ test('Test 3 : pages privées sans connexion : redirection vers l\'accueil, cook
 	{
 		await test.step(`${route} sans connexion`, async () => {
 			await page.context().clearCookies();
-			await page.goto(route);
+			await page.goto(route, { waitUntil: 'networkidle' });
 			await expect(page).toHaveURL('/');
 			await checkCSRFcookie(page);
+			await page.waitForLoadState('networkidle');
 		});
 	}
 });

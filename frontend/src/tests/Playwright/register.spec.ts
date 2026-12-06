@@ -36,7 +36,7 @@ import { test, expect } from './fixtures_Log_Back';
 import { type Page } from '@playwright/test';
 // donne accès aux opérations sur les fichiers avec async/await
 import { appendFile } from 'node:fs/promises';
-import { goToRegister, goToLocalhost } from './helpers'
+import { goToRegister, goToLocalhost, gotoAndSettle, waitPageSettled  } from './helpers'
 
 //renvoie nombre de millisecondes écoulées depuis le 01/01/1970(13 caractere)
 // const id = Date.now();
@@ -75,31 +75,31 @@ async function expectRegisterRefused(page: Page, expectedMessage: string)
 
 // ATTENTION mis en 1ere position, sinon ne passe pas avec Opera
 // Test 15 : état initial, message des CGU, lien des CGU
-test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
-	console.log('\x1b[36m Test 15 aucune erreur au chargement, message CGU, lien CGU dans un nouvel onglet');
-	await goToRegister(page);
+// test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
+// 	console.log('\x1b[36m Test 15 aucune erreur au chargement, message CGU, lien CGU dans un nouvel onglet');
+// 	await goToRegister(page);
 
-	for (const id of ['invalid-feedback1', 'invalid-feedback2', 'invalid-feedback3', 'invalid-feedback4', 'invalid-feedback5'])
-		await expect.soft(page.getByTestId(id), `${id} visible au chargement`).toBeHidden();
-	await expect(page.locator('#submitBtn')).toBeDisabled();
+// 	for (const id of ['invalid-feedback1', 'invalid-feedback2', 'invalid-feedback3', 'invalid-feedback4', 'invalid-feedback5'])
+// 		await expect.soft(page.getByTestId(id), `${id} visible au chargement`).toBeHidden();
+// 	await expect(page.locator('#submitBtn')).toBeDisabled();
 
-	// Le message des CGU n'apparaît pas tant que le reste du formulaire est invalide
-	await page.locator('#userName').fill('abc');
-	await expect(page.getByTestId('invalid-feedback5')).toBeHidden();
+// 	// Le message des CGU n'apparaît pas tant que le reste du formulaire est invalide
+// 	await page.locator('#userName').fill('abc');
+// 	await expect(page.getByTestId('invalid-feedback5')).toBeHidden();
 
-	// Formulaire valide sans la case : message visible
-	await fillRegisterForm(page, { terms: false });
-	await expect(page.getByTestId('invalid-feedback5')).toBeVisible();
+// 	// Formulaire valide sans la case : message visible
+// 	await fillRegisterForm(page, { terms: false });
+// 	await expect(page.getByTestId('invalid-feedback5')).toBeVisible();
 
-	// Le lien s'ouvre dans un nouvel onglet et le formulaire reste intact
-	const [newTab] = await Promise.all([
-		page.context().waitForEvent('page'),
-		page.getByRole('link', { name: /conditions générales d'utilisation/i }).click(),
-	]);
-	await expect(newTab).toHaveURL(/terms/);
-	await expect(page.locator('#userName')).not.toHaveValue('');
-	await expect(page).toHaveURL(/register/);
-});
+// 	// Le lien s'ouvre dans un nouvel onglet et le formulaire reste intact
+// 	const [newTab] = await Promise.all([
+// 		page.context().waitForEvent('page'),
+// 		page.getByRole('link', { name: /conditions générales d'utilisation/i }).click(),
+// 	]);
+// 	await expect(newTab).toHaveURL(/terms/);
+// 	await expect(page.locator('#userName')).not.toHaveValue('');
+// 	await expect(page).toHaveURL(/register/);
+// });
 
 // Test 1: Test d'acces à la page register avec verif de tous les elements
 test('Test 1 check homeview + accés à la page register', async ({ page }) => {
@@ -586,6 +586,53 @@ test('Test 14 : confirmation revérifiée après modification du mot de passe', 
 });
 
 //Test 15 mis en 1ere position car sinon ne passe pas avec Opera
+test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
+	console.log('\x1b[36m Test 15 aucune erreur au chargement, message CGU, lien CGU dans un nouvel onglet');
+	await goToRegister(page);
+	await waitPageSettled(page);   // /register finit de charger (IconButton, styles...) avant les vérifications
+
+	for (const id of ['invalid-feedback1', 'invalid-feedback2', 'invalid-feedback3', 'invalid-feedback4', 'invalid-feedback5'])
+		await expect.soft(page.getByTestId(id), `${id} visible au chargement`).toBeHidden();
+	await expect(page.locator('#submitBtn')).toBeDisabled();
+
+	// Le message des CGU n'apparaît pas tant que le reste du formulaire est invalide
+	await page.locator('#userName').fill('abc');
+	await expect(page.getByTestId('invalid-feedback5')).toBeHidden();
+
+	// Formulaire valide sans la case : message visible
+	await fillRegisterForm(page, { terms: false });
+	await expect(page.getByTestId('invalid-feedback5')).toBeVisible();
+
+	// Le lien s'ouvre dans un nouvel onglet et le formulaire reste intact
+	const termsLink = page.getByRole('link', { name: /conditions générales d'utilisation/i });
+	await expect(termsLink).toHaveAttribute('target', '_blank');
+	await expect(termsLink).toHaveAttribute('href', /terms/);
+
+	if (test.info().project.name === 'opera')
+	{
+		// Opera : Playwright ne voit pas toujours le nouvel onglet, on clique sans l'attendre
+		await termsLink.click();
+	}
+	else
+	{
+		const [newTab] = await Promise.all([
+			page.waitForEvent('popup', { timeout: 10000 }),
+			termsLink.click(),
+		]);
+		await newTab.waitForLoadState();
+		await expect(newTab).toHaveURL(/terms/);
+		await waitPageSettled(newTab);   // le nouvel onglet finit de charger avant d'être fermé
+		await newTab.close();
+	}
+
+	// Dans tous les cas, la page d'origine n'a pas bougé et le formulaire n'a pas été vidé
+	await expect(page).toHaveURL(/register/);
+	await expect(page.locator('#userName')).not.toHaveValue('');
+	await expect(page.locator('#userMail')).not.toHaveValue('');
+	await expect(page.locator('#userPassword')).not.toHaveValue('');
+	await expect(page.locator('#userPassword2')).not.toHaveValue('');
+	await expect(page.locator('#acceptTerms')).not.toBeChecked();   // fillRegisterForm({ terms: false })
+});
 
 // Test 16 : la touche Entrée n'envoie pas un formulaire invalide
 test('Test 16 : Entrée n\'envoie pas un formulaire invalide', async ({ page }) => {

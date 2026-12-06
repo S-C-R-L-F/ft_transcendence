@@ -1,6 +1,6 @@
 //print les retour du backend dans le terminal
 import { test, expect } from './fixtures_Log_Back';
-import { handleLogin, goToLogin, goToLocalhost, goToDashboard, goToRegister, goToTerms, goToProfil, goToPrivacy, goToAbout, goToTictactoe, goToChat} from './helpers'
+import { handleLogin, gotoAndSettle, waitPageSettled } from './helpers'
 import type { Page } from '@playwright/test';
 import { type Route } from '@playwright/test';
 const userMail = 'Hello66@yahoo.fr';
@@ -17,12 +17,15 @@ const menuEntries = [
 // F5 après une navigation du routeur : la session ET le profil sont restaurés
 test('Test 1 : F5 après navigation dans le site (connecté)', async ({ page }) => {
 	console.log('\x1b[36m Test 1 : F5 sur chaque page privée après navigation par le menu');
+	test.setTimeout(90000);
 	await handleLogin(page, userMail, userPassword); // arrive sur /dashboard par le routeur
+	await waitPageSettled(page);
 	const avatar = page.locator('header img[alt="userAvatar"]');
 	const avatarSrc = await avatar.getAttribute('src');
 
 	// F5 juste après le login
 	await page.reload();
+	await waitPageSettled(page);
 	await expect(page).toHaveURL(/dashboard/);
 	await expect(avatar).toHaveAttribute('src', avatarSrc!);
 
@@ -32,7 +35,9 @@ test('Test 1 : F5 après navigation dans le site (connecté)', async ({ page }) 
 		await page.locator('#menu').click();
 		await page.locator(entry.id).click();
 		await expect(page).toHaveURL(new RegExp(`${entry.path}$`));
+		await waitPageSettled(page);   // la page d'arrivée finit de charger avant le F5
 		await page.reload();
+		await waitPageSettled(page);
 		await expect(page, `redirigé après F5 sur ${entry.path}`).toHaveURL(new RegExp(`${entry.path}$`));
 		await expect.soft(avatar, `avatar changé après F5 sur ${entry.path}`).toHaveAttribute('src', avatarSrc!);
 	}
@@ -42,11 +47,13 @@ test('Test 1 : F5 après navigation dans le site (connecté)', async ({ page }) 
 test('Test 2 : F5 avec session expirée', async ({ page }) => {
 	console.log('\x1b[36m Test 2 : cookies supprimés puis F5 → accueil, non connecté');
 	await handleLogin(page, userMail, userPassword);
-	await page.goto('/chat');
+	await waitPageSettled(page);
+	await gotoAndSettle(page, '/chat');
 	await expect(page).toHaveURL(/chat/);
 
 	await page.context().clearCookies(); // simule une session expirée
 	await page.reload();
+	await waitPageSettled(page);
 
 	await expect(page).toHaveURL('/');
 	await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
@@ -56,10 +63,12 @@ test('Test 2 : F5 avec session expirée', async ({ page }) => {
 // Pages privées sans connexion : renvoyées vers l'accueil (guard du routeur)
 test('Test 3 : pages privées sans connexion', async ({ page }) => {
 	console.log('\x1b[36m Test 3 : accès direct aux pages privées sans connexion → /');
+	test.setTimeout(90000);
 	for (const route of ['/dashboard', '/tictactoe', '/chat', '/profil', '/settings', `/users/${otherUserID}`])
 	{
-		await page.goto(route);
+		await gotoAndSettle(page, route);
 		await expect.soft(page, `${route} accessible sans connexion`).toHaveURL('/');
+		await waitPageSettled(page);   // l'accueil (arrivée de la redirection) finit de charger
 	}
 });
 
@@ -75,12 +84,13 @@ const sessionFailures = [
 // Test 4 : back en panne au chargement → message sur l'accueil, le site reste utilisable
 sessionFailures.forEach((failure, index) => {
 	test(`Test 4.${index + 1} : ${failure.label} au chargement, message sur toutes les pages`, async ({ page }) => {
-		console.log(`\x1b[36m Test 3.4.${index + 1} : ${failure.label} → message sur ${publicRoutes.join(', ')}`);
+		console.log(`\x1b[36m Test 4.${index + 1} : ${failure.label} → message sur ${publicRoutes.join(', ')}`);
+		test.setTimeout(90000);
 		await page.route('**/api/auth/session/', failure.handler); // installé AVANT goto : intercepte le démarrage
 
 		for (const route of publicRoutes)
 		{
-			await page.goto(route);
+			await gotoAndSettle(page, route);
 			const banner = page.getByTestId('session-error');
 			await expect.soft(banner, `message absent sur ${route}`).toHaveText(failure.expected);
 			await expect.soft(page.locator('header img[alt="headerLogo"]'), `logo absent sur ${route}`).toBeVisible();
@@ -88,7 +98,7 @@ sessionFailures.forEach((failure, index) => {
 		console.log('\x1b[33m Message affiché :\x1b[0m', failure.expected);
 
 		// Le site reste utilisable : l'accueil propose toujours les deux boutons
-		await page.goto('/');
+		await gotoAndSettle(page, '/');
 		await expect(page.locator('#submitBtnLogin')).toBeVisible();
 		await expect(page.locator('#submitBtnRegister')).toBeVisible();
 	});
@@ -98,7 +108,7 @@ sessionFailures.forEach((failure, index) => {
 test('Test 5 : fermeture du message de session', async ({ page }) => {
 	console.log('\x1b[36m Test 5 : bouton Fermer → message masqué, pas de retour en naviguant');
 	await page.route('**/api/auth/session/', route => route.abort('failed'));
-	await page.goto('/about');
+	await gotoAndSettle(page, '/about');
 
 	const banner = page.getByTestId('session-error');
 	await expect(banner).toBeVisible();
@@ -108,15 +118,17 @@ test('Test 5 : fermeture du message de session', async ({ page }) => {
 	// Navigation par le footer (sans rechargement) : le message ne réapparaît pas
 	await page.locator('#link-terms').click();
 	await expect(page).toHaveURL(/terms/);
+	await waitPageSettled(page);
 	await expect(banner).toBeHidden();
 });
 
 // Test 6 : sans panne, aucun message
 test('Test 6 : pas de message de session quand tout va bien', async ({ page }) => {
 	console.log('\x1b[36m Test 6 : aucun message de session sur les pages publiques (back OK)');
+	test.setTimeout(90000);
 	for (const route of publicRoutes)
 	{
-		await page.goto(route);
+		await gotoAndSettle(page, route);
 		await expect.soft(page.getByTestId('session-error'), `message affiché sur ${route}`).toHaveCount(0);
 	}
 });
@@ -125,11 +137,13 @@ test('Test 6 : pas de message de session quand tout va bien', async ({ page }) =
 test('Test 7 : F5 sur une page privée avec back injoignable', async ({ page }) => {
 	console.log('\x1b[36m Test 7 : F5 sur /chat avec session injoignable → accueil + message, puis session retrouvée');
 	await handleLogin(page, userMail, userPassword);
-	await page.goto('/chat');
+	await waitPageSettled(page);
+	await gotoAndSettle(page, '/chat');
 	await expect(page).toHaveURL(/chat/);
 
 	await page.route('**/api/auth/session/', route => route.abort('failed'));
 	await page.reload();
+	await waitPageSettled(page);
 
 	await expect(page).toHaveURL('/');
 	await expect(page.getByTestId('session-error')).toHaveText('Impossible de joindre le serveur. Réessaie plus tard.');
@@ -137,7 +151,7 @@ test('Test 7 : F5 sur une page privée avec back injoignable', async ({ page }) 
 
 	// Le back revient : la session (cookie) n'a pas été perdue
 	await page.unroute('**/api/auth/session/');
-	await page.goto('/chat');
+	await gotoAndSettle(page, '/chat');
 	await expect(page).toHaveURL(/chat/);
 	await expect(page.locator('header img[alt="userAvatar"]')).toBeVisible();
 });

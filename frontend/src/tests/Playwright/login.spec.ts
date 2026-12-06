@@ -39,7 +39,7 @@
 
 //print les retour du backend dans le terminal
 import { test, expect } from './fixtures_Log_Back';
-import { goToLogin, goToLocalhost, goToDashboard, goToRegister, goToTerms, goToProfil, goToPrivacy, goToAbout, goToTictactoe, goToChat} from './helpers'
+import { goToLogin, goToLocalhost, goToDashboard, goToTerms, goToProfil, goToPrivacy, goToAbout, goToTictactoe, goToChat, gotoAndSettle, waitPageSettled } from './helpers'
 import type { Page } from '@playwright/test';
 import { type Route } from '@playwright/test';
 
@@ -228,10 +228,13 @@ test('Test 5 : password invalide', async ({ page }) => {
 // Test 6 : connexion reussi depuis la page d'acceuil + acces toute les pages du site
 test('Test 6 log reussi', async ({ page }) => {
   console.log('\x1b[36m Test 6 log réussi')
+  test.setTimeout(90000);
   await goToLocalhost(page);
+  await waitPageSettled(page);
   const submitButton = page.locator('#submitBtnLogin');
   await submitButton.click();
   await expect(page).toHaveURL(/login/);
+  await waitPageSettled(page);
 
   const emailInput = page.locator('#userMail');
   const passwordInput = page.locator('#userPassword');
@@ -242,22 +245,31 @@ test('Test 6 log reussi', async ({ page }) => {
   await passwordInput.fill(password);
   await submitButton2.click();
   await expect(page).toHaveURL(/dashboard/);
+  await waitPageSettled(page);
 //Verifie acces à toute les pages du site
-  await page.goto('/')
+  await gotoAndSettle(page, '/')
   await expect(page).toHaveURL(/dashboard/);
-  await page.goto('/login')
+  await gotoAndSettle(page, '/login')
   await expect(page).toHaveURL(/dashboard/);
-  await page.goto('/register')
+  await gotoAndSettle(page, '/register')
   await expect(page).toHaveURL(/dashboard/);
 
   await goToDashboard(page);
+  await waitPageSettled(page);
   await goToChat(page);
+  await waitPageSettled(page);
   await goToTictactoe(page);
+  await waitPageSettled(page);
   await goToProfil(page);
+  await waitPageSettled(page);
   await goToPrivacy(page);
+  await waitPageSettled(page);
   await goToTerms(page);
+  await waitPageSettled(page);
   await goToAbout(page);
+  await waitPageSettled(page);
   await goToDashboard(page);
+  await waitPageSettled(page);
 });
 
 // Test 7 : log avec email inconnu

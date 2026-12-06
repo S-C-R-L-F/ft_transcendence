@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test';
 import { handleLogin, handleLogout, checkCSRFcookie, checkJWTcookies, 
 	openDropDownMenu, findmenuItem, goToLocalhost, goToLogin, goToRegister,
 	goToDashboard, goToChat, goToTictactoe, goToProfil, goToPublicProfil, 
-	goToSetting , goToTerms, goToPrivacy, goToAbout } from './helpers';
+	goToSetting , goToTerms, goToPrivacy, goToAbout, gotoAndSettle} from './helpers';
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -87,7 +87,7 @@ test('test 2.1 : header connecté = avatar + menu, sans logo', async ({ page }) 
 	for (const route of loggedRoutes)
 	{
 		console.log(`\x1b[36m test 2.1 | route : ${route}`);
-		await page.goto(route);
+		await gotoAndSettle(page, route);
 		console.log('DEBUG : ', page.url());
 		await expectImageLoaded(avatar(page));
 		await expect.soft(menuToggle(page), `menu absent sur ${route}`).toBeVisible();
