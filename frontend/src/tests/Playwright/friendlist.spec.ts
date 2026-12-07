@@ -1,78 +1,104 @@
-import {test, expect} from './fixtures_Log_Back'; 
-import type {Browser, BrowserContext, Page } from '@playwright/test';  
+/*
+ * PLAYWRIGHT TESTS: FRIEND LIST (/profil page)
+ *
+ * Goal: a safety net before the fixes on the fix/friends-chat branch.
+ *
+ * Two kinds of tests:
+ *  - test(...)      : current behavior that works -> must pass now AND after the fixes
+ *  - test.fail(...) : known bug -> it "fails as expected" today.
+ *                     When the bug is fixed, Playwright will report that the test passes:
+ *                     then replace test.fail with test.
+ *
+ * Accounts: each test creates its own accounts with /api/register/ (random names).
+ *  -> a refusal is final (backend choice), so fixed accounts would be blocked after one run.
+ *  -> the tests can run again and again, with no database cleanup.
+ *
+ * Two users logged in at the same time:
+ *  - A: the page given by the fixture (backend logs + console error checks)
+ *  - B: a second browser context (separate cookies), created with openSecondUser()
+ */
+import { test, expect } from './fixtures_Log_Back';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { handleLogin, goToProfil } from './helpers';
 
-/* Variables */
-//Respect of Django's validation (8 chars min, 1 special, not to common)
+/* ---------- Constants ---------- */
+
+// Follows the Django validators (8 characters min, 1 special character, not too common)
 const PASSWORD = 'aaaaaaA0&';
-//Polling friend list : 7s 
+// The friend list refreshes every 7 s -> we add some margin
 const POLL_TIMEOUT = 10_000;
-// Display timing of success message: 3s
+// The success message is shown for 3 s -> we add some margin
 const SUCCESS_MESSAGE_TIMEOUT = 5_000;
 
 type TestUser = { username: string; email: string; password: string };
 
-/* Create account -> Add it into Playwright job later */
+/* ---------- Account creation ---------- */
 
 let userCounter = 0;
 
+// Unique username: letters and digits only, 6 to 15 characters (backend regex)
 function uniqueUsername(): string {
-		userCounter += 1;
-		const random = Math.floor(Math.random() * 36).toString(36);
-		return `pw${Date.now().toString(36)}${random}${userCounter}`.slice(0,15);
+	userCounter += 1;
+	const random = Math.floor(Math.random() * 36).toString(36);
+	return `pw${Date.now().toString(36)}${random}${userCounter}`.slice(0, 15);
 }
 
-// api/register no auth no CSRF
+// /api/register/ needs no login and no CSRF token
 async function registerUser(page: Page): Promise<TestUser> {
-		const username = uniqueUsername();
-		const user = { username, email: `${username}@test.fr`, password: PASSWORD };
-		const response = await page.request.post('/api/register/', {
-				data: {
-						username: user.username,
-						email: user.email,
-						password: PASSWORD,
-						password_confirm: PASSWORD,
-				},
-		});
-		expect(response.status(), await response.text()).toBe(201);
-		return user;
+	const username = uniqueUsername();
+	const user = { username, email: `${username}@test.fr`, password: PASSWORD };
+	const response = await page.request.post('/api/register/', {
+		data: {
+			username: user.username,
+			email: user.email,
+			password: PASSWORD,
+			password_confirm: PASSWORD,
+		},
+	});
+	expect(response.status(), await response.text()).toBe(201);
+	return user;
 }
 
-/* 2nd user (new nav) */
+/* ---------- Second user (another browser) ---------- */
 
 const openedContexts: BrowserContext[] = [];
 
+// A context created by hand may not use the config: we pass baseURL and HTTPS options ourselves
 async function openSecondUser(browser: Browser, user: TestUser): Promise<Page> {
-		const { baseURL, ignoreHTTPSErrors } = test.info().project.use;
-		const context = await browser.newContext({ baseURL, ignoreHTTPSErrors });
-		openedContexts.push(context);
-		const page = await context.newPage();
-		await handleLogin(page, user.email, user.password);
-		await goToProfil(page);
-		return page;
+	const { baseURL, ignoreHTTPSErrors } = test.info().project.use;
+	const context = await browser.newContext({ baseURL, ignoreHTTPSErrors });
+	openedContexts.push(context);
+	const page = await context.newPage();
+	await handleLogin(page, user.email, user.password);
+	await goToProfil(page);
+	return page;
 }
 
 test.afterEach(async () => {
-		while (openedContexts.length > 0)
-			await openedContexts.pop()?.close();
+	while (openedContexts.length > 0)
+		await openedContexts.pop()?.close();
 });
 
-const friendsSection = (page: Page) => page.getByRole('region', { name: /My friends/});
-const invitationsSection = (page: Page) => page.getByRole('region', {name: 'My invitations' });
-const sentColumnn = (page: Page) =>
+/* ---------- Page locators ---------- */
+
+const friendsSection = (page: Page) => page.getByRole('region', { name: /Mes amis/ });
+const invitationsSection = (page: Page) => page.getByRole('region', { name: 'Mes invitations' });
+
+const sentColumn = (page: Page) =>
 	invitationsSection(page).locator('.friend-card').filter({
-			has: page.getByRole('heading', { name: /Request sent/ }),
-});
+		has: page.getByRole('heading', { name: /Demandes envoyées/ }),
+	});
 
 const receivedColumn = (page: Page) =>
-	invitationsSection(page).locator('.firned-card').filter({
-			has: page.getByRole('heading', { name: /Request received/}),
-});
+	invitationsSection(page).locator('.friend-card').filter({
+		has: page.getByRole('heading', { name: /Demandes reçues/ }),
+	});
 
-//Error message
+// The "add friend" error message is the div right after the form
 const friendError = (page: Page) => page.locator('form:has(#newFriendName) + div');
+
 const friendItem = (page: Page, name: string) =>
-friendsSection(page).getByTestId('friend-item').filter({ hasText: name });
+	friendsSection(page).getByTestId('friend-item').filter({ hasText: name });
 
 const sentItem = (page: Page, name: string) =>
 	sentColumn(page).locator('.friend-item').filter({ hasText: name });
@@ -87,7 +113,7 @@ async function sendRequest(page: Page, username: string) {
 	await page.getByTestId('add-friend').click();
 }
 
-// A envoie une demande à B, B l'accepte
+// A sends a request to B, B accepts it
 async function makeFriends(pageA: Page, pageB: Page, userA: TestUser, userB: TestUser) {
 	await sendRequest(pageA, userB.username);
 	await expect(sentItem(pageA, userB.username)).toBeVisible();
@@ -104,7 +130,7 @@ test.describe('Liste d\'amis', () => {
 	let userA: TestUser;
 	let userB: TestUser;
 
-	// Avant chaque test : deux comptes neufs, A connecté sur /profil
+	// Before each test: two new accounts, A logged in on /profil
 	test.beforeEach(async ({ page }) => {
 		userA = await registerUser(page);
 		userB = await registerUser(page);
@@ -112,7 +138,7 @@ test.describe('Liste d\'amis', () => {
 		await goToProfil(page);
 	});
 
-	/* ---------- Affichage initial ---------- */
+	/* ---------- First display ---------- */
 
 	test('Test 1 un nouveau compte voit les sections vides', async ({ page }) => {
 		await expect(friendsSection(page)).toContainText('(0)');
@@ -121,7 +147,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(receivedColumn(page)).toContainText('Aucune demande reçue en attente.');
 	});
 
-	/* ---------- Envoi d'une demande ---------- */
+	/* ---------- Sending a request ---------- */
 
 	test('Test 2 envoyer une demande : elle apparaît chez A et chez B', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
@@ -131,7 +157,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(page.locator('#newFriendName')).toHaveValue('');
 		await expect(sentItem(page, userB.username)).toBeVisible();
 		await expect(invitationsSection(page).getByRole('status')).toHaveText('Demande envoyée.');
-		// B la reçoit grâce au polling, sans recharger la page
+		// B gets it through polling, without reloading the page
 		await expect(receivedItem(pageB, userA.username)).toBeVisible({ timeout: POLL_TIMEOUT });
 	});
 
@@ -140,7 +166,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(sentItem(page, userB.username)).toBeVisible();
 	});
 
-	/* ---------- Erreurs à l'envoi ---------- */
+	/* ---------- Errors when sending ---------- */
 
 	test('Test 4 champ vide : message d\'erreur, aucune requête', async ({ page }) => {
 		let postCount = 0;
@@ -173,7 +199,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(friendError(page)).toHaveText('Demande d\'ajout déjà faite.');
 	});
 
-	/* ---------- Annulation ---------- */
+	/* ---------- Canceling ---------- */
 
 	test('Test 8 annuler une demande envoyée', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
@@ -188,7 +214,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(receivedColumn(pageB)).toContainText('Aucune demande reçue en attente.');
 	});
 
-	/* ---------- Acceptation / refus ---------- */
+	/* ---------- Accepting / refusing ---------- */
 
 	test('Test 9 accepter une demande : ami des deux côtés, message temporaire', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
@@ -202,7 +228,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(status).toBeHidden({ timeout: SUCCESS_MESSAGE_TIMEOUT });
 		await expect(friendItem(pageB, userA.username)).toBeVisible();
 		await expect(friendsSection(pageB)).toContainText('(1)');
-		// A voit son nouvel ami grâce au polling
+		// A sees the new friend through polling
 		await expect(friendItem(page, userB.username)).toBeVisible({ timeout: POLL_TIMEOUT });
 		await expect(sentColumn(page)).toContainText('Aucune demande en attente.');
 	});
@@ -216,16 +242,16 @@ test.describe('Liste d\'amis', () => {
 
 		await expect(invitationsSection(pageB).getByRole('status')).toHaveText('Demande refusée.');
 		await expect(receivedColumn(pageB)).toContainText('Aucune demande reçue en attente.');
-		// A ne peut pas renvoyer de demande
+		// A cannot send a new request
 		await page.reload();
 		await sendRequest(page, userB.username);
 		await expect(friendError(page)).toHaveText('Demande d\'ajout déjà faite.');
-		// B ne peut pas non plus ajouter A
+		// B cannot add A either
 		await sendRequest(pageB, userA.username);
 		await expect(friendError(pageB)).toHaveText('Demande d\'ajout déjà faite.');
 	});
 
-	/* ---------- Suppression d'un ami ---------- */
+	/* ---------- Removing a friend ---------- */
 
 	test('Test 11 supprimer un ami', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
@@ -242,7 +268,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(friendsSection(pageB)).toContainText('Aucun ami pour le moment.');
 	});
 
-	/* ---------- Statut en ligne ---------- */
+	/* ---------- Online status ---------- */
 
 	test('Test 12 un ami connecté apparaît "En ligne"', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
@@ -254,13 +280,13 @@ test.describe('Liste d\'amis', () => {
 	});
 
 	test('Test 13 un ami déconnecté passe "Hors ligne"', async ({ page, browser }) => {
-		// heartbeat toutes les 10 s, délai de 30 s côté back, polling de 7 s : ~40 s d'attente
+		// heartbeat every 10 s, 30 s limit on the backend, polling every 7 s: about 40 s of waiting
 		test.slow();
 		const pageB = await openSecondUser(browser, userB);
 		await makeFriends(page, pageB, userA, userB);
 		await expect(friendItem(page, userB.username)).toContainText('En ligne', { timeout: POLL_TIMEOUT });
 
-		// B ferme son navigateur : plus de heartbeat
+		// B closes the browser: no more heartbeat
 		await pageB.context().close();
 
 		const item = friendItem(page, userB.username);
@@ -269,14 +295,14 @@ test.describe('Liste d\'amis', () => {
 	});
 
 	/* =================================================================
-	   BUGS CONNUS (test.fail) : à passer en test(...) une fois corrigés
+	   KNOWN BUGS (test.fail): change to test(...) once fixed
 	   ================================================================= */
 
 	test.fail('Bug B4 l\'erreur d\'ajout reste affichée au moins 8 s', async ({ page }) => {
 		await sendRequest(page, `inconnu${Date.now()}`);
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.');
 
-		// Aujourd'hui le polling (7 s) efface friendError
+		// Today the polling (7 s) clears friendError
 		await page.waitForTimeout(8_000);
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.', { timeout: 1_000 });
 	});
@@ -292,7 +318,7 @@ test.describe('Liste d\'amis', () => {
 		await page.getByTestId('add-friend').dblclick();
 		await expect(sentItem(page, userB.username)).toBeVisible();
 
-		// Laisse le temps à une éventuelle seconde requête de partir
+		// Give time for a possible second request to leave
 		await page.waitForTimeout(1_500);
 		expect(postCount).toBe(1);
 	});
