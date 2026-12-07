@@ -1,113 +1,111 @@
-# Heartbeat général
+# General Heartbeat
 
-Le heartbeat général permet de déterminer le statut de connexion
-(ONLINE/OFFLINE) d'un utilisateur sur le site.
+The general heartbeat is used to determine a user's online status
+(ONLINE/OFFLINE) on the website.
 
-Il est indépendant du heartbeat utilisé dans le module de jeu
-et ne participe pas à la gestion des parties ou des joueurs AFK.
+It is independent of the heartbeat used by the game module
+and is not involved in game management or AFK player handling.
 
-L'authentification utilise des cookies JWT HttpOnly.
-Les requêtes POST nécessitent également un token CSRF valide.
+Authentication uses HttpOnly JWT cookies.
+POST requests also require a valid CSRF token.
 
 ## Model
 
-Le modèle `User` contient un champ supplémentaire :
+The `User` model contains an additional field:
 
-| Champ | Type | Description |
+| Field | Type | Description |
 |---|---|---|
-| `last_seen` | DateTimeField | Date du dernier heartbeat reçu |
+| `last_seen` | DateTimeField | Timestamp of the last received heartbeat |
 
-Le champ accepte les valeurs NULL et est initialisé à NULL
-pour les nouveaux utilisateurs.
+The field accepts NULL values and is initialized to NULL
+for newly registered users.
 
-La propriété `is_online` du modèle `User` permet de calculer
-dynamiquement le statut de connexion.
+The `is_online` property of the `User` model dynamically
+calculates the user's online status.
 
-Ce statut n'est pas stocké en base de données.
+This status is not stored in the database.
 
-## Fonctionnement
+## How It Works
 
-Le frontend envoie un heartbeat toutes les 10 secondes
-tant que l'utilisateur est authentifié.
+The frontend sends a heartbeat every 10 seconds
+as long as the user is authenticated.
 
-A chaque heartbeat reçu, le backend actualise le champ
-`last_seen` de l'utilisateur connecté avec la date courante.
+Whenever a heartbeat is received, the backend updates
+the authenticated user's `last_seen` field with the current timestamp.
 
-Le statut de connexion est déterminé de la façon suivante :
+The online status is determined as follows:
 
-- ONLINE : le dernier heartbeat remonte à moins de 30 secondes.
-- OFFLINE : le dernier heartbeat remonte à 30 secondes ou plus.
-- OFFLINE : aucun heartbeat n'a encore été reçu (`last_seen` à NULL).
+- ONLINE: the last heartbeat was received less than 30 seconds ago.
+- OFFLINE: the last heartbeat was received 30 seconds ago or more.
+- OFFLINE: no heartbeat has been received yet (`last_seen` is NULL).
 
-Le délai d'expiration est configurable dans les settings Django :
+The presence timeout is configurable in Django settings:
 
 ```python
 USER_STATUS_TIMEOUT = 30
 ```
 
-Le statut est recalculé à chaque accès à la propriété `is_online`.
+The status is recalculated each time the `is_online` property is accessed.
 
-Aucun service de nettoyage n'est nécessaire pour faire passer
-un utilisateur au statut OFFLINE.
+No cleanup service is required to change a user's status to OFFLINE.
 
-## Endpoint API
+## API Endpoint
 
-| Méthode | Endpoint | Description | Succès |
+| Method | Endpoint | Description | Success |
 |---|---|---|---|
-| POST | `/api/heartbeat/` | Actualiser la présence de l'utilisateur connecté | 204 |
+| POST | `/api/heartbeat/` | Update the authenticated user's presence | 204 |
 
-### Envoyer un heartbeat
+### Send a Heartbeat
 
 `POST /api/heartbeat/`
 
-Aucun paramètre ni corps de requête n'est nécessaire.
+No parameters or request body are required.
 
-L'utilisateur est automatiquement identifié à partir de
-son cookie JWT.
+The user is automatically identified through their JWT cookie.
 
-Succès : **HTTP 204 No Content**, sans corps de réponse.
+Success: **HTTP 204 No Content**, without a response body.
 
-Attention côté frontend : la réponse ne contient pas de JSON.
-Il ne faut donc pas appeler `response.json()` sur une réponse 204.
+**Frontend warning:** the response does not contain JSON.
+Do not call `response.json()` on a 204 response.
 
-### Codes HTTP
+### HTTP Status Codes
 
 | Code | Description |
 |---|---|
-| 204 | Heartbeat reçu, présence actualisée |
-| 401 | Authentification absente, invalide ou expirée |
-| 403 | Token CSRF absent ou invalide |
-| 405 | Méthode HTTP non autorisée |
+| 204 | Heartbeat received, presence updated |
+| 401 | Missing, invalid or expired authentication |
+| 403 | Missing or invalid CSRF token |
+| 405 | HTTP method not allowed |
 
-## Intégration frontend
+## Frontend Integration
 
-Le heartbeat général doit être géré de manière globale,
-indépendamment de la page consultée par l'utilisateur.
+The general heartbeat must be managed globally,
+regardless of the page currently accessed by the user.
 
-Comportement attendu :
+Expected behavior:
 
-- Envoyer un premier heartbeat dès que l'utilisateur est authentifié.
-- Envoyer ensuite un heartbeat toutes les 10 secondes.
-- Maintenir cette boucle pendant la navigation sur le site.
-- Eviter de créer plusieurs boucles dans un même onglet.
-- Arrêter la boucle lors de la déconnexion.
-- Utiliser la logique existante de renouvellement des access tokens.
+- Send an initial heartbeat as soon as the user is authenticated.
+- Send subsequent heartbeats every 10 seconds.
+- Maintain the heartbeat loop while navigating through the website.
+- Avoid creating multiple heartbeat loops within the same browser tab.
+- Stop the heartbeat loop upon logout.
+- Use the existing access token refresh mechanism.
 
-Le heartbeat nécessite :
+The heartbeat requires:
 
-- L'envoi des cookies JWT (`credentials: "include"`).
-- Le header `X-CSRFToken` contenant un token CSRF valide.
+- Sending JWT cookies (`credentials: "include"`).
+- The `X-CSRFToken` header containing a valid CSRF token.
 
-Il n'est pas nécessaire de transmettre un identifiant utilisateur,
-un statut de connexion ou un identifiant de partie.
+There is no need to provide a user ID, an online status
+or a party ID.
 
-### Friendlist
+### Friend List
 
-Le statut de connexion des amis est accessible via :
+Friends' online status is accessible through:
 
 `GET /api/friendships/friends/`
 
-Chaque relation acceptée contient un champ supplémentaire :
+Each accepted relationship contains an additional field:
 
 ```json
 {
@@ -115,92 +113,90 @@ Chaque relation acceptée contient un champ supplémentaire :
 }
 ```
 
-Ce champ concerne toujours l'autre utilisateur de la relation.
+This field always refers to the other user in the relationship.
 
-Le frontend utilise directement ce booléen pour afficher
-le statut ONLINE/OFFLINE de l'ami.
+The frontend uses this boolean directly to display
+the friend's ONLINE/OFFLINE status.
 
-La liste d'amis doit être rafraîchie périodiquement pour
-actualiser les statuts affichés.
+The friend list must be refreshed periodically
+to keep the displayed statuses up to date.
 
-Voir [Friendship](friendship.md) pour le format complet
-de la réponse.
+See [Friendship](friendship.md) for the complete response format.
 
-## Distinction entre les deux heartbeats
+## Distinction Between the Two Heartbeats
 
-Les deux endpoints ont des responsabilités différentes.
+The two endpoints have different responsibilities.
 
-| | Heartbeat général | Heartbeat du jeu |
+| | General Heartbeat | Game Heartbeat |
 |---|---|---|
 | Endpoint | `/api/heartbeat/` | `/api/parties/{id}/heartbeat/` |
-| Objectif | Présence sur le site | Présence dans une partie |
-| Modèle concerné | User | Party |
-| Fréquence | Toutes les 10 secondes | Fréquence propre au jeu |
-| Exécution | Toute la session authentifiée | Uniquement pendant une partie ou dans un lobby |
-| Gestion AFK | Non | Oui |
-| Service cleanup | Non concerné | Concerné |
+| Purpose | Website presence | In-game presence |
+| Associated model | User | Party |
+| Frequency | Every 10 seconds | Game-specific frequency |
+| Execution | Throughout the authenticated session | Only during a game or while in a lobby |
+| AFK management | No | Yes |
+| Cleanup service | Not involved | Involved |
 
-Lorsqu'un utilisateur rejoint une partie, les deux heartbeats
-fonctionnent en parallèle.
+When a user joins a game, both heartbeats operate in parallel.
 
-Le heartbeat général ne remplace pas le heartbeat du jeu.
+The general heartbeat does not replace the game heartbeat.
 
-La logique de présence dans les parties, la gestion AFK
-et le service cleanup restent inchangés.
+In-game presence management, AFK handling and the cleanup
+service remain unchanged.
 
-Un utilisateur peut donc être ONLINE sur le site tout en étant
-considéré comme absent de sa partie.
+A user can therefore be ONLINE on the website while being
+considered absent from their game.
 
 ## Permissions
 
-- Le heartbeat nécessite une authentification.
-- Le heartbeat nécessite un token CSRF valide.
-- Un utilisateur peut uniquement actualiser sa propre présence.
-- Un identifiant utilisateur transmis dans le corps de la requête
-  est ignoré.
-- Le statut de connexion est exposé dans la friendlist uniquement
-  pour les relations `ACCEPTED`.
-- Le champ `last_seen` n'est pas exposé dans la friendlist.
+- The heartbeat requires authentication.
+- The heartbeat requires a valid CSRF token.
+- Users can only update their own presence.
+- Any user ID provided in the request body is ignored.
+- Online status is exposed in the friend list only
+  for `ACCEPTED` relationships.
+- The `last_seen` field is not exposed in the friend list.
 
-## Performances
+## Performance
 
-Le heartbeat général effectue une seule requête SQL métier
-pour actualiser le champ `last_seen`, hors authentification.
+The general heartbeat performs a single application-level SQL
+query to update the `last_seen` field, excluding authentication queries.
 
-La mise à jour est réalisée avec `QuerySet.update()`,
-ce qui permet de ne pas modifier le champ `updated_at`
-du modèle `User`.
+The update is performed using `QuerySet.update()`,
+which avoids modifying the `updated_at` field of the `User` model.
 
-Le calcul de la propriété `is_online` ne nécessite aucune
-requête SQL supplémentaire lorsque l'utilisateur est déjà chargé.
+Calculating the `is_online` property does not require any
+additional SQL queries when the user has already been loaded.
 
-La récupération de la liste d'amis utilise `select_related()`
-pour charger les utilisateurs associés aux relations.
+Friend list retrieval uses `select_related()` to load
+the users associated with each relationship.
 
-L'ajout du statut de connexion ne génère donc pas de
-requêtes N+1 lors de la récupération de la friendlist.
+Adding online status therefore does not introduce N+1 queries
+when retrieving the friend list.
 
-## Tests
+## Testing
 
-Tests unitaires et d'intégration réalisés avec Django et DRF :
+Unit and integration tests are implemented using Django and DRF.
 
-- Gestion d'un champ `last_seen` à NULL.
-- Calcul du statut ONLINE/OFFLINE.
-- Vérification des limites du délai d'expiration.
-- Respect du délai configurable dans les settings Django.
-- Initialisation et actualisation du champ `last_seen`.
-- Conservation du champ `updated_at`.
-- Isolation des utilisateurs lors de la mise à jour de la présence.
-- Vérification des méthodes HTTP autorisées.
-- Authentification JWT et protection CSRF.
-- Rejet des access tokens expirés.
-- Récupération du statut de connexion dans la friendlist.
-- Confidentialité du statut pour les invitations en attente.
-- Vérification de l'absence de requêtes N+1.
-- Indépendance du heartbeat général vis-à-vis du lobby de jeu.
-- Cycle complet OFFLINE, ONLINE, OFFLINE, ONLINE.
+The test suite covers:
 
-Exécution :
+- Handling of a NULL `last_seen` field.
+- ONLINE/OFFLINE status calculation.
+- Verification of presence timeout boundary conditions.
+- Compliance with the configurable timeout in Django settings.
+- Initialization and update of the `last_seen` field.
+- Preservation of the `updated_at` field.
+- User isolation during presence updates.
+- Verification of allowed HTTP methods.
+- JWT authentication and CSRF protection.
+- Rejection of expired access tokens.
+- Retrieval of online status in the friend list.
+- Online status privacy for pending friendship requests.
+- Verification that no N+1 queries occur.
+- Independence of the general heartbeat from the game lobby.
+- Complete OFFLINE, ONLINE, OFFLINE, ONLINE presence cycle.
+
+Run the tests:
 
 ```bash
 cd app
@@ -211,16 +207,16 @@ make test TEST=core.tests.test_friendship_view
 make test
 ```
 
-## Limites
+## Limitations
 
-- Le statut ONLINE indique une présence récemment confirmée
-  sur le site, et non une activité effective de l'utilisateur.
-- Une déconnexion, une fermeture du navigateur ou une perte
-  de connexion ne provoque pas un passage immédiat au statut
-  OFFLINE. Le délai de présence doit expirer.
-- Les navigateurs peuvent ralentir les timers JavaScript
-  lorsqu'un onglet est en arrière-plan.
-- Plusieurs onglets ouverts peuvent envoyer simultanément
-  des heartbeats pour un même utilisateur.
-- Le statut de connexion n'est pas transmis en temps réel.
-  Il est recalculé à chaque récupération de la liste d'amis.
+- ONLINE status indicates recently confirmed presence
+  on the website, rather than actual user activity.
+- Logging out, closing the browser or losing the connection
+  does not immediately change the user's status to OFFLINE.
+  The presence timeout must expire.
+- Browsers may throttle JavaScript timers
+  when a tab is running in the background.
+- Multiple open browser tabs may simultaneously send
+  heartbeats for the same user.
+- Online status is not transmitted in real time.
+  It is recalculated each time the friend list is retrieved.
