@@ -39,6 +39,7 @@ import PlayerStats from '@/components/analytics/PlayerStats.vue'
 import MatchHistoryTable from '@/components/analytics/MatchHistoryTable.vue'
 import LeaderboardTable from '@/components/analytics/LeaderboardTable.vue'
 import ActivityAnalytics from '@/components/analytics/ActivityAnalytics.vue'
+import { exportAnalyticsCSV } from '@/services/analytics/AnalyticsExport'
 
 const {
   userStats,
@@ -53,6 +54,9 @@ const {
   activitySummary,
   activityLoading,
   activityError,
+  activityDates,
+  activityLogins,
+  dailyGameStats,
   selectedActivityRange,
   customActivityFrom,
   customActivityTo,
@@ -69,6 +73,23 @@ const {
   changeActivityRange,
   applyCustomActivityRange
 } = useProfileAnalytics()
+
+function handleExportAnalytics() {
+  if (!userStats.value || !playerProgression.value) {
+    return
+  }
+
+  exportAnalyticsCSV({
+    stats: userStats.value,
+    matches: userMatches.value,
+    progression: playerProgression.value,
+    achievements: playerAchievements.value,
+    activitySummary: activitySummary.value,
+    activityDates: activityDates.value,
+    activityLogins: activityLogins.value,
+    dailyGameStats: dailyGameStats.value
+  })
+}
 
 onMounted(() => {
   loadUserStats()
@@ -172,6 +193,17 @@ onMounted(() => {
 <!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
 						<section class="profil-card" aria-label="Statistiques du joueur">							
+							<div class="d-flex justify-content-end mb-3">
+							  <BButton
+							    variant="outline-primary"
+							    size="sm"
+							    :disabled="statsLoading || matchesLoading || activityLoading || !userStats || !playerProgression"
+							    @click="handleExportAnalytics"
+							  >
+							    <i class="bi bi-download me-2"></i>
+							    Exporter mes statistiques (CSV)
+							  </BButton>
+							</div>
 							<!-- Player progression -->
 							<PlayerProgression
 							  :progression="playerProgression"
