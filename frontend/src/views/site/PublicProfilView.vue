@@ -167,7 +167,7 @@ const gameStats = ref([
 				<!-- Friend request/removal buttons -->
 <!-- To be adapted by Ferdinand -------------------------------------------------------->
 						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
-							<!-- <BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
+							<BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
 								Ajouter en ami
 							</BButton>
 							<BButton v-else-if="friendshipStatus === 'sent'" variant="outline-secondary" disabled data-testid="friend-request-sent">
@@ -175,7 +175,7 @@ const gameStats = ref([
 							</BButton>
 							<BButton v-else variant="outline-danger" :disabled="isAddDeleteFriendLoading" data-testid="remove-friend" @click="handleRemoveFriend">
 								Supprimer des amis
-							</BButton> -->
+							</BButton>
 						</div>
 						<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
 							Voici ce que les autres utilisateurs voient de ton profil
