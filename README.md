@@ -1,5 +1,3 @@
-# Transcendence
-
 *This project has been created as part of the 42 curriculum by cle-rouz, lfournie, seruff, frene, rcochran.*
 
 # ft_transcendence
@@ -27,12 +25,14 @@ Beyond the gaming experience, the project focuses on web development, software a
 
 ## Instructions
 
+[to do : ]
+
 ### Prerequisites
 
-The project runs in a containerized Linux environment using rootless podman.
+The project runs in a containerized Linux environment using rootless Podman.
 The following tools must be available on the host machine :
 - Git
-- Gnu Make
+- GNU Make
 - Podman
 - Podman Compose
 - systemd with user session support
@@ -55,21 +55,23 @@ make
 ```
 This command enables the Podman user socket if necessary, builds the required container images and starts the application services.
 During startup :
-- Self signed TLS certificates are generated when required
+- Self-signed TLS certificates are generated when required
 - Vault initializes the secrets required by the application
 - MariaDB initializes its database.
 - Django checks and applies the database migrations
 - Django collects its static files and starts Gunicorn
 - Frontend dependencies are installed and the Vite server is started
-- Nginx serves as the http revesre proxy and web application fireball.
+- Nginx serves as the HTTP reverse proxy and web application firewall.
 - Monitoring, email testing and periodic game cleanup services are started.
 
 Once the services are ready, open the application in your browser :
 
 https://localhost:8443
 
-The application uses a *self-signed* TLS certificate for local development. Yout browser may display a certificate warning when accessing the website for the first time.
+The application uses a *self-signed* TLS certificate for local development. Your browser may display a certificate warning when accessing the website for the first time.
+
 ### Service Access
+
 - Web application (main user interface): https://localhost:8443
 - Grafana (monitoring dashboards) : http://127.0.0.1:3000
 - Mailpit (email testing interface) : http://localhost:8025
@@ -105,6 +107,7 @@ make logs
 More commands are available, type the help command to display the whole list.
 
 ## Team Information
+
 rcochran - Raphaël - Product Owner
 lfournie - Lyes - Project Manager
 seruff - Sébastien - Technical Lead
@@ -113,15 +116,22 @@ frene - Ferdinand - Developer
 
 ## Project Management
 
+[todo : parler du trello, discord, webhook github, réunions]
+
 ### Work Organization
+
+[todo : parler du backlog, organisation en tickets techniques, review, tests, CI, naming de branch et commits explicites, process de PR]
+
 ### Git Workflow
+
+
 ### Communication
 
 ## Technical Stack
 
 ### Frontend
-- Vue.js ^3.5.42 - Framework frontend
-- Typescript ~6.0.0 - Static type
+- Vue.js ^3.5.42 - Frontend framework
+- Typescript ~6.0.0 - Static typing
 - Vite ^8.2.2 - Development and build server
 - Pinia ^4.0.3 - State management
 - Vue Router ^5.3.1 - Navigation
@@ -130,18 +140,75 @@ frene - Ferdinand - Developer
 - Chart.js ^4.6.2 - Statistics visualization
 - Vue Chart.js ^5.3.7 - Graphics integration
 - Vitest ^5.0.5 - Frontend tests
-- Playwright ^1.64.1 - E2E functionnal tests
+- Playwright ^1.64.1 - End-to-end functional tests
 
 ### Backend
-- Django ~=5.2.15 - Backend framework and ORM
-- Django REST Framework ~=3.171 - API REST
-- Simple JWT ~=5.5.1 JWT Authentication
-- Gunicorn ~=26.0.0 - WSGI Server (web server gateway interface)
-- mysqlclient ~=2.3.0 Mariadb connector
-- Pillow ~=13.0.0 - avatars management
-- hvac - Vault communication
+
+| Technology | Version | Purpose |
+|---|---|---|
+| Django | `~=5.2.15` | Backend framework and ORM |
+| Django REST Framework | `~=3.17.1` | REST API development |
+| Simple JWT | `~=5.5.1` | JWT authentication and token management |
+| Gunicorn | `~=26.0.0` | WSGI application server |
+| mysqlclient | `~=2.3.0` | MariaDB database connector |
+| Pillow | `~=13.0.0` | Image processing and avatar validation |
+| hvac | Not pinned | HashiCorp Vault integration |
+
+#### Technical Choices
+
+**Django**
+
+Django was chosen for its integrated ORM, migration system, authentication framework, security mechanisms and testing tools. These features allow the team to focus on application-specific business logic while relying on an established framework for common backend responsibilities.
+
+The ORM provides a structured approach to database access, relationships and integrity constraints. Django's migration system also ensures that database changes can be version-controlled and reproduced across different environments.
+
+**Django REST Framework**
+
+Django REST Framework provides a structured approach to building REST APIs through serializers, views, authentication classes and permission classes.
+
+It allows the backend to centralize input validation, control access to protected resources and expose consistent API endpoints independently of the frontend implementation.
+
+**Simple JWT**
+
+Simple JWT provides JWT generation, validation, refresh and blacklisting mechanisms.
+
+The application uses a custom cookie-based authentication implementation. Access and refresh tokens are stored in HttpOnly cookies rather than being directly accessible to JavaScript. CSRF protection is enforced for unsafe authenticated requests.
+
+**Gunicorn**
+
+Gunicorn provides a dedicated WSGI application server for Django instead of relying on Django's development server. It supports multiple worker processes and operates behind the Nginx reverse proxy.
+
+**Pillow**
+
+Pillow is used to inspect and validate uploaded profile images, including their format and dimensions.
+
+**hvac**
+
+The hvac library allows Django to retrieve application secrets from HashiCorp Vault, keeping sensitive configuration values separate from the application source code.
 
 ### Database
+
+**MariaDB 11**
+
+MariaDB was chosen as the relational database management system for both technical and practical reasons.
+
+All team members had previously worked with MariaDB during the Inception project of the 42 curriculum. This shared experience allowed us to build on existing knowledge, reduce the learning curve and focus on the new technical challenges introduced by ft_transcendence.
+
+Furthermore, the application relies on structured data with explicit relationships between users, friendships, game sessions, parties and chat messages.
+
+MariaDB provides several advantages:
+
+- Foreign keys to maintain relationships between records.
+- Unique and check constraints to enforce data integrity.
+- Transaction support to ensure consistency during related database operations.
+- Indexes to support efficient queries for game history, statistics and analytics.
+- Compatibility with Django's ORM and migration system.
+- Persistent storage through container volumes.
+
+Database access is managed through Django's ORM using the `mysqlclient` database connector.
+
+The database service is isolated within the backend container network and does not expose its port directly to the host machine.
+
 ### Infrastructure
 MariaDB : version 11
 HashiCorp Vault : 1.21
@@ -150,18 +217,50 @@ Grafana : 13.2
 Prometheus : 3.13.3
 Mailpit : 1.31.0
 Nginx Prometheus Exporter : 1.21.2
-Alpine Linux (certificats) : 3.23
+Alpine Linux (certificates) : 3.23
 
 ### Security
 ### Monitoring
 
 ## Database Schema
 
+The application uses MariaDB as its relational database management system. The database structure is defined through Django models and maintained through Django's migration system.
+
+The database is organized into three main categories:
+
+- **Application tables:** eight core tables storing users, friendships, game parties, game sessions, chat conversations, conversation memberships, chat messages and login activities.
+- **Django system tables:** tables supporting permissions, groups, administration, sessions, content types and migration tracking.
+- **JWT token management tables:** tables provided by Simple JWT to track outstanding tokens and blacklist revoked refresh tokens.
+
 ### Entity Relationship Diagram
+
+The [complete database schema](docs/diagrams/database_full.png) includes all application tables, Django system tables and JWT token management tables.
+
+The [core database schema](docs/diagrams/database_core.png) provides a simplified representation focusing exclusively on the eight application tables and their relationships.
+
 ### Database Models
 
+The application relies on eight core Django models. All core models use an automatically generated `BigAutoField` as their primary key.
+
+| Model | Purpose | Key fields |
+|---|---|---|
+| User | Account, profile and online presence management | `email` (EmailField), `username` (CharField), `last_seen` (DateTimeField) |
+| Friendship | Relationships between users | `requester` and `addressee` (ForeignKey), `status` (CharField) |
+| Party | Multiplayer lobby management | `player_1` and `player_2` (ForeignKey), `status` (CharField), rematch flags (BooleanField) |
+| GameSession | Individual game rounds | `party` (ForeignKey), `board` (CharField), `winner_slot` (PositiveSmallIntegerField) |
+| ChatConversation | General chat conversation | `type` and `name` (CharField) |
+| ChatConversationMember | Conversation membership | `conversation` and `user` (ForeignKey) |
+| ChatMessage | Chat messages | `conversation` and `sender` (ForeignKey), `content` (TextField) |
+| LoginActivity | Historical login activity | `user` (ForeignKey), `created_at` (DateTimeField) |
+
+The database uses foreign keys, unique constraints, check constraints and indexes to maintain data integrity and support efficient queries.
+
+The separation between parties and game sessions allows multiple game rounds to be associated with the same pair of players. Conversation memberships associate users with chat conversations, while login activity records provide historical data for analytics.
+
+For a detailed description of all core models, field types, relationships, integrity constraints and database design choices, see the [Database Models documentation](docs/database_models.md).
+
 ## Features List
-- Uesr registration and authentication.
+- User registration and authentication.
 - User profile management and custom avatars.
 - Friendship requests and friend list management.
 - Online user presence detection.
