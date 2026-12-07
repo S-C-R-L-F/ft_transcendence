@@ -8,12 +8,9 @@ import {
 } from '@/services/site/Friendship'
 import { onBeforeRouteLeave } from 'vue-router'
 
-// 5 sec de refresh on peut augmenter a 10000 ou 15000 si trop de requete API
 const PROFIL_REFRESH_INTERVAL = 7000
 
 export function useFriendship(userId: Readonly<Ref<number | null>>) {
-	// la liste d'amis avec 0 contact dedans on met donc le type que l'on attends initialise a 0
-	// les acceptedFr /receivedFriend / sentRequests sont fondamentalement identique liste qui doit etre mis a jour etc
 	const acceptedFriendships = ref<Friendship[]>([])
 	const receivedRequests = ref<Friendship[]>([])
 	const sentRequests = ref<Friendship[]>([])
@@ -29,7 +26,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		})),
 	)
 
-//  on recupere via les getter pour actualise les 3 listes differentes
+//  We get all the value for all the lists, and we actualise it
 	async function loadFriendships() {
 		isLoading.value = true
 		errorMessage.value = ''
@@ -45,24 +42,20 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		}
 	}
 
-	// Je dois choper l'addressee avec soit l'id soit le username 
+	// adding user by id or username
 	async function handleAddFriend() {
 		const username = newFriendName.value.trim()
 		if (!username){
 			friendError.value = 'Saisis un nom d`utilisateur'
 			return
 		}
-
 		isLoading.value = true
 		friendError.value = ''
 		successMessage.value = ''
 		try {
-			// const requesterId = await getCurrentUserId()
-			// const createdRequest = 
+
 			await sendFriendRequestByUsername(username)
-			// const addresseId = createdRequest.addressee
 			newFriendName.value = ''
-			// successMessage.value = 'Demande envoyée.'  //(ID destinataire : ${addresseeId}) a ajouter apres
 			await loadFriendships()
 			showSuccessMessage('Demande envoyée.')
 		} catch (error) {
@@ -76,10 +69,10 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		successMessage.value = message
 
 		if (successMessageTimer !== undefined) {
-			clearTimeout(successMessageTimer)
+			window.clearTimeout(successMessageTimer)
 		}
 
-		successMessageTimer = setTimeout(() => {
+		successMessageTimer = window.setTimeout(() => {
 			successMessage.value = ''
 			successMessageTimer = undefined
 		}, 3000)
@@ -118,42 +111,36 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		}
 	}
 
-	// on declare une variable dont la valeur peut changer du type setInterval sans etre defini 
 	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
-	// on declare une variable qui nous permettra de refresh les successmessage
+	//  declaring a variable to refresh the success messages of different action (removing/adding,etc.)
+	let successMessageTimer: ReturnType<typeof window.setTimeout> | undefined
+
 	function stopFriendshipPolling() {
 			if (friendshipRefreshTimer !== undefined) {
 				window.clearInterval(friendshipRefreshTimer)
 				friendshipRefreshTimer = undefined
 			}
 		}
-
 		onBeforeRouteLeave(() => {
 			stopFriendshipPolling()
 		})
-	
-	let successMessageTimer: ReturnType<typeof setTimeout> | undefined
 
-	// a chaque refresh on charge les differentes "listes d'amis" , amis/en attente/reçue,
-	//  on lance ensuite un interval régulier pour actualiser les listes
 	onMounted(() => {
 		void loadFriendships()
 		friendshipRefreshTimer = window.setInterval(() => {
-			// Évite de lancer un nouveau chargement si le précédent est en cours.
+			// stop a new loading if another one is already on
 			if (!isLoading.value) {
 				void loadFriendships()
 			}
 		}, PROFIL_REFRESH_INTERVAL)
 	})
 
-	// Arrête les prochains rafraîchissements lorsque l'on quitte la page
+	// Stop the polling when leaving Profil page
 	onUnmounted(() => {
 		stopFriendshipPolling()
-		// if (friendshipRefreshTimer !== undefined) {
-		// 	window.clearInterval(friendshipRefreshTimer)
-		// }
+
 		if (successMessageTimer !== undefined){
-			clearTimeout(successMessageTimer)
+			window.clearTimeout(successMessageTimer)
 		}
 	})
 
