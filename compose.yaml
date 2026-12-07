@@ -24,7 +24,7 @@ services:
     networks:
       - backend
     healthcheck:
-      # healthcheck.sh est fourni par l'image officielle de mariadb
+      # healthcheck.sh is furnished by MariaDB's official image
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 10s
       interval: 5s
@@ -34,7 +34,7 @@ services:
     depends_on:
       - vault-init
 
- # Application Django servie par gunicorn 
+ # Application Django is served by Gunicorn 
   web:
     container_name: web
     build: ./app
@@ -53,7 +53,8 @@ services:
       - static_files:/static
       - vault_creds:/run/vault:ro
       - vault_ca:/run/vault-ca:ro
-      - media_data:/app/media:rw,z #lecture & ecriture, z pour autoriser le partage entre multiples containers
+      # Read & Write, 'z' to authorized sharing between multiple containers
+      - media_data:/app/media:rw,z
     networks:
       - monitoring
       - backend
@@ -73,8 +74,7 @@ services:
       - frontend
     restart: unless-stopped
 
-  # Generation du certif auto-signe (une seule fois tant que le volume existe)
-  # Bloc '|' pour une commande multi-ligne complexes
+  # Generate auto-signed certificate (read once)
   certs:
     container_name: certs
     image: docker.io/library/alpine:3.23
@@ -104,8 +104,9 @@ services:
       - vault_tls:/vault-tls
       - vault_ca:/vault-ca
     restart: "no"
-  # Nginx avec ModSecurity (WAF)
-  # L'image tournes en non root (Podman) donc ports internes 8080 et 8443 uniquement
+  
+  # Nginx with ModSecurity (WAF)
+  # Image running in root-less (Podman) with internal ports 8080(HTTP) and 8443(HTTPS) only
   nginx:
     container_name: nginx
     image: docker.io/owasp/modsecurity-crs:4.25.1-nginx-lts
@@ -118,19 +119,16 @@ services:
       MODSEC_RULE_ENGINE: "On"
       BLOCKING_PARANOIA: "1"
     volumes:
-      # Mount comme template: le script de l'image genere conf.d/default.conf
       - ./nginx/default.conf:/etc/nginx/templates/conf.d/default.conf.template:ro,Z
       - ./nginx/10-resolvers.envsh:/docker-entrypoint.d/10-resolvers.envsh:ro,Z
       - certs:/certs:ro,Z
       - static_files:/static:ro
-      - media_data:/srv/private-media:ro,z #lecture seule
+      - media_data:/srv/private-media:ro,z #Read only
     networks:
       - frontend
     restart: unless-stopped
 
   # Vault service
-  # command: server start Vault on server mode instead of dev mode
-  # SKIP_SETCAP avoid the starting script to get capa 'IPC_LOCK' (this need root mode)
   vault:
     container_name: vault
     image: docker.io/hashicorp/vault:1.21
@@ -141,7 +139,6 @@ services:
       SKIP_SETCAP: "true"
     volumes:
       - ./vault/config.hcl:/vault/config/config.hcl:ro,Z
-#      - ./vault:/vault/config:ro,Z
       - vault_data:/vault/file
       - vault_tls:/vault/tls:ro
     networks:
@@ -149,7 +146,7 @@ services:
     restart: unless-stopped
   
 
-    # Initialisation of Vault (needed to start the project easier)
+  # Init Vault
   vault-init:
     container_name: vault-init
     image: docker.io/hashicorp/vault:1.21
@@ -172,7 +169,6 @@ services:
     restart: unless-stopped
   
   # Cleaning periodic of inactives lobbies (expire_inactive_party)
-  # User : user MariaDB "cleanup", secrets Vault secret/cleanup
   cleanup:
     container_name: cleanup
     build: ./app
@@ -193,7 +189,7 @@ services:
     restart: unless-stopped
 
 
-  # Mailer | Mailpit
+  # Mailer (by administrator)
   mailpit:
     container_name: mailpit
     image: docker.io/axllent/mailpit:v1.31.0
@@ -205,7 +201,7 @@ services:
       - mailpit_data:/data
       - mailpit_secrets:/run/mailpit-secrets:ro
     ports:
-      - "8025:8025" # Web UI
+      - "8025:8025"
     networks:
       - mail
     healthcheck:
@@ -239,7 +235,8 @@ services:
       - grafana_secrets:/run/grafana-secrets:ro
       - ./grafana/wait-secrets.sh:/usr/local/bin/wait-secrets.sh:ro,Z
     ports:
-      - "127.0.0.1:3000:3000" # For dev only, later by Nginx with HTTPS
+      - "127.0.0.1:3000:3000" 
+      # For dev only, later by Nginx with HTTPS
     networks:
       - monitoring
     restart: unless-stopped
