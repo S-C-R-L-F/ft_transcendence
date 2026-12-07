@@ -99,8 +99,8 @@ onMounted(() => {
   changeActivityRange('7')
 })
 
-//Bloc liste d'amis ------------------------>
-//  dans src/services/site/useFriendship
+//Friendship Bloc ------------------------>
+
 	const {
 		friends,
 		receivedRequests,
@@ -249,7 +249,7 @@ onMounted(() => {
 							/>
 						</section>
 					</BCol>
-<!-- Column 3 - FRIENDS SECTION ---------------- > Replace and remove by Ferdinand -->
+<!-- Column 3 - FRIENDS SECTION ----------------> 
 					<BCol cols="12" md="12" lg="4">
 						<section class="profil-card" aria-labelledby="friendsTitle">
 							<h3 id="friendsTitle" class="card-title">
@@ -349,15 +349,6 @@ onMounted(() => {
 			</BContainer>
 	</div>
 </template>
-
-
-<!-- <Avatar_Essai
-  v-if="currentUser"
-  :user-id="currentUser.id"
-  :is-current-user="true"
-  @avatar-updated="loadCurrentUser"
-/> -->
-
 
 <style scoped>
 /* Page: light background, thin borders, a single accent color (blue) */
