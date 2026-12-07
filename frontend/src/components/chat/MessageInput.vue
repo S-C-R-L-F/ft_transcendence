@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+//import { ref } from 'vue'
 
-const content = ref('')
+//const content = ref('')
 const maxMessageLength = 499
+
+// (v-model): clears it only when the server saved the message
+const content = defineModel<string>({ default: ''})
+
+defineProps<{
+	//true while text is being sent
+	disabled?: boolean
+}>()
+
 
 const emit = defineEmits<{
 	send: [content: string]
@@ -13,7 +22,7 @@ function submitMessage() {
 	if (!message || message.length > maxMessageLength) return
 
 	emit('send', message)
-	content.value = ''
+//	content.value = ''
 }
 </script>
 
@@ -26,7 +35,8 @@ function submitMessage() {
 			@input="content = content.slice(0, maxMessageLength)"
 			placeholder="Écrire un message"
 		/>
-		<button type="submit">Envoyer</button>
+		<button type="submit" :diabled="disabled">Envoyer</button>
+		<!--<button type="submit">Envoyer</button> -->
 	</form>
 </template>
 
@@ -65,5 +75,10 @@ function submitMessage() {
 
 .message-input button:hover {
   background: #0b5ed7;
+}
+
+.message-input button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>
