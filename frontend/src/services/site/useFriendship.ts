@@ -6,6 +6,7 @@ import {
 	sendFriendRequestByUsername,
 	type Friendship,
 } from '@/services/site/Friendship'
+import { onBeforeRouteLeave } from 'vue-router'
 
 // 5 sec de refresh on peut augmenter a 10000 ou 15000 si trop de requete API
 const PROFIL_REFRESH_INTERVAL = 5000
@@ -124,6 +125,17 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	// on declare une variable dont la valeur peut changer du type setInterval sans etre defini 
 	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
 	// on declare une variable qui nous permettra de refresh les successmessage
+	function stopFriendshipPolling() {
+			if (friendshipRefreshTimer !== undefined) {
+				window.clearInterval(friendshipRefreshTimer)
+				friendshipRefreshTimer = undefined
+			}
+		}
+
+		onBeforeRouteLeave(() => {
+			stopFriendshipPolling()
+		})
+	
 	let successMessageTimer: ReturnType<typeof setTimeout> | undefined
 
 	// a chaque refresh on charge les differentes "listes d'amis" , amis/en attente/reçue,
@@ -140,9 +152,10 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 
 	// Arrête les prochains rafraîchissements lorsque l'on quitte la page
 	onUnmounted(() => {
-		if (friendshipRefreshTimer !== undefined) {
-			window.clearInterval(friendshipRefreshTimer)
-		}
+		stopFriendshipPolling()
+		// if (friendshipRefreshTimer !== undefined) {
+		// 	window.clearInterval(friendshipRefreshTimer)
+		// }
 		if (successMessageTimer !== undefined){
 			clearTimeout(successMessageTimer)
 		}
