@@ -1,110 +1,117 @@
-# Survival Git
+# Git Survival Guide
 
-Petit rappel des commandes Git qui nous seront utiles sur **Transcendence**.
+A quick reminder of the Git commands that will be useful throughout
+the **Transcendence** project.
 
-> Avant toute manipulation, pensez à vérifier votre branche avec `git branch` ou `git status`.
+> Before performing any operation, remember to check your current
+> branch using `git branch` or `git status`.
 
 ---
 
-## Vérifier l'état du repository
+## Check the Repository Status
 
 ```bash
 git status
 ```
 
-Permet de voir :
+This command displays:
 
-* la branche actuelle ;
-* les fichiers modifiés ;
-* les fichiers ajoutés à l'index ;
-* les éventuels conflits.
+- The current branch.
+- Modified files.
+- Staged files.
+- Potential conflicts.
 
 ---
 
 ## Branches
 
-### Voir les branches
+### List Branches
 
 ```bash
 git branch
 ```
 
-### Changer de branche
+### Switch Branches
 
 ```bash
 git checkout <branchname>
 ```
 
-Exemple :
+Example:
 
 ```bash
 git checkout main
 ```
 
-### Créer une branche et se placer dessus
+### Create and Switch to a New Branch
 
 ```bash
 git checkout -b <new-branch-name>
 ```
 
-Exemple :
+Example:
 
 ```bash
 git checkout -b feature/login
 ```
 
-> Bonne pratique : utiliser des noms explicites (comme par exemple `feature/login`, `fix/auth-bug`, `docs/readme`, etc.).
+> Good practice: use descriptive branch names
+> (e.g. `feature/login`, `fix/auth-bug`, `docs/readme`, etc.).
 
 ---
 
-## Récupérer les modifications
+## Retrieve Changes
 
-### Récupérer les informations du remote
+### Fetch Remote Information
 
 ```bash
 git fetch
 ```
 
-`fetch` récupère les nouvelles informations du remote **sans modifier votre branche actuelle**.
+`fetch` retrieves the latest information from the remote repository
+**without modifying your current branch**.
 
-### Mettre à jour sa branche
+### Update Your Branch
 
 ```bash
 git pull
 ```
 
-Equivalent approximatif à :
+Approximately equivalent to the following when using a merge-based
+pull configuration:
 
 ```bash
 git fetch
 git merge
 ```
 
-> Avant de commencer à travailler, pensez à récupérer les dernières modifications de `main`.
+> Before starting work, remember to retrieve the latest changes
+> from `main`.
 
 ---
 
-## Ajouter des fichiers
+## Stage Files
 
-### Ajouter un fichier précis
+### Stage a Specific File
 
 ```bash
 git add <filename>
 ```
 
-### Ajouter plusieurs fichiers
+### Stage Multiple Files
 
 ```bash
 git add <file1> <file2>
 ```
 
-### Ajouter toutes les modifications
+### Stage All Changes
 
 ```bash
 git add .
 ```
 
-> Préférez `git add <filename>` lorsque vous voulez garder un contrôle précis sur ce qui sera commit.
+> Prefer `git add <filename>` when you want precise control
+> over which changes will be included in your commit.
 
 ---
 
@@ -114,138 +121,146 @@ git add .
 git commit -m "commit message"
 ```
 
-Exemple :
+Example:
 
 ```bash
 git commit -m "Add login page"
 ```
 
-Bonne pratique : faire des commits **petits et cohérents** : un commit = une modification logique.
+Good practice: keep commits **small and consistent**:
+one commit = one logical change.
 
 ---
 
-## 🚀 Push
+## Push
 
 ```bash
 git push <remote-name> <branch>
 ```
 
-Exemple :
+Example:
 
 ```bash
 git push origin main
 ```
 
-Pour pousser une nouvelle branche pour la première fois :
+To push a new branch for the first time:
 
 ```bash
 git push -u origin <branch-name>
 ```
 
-Exemple :
+Example:
 
 ```bash
 git push -u origin feature/login
 ```
 
-Le `-u` permet ensuite de simplement faire :
+The `-u` option sets the upstream branch, allowing you to simply run:
 
 ```bash
 git push
 ```
 
-(En cas d'oubli du -u, vous aurez une fatal error, pas d'inquiétude, la commande à envoyer sera indiquée dans ce même log d'erreur.)
+If you forget the `-u` option, Git may display a fatal error.
+Don't worry: the command you need to run will usually be provided
+in the error message.
 
 ---
 
-## Mettre sa branche à jour avec `main`
+## Update Your Branch with `main`
 
-Si vous travaillez sur une branche :
+If you are working on a branch:
 
 ```bash
 git checkout feature/login
 ```
 
-Puis :
+Then:
 
 ```bash
 git fetch origin
 git rebase origin/main
 ```
 
-ou, si votre `main` local est déjà à jour :
+Or, if your local `main` branch is already up to date:
 
 ```bash
 git rebase main
 ```
 
-### Pourquoi ?
+### Why?
 
-Cela permet de récupérer les dernières modifications de `main` dans votre branche de travail avant de continuer.
+This allows you to integrate the latest changes from `main`
+into your working branch before continuing development.
 
-> **Ne faites pas `rebase` directement sur `main` si vous avez des modifications à conserver.**
+> **Do not rebase `main` directly if you have changes that
+> need to be preserved.**
 
-En cas de conflit :
+If a conflict occurs:
 
 ```bash
 git status
 ```
 
-Corrigez les fichiers concernés, puis :
+Resolve the conflicts in the affected files, then:
 
 ```bash
 git add <file>
 git rebase --continue
 ```
 
-Pour abandonner complètement le rebase :
+To cancel the entire rebase:
 
 ```bash
 git rebase --abort
 ```
 
-Il est possible de gérer ses conflits de différentes façons, dans le terminal, dans vs code avec un éditeur, dans GitHub avec encore une autre interface.
+Conflicts can be resolved in several ways: directly in the terminal,
+using an editor such as VS Code, or through GitHub's conflict
+resolution interface when applicable.
 
 ---
 
 ## Stash
 
-Le stash permet de mettre temporairement ses modifications de côté sans faire de commit.
+Stashing allows you to temporarily set aside your changes
+without creating a commit.
 
-### Sauvegarder les modifications
+### Save Changes
 
 ```bash
 git stash -u
 ```
 
-Le `-u` inclut également les fichiers non suivis (*untracked*).
-`-u` est l'option qui remplace anciennement `--include`, qui fonctionne toujours mais est moins utilisée.
+The `-u` option also includes untracked files.
+It is the short form of `--include-untracked`.
 
-### Voir les stashs
+### List Stashes
 
 ```bash
 git stash list
 ```
 
-### Restaurer le dernier stash
+### Restore the Latest Stash
 
 ```bash
 git stash apply
 ```
 
-Pour restaurer un stash spécifique :
+To restore a specific stash:
 
 ```bash
 git stash apply stash@{0}
 ```
 
-### Supprimer un stash
+### Delete a Stash
 
 ```bash
 git stash drop stash@{0}
 ```
 
-### Restaurer puis supprimer automatiquement
+### Restore and Automatically Remove a Stash
 
 ```bash
 git stash pop
@@ -253,33 +268,33 @@ git stash pop
 
 ---
 
-## Inspecter les modifications
+## Inspect Changes
 
-### Voir les fichiers modifiés
+### View Modified Files
 
 ```bash
 git status
 ```
 
-### Voir les modifications non ajoutées
+### View Unstaged Changes
 
 ```bash
 git diff
 ```
 
-### Voir les modifications déjà ajoutées
+### View Staged Changes
 
 ```bash
 git diff --staged
 ```
 
-### Voir l'historique
+### View Commit History
 
 ```bash
 git log
 ```
 
-Version plus lisible :
+A more readable version:
 
 ```bash
 git log --oneline --graph --decorate --all
@@ -287,74 +302,77 @@ git log --oneline --graph --decorate --all
 
 ---
 
-## Annuler des modifications
+## Undo Changes
 
-### Annuler les modifications d'un fichier non commité
+### Discard Unstaged Changes to a File
 
 ```bash
 git restore <filename>
 ```
 
-> Les modifications du fichier seront perdues.
+> Unstaged changes to the file will be lost.
 
-### Retirer un fichier du `git add`
+### Unstage a File
 
 ```bash
 git restore --staged <filename>
 ```
 
-Le fichier reste modifié, mais n'est plus dans le prochain commit.
+The file remains modified, but its changes are no longer
+staged for the next commit.
 
 ---
 
-## En cas d'erreur
+## In Case of an Error
 
-### Vérifier où on se trouve
+### Check Your Current State
 
 ```bash
 git status
 git branch
 ```
 
-### Annuler un rebase en cours
+### Cancel an Ongoing Rebase
 
 ```bash
 git rebase --abort
 ```
 
-### Récupérer un commit supprimé ou perdu
+### Recover a Deleted or Lost Commit
 
 ```bash
 git reflog
 ```
 
-`reflog` permet généralement de retrouver les anciens états de `HEAD`.
+`reflog` generally allows you to retrieve previous states of `HEAD`.
 
-> Avant d'utiliser des commandes destructives (`reset --hard`, `push --force`, etc.), demandez-vous toujours si quelqu'un d'autre travaille sur la même branche.
+> Before using destructive commands (`reset --hard`,
+> `push --force`, etc.), always consider whether someone else
+> is working on the same branch.
 
 ---
 
-## À éviter sur une branche partagée
+## What to Avoid on a Shared Branch
 
-### Ne pas faire ça à l'aveugle
+### Do Not Run This Blindly
 
 ```bash
 git push --force
 ```
 
-Préférer, lorsque c'est réellement nécessaire :
+When force pushing is genuinely necessary, prefer:
 
 ```bash
 git push --force-with-lease
 ```
 
-Et surtout, **éviter de réécrire l'historique de `main`**.
+Most importantly, **avoid rewriting the history of `main`**.
 
 ---
 
-## Workflow recommandé
+## Recommended Workflow
 
-Pour une nouvelle fonctionnalité :
+For a new feature:
 
 ```bash
 git checkout main
@@ -362,7 +380,7 @@ git pull
 git checkout -b feature/new-feature
 ```
 
-Puis travailler normalement :
+Then work as usual:
 
 ```bash
 git status
@@ -371,27 +389,29 @@ git commit -m "Add my feature"
 git push -u origin feature/new-feature
 ```
 
-Avant de créer une PR :
+Before creating a pull request:
 
 ```bash
 git fetch origin
 git rebase origin/main
 ```
 
-Puis pousser les éventuelles modifications :
+Then push the changes, using the following command if the rebase
+has rewritten previously pushed commits:
 
 ```bash
 git push --force-with-lease
 ```
 
-> Le `--force-with-lease` peut être nécessaire après un `rebase`, car le rebase réécrit l'historique de la branche.
+> `--force-with-lease` may be necessary after a `rebase`,
+> because rebasing rewrites the branch's commit history.
 
 ---
 
-## TLDR ;
+## TL;DR
 
 ```bash
-# État
+# Status
 git status
 
 # Branches
@@ -425,17 +445,17 @@ git stash pop
 git diff
 git diff --staged
 
-# Historique
+# History
 git log --oneline --graph --decorate --all
 
-# Annulation
+# Undo changes
 git restore <file>
 git restore --staged <file>
 
-# Rebase
+# Rebase conflict management
 git rebase --continue
 git rebase --abort
 
-# Récupération
+# Recovery
 git reflog
 ```
