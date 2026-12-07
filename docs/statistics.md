@@ -2,24 +2,24 @@
 
 ## Endpoints
 
-| Méthode | Route | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/users/<id>/stats/` | Statistiques individuelles |
-| GET | `/api/users/<id>/matches/` | Historique des manches |
-| GET | `/api/stats/leaderboard/` | Classement global |
+| GET | `/api/users/<id>/stats/` | Individual player statistics |
+| GET | `/api/users/<id>/matches/` | Game round history |
+| GET | `/api/stats/leaderboard/` | Global leaderboard |
 
-Tous les endpoints nécessitent un cookie JWT access valide.
-Aucun token CSRF ni body nécessaire.
+All endpoints require a valid JWT access token cookie.
+No CSRF token or request body is required.
 
-Côté frontend : `credentials: "include"`.
+Frontend configuration: `credentials: "include"`.
 
-## 1. Statistiques individuelles
+## 1. Individual Player Statistics
 
 **GET `/api/users/<id>/stats/`**
 
-Retourne les statistiques de l'utilisateur identifié par `id`.
+Returns the statistics of the user identified by `id`.
 
-Réponse HTTP 200 :
+HTTP 200 response:
 
 ```json
 {
@@ -32,15 +32,17 @@ Réponse HTTP 200 :
 }
 ```
 
-`no_result` représente les doubles AFK, déjà comptabilisés dans `draws`.
+`no_result` represents double AFK situations, which are already
+included in `draws`.
 
-## 2. Historique des manches
+## 2. Game Round History
 
 **GET `/api/users/<id>/matches/`**
 
-Retourne les manches terminées de l'utilisateur, triées par date de fin décroissante, puis par ID décroissant.
+Returns the user's completed game rounds, sorted by end date
+in descending order, then by ID in descending order.
 
-Réponse HTTP 200 :
+HTTP 200 response:
 
 ```json
 {
@@ -63,18 +65,19 @@ Réponse HTTP 200 :
 }
 ```
 
-- `result` : `WIN`, `LOSS`, `DRAW` (du point de vue de l'utilisateur).
-- `game_result` : `X_WIN`, `O_WIN`, `DRAW`, `FORFEIT`.
-- `my_symbol` : `X` ou `O`.
-- `matches` : liste vide si aucune manche terminée.
+- `result`: `WIN`, `LOSS`, `DRAW` (from the user's perspective).
+- `game_result`: `X_WIN`, `O_WIN`, `DRAW`, `FORFEIT`.
+- `my_symbol`: `X` or `O`.
+- `matches`: empty list if no game rounds have been completed.
 
-## 3. Classement global
+## 3. Global Leaderboard
 
 **GET `/api/stats/leaderboard/`**
 
-Retourne tous les utilisateurs avec leurs statistiques, directement triés par le backend.
+Returns all users with their statistics, sorted directly
+by the backend.
 
-Réponse HTTP 200 :
+HTTP 200 response:
 
 ```json
 [
@@ -101,39 +104,43 @@ Réponse HTTP 200 :
 ]
 ```
 
-### Critères de classement
+### Ranking Criteria
 
-1. Nombre de victoires décroissant.
-2. Winrate décroissant.
-3. ID utilisateur croissant.
+1. Number of wins in descending order.
+2. Win rate in descending order.
+3. User ID in ascending order.
 
-Les rangs sont uniques et successifs, à partir de 1.
-Les utilisateurs n'ayant jamais joué sont placés en fin de classement.
+Ranks are unique and consecutive, starting from 1.
+Users who have never played are placed at the bottom of the leaderboard.
 
 `win_rate = (wins / games_played) * 100`
 
-Le winrate est arrondi à deux décimales après le tri. Il vaut `null` si aucune manche n'a été jouée (afficher N/A côté frontend).
+The win rate is rounded to two decimal places after sorting.
+It is `null` if no game rounds have been played
+(display N/A on the frontend).
 
-Le classement complet est récupéré en une seule requête HTTP et deux requêtes SQL métier, hors authentification.
+The complete leaderboard is retrieved through a single HTTP
+request and two application-level SQL queries,
+excluding authentication queries.
 
-## 4. Règles de comptabilisation
+## 4. Counting Rules
 
-- Seules les manches `FINISHED` sont comptabilisées.
-- Chaque manche est comptabilisée individuellement, rematches inclus.
-- Les forfaits sont comptabilisés comme victoires ou défaites.
-- Les doubles AFK sont comptabilisés comme matchs nuls.
-- Les manches `RUNNING` sont ignorées.
+- Only `FINISHED` game rounds are counted.
+- Each game round is counted individually, including rematches.
+- Forfeits are counted as wins or losses.
+- Double AFK situations are counted as draws.
+- `RUNNING` game rounds are ignored.
 
-## 5. Codes HTTP
+## 5. HTTP Status Codes
 
 | Code | Description |
 |---|---|
-| 200 | Succès |
-| 202 | Utilisateur introuvable (statistiques et historique uniquement) |
-| 401 | Authentification absente, invalide ou expirée |
-| 405 | Méthode non autorisée, si les contrôles d'authentification et CSRF sont satisfaits |
+| 200 | Success |
+| 202 | User not found (individual statistics and game history only) |
+| 401 | Missing, invalid or expired authentication |
+| 405 | Method not allowed, provided that authentication and CSRF checks have passed |
 
-Réponse HTTP 202 :
+HTTP 202 response:
 
 ```json
 {
