@@ -3,7 +3,7 @@ import { type Page } from '@playwright/test';
 import { handleLogin, handleLogout, checkCSRFcookie, checkJWTcookies, 
 	openDropDownMenu, findmenuItem, goToLocalhost, goToLogin, goToRegister,
 	goToDashboard, goToChat, goToTictactoe, goToProfil, goToPublicProfil, 
-	goToSetting , goToTerms, goToPrivacy, goToAbout, gotoAndSettle} from './helpers';
+	goToSetting , goToTerms, goToPrivacy, goToAbout, gotoAndSettle, waitPageSettled} from './helpers';
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -42,18 +42,29 @@ async function expectImageLoaded(img: ReturnType<typeof avatar>)
 // Charge la route et renvoie l'avatar que le back a envoyé (null si l'utilisateur n'en a pas)
 async function gotoAndGetBackendAvatar(page: Page, route: string)
 {
-	// Promise.all lance l'écoute ET la navigation ensemble :
-	// le .json() est appelé dès que la réponse arrive, avant que la page ne soit quittée
+	// // Promise.all lance l'écoute ET la navigation ensemble :
+	// // le .json() est appelé dès que la réponse arrive, avant que la page ne soit quittée
+	// const [data] = await Promise.all([
+	// 	page.waitForResponse(r => r.url().includes('/api/auth/session/')).then(r => r.json()),
+	// 	page.goto(route),
+	// ]);
+	// return data.user?.avatar ?? null;
+	// // const sessionResponse = page.waitForResponse(r => r.url().includes('/api/auth/session/'));
+	// // await page.goto(route);
+	// // const data = await (await sessionResponse).json();
+	// // return data.user?.avatar ?? null;
+
+	// les appels de la page précédente (après le login) doivent être terminés,
+	// sinon waitForResponse attrape l'un d'eux et son body disparaît à la navigation
+	await waitPageSettled(page);
 	const [data] = await Promise.all([
-		page.waitForResponse(r => r.url().includes('/api/auth/session/')).then(r => r.json()),
+		page.waitForResponse(r => r.url().includes('/api/auth/session/') && r.request().method() === 'POST')
+			.then(r => r.json()),
 		page.goto(route),
 	]);
 	return data.user?.avatar ?? null;
-	// const sessionResponse = page.waitForResponse(r => r.url().includes('/api/auth/session/'));
-	// await page.goto(route);
-	// const data = await (await sessionResponse).json();
-	// return data.user?.avatar ?? null;
 }
+
 
 // ---------- Test du Header (SiteHeader.vue) — SANS connexion ----------
 
