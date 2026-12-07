@@ -1,0 +1,88 @@
+# Playwright Test
+#
+
+name: Playwright tests
+
+on:
+  push:
+    paths: 
+      - 'frontend/**'
+      - '.github/workflows/playwright_test.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install podman-compose
+        run: pip install podman-compose
+
+      - name: Create file .env of testing 
+        run: |
+          cat > .env <<EOF
+          DB_NAME=test_trance
+          DB_USER=django
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD=${{ secrets.DB_ROOT_PASSWORD }}
+          DJANGO_DEBUG=0
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          USE_VAULT=0
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          MAILPIT_AUTH_UI=test:tests
+          GRAFANA_ADMIN_USER=admin
+          GRAFANA_ADMIN_PASSWORD=admin
+          EOF
+
+      - name: Start Partial Stack
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web vite 
+
+      - name: Waiting website to answer
+        run: bash scripts/waiting_website.sh
+      
+      - name: Waiting Mariadb/databse to be ready
+        run: bash scripts/waiting_database.sh
+
+      - name: Create test user hello and hello66
+        run: |
+          podman exec -i web python -c "
+          import django, os
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
+          django.setup()
+          from django.contrib.auth import get_user_model
+          U = get_user_model()
+          U.objects.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&') 
+          U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
+          print(list(U.objects.values_list('id', 'username', 'email')))
+          "
+      
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Install front dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: frontend
+        run: npx playwright test --config=playwright.config.ci.ts src/tests/Playwright/header.spec.ts
+      
+      - name: Report Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: | 
+            frontend/report-playwright/
+            frontend/test-results/
+          retention-days: 7
