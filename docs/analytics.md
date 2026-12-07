@@ -1,79 +1,79 @@
 # Analytics API
 
-## Objectif
+## Purpose
 
-L'API analytics permet à un utilisateur authentifié de consulter son historique de connexion et d'obtenir une répartition quotidienne de son activité sur une période donnée.
+The Analytics API allows authenticated users to access their login history and retrieve a daily breakdown of their activity over a specified period.
 
-Les statistiques de jeu et l'historique des parties restent accessibles via les endpoints existants.
+Game statistics and game history remain accessible through the existing endpoints.
 
-## Enregistrement de l'activité
+## Activity Recording
 
-Chaque connexion réussie via `POST /api/login/` génère un événement `LoginActivity` contenant :
+Each successful login through `POST /api/login/` generates a `LoginActivity` event containing:
 
-- L'utilisateur associé.
-- La date et l'heure de connexion.
+- The associated user.
+- The login date and time.
 
-Les événements suivants ne génèrent pas d'activité de connexion :
+The following events do not generate login activity:
 
-- Échec de connexion.
-- Inscription.
-- Renouvellement des tokens JWT.
-- Vérification ou restauration de session.
+- Failed login attempts.
+- Account registration.
+- JWT token refresh.
+- Session verification or restoration.
 - Heartbeat.
-- Déconnexion.
-- Consultation des analytics.
+- Logout.
+- Analytics retrieval.
 
-Les événements sont automatiquement supprimés lors de la suppression du compte utilisateur.
+Events are automatically deleted when the associated user account is deleted.
 
-L'historique des connexions commence à partir du déploiement de cette fonctionnalité. Les connexions antérieures ne sont pas reconstituées.
+Login history is recorded from the deployment of this feature onwards. Previous login events are not reconstructed.
 
-## Consultation de l'activité
+## Activity Retrieval
 
 ### Endpoint
 
 `GET /api/analytics/activity/`
 
-### Authentification
+### Authentication
 
-- Authentification JWT obligatoire via le cookie HttpOnly.
-- Aucun token CSRF nécessaire pour cette requête GET.
-- Aucun identifiant utilisateur à fournir.
-- Seules les données de l'utilisateur authentifié sont retournées.
+- JWT authentication is required through an HttpOnly cookie.
+- No CSRF token is required for this GET request.
+- No user ID needs to be provided.
+- Only data belonging to the authenticated user is returned.
 
-### Paramètres
+### Parameters
 
-| Paramètre | Type | Obligatoire | Valeur par défaut |
+| Parameter | Type | Required | Default value |
 |---|---|---|---|
-| `from` | YYYY-MM-DD | Non | Date de création du compte |
-| `to` | YYYY-MM-DD | Non | Date du jour |
+| `from` | YYYY-MM-DD | No | Account creation date |
+| `to` | YYYY-MM-DD | No | Current date |
 
-Les deux bornes sont incluses. Les journées sont calculées en UTC.
+Both date boundaries are inclusive. Days are calculated in UTC.
 
-### Exemples de requêtes
+### Request Examples
 
-Historique complet :
+Complete login history:
 
 `GET /api/analytics/activity/`
 
-Période personnalisée :
+Custom date range:
 
 `GET /api/analytics/activity/?from=2026-11-28&to=2026-12-01`
 
-Depuis une date donnée :
+From a specific date:
 
 `GET /api/analytics/activity/?from=2026-11-28`
 
-Jusqu'à une date donnée :
+Until a specific date:
 
 `GET /api/analytics/activity/?to=2026-12-01`
 
-Activité sur une seule journée :
+Activity for a single day:
 
 `GET /api/analytics/activity/?from=2026-11-28&to=2026-11-28`
 
-## Réponses
+## Responses
 
-### HTTP 200 — Succès
+### HTTP 200 — Success
 
 ```json
 {
@@ -103,18 +103,18 @@ Activité sur une seule journée :
 }
 ```
 
-| Champ | Description |
+| Field | Description |
 |---|---|
-| `success` | Indique le succès de la requête |
-| `summary.total_logins` | Nombre total de connexions sur la période |
-| `summary.active_days` | Nombre de journées comportant au moins une connexion |
-| `activity_over_time` | Liste chronologique des journées de la période |
-| `date` | Date au format YYYY-MM-DD |
-| `logins` | Nombre de connexions pour cette journée |
+| `success` | Indicates whether the request was successful |
+| `summary.total_logins` | Total number of logins during the specified period |
+| `summary.active_days` | Number of days with at least one login |
+| `activity_over_time` | Chronological list of days within the specified period |
+| `date` | Date in YYYY-MM-DD format |
+| `logins` | Number of logins for that day |
 
-Les journées sans connexion sont systématiquement incluses avec une valeur de `0`.
+Days without any login activity are always included with a value of `0`.
 
-### HTTP 200 — Absence d'activité
+### HTTP 200 — No Activity
 
 ```json
 {
@@ -136,17 +136,17 @@ Les journées sans connexion sont systématiquement incluses avec une valeur de 
 }
 ```
 
-### HTTP 202 — Paramètres invalides
+### HTTP 202 — Invalid Parameters
 
-Une réponse HTTP 202 est retournée dans les cas suivants :
+An HTTP 202 response is returned in the following cases:
 
-- Format de date invalide.
-- Date inexistante.
-- Date de début postérieure à la date de fin.
-- Date de début antérieure à la création du compte.
-- Date de fin postérieure à la date du jour.
+- Invalid date format.
+- Nonexistent calendar date.
+- Start date later than the end date.
+- Start date earlier than the account creation date.
+- End date later than the current date.
 
-Exemple de réponse pour une période invalide :
+Example response for an invalid date range:
 
 ```json
 {
@@ -155,48 +155,48 @@ Exemple de réponse pour une période invalide :
 }
 ```
 
-Lorsqu'une erreur est détectée par le serializer, la réponse contient également un dictionnaire `errors` détaillant les erreurs de validation.
+When an error is detected by the serializer, the response also includes an `errors` dictionary containing detailed validation errors.
 
-Les champs de validation internes sont nommés `from_date` et `to_date`. Les erreurs générales de validation peuvent être retournées dans `non_field_errors`.
+The internal validation fields are named `from_date` and `to_date`. General validation errors may be returned under `non_field_errors`.
 
-**Attention :** HTTP 202 est considéré comme un succès par `response.ok`. Le frontend doit donc également vérifier le champ `success` avant d'exploiter les données retournées.
+**Warning:** HTTP 202 is considered a successful response by `response.ok`. The frontend must therefore also check the `success` field before processing the returned data.
 
-### HTTP 401 — Utilisateur non authentifié
+### HTTP 401 — Unauthenticated User
 
-Retourné lorsqu'aucune authentification JWT valide n'est disponible.
+Returned when no valid JWT authentication is available.
 
-## Récapitulatif des statuts HTTP
+## HTTP Status Summary
 
-| Statut | Description |
+| Status | Description |
 |---|---|
-| 200 OK | Activité récupérée avec succès |
-| 202 Accepted | Paramètres invalides, `success: false` |
-| 401 Unauthorized | Authentification requise |
+| 200 OK | Activity successfully retrieved |
+| 202 Accepted | Invalid parameters, `success: false` |
+| 401 Unauthorized | Authentication required |
 
-## Implémentation backend
+## Backend Implementation
 
-- Modèle : `core/models/login_activity.py`
-- Serializer : `core/serializers/analytics.py`
-- Vue : `core/views_analytics.py`
-- Enregistrement des connexions : `CookieTokenObtainPairView`
-- Nom de la route Django : `analytics-activity`
-- Migration : `0009_loginactivity`
+- Model: `core/models/login_activity.py`
+- Serializer: `core/serializers/analytics.py`
+- View: `core/views_analytics.py`
+- Login activity recording: `CookieTokenObtainPairView`
+- Django URL name: `analytics-activity`
+- Migration: `0009_loginactivity`
 
-Un index composite sur les champs `user` et `created_at` permet d'optimiser les recherches par utilisateur et par période.
+A composite index on the `user` and `created_at` fields optimizes queries by user and date range.
 
-L'agrégation quotidienne est réalisée directement en base de données.
+Daily aggregation is performed directly in the database.
 
-## Tests
+## Testing
 
-La fonctionnalité est couverte par 22 tests backend dans `core/tests/test_analytics.py`.
+The feature is covered by 22 backend tests in `core/tests/test_analytics.py`.
 
-Exécution des tests ciblés depuis `app/` :
+Run the targeted tests from `app/`:
 
 ```bash
 make test TEST=core.tests.test_analytics
 ```
 
-Exécution après modification du code :
+Run the tests after modifying the source code:
 
 ```bash
 make retest TEST=core.tests.test_analytics

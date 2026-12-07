@@ -1,64 +1,67 @@
-# Contrat API — Game / Morpion
+# API Contract — Game / Tic-Tac-Toe
 
-> Préfixe commun : `/api/`.
+> Common prefix: `/api/`.
 
 ## Conventions
 
-- **Authentification** : requise sur toutes les routes (`IsAuthenticated`, JWT transmis par cookies HttpOnly).
-- **CSRF** : jeton CSRF requis pour les requêtes qui modifient des données (`POST`, `DELETE`), selon le mécanisme d'authentification du projet.
-- **`200 OK`** : succès avec un objet `PartySerializer` directement à la racine du JSON, **sans enveloppe `success: true`**.
-- **`204 No Content`** : succès sans corps de réponse ; ne pas appeler `response.json()`.
-- **`202 Accepted`** : **convention propre au projet** pour un refus fonctionnel, avec `success: false` et `detail`, parfois `errors` ; ce code n'indique pas ici un traitement asynchrone.
-- **`401 Unauthorized`** : authentification absente ou invalide ; **`403 Forbidden`** : action non autorisée ou refus CSRF ; **`404 Not Found`** : ressource inexistante ou inaccessible selon la route.
+- **Authentication:** required on all endpoints (`IsAuthenticated`, JWT transmitted through HttpOnly cookies).
+- **CSRF:** a valid CSRF token is required for requests that modify data (`POST`, `DELETE`), according to the project's authentication mechanism.
+- **`200 OK`:** successful response containing a `PartySerializer` object directly at the root of the JSON response, **without a `success: true` wrapper**.
+- **`204 No Content`:** successful response without a response body; do not call `response.json()`.
+- **`202 Accepted`:** **project-specific convention** for an application-level rejection, with `success: false` and `detail`, sometimes accompanied by `errors`. This status code does not indicate asynchronous processing in this context.
+- **`401 Unauthorized`:** missing or invalid authentication; **`403 Forbidden`:** unauthorized action or CSRF rejection; **`404 Not Found`:** nonexistent or inaccessible resource, depending on the endpoint.
 
 ## Endpoints
 
-| Méthode | Route | Succès | Refus / erreurs prévus |
+| Method | Endpoint | Success | Expected rejections / errors |
 |---|---|---|---|
-| `POST` | `/api/matchmaking/join/` | `200` + `PartySerializer` (lobby créé ou rejoint) | `202` déjà dans un lobby actif ; `503` matchmaking occupé |
-| `DELETE` | `/api/matchmaking/<id>/cancel/` | `204` sans corps | `202` matchmaking déjà terminé ; `403` annulation non autorisée ; `404` lobby introuvable ; `503` matchmaking occupé |
-| `GET` | `/api/parties/<id>/` | `200` + `PartySerializer` | `404` lobby inexistant ou non accessible au joueur |
-| `POST` | `/api/sessions/<id>/move/` | `200` + `PartySerializer` actualisé | `202` position invalide, mauvais tour, case occupée ou manche inactive ; `404` session inexistante ou inaccessible |
-| `POST` | `/api/parties/<id>/leave/` | `200` + `PartySerializer` | `202` lobby en attente ou fermé ; `403` joueur extérieur ; `404` lobby introuvable |
-| `POST` | `/api/parties/<id>/heartbeat/` | `204` sans corps | `202` lobby fermé ; `403` joueur extérieur ; `404` lobby introuvable |
-| `POST` | `/api/parties/<id>/rematch/` | `200` + `PartySerializer actualsé | `202` lobby non éligible ; `403` joueur extérieur ; `404` lobby introuvable |
+| `POST` | `/api/matchmaking/join/` | `200` + `PartySerializer` (lobby created or joined) | `202` already participating in an active lobby; `503` matchmaking busy |
+| `DELETE` | `/api/matchmaking/<id>/cancel/` | `204` without response body | `202` matchmaking already completed; `403` cancellation not authorized; `404` lobby not found; `503` matchmaking busy |
+| `GET` | `/api/parties/<id>/` | `200` + `PartySerializer` | `404` lobby does not exist or is inaccessible to the player |
+| `POST` | `/api/sessions/<id>/move/` | `200` + updated `PartySerializer` | `202` invalid position, incorrect turn, occupied cell or inactive game round; `404` session does not exist or is inaccessible |
+| `POST` | `/api/parties/<id>/leave/` | `200` + `PartySerializer` | `202` lobby waiting or closed; `403` player does not belong to the lobby; `404` lobby not found |
+| `POST` | `/api/parties/<id>/heartbeat/` | `204` without response body | `202` lobby closed; `403` player does not belong to the lobby; `404` lobby not found |
+| `POST` | `/api/parties/<id>/rematch/` | `200` + updated `PartySerializer` | `202` lobby not eligible for a rematch; `403` player does not belong to the lobby; `404` lobby not found |
 
-Les réponses d'authentification et de CSRF (`401` / `403`) s'appliquent aussi à ces routes, même lorsqu'elles ne sont pas répétées dans le tableau.
+Authentication and CSRF responses (`401` / `403`) also apply to these endpoints, even when they are not explicitly repeated in the table.
 
+## `200` Response Format: `PartySerializer`
 
-## Format des réponses `200` : `PartySerializer`
+The matchmaking join, lobby details, valid move, forfeit and rematch endpoints return this object directly at the root of the JSON response:
 
-Les endpoints `join`, détail de lobby, coup valide et abandon renvoient directement cet objet à la racine de la réponse :
-
-| Champ | Type | Signification |
+| Field | Type | Description |
 |---|---|---|
-| `id` | entier | Identifiant du lobby (`party.id`) |
-| `player_1` | objet | Premier joueur : `{ "id": entier, "username": chaîne }` |
-| `player_2` | objet ou `null` | Deuxième joueur ; `null` tant que personne n'a rejoint le lobby |
-| `status` | chaîne | État du lobby (valeur du modèle `Party.status`) |
-| `session` | objet ou `null` | **Dernière manche du lobby**, ou `null` s'il n'existe aucune manche |
-| `player_1_wants_rematch` | boolean | True si le joueur 1 a demandé une revanche |
-| `player_2_wants_rematch` | boolean | True si le joueur 2 a demandé une revanche |
-| `created_at` | chaîne date/heure | Date de création du lobby, sérialisée par DRF |
+| `id` | Integer | Lobby identifier (`party.id`) |
+| `player_1` | Object | First player: `{ "id": integer, "username": string, "avatar": string or null }` |
+| `player_2` | Object or `null` | Second player, using the same structure as `player_1`; `null` until another player joins the lobby |
+| `status` | String | Lobby status (value from the `Party.status` model field) |
+| `session` | Object or `null` | **Latest game round within the lobby**, or `null` if no game round exists |
+| `player_1_wants_rematch` | Boolean | True if player 1 has requested a rematch |
+| `player_2_wants_rematch` | Boolean | True if player 2 has requested a rematch |
+| `created_at` | Date/time string | Lobby creation timestamp, serialized by DRF |
 
-Lorsque `session` est présente :
+When `session` is present:
 
-| Champ `session` | Type | Signification |
+| `session` field | Type | Description |
 |---|---|---|
-| `id` | entier | Identifiant de la manche, à utiliser pour `/api/sessions/<id>/move/` |
-| `status` | chaîne | État de la manche |
-| `board` | chaîne | Plateau de 9 caractères (`X`, `O`, `.`) ; `.` signifie une case vide |
-| `current_turn` | chaîne | Symbole dont c'est le tour (`X` ou `O`) |
-| `x_player_slot` | entier | Numéro du joueur (`1` ou `2`) qui joue les `X` |
-| `winner_slot` | entier ou `null` | Numéro du joueur gagnant, ou `null` sans gagnant |
-| `result` | chaîne (`X_WIN`, `O_WIN`, `DRAW`, `FORFEIT`) ou `""` | Résultat de la manche, ou `""` tant qu'aucun résultat n'est enregistré |
+| `id` | Integer | Game round identifier, used for `/api/sessions/<id>/move/` |
+| `status` | String | Game round status |
+| `board` | String | Nine-character board representation (`X`, `O`, `.`); `.` represents an empty cell |
+| `current_turn` | String | Symbol whose turn it is (`X` or `O`) |
+| `x_player_slot` | Integer | Player slot (`1` or `2`) assigned to symbol `X` |
+| `winner_slot` | Integer or `null` | Winning player slot, or `null` if there is no winner |
+| `result` | String (`X_WIN`, `O_WIN`, `DRAW`, `FORFEIT`) or `""` | Game round result, or `""` while no result has been recorded |
 
-**Exemple illustratif : lobby en attente, sans manche** (identifiants et date fictifs) :
+**Illustrative example: waiting lobby without a game round** (fictional identifiers and timestamp):
 
 ```json
 {
   "id": 12,
-  "player_1": { "id": 3, "username": "Karadoc" },
+  "player_1": {
+    "id": 3,
+    "username": "Karadoc",
+    "avatar": null
+  },
   "player_2": null,
   "status": "WAITING",
   "session": null,
@@ -68,13 +71,21 @@ Lorsque `session` est présente :
 }
 ```
 
-**Exemple illustratif : lobby avec une manche en cours** (identifiants et date fictifs) :
+**Illustrative example: lobby with an ongoing game round** (fictional identifiers and timestamp):
 
 ```json
 {
   "id": 12,
-  "player_1": { "id": 3, "username": "Karadoc" },
-  "player_2": { "id": 4, "username": "Perceval" },
+  "player_1": {
+    "id": 3,
+    "username": "Karadoc",
+    "avatar": null
+  },
+  "player_2": {
+    "id": 4,
+    "username": "Perceval",
+    "avatar": null
+  },
   "status": "PLAYING",
   "session": {
     "id": 27,
@@ -83,7 +94,7 @@ Lorsque `session` est présente :
     "current_turn": "X",
     "x_player_slot": 1,
     "winner_slot": null,
-    "result": null
+    "result": ""
   },
   "player_1_wants_rematch": false,
   "player_2_wants_rematch": false,
@@ -91,16 +102,17 @@ Lorsque `session` est présente :
 }
 ```
 
-**À retenir pour le frontend :**
+**Important frontend considerations:**
 
-- `session` n'est **pas une liste** : seule la manche ayant le plus grand `id` est exposée. Les anciennes manches ne figurent pas dans cette réponse.
-- `player_1` et `player_2` sont des objets `{ id, username }`, pas des identifiants seuls.
-- Le symbole (`X`/`O`) d'un joueur se déduit de `x_player_slot` et de sa place (`player_1` ou `player_2`).
-- Les valeurs exactes des choix de `status` et `result` proviennent des modèles ; les exemples ci-dessus illustrent des états connus du service et ne remplacent pas la définition des énumérations.
-- `PartySerializer` n'expose pas les champs de présence (`*_last_seen_at`), ni l'historique des manches.
+- `session` is **not a list**: only the game round with the highest `id` is exposed. Previous game rounds are not included in this response.
+- `player_1` and `player_2` are `{ id, username, avatar }` objects, not standalone identifiers. `player_2` may be `null`.
+- The `avatar` field contains a relative URL or `null` if the user has no custom avatar.
+- Avatar URLs include a `v` query parameter containing the image filename for cache invalidation when the avatar is updated.
+- A player's symbol (`X`/`O`) is determined from `x_player_slot` and their position in the lobby (`player_1` or `player_2`).
+- The exact available values for `status` and `result` are defined by the models. The examples above illustrate known application states and do not replace the enumeration definitions.
+- `PartySerializer` does not expose presence fields (`*_last_seen_at`) or game round history.
 
-
-### Jouer un coup
+### Make a Move
 
 `POST /api/sessions/<id>/move/`
 
@@ -110,8 +122,8 @@ Lorsque `session` est présente :
 }
 ```
 
-- `position` est un **entier JSON strict** compris entre **0 et 8** ; chaînes et booléens sont refusés.
-- Les positions du plateau sont numérotées de gauche à droite, puis de haut en bas :
+- `position` must be a **strict JSON integer** between **0 and 8**. Strings and booleans are rejected.
+- Board positions are numbered from left to right, then from top to bottom:
 
 ```text
 0 | 1 | 2
@@ -121,9 +133,9 @@ Lorsque `session` est présente :
 6 | 7 | 8
 ```
 
-## Exemples de refus fonctionnels (`202`)
+## Examples of Application-Level Rejections (`202`)
 
-**Refus métier** (ex. mauvais tour) :
+**Business rule rejection** (e.g. incorrect turn):
 
 ```json
 {
@@ -132,29 +144,29 @@ Lorsque `session` est présente :
 }
 ```
 
-**Validation de la position** :
+**Position validation failure:**
 
 ```json
 {
   "success": false,
   "detail": "La position envoyée est invalide.",
   "errors": {
-    "position": ["Message de validation du serializer"]
+    "position": ["La position doit être un entier."]
   }
 }
 ```
 
-Messages de refus mis en place :
+Implemented rejection messages:
 
-- Matchmaking : `Vous participez déjà à un lobby actif.` ; `Le matchmaking est déjà terminé.`
-- Coup : `Ce n'est pas votre tour.` ; `Coup invalide` ; `La partie n'est pas en cours.`
-- Abandon : `Annuler d'abord le matchmaking.` ; `Ce lobby est déjà fermé.`
-- Heartbeat : `Ce lobby est fermé.`
+- Matchmaking: `Vous participez déjà à un lobby actif.`; `Le matchmaking est déjà terminé.`
+- Move: `Ce n'est pas votre tour.`; `Coup invalide`; `La partie n'est pas en cours.`
+- Forfeit: `Annuler d'abord le matchmaking.`; `Ce lobby est déjà fermé.`
+- Heartbeat: `Ce lobby est fermé.`
 
-## Consignes frontend
+## Frontend Guidelines
 
-1. Pour `200`, utiliser directement les données de `PartySerializer`.
-2. Pour `202`, lire `success === false`, afficher `detail` et, si présent, utiliser `errors` pour les erreurs de formulaire.
-3. Pour `204`, traiter la requête comme réussie **sans lire de JSON**.
-4. Pour `401`, gérer la session/authentification ; pour `403`, distinguer refus d'autorisation et problème CSRF ; pour `503`, proposer de réessayer.
-5. Pour annuler un matchmaking, appeler **`DELETE /api/matchmaking/<id>/cancel/`**.
+1. For `200`, use the `PartySerializer` data directly.
+2. For `202`, check `success === false`, display `detail` and, when available, use `errors` to display form validation errors.
+3. For `204`, treat the request as successful **without parsing JSON**.
+4. For `401`, handle session and authentication state; for `403`, distinguish authorization failures from CSRF errors; for `503`, offer the user the option to retry.
+5. To cancel matchmaking, call **`DELETE /api/matchmaking/<id>/cancel/`**.
