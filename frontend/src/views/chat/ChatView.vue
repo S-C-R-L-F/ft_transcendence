@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { ref,  watch } from 'vue'
 import MessageList from '../../components/chat/MessageList.vue'
 import MessageInput from '../../components/chat/MessageInput.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
@@ -13,7 +13,18 @@ const {
   chatError,
   sendMessage,
   removeMessage,
+  isSending,
 } = useChat()
+
+// Text typed: cleared only after the server has saved the message
+const draft = ref('')
+async function handleSend(content: string){
+	const sent = await sendMessage(content)
+	// Clear if the user did not type something new while sending
+	if (sent && draft.valut.trim() === content)
+		draft.value=''
+}
+
 
 watch(
   () => displayedMessages.value[displayedMessages.value.length - 1]?.id,
@@ -38,7 +49,8 @@ watch(
           @delete="removeMessage"
         />
       </div>
-      <MessageInput @send="sendMessage" />
+	  <MessageInput v-model="draft" :disabled="isSending" @send="handleSend" />
+	  <!--      <MessageInput @send="sendMessage" /> -->
 		</section>
 	</main>
 
