@@ -1,34 +1,33 @@
-# Authentification — contrat API backend / frontend
+# Authentication — Backend / Frontend API Contract
 
+## 1. Summary Table
 
-## 1. Tableau récapitulatif
-
-| Méthode et route | Cas | HTTP | Corps JSON / effet |
+| Method and endpoint | Scenario | HTTP | JSON body / effect |
 |---|---|---:|---|
-| `GET /api/csrf/` | Initialisation | `200` | `{"detail":"CSRF cookie initialisé."}` + cookie `csrftoken` |
-| `POST /api/register/` | Inscription acceptée | `201` | `success: true`, `detail`, `id`, `username`, `email` |
-| `POST /api/register/` | Validation refusée (doublon, saisie invalide, etc.) | `202` | `success: false`, `detail`, `errors` (par champ) |
-| `POST /api/login/` | Identifiants corrects | `200` | `success: true`, `detail` + cookies JWT |
-| `POST /api/login/` | Identifiants incorrects / compte non autorisé | `202` | `success: false`, `detail` générique |
-| `POST /api/login/` | Champs manquants ou vides | `202` | `success: false`, `detail`, `errors` (par champ) |
-| `POST /api/login/` | CSRF absent/invalide | `403` | Requête refusée avant authentification |
-| `POST /api/auth/session/` | Session valide ou restaurable | `200` | `authenticated: true`, `user` ; peut reposer l'access cookie |
-| `POST /api/auth/session/` | Aucune session restaurable | `200` | `{"authenticated":false,"user":null}` |
-| `POST /api/auth/session/` | CSRF absent/invalide | `403` | Requête refusée |
-| `POST /api/token/refresh/` | Refresh valide | `200` | `{"detail":"Token renouvelé."}` + nouvel access cookie |
-| `POST /api/token/refresh/` | Refresh absent | `400` | `{"detail":"Refresh token manquant."}` |
-| `POST /api/token/refresh/` | Refresh invalide/expiré/blacklisté | `401` | Erreur de token |
-| `POST /api/logout/` | Déconnexion, même répétée ou sans refresh valide | `200` | `{"detail":"Déconnexion réussie"}` ; suppression des cookies JWT |
-| `POST /api/token/refresh/` ou `/api/logout/` | CSRF absent/invalide | `403` | Requête refusée |
-| `GET /api/register/` ou `/api/login/` | Méthode non autorisée | `405` | Réponse standard DRF |
+| `GET /api/csrf/` | Initialization | `200` | `{"detail":"CSRF cookie initialisé."}` + `csrftoken` cookie |
+| `POST /api/register/` | Successful registration | `201` | `success: true`, `detail`, `id`, `username`, `email` |
+| `POST /api/register/` | Validation failure (duplicate, invalid input, etc.) | `202` | `success: false`, `detail`, `errors` (per field) |
+| `POST /api/login/` | Valid credentials | `200` | `success: true`, `detail` + JWT cookies |
+| `POST /api/login/` | Invalid credentials / unauthorized account | `202` | `success: false`, generic `detail` |
+| `POST /api/login/` | Missing or empty fields | `202` | `success: false`, `detail`, `errors` (per field) |
+| `POST /api/login/` | Missing or invalid CSRF token | `403` | Request rejected before authentication |
+| `POST /api/auth/session/` | Valid or restorable session | `200` | `authenticated: true`, `user`; may set the access cookie again |
+| `POST /api/auth/session/` | No restorable session | `200` | `{"authenticated":false,"user":null}` |
+| `POST /api/auth/session/` | Missing or invalid CSRF token | `403` | Request rejected |
+| `POST /api/token/refresh/` | Valid refresh token | `200` | `{"detail":"Token renouvelé."}` + new access cookie |
+| `POST /api/token/refresh/` | Missing refresh token | `400` | `{"detail":"Refresh token manquant."}` |
+| `POST /api/token/refresh/` | Invalid, expired or blacklisted refresh token | `401` | Token error |
+| `POST /api/logout/` | Logout, including repeated requests or requests without a valid refresh token | `200` | `{"detail":"Déconnexion réussie"}`; JWT cookies removed |
+| `POST /api/token/refresh/` or `/api/logout/` | Missing or invalid CSRF token | `403` | Request rejected |
+| `GET /api/register/` or `/api/login/` | Method not allowed | `405` | Standard DRF response |
 
-**Convention spécifique au projet :** `202 Accepted` signifie ici *refus fonctionnel d'un formulaire*, transmis avec `success: false`. Ce n'est **pas** le sens habituel de `202` en HTTP (requête acceptée pour traitement). Les codes de sécurité (`403`), de token (`400/401` sur refresh) et les erreurs techniques (`5xx`) ne sont **pas** convertis en `202`.
+**Project-specific convention:** `202 Accepted` is used here to indicate a *form submission rejected at the application level*, returned with `success: false`. This is **not** the standard HTTP meaning of `202` (request accepted for processing). Security errors (`403`), token errors (`400/401` on refresh) and technical errors (`5xx`) are **not** converted to `202`.
 
-## 2. Formats Registration / Login
+## 2. Registration / Login Formats
 
-### Inscription — `POST /api/register/`
+### Registration — `POST /api/register/`
 
-Requête :
+Request:
 
 ```json
 {
@@ -39,7 +38,7 @@ Requête :
 }
 ```
 
-Succès (`201`) :
+Success (`201`):
 
 ```json
 {
@@ -51,7 +50,7 @@ Succès (`201`) :
 }
 ```
 
-Refus (`202`), exemple d'email déjà utilisé :
+Rejection (`202`), example of an email address already in use:
 
 ```json
 {
@@ -63,25 +62,29 @@ Refus (`202`), exemple d'email déjà utilisé :
 }
 ```
 
-Règles principales : pseudo alphanumérique de **6 à 15 caractères**, unicité du pseudo et de l'email **sans tenir compte de la casse**, confirmation et validation Django du mot de passe. L'email est normalisé en minuscules. Une inscription **ne connecte pas** automatiquement l'utilisateur. `errors` peut contenir plusieurs champs, mais ne garantit pas toutes les erreurs possibles simultanément (validation individuelle puis globale du serializer).
+Main validation rules: alphanumeric username between **6 and 15 characters**, **case-insensitive** uniqueness of usernames and email addresses, password confirmation and Django password validation. Email addresses are normalized to lowercase.
 
-### Connexion — `POST /api/login/`
+Registration **does not** automatically authenticate the user.
 
-Requête : `{"email":"toto@example.com","password":"ExamplePassword123!"}`. L'identifiant est **l'email**, jamais le username. La casse de l'email est normalisée.
+The `errors` dictionary may contain multiple fields but is not guaranteed to report all possible errors simultaneously, as the serializer performs field-level validation before object-level validation.
 
-Succès (`200`) :
+### Login — `POST /api/login/`
+
+Request: `{"email":"toto@example.com","password":"ExamplePassword123!"}`. The authentication identifier is always the **email address**, never the username. Email addresses are normalized to lowercase.
+
+Success (`200`):
 
 ```json
 {"success":true,"detail":"Connexion réussie."}
 ```
 
-Identifiants refusés (`202`) :
+Invalid credentials (`202`):
 
 ```json
 {"success":false,"detail":"Email ou mot de passe incorrect."}
 ```
 
-Champs manquants (`202`), exemple de structure :
+Missing fields (`202`), example response structure:
 
 ```json
 {
@@ -94,16 +97,20 @@ Champs manquants (`202`), exemple de structure :
 }
 ```
 
-Les libellés d'erreur des champs dépendent des traductions DRF ; **les clés JSON et les statuts constituent le contrat**. L'email inexistant et le mauvais mot de passe donnent le **même message générique**, afin de ne pas divulguer l'existence d'un compte. Les critères de complexité appliqués à l'inscription ne sont pas rejoués au login.
+Field error messages depend on DRF translations; **JSON keys and HTTP status codes constitute the API contract**.
 
-## 3. Règles côté frontend
+A nonexistent email address and an incorrect password return the **same generic message** to avoid disclosing whether an account exists.
 
-- **Ne pas utiliser `response.ok` comme preuve de réussite métier pour register/login :** `202` est aussi un statut `2xx`, donc `response.ok === true`. Lire le JSON puis tester `data.success === true` ou `false` ; gérer séparément les erreurs techniques / réponses inattendues.
-- Pour un refus de registration, afficher les erreurs de `data.errors.username`, `.email`, `.password` ou `.password_confirm`. Pour le login, utiliser `data.detail` ou `data.errors` selon la réponse.
-- Un `401` sur une route **protégée** peut déclencher une tentative de refresh ; **ne pas** appliquer automatiquement ce mécanisme au login. Ne pas boucler sur les refresh.
-- Au démarrage de l'application, appeler `POST /api/auth/session/` (avec CSRF) pour restaurer l'état Pinia ; `authenticated` est le champ de référence sur cette route, **pas** `success`.
+Password complexity requirements enforced during registration are not reapplied during login.
 
-Exemple simplifié (avec un helper `apiFetch` qui retourne une `Response`) :
+## 3. Frontend Rules
+
+- **Do not use `response.ok` as proof of application-level success for registration or login:** `202` is also a `2xx` status code, meaning that `response.ok === true`. Parse the JSON response and check whether `data.success === true` or `false`. Handle technical errors and unexpected responses separately.
+- For a rejected registration, display errors from `data.errors.username`, `.email`, `.password` or `.password_confirm`. For login, use `data.detail` or `data.errors`, depending on the response.
+- A `401` response on a **protected** endpoint may trigger a token refresh attempt. Do **not** automatically apply this mechanism to the login endpoint. Avoid refresh loops.
+- On application startup, call `POST /api/auth/session/` (with CSRF protection) to restore the Pinia state. The reference field for this endpoint is `authenticated`, **not** `success`.
+
+Simplified example (using an `apiFetch` helper that returns a `Response`):
 
 ```ts
 const response = await apiFetch('/api/login/', {
@@ -113,31 +120,32 @@ const response = await apiFetch('/api/login/', {
 const data = await response.json();
 
 if (response.status === 200 && data.success === true) {
-  // Connexion réussie : mettre à jour l'état UI.
+  // Successful login: update the UI state.
 } else if (response.status === 202 && data.success === false) {
-  // Refus fonctionnel : afficher data.detail / data.errors.
+  // Application-level rejection: display data.detail / data.errors.
 } else {
-  // CSRF, erreur technique ou réponse inattendue.
+  // CSRF error, technical error or unexpected response.
 }
 ```
 
-## 4. Cookies JWT et CSRF
+## 4. JWT Cookies and CSRF
 
-| Cookie | Rôle | Durée | Configuration |
+| Cookie | Purpose | Lifetime | Configuration |
 |---|---|---|---|
-| `csrftoken` | Protection CSRF, lisible par JS | Selon Django | Initialisé par `GET /api/csrf/` |
-| `access_token` | Authentification des routes protégées | **5 min** | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/` |
-| `refresh_token` | Renouvellement de l'access token | **1 jour** | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/` |
+| `csrftoken` | CSRF protection, readable by JavaScript | According to Django settings | Initialized through `GET /api/csrf/` |
+| `access_token` | Authentication on protected endpoints | **5 min** | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/` |
+| `refresh_token` | Access token renewal | **1 day** | `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/` |
 
-Les JWT ne sont **jamais** retournés dans le JSON ni lus ni stockés dans Pinia, `localStorage` ou `sessionStorage`. Utiliser des URL relatives `/api/...`, HTTPS et `credentials: 'same-origin'`. Pour les requêtes protégées contre le CSRF, initialiser d'abord `GET /api/csrf/`, puis fournir l'en-tête `X-CSRFToken` avec la valeur du cookie `csrftoken` ; laisser le navigateur gérer l'en-tête `Origin`.
+JWTs are **never** returned in JSON responses, read by or stored in Pinia, `localStorage` or `sessionStorage`.
 
-**CSRF actuellement imposé :** `POST /api/login/`, `/api/token/refresh/`, `/api/logout/` et `/api/auth/session/`. L'inscription est publique, sans wrapper CSRF explicite actuellement ; les routes privées non sûres sont également soumises au contrôle CSRF via l'authentification du projet.
+Use relative URLs (`/api/...`), HTTPS and `credentials: 'same-origin'`.
 
-La déconnexion blackliste le refresh valide et demande l'expiration des cookies. Un access token copié précédemment peut toutefois rester valide jusqu'à sa propre expiration. Rotation des refresh tokens désactivée.
+For CSRF-protected requests, first initialize the CSRF cookie through `GET /api/csrf/`, then provide the `X-CSRFToken` header containing the value of the `csrftoken` cookie. Let the browser manage the `Origin` header.
 
-## 5. Validation et tests
+**CSRF protection is currently enforced on:** `POST /api/login/`, `/api/token/refresh/`, `/api/logout/` and `/api/auth/session/`.
 
-- **Django :** `make test` depuis `app/` — dernier résultat communiqué : **263/263 tests réussis** (16 novembre 2026).
-- Les réponses `403` (CSRF), `405` (méthode non autorisée) et les éventuelles erreurs serveur restent des **erreurs HTTP réelles**. Le choix de `202` ne garantit pas une console navigateur sans aucune erreur.
+Registration is public and currently has no explicit CSRF protection wrapper. Unsafe requests to protected endpoints are also subject to CSRF validation through the project's authentication mechanism.
 
-**Hors périmètre de cette version :** contrat détaillé de modification de profil/avatar et autres endpoints métier. Les documenter séparément à partir de leurs vues et tests.
+Logout blacklists the valid refresh token and instructs the browser to expire the cookies. However, a previously copied access token may remain valid until its own expiration.
+
+Refresh token rotation is disabled.
