@@ -108,11 +108,13 @@ async function expectLoginRefused(page: Page)
 test('Test 1 accés à la page login', async ({ page }) => {
   console.log('\x1b[36m Test 1 accés à la page login');
   await page.goto('https://localhost:8443/');
+  await waitPageSettled(page);
   await expect(page.getByText('Bienvenue')).toBeVisible();
   await expect(page.getByText("Connecte-toi ou crée un compte pour continuer")).toBeVisible();
   await expect(page.getByText('Connexion')).toBeVisible();
   await expect(page.getByText("Tu as déjà un compte ?")).toBeVisible();
   await page.getByRole('button', { name: 'Se connecter' }).click();
+  await waitPageSettled(page);
   await expect(page).toHaveURL(/login/);
   await expect(page.getByText('Heureux de te revoir')).toBeVisible();
   await expect(page.getByText("Connecte-toi à ton compte")).toBeVisible();
