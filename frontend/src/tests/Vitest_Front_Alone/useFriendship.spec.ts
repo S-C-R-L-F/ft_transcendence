@@ -267,4 +267,20 @@ describe('useFriendship', () => {
 		expect(result.friendError.value).toBe('Demande déjà existante.')
 		expect(sendFriendRequestByUsername).toHaveBeenCalledWith('Clyde')
 	})
+
+	it('transmet sans modification l’erreur spécifique renvoyée par le backend', async () => {
+		vi.mocked(sendFriendRequestByUsername).mockRejectedValueOnce(
+			new Error("Demande d'ajout déjà faite."),
+		)
+		const result = mountComposable()
+		await waitForInitialLoad()
+		result.newFriendName.value = 'Clyde'
+
+		await result.handleAddFriend()
+
+		expect(result.friendError.value).toBe(
+			"Demande d'ajout déjà faite.",
+		)
+		expect(getFriendshipLists).toHaveBeenCalledTimes(1)
+	})
 })
