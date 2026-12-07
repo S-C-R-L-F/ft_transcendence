@@ -266,7 +266,6 @@ onMounted(() => {
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1rem;">{{ friendError }}</div>
 		<!-- Friends list -->
-							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
@@ -283,23 +282,20 @@ onMounted(() => {
 							</ul>
 						</section>
 					</BCol>
-		<!-- Bloc invitations  -->
-		 <!-- en dessous du bloc analytics on peut le changer si besoin -->
+		<!-- Invitation Bloc -->
 						<BCol cols="12" md="12" lg="8">
 							<section class="profil-card" aria-labelledby="invitationTitle">
 								<h3 id="invitationTitle" class="card-title">
 									Mes invitations
 								</h3>
-								<!-- texte en rouge pour errorMessage -->
 								<p v-if="errorMessage" class="text-danger small" role="alert">
 									{{ errorMessage }}
 								</p>
-								<!-- texte en vert pour success Message -->
 								<p v-if="successMessage" class="text-success small" role="status">
 									{{ successMessage }}
 								</p>
 								<BRow class="g-3">
-		<!-- Colonnes Demandes envoyées -->
+		<!-- Sent bloc -->
 									<BCol cols="12" md="6">
 										<div class="friend-card h-100 text-start">
 											<h4 class="h6">
@@ -319,7 +315,7 @@ onMounted(() => {
 											</ul>
 										</div>
 									</BCol>
-		<!-- Colonnes Demandes reçues -->
+		<!-- Receive bloc -->
 									<BCol cols="12" md="6">
 										<div class="friend-card h-100 text-start">
 											<h4 class="h6">
