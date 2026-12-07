@@ -127,7 +127,7 @@ export function calculateAchievements(
     },
     {
       id: 'premiere-victoire',
-      title: 'Quelle belle couronne !!!',
+      title: 'Quelle belle couronne !',
       description: 'Remporter votre premier match',
       unlocked: stats.wins >= 1,
       progress: Math.min(stats.wins, 1),
@@ -143,7 +143,7 @@ export function calculateAchievements(
     },
     {
       id: 'veteran',
-      title: 'Quel acharnement !.',
+      title: 'Quel acharnement !',
       description: 'Terminer 5 matchs',
       unlocked: stats.games_played >= 5,
       progress: Math.min(stats.games_played, 5),
@@ -151,7 +151,7 @@ export function calculateAchievements(
     },
     {
       id: 'champion',
-      title: 'CHAMPIOOOOOOON !!',
+      title: 'CHAMPIOOOOON !!',
       description: 'Remporter 5 matchs',
       unlocked: stats.wins >= 5,
       progress: Math.min(stats.wins, 5),
@@ -159,7 +159,7 @@ export function calculateAchievements(
     },
     {
       id: 'on-fire',
-      title: 'N\'y a-t-il donc personne pour l\'arrêter ???',
+      title: 'N\'y a-t-il donc personne pour l\'arrêter ?!',
       description: 'Remporter 3 matchs consécutifs',
       unlocked: winStreak >= 3,
       progress: Math.min(winStreak, 3),

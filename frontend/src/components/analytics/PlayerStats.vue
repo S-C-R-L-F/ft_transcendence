@@ -3,14 +3,17 @@
 import type { UserStats } from '@/services/analytics/AnalyticsTypes'
 import ResultsDistributionChart from '@/components/analytics/ResultsDistributionChart.vue'
 
-defineProps<{
+withDefaults(defineProps<{
   userStats: UserStats | null
   winRate: number | null
   currentRank: number | null
   statsLoading: boolean
   statsError: string
   leaderboardLoading: boolean
-}>()
+  showRank?: boolean
+}>(), {
+  showRank: true
+})
 </script>
 
 <template>
@@ -33,7 +36,7 @@ defineProps<{
       </BCol>
 
       <!-- Current rank -->
-      <BCol cols="6" md="4">
+      <BCol v-if="showRank" cols="6" md="4">
         <div class="stat-tile h-100">
           <div class="stat-value">
             <span v-if="leaderboardLoading">—</span>

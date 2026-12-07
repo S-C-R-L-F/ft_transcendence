@@ -28,7 +28,7 @@ defineProps<{
             class="stat-tile h-100"
             :class="{ 'border border-success': achievement.unlocked }"
           >
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex flex-column align-items-center gap-2 mb-2">
               <strong>{{ achievement.title }}</strong>
 
               <span
@@ -77,5 +77,10 @@ defineProps<{
   border-radius: 10px;
   padding: 1rem;
   text-align: center;
+  min-width: 0;
+}
+
+.achievement-title {
+  overflow-wrap: anywhere;
 }
 </style>
