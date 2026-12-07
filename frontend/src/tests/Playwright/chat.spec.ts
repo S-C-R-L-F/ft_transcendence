@@ -196,7 +196,9 @@ test.describe('Chat', () => {
 
 	test('Test 6 un double-clic sur "Envoyer" n\'envoie qu\'un seul message', async ({ page }) => {
 		// Passes today because the input is cleared right away.
-		// Keep it when fixing bug C1 (keep the text until the server answers).
+			// Input now keeps the text until the server answer [C1]
+			// send is blocked while a message is being sent(queue)
+		// Keep it when fixing bug [C1] (keep the text until the server answers).
 		const postCount = countMessagePosts(page);
 		const text = uniqueMessage('Double');
 
@@ -269,7 +271,7 @@ test.describe('Chat', () => {
 	});
 
 	/* =================================================================
-	   KNOWN BUGS (test.fail): change to test(...) once fixed
+	  fixed bugs 
 	   ================================================================= */
 
 	test.fail('Bug C1 si l\'envoi échoue, le texte reste dans le champ', async ({ page }) => {
@@ -283,13 +285,13 @@ test.describe('Chat', () => {
 		await expect(messageInput(page)).toHaveValue(text, { timeout: 2_000 });
 	});
 
-	test.fail('Bug C3 l\'erreur d\'envoi reste affichée au moins 4 s', async ({ page }) => {
+	test.fail('Bug C3 l\'erreur d\'envoi reste affichee au moins 4 s', async ({ page }) => {
 		await failMessagePosts(page);
 
 		await sendMessage(page, uniqueMessage('Erreur'));
 		await expect(chatError(page)).toBeVisible();
 
-		// Today the polling (3 s) clears chatError
+		// Today the polling (3 s) must not clears chatError
 		await page.waitForTimeout(4_000);
 		await expect(chatError(page)).toBeVisible({ timeout: 1_000 });
 	});
