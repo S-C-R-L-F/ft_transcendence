@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { getCookie } from '@/services/site/getCookie'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import {
 	decideFriendRequest,
@@ -10,10 +9,7 @@ import {
 	sendFriendRequestByUsername,
 } from '@/services/site/Friendship'
 
-vi.mock('@/services/site/getCookie', () => ({ getCookie: vi.fn() }))
 vi.mock('@/services/site/sendAuthRequestToBack', () => ({ sendAuthRequestToBack: vi.fn() }))
-
-const fetchMock = vi.fn()
 
 function jsonResponse(status: number, body: unknown) {
 	return new Response(JSON.stringify(body), {
@@ -24,14 +20,6 @@ function jsonResponse(status: number, body: unknown) {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	vi.mocked(getCookie).mockReturnValue('csrf-test')
-	fetchMock.mockReset()
-	fetchMock.mockResolvedValue(new Response(null, { status: 200 }))
-	vi.stubGlobal('fetch', fetchMock)
-})
-
-afterEach(() => {
-	vi.unstubAllGlobals()
 })
 
 describe('Friendship service', () => {
@@ -54,7 +42,7 @@ describe('Friendship service', () => {
 		expect(sendAuthRequestToBack).toHaveBeenCalledWith('/api/me/')
 	})
 
-	it('envoie une demande avec le username normalisé et reçoit l’id du destinataire', async () => {
+	it('envoie une demande avec le username normalisé via le wrapper authentifié', async () => {
 		const createdRequest = {
 			id: 7,
 			addressee: 42,
@@ -65,11 +53,9 @@ describe('Friendship service', () => {
 
 		await expect(sendFriendRequestByUsername(' Perceval ')).resolves.toEqual(createdRequest)
 
-		expect(fetchMock).toHaveBeenCalledWith('/api/csrf/', { credentials: 'include' })
 		expect(sendAuthRequestToBack).toHaveBeenCalledWith('/api/friendships/', {
 			method: 'POST',
 			headers: {
-				'X-CSRFToken': 'csrf-test',
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({ addressee_username: 'Perceval' }),
@@ -80,7 +66,6 @@ describe('Friendship service', () => {
 		await expect(sendFriendRequestByUsername('   ')).rejects.toThrow('Saisis un nom d`utilisateur.')
 
 		expect(sendAuthRequestToBack).not.toHaveBeenCalled()
-		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
 	it('charge les demandes reçues et envoyées sur leurs endpoints respectifs', async () => {
@@ -95,17 +80,14 @@ describe('Friendship service', () => {
 		expect(sendAuthRequestToBack).toHaveBeenNthCalledWith(2, '/api/friendships/sent/')
 	})
 
-	it('envoie une demande en POST avec l’id du destinataire et le jeton CSRF', async () => {
+	it('envoie une demande en POST avec l’id du destinataire', async () => {
 		vi.mocked(sendAuthRequestToBack).mockResolvedValueOnce(jsonResponse(201, { id: 7 }))
 
 		await sendFriendRequest(42)
 
-		expect(fetchMock).toHaveBeenCalledWith('/api/csrf/', { credentials: 'include' })
-		expect(getCookie).toHaveBeenCalledWith('csrftoken')
 		expect(sendAuthRequestToBack).toHaveBeenCalledWith('/api/friendships/', {
 			method: 'POST',
 			headers: {
-				'X-CSRFToken': 'csrf-test',
 				'Content-Type': 'application/json',
 			},
 			body: JSON.stringify({ addressee: 42 }),
@@ -121,7 +103,7 @@ describe('Friendship service', () => {
 
 			expect(sendAuthRequestToBack).toHaveBeenCalledWith(`/api/friendships/7/${decision}/`, {
 				method: 'POST',
-				headers: { 'X-CSRFToken': 'csrf-test' },
+				headers: {},
 			})
 		},
 	)
@@ -133,7 +115,7 @@ describe('Friendship service', () => {
 
 		expect(sendAuthRequestToBack).toHaveBeenCalledWith('/api/friendships/7/', {
 			method: 'DELETE',
-			headers: { 'X-CSRFToken': 'csrf-test' },
+			headers: {},
 		})
 	})
 
@@ -159,14 +141,5 @@ describe('Friendship service', () => {
 		)
 
 		await expect(sendFriendRequestByUsername('Perceval')).rejects.toThrow("Demande d'ajout déjà faite.")
-	})
-
-	it('n’envoie pas la mutation si la récupération du cookie CSRF échoue', async () => {
-		fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }))
-
-		await expect(sendFriendRequest(42)).rejects.toThrow(
-			"Impossible d'obtenir le jeton CSRF (HTTP 403).",
-		)
-		expect(sendAuthRequestToBack).not.toHaveBeenCalled()
 	})
 })
