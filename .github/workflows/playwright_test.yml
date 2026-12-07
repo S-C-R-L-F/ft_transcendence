@@ -5,20 +5,35 @@ name: Playwright tests
 
 on:
   push:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/playwright_test.yml'
   pull_request:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Launch tests files"
+        type: choice
+        options: [tous, 404.spec.ts login.spec.ts register.spec.ts, terms.spec.ts about.spec.ts homeview.spec.ts, logOut.spec.ts, reload_F5.spec.ts, coockies_et_CSRF.spec.ts, footer.spec.ts privacy.spec.ts dashboard.spec.ts, guard.spec.ts, login_acces_expire.spec.ts, profil.spec.ts, settingsPopup.spec.ts, directRequestToBack.spec.ts, header.spec.ts, login_refresh_expire.spec.ts, publicProfil.spec.ts, settings.spec.ts]
 
 jobs:
   playwright:
     runs-on: ubuntu-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        # Manual run with one file chosen -> only this file.
+        # Otherwise (push, pull request, or "tous") -> the full list.
+        # Remember to add a new test file here AND in "options" above.
+        test: ${{ fromJSON(inputs.test && inputs.test != 'tous' && format('["{0}"]', inputs.test) || '["404.spec.ts login.spec.ts register.spec.ts","terms.spec.ts about.spec.ts homeview.spec.ts","logOut.spec.ts","reload_F5.spec.ts","coockies_et_CSRF.spec.ts","footer.spec.ts privacy.spec.ts dashboard.spec.ts","guard.spec.ts","login_acces_expire.spec.ts","profil.spec.ts","settingsPopup.spec.ts","directRequestToBack.spec.ts","header.spec.ts","login_refresh_expire.spec.ts","publicProfil.spec.ts","settings.spec.ts"]') }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install podman-compose
         run: pip install podman-compose
 
-      - name: Create file .env of testing 
+      - name: Create file .env of testing
         run: |
           cat > .env <<EOF
           DB_NAME=test_trance
@@ -35,38 +50,10 @@ jobs:
           EOF
 
       - name: Start Partial Stack
-        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web vite 
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web vite
 
-      - name: Waiting website to answer
-        run: bash scripts/waiting_website.sh
-
-      - name: Check Memory Runner | Before user Creation
-        run: |
-          echo "=== Free memory ==="
-          free -h
-          echo "=== Details container ==="
-          podman stats --no-stream
-          echo "=== Podman ps ==="
-          podman ps
-          echo "=== LOGS web ==="
-          podman logs web 2>&1 | tail -50
-
-      - name: Waiting Mariadb/databse to be ready
-        run: bash scripts/waiting_database.sh
-
-      - name: Create test user hello and hello66
-        run: |
-          podman exec -i web python -c "
-          import django, os
-          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
-          django.setup()
-          from django.contrib.auth import get_user_model
-          U = get_user_model()
-          U.objects.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&') 
-          U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
-          print(list(U.objects.values_list('id', 'username', 'email')))
-          "
-      
+      # The stack keeps starting in the background during the next 3 steps,
+      # which do not need it: this time is no longer lost waiting.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -80,24 +67,36 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium
 
+      - name: Waiting website to answer
+        run: bash scripts/waiting_website.sh
+
+      - name: Waiting Mariadb/databse to be ready
+        run: bash scripts/waiting_database.sh
+
+      - name: Create test user hello and hello66
+        run: |
+          podman exec -i web python -c "
+          import django, os
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'transcendance.settings')
+          django.setup()
+          from django.contrib.auth import get_user_model
+          U = get_user_model()
+          U.objects.filter(email='hello@yahoo.fr').exists() or U.objects.create_user(username='hello', email='hello@yahoo.fr', password='aaaaaaA0&')
+          U.objects.filter(email='Hello66@yahoo.fr').exists() or U.objects.create_user(username='hello66', email='Hello66@yahoo.fr', password='aaaaaaA0&')
+          print(list(U.objects.values_list('id', 'username', 'email')))
+          "
+
       - name: Run Playwright tests
         working-directory: frontend
-        run: npx playwright test --config=playwright.config.ci.ts src/tests/Playwright/*
-      
+        run: npx playwright test --config=playwright.config.ci.ts ${{ matrix.test }}
+
       - name: Report Playwright
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
-          path: | 
+          # One name per job: two jobs cannot upload an artifact with the same name
+          name: playwright-results-${{ matrix.test }}
+          path: |
             frontend/report-playwright/
             frontend/test-results/
           retention-days: 7
-
-      - name: Stack logs (in case of failure)
-        if: failure()
-        run: |
-          for c in web nginx vite database; do
-            echo "=== $c ==="; podman logs "$c" 2>&1 | tail -50
-          done
-

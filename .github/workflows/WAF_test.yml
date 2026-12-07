@@ -5,7 +5,11 @@ name: WAF/NGINX tests
 
 on:
   push:
+    paths:
+      - 'nginx/**'
+      - '.github/workflows/WAF_test.yml'
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
