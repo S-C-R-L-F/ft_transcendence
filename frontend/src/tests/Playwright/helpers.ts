@@ -146,7 +146,20 @@ export  function findmenuItem(page: Page, name: string){
 	return page.locator(`#${name}`)
 }
 
+/*****************************************************************************************************
+* Attend que la page ait fini de charger ses fichiers (Vite les charge un par un en mode dev).       *
+* Maximum 3 secondes : sur /chat une connexion SSE reste ouverte, le réseau n'est jamais "au repos". *
+* ****************************************************************************************************/
+export async function waitPageSettled(page: Page)
+{
+	await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+}
 
+export async function gotoAndSettle(page: Page, route: string)
+{
+	await page.goto(route);
+	await waitPageSettled(page);
+}
 
 /***********************************************
 * Fonction de navigation vers une page précise *
