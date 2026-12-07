@@ -269,7 +269,12 @@ Nginx Prometheus Exporter : 1.21.2
 Alpine Linux (certificates) : 3.23
 
 ### Security
+
+[ coucou seb, un petit mot ]
+
 ### Monitoring
+
+[ coucou seb, un petit mot ]
 
 ## Database Schema
 
@@ -326,12 +331,6 @@ For a detailed description of all core models, field types, relationships, integ
 - Application monitoring
 - Automated testing and continuous integration
 
-### User Management
-### Authentication and Security
-### Social Features
-### Game Management
-### Statistics and Analytics
-
 ## Modules
 
 ### Major Modules
@@ -339,15 +338,139 @@ For a detailed description of all core models, field types, relationships, integ
 ### Points Summary
 
 ## Individual Contributions
+[ chacun un petit mot  ci-après svp ]
+### Céline — cle-rouz
+### Ferdinand — frene
+### Lyes — lfournie
+### Raphaël — rcochran
+### Sébastien — seruff
 
 ## Testing
 
+The project relies on automated testing to ensure application reliability, validate business logic and prevent regressions during development.
+
 ### Backend Tests
+
+Backend tests are implemented using Django's testing framework and Django REST Framework's testing utilities.
+
+The test suite covers:
+
+- User registration, authentication and JWT token lifecycle.
+- Cookie management and CSRF protection.
+- Profile updates, password management and avatar validation.
+- Friendship requests and relationship management.
+- General and in-game user presence.
+- Matchmaking, game logic and move validation.
+- Party lifecycle, rematches, forfeits and game cleanup.
+- Chat messages and conversation management.
+- Game statistics and user activity analytics.
+- Database constraints and business rules.
+
+Tests cover successful operations, invalid inputs, permission restrictions and edge cases.
+
+Regression tests are added when bugs are identified to prevent previously resolved issues from recurring.
+
+The backend test suite runs against a dedicated test database, isolated from the application database.
+
+To run the complete backend test suite from the root directory:
+
+```bash
+make django-test
+```
+
+Backend tests are also executed automatically through GitHub Actions as part of the continuous integration workflow.
+
+Backend test files are located in [`app/core/tests/`](app/core/tests/).
+
+
 ### Frontend Tests
+
+[ coucou le front, à vous l'antenne ]
+
 ### Continuous Integration
+
+[ coucou seb, un petit mot ]
 
 ## Resources
 
 ### Official Documentation
+
+**Backend and Database**
+
+- [Python](https://docs.python.org/3/)
+- [Django 5.2](https://docs.djangoproject.com/en/5.2/)
+- [Django REST Framework](https://www.django-rest-framework.org/)
+- [Simple JWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/)
+- [MariaDB](https://mariadb.com/docs/)
+- [mysqlclient](https://mysqlclient.readthedocs.io/)
+- [Gunicorn](https://docs.gunicorn.org/)
+- [Pillow](https://pillow.readthedocs.io/)
+- [hvac](https://python-hvac.org/)
+
+**Frontend**
+
+- [Vue.js](https://vuejs.org/guide/)
+- [TypeScript](https://www.typescriptlang.org/docs/)
+- [Vite](https://vite.dev/guide/)
+- [Pinia](https://pinia.vuejs.org/)
+- [Vue Router](https://router.vuejs.org/)
+- [Bootstrap](https://getbootstrap.com/docs/5.3/)
+- [Bootstrap Vue Next](https://bootstrap-vue-next.github.io/bootstrap-vue-next/)
+- [Chart.js](https://www.chartjs.org/docs/)
+
+**Infrastructure and Security**
+
+- [Podman](https://docs.podman.io/)
+- [Podman Compose](https://github.com/containers/podman-compose)
+- [Nginx](https://nginx.org/en/docs/)
+- [HashiCorp Vault](https://developer.hashicorp.com/vault/docs)
+- [OWASP Core Rule Set](https://coreruleset.org/docs/)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
+- [Mailpit](https://mailpit.axllent.org/docs/)
+
+**Monitoring**
+
+- [Prometheus](https://prometheus.io/docs/)
+- [Grafana](https://grafana.com/docs/)
+
+**Testing and Continuous Integration**
+
+- [Django Testing](https://docs.djangoproject.com/en/5.2/topics/testing/)
+- [Django REST Framework Testing](https://www.django-rest-framework.org/api-guide/testing/)
+- [Vitest](https://vitest.dev/guide/)
+- [Playwright](https://playwright.dev/docs/intro)
+- [GitHub Actions](https://docs.github.com/en/actions)
+
+**Development Tools**
+
+- [Git](https://git-scm.com/doc)
+- [GNU Make](https://www.gnu.org/software/make/manual/)
+- [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web)
+
 ### Additional Resources
+
+#### Internal Technical Documentation
+
+Additional documentation was written throughout the project to facilitate collaboration, clarify API contracts and document technical implementations.
+
+- [Authentication and Connection](docs/authentication_and_connection.md)
+- [Profile and Avatar API](docs/profile_and_avatar_api.md)
+- [Friendship Management](docs/friendship.md)
+- [Heartbeat and User Presence](docs/heartbeat.md)
+- [Game API Contract](docs/game_api_contract.md)
+- [Statistics](docs/statistics.md)
+- [User Activity Analytics](docs/analytics.md)
+- [Database Models](docs/database_models.md)
+- [Prometheus on Virtual Machine](docs/Prometheus_on_vm.md)
+- [Git Survival Guide](docs/survival_git.md)
+
+#### Learning Resources
+
+At the beginning of the project, the team dedicated time to learning the technologies required for web development.
+
+- A custom Python tutorial was created by seruff to help team members become familiar with the language.
+- JS, HTML and CSS courses were followed to establish a common foundation in web development.
+
+This initial learning phase took place before the main development workflow began.
+
 ### Use of Artificial Intelligence
