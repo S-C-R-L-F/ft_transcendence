@@ -27,6 +27,24 @@ export default defineConfig({
 				name: 'chromium',
 				use: { ...devices['Desktop Chrome'] },
 			},
+			// { 
+			// 	name: 'firefox', 
+			// 	use: { ...devices['Desktop Firefox'] } 
+			// },
+// besoin d'installer Edge
+// sudo dnf config-manager addrepo --from-repofile=https://packages.microsoft.com/yumrepos/edge/config.repo
+// sudo dnf install microsoft-edge-stable
+			// { 
+			// 	name: 'microsoft-edge', 
+			// 	use: { ...devices['Desktop Edge'], channel: 'msedge' } 
+			// },
+// besoin d'installer opera Developer version Fedora
+// https://www.opera.com/fr/download
+			// { 
+			// 	name: 'opera', 
+			// 	use: { ...devices['Desktop Chrome'], 
+			// 		launchOptions: { executablePath: '/usr/lib64/opera-developer/opera-developer'}},
+			// }
 		],
 	})
 

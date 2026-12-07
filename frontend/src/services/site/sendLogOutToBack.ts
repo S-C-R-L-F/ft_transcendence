@@ -1,25 +1,25 @@
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { getCookie } from '@/services/site/getCookie'
 
-// Fonction qui envoie l'info de déconnexion au back
+// Sends the sign-out request to the backend
 export async function sendLogOutToBack()
 {
   const url = '/api/logout/'
-  // On demande au back de (re)poser le cookie CSRF (jeton)
+  // Ask the backend to set or refresh the CSRF cookie (token)
   await fetch('/api/csrf/', { credentials: 'include' })
-  // On envoie la déconnexion avec les cookies (session) et le jeton CSRF dans l'en-tête
+  // Send the sign-out request with the session cookies and CSRF token in the header
   const response = await fetch(url,
   {
 	method: 'POST',
 	credentials: 'include',
 	headers: { 'X-CSRFToken': getCookie('csrftoken') ?? '' }
   })
-  // Pas de donnée à envoyé, donc pas de body, donc pas de Content-Type. La réponse peut être vide : on évite une exception avec catch
+  // No data to send, so there is no body or Content-Type. The response may be empty, so catch JSON parsing errors.
   const backendResponse = await response.json().catch(() => null)
-  // si le back refuse, on lance une erreur pour le catch de handleLogout
+  // If the backend rejects the request, throw an error for handleLogout to catch
   if (!response.ok)
   {
-	console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
+	// console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
 	const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 	throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
   }

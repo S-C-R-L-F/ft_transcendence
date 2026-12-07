@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-// import statique = chargé au demarrage du site
 import HomeView from '../views/site/HomeView.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
@@ -20,7 +19,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
 	{ path: '/', name: 'home', component: HomeView, alias: '/home', meta: { guestOnly: true, navBackground: headerHome} },
-	// L'import dynamique () => import(...) ne charge la page que quand on la visite.
+	// Dynamic imports () => import(...) only load a page when it is visited.
 	{ path: '/login', name: 'login', component: () => import('../views/site/LoginView.vue'), meta: { guestOnly: true, navBackground: headerLogin}  },
 	{ path: '/register', name: 'register', component: () => import('../views/site/RegisterView.vue'), meta: { guestOnly: true, navBackground: headerRegister} },
 
@@ -36,16 +35,16 @@ const router = createRouter({
 	{ path: '/terms', name: 'terms', component: () => import('../views/site/TermsView.vue'), meta: { navBackground: headerTerms } },
 	{ path: '/about', name: 'about', component: () => import('../views/site/AboutView.vue'), meta: { navBackground: headerAbout } },
 
-	// Doit rester la DERNIÈRE route declarée: attrape toute adresse qui ne correspond à aucune route ci-dessus
+	// Must remain the LAST declared route: catches any path that does not match the routes above
 	{ path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/site/NotFound404View.vue') },
 	],
 })
 
-// Appelée automatiquement par Vue Router avant chaque navigation(renvoie sur la homepage si la page demandée est protégée et que le user n'est pas connecté)
-// Async pour que le guard attend ela reponse du back
+// Automatically called by Vue Router before each navigation (redirects to the homepage if the requested page is protected and the user is not logged in)
+// Async so the guard can wait for the backend response
 router.beforeEach(async (to) =>
 {
-  // On appelle la verification de la connexion depuis le store 
+  // Check the connection status through the store
   const authentificationStore = useAuthentificationStore()
 
   if (to.meta.requiresAuth && to.meta.verifySession)
@@ -58,7 +57,7 @@ router.beforeEach(async (to) =>
 			authentificationStore.setLogOut()
 			return '/'
 		}
-		// par secu on ecrase le store, au cas où le store a été modifié
+		// For safety, overwrite the store in case it has been modified
 		authentificationStore.setLogIn(sessionInfo.id, sessionInfo.name, sessionInfo.email, sessionInfo.avatar, sessionInfo.date_joined )
 	}
 	catch (error)
@@ -67,11 +66,11 @@ router.beforeEach(async (to) =>
 	}
   }
 
-  // Si page demandée est réservée aux visiteurs, mais l'utilisateur est connecté : on l'envoie sur dashboard
+  // If the requested page is for visitors only but the user is logged in, redirect to the dashboard
   if (to.meta.guestOnly && authentificationStore.isLoggedIn)
 	return '/dashboard'
 
-  // Si la page demandée est protégée et que l'utilisateur n'est pas connecté : on l'envoie sur homeView
+  // If the requested page is protected and the user is not logged in, redirect to the home page
   if (to.meta.requiresAuth && !authentificationStore.isLoggedIn)
 	return '/'
 })

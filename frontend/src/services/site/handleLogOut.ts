@@ -2,40 +2,36 @@ import router from '@/router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { sendLogOutToBack } from '@/services/site/sendLogOutToBack'
 
-// déconnecte l'utilisateur et le redirige vers la page de connexion
-// renvoie null si tout s'est bien passé, sinon le message à afficher à l'utilisateur
+// Signs the user out and redirects to the login page
+// Returns null on success; otherwise, returns the message to display to the user
 export async function handleLogOut(): Promise<string | null>
 {
-	// On récupère le store d'authentification pour gérer l'état de l'utilisateur
+	// Get the authentication store to manage the user's state
 	const authentificationStore = useAuthentificationStore()
 	try
 	{
-		//on attend la reponse du back (message ou corps vide-> catch)
+		// Wait for the backend response (message or empty body -> catch)
 		await sendLogOutToBack()
-		//si la reponse est ok, on met à jour le store à etat déconnecté
+		// If the response is successful, update the store to the signed-out state
 		authentificationStore.setLogOut()
-		//on redirige vers la page de connexion
+		// Redirect to the login page
 		try 
 		{
         	await router.push('/login')
     	} 
 		catch (error) 
 		{
-			console.error('DEBUG: Redirection vers login impossible :', error)
 			return 'Déconnexion réussie, mais la redirection a échoué.'
     	}
 		return null
 	}
 	catch (receivedError)
 	{
-		// le front va recevoir un message du back mais renverra pour l'interface utilisateur
-		console.error('DEBUG: Déconnexion impossible :', receivedError)
-		// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+		// The frontend receives a message from the backend but returns a user-facing message
+		// If fetch could not reach the server (network, CORS, or server is down)
 		if (receivedError instanceof TypeError)
 			return 'Impossible de joindre le serveur. Réessaie plus tard.'
-		// Refus du back (Error) ou valeur inattendue : même message pour les deux
+		// Backend rejection (Error) or unexpected value: use the same message for both
 		return 'Déconnexion impossible. Réessaie plus tard.'
-	// ou
-		// return 'Impossible de joindre le serveur. Réessaie plus tard.'
 	}
 }

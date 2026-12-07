@@ -1,24 +1,24 @@
-// demande à django si un utilisateur est déjà connecté (cookie de session valide) et met à jour le store en conséquence
-//imortant si un F5 est fait ou si une adresse est directement tapé dans la barre de recherche du navigateur,
-// car le store est réinitialisé et on perd l'information de connexion, donc on doit la récupérer depuis le back
+// Asks Django whether a user is already logged in (valid session cookie) and updates the store accordingly
+// Important when the page is refreshed(F5) or an address is entered directly in the browser,
+// because the store is reset and the login state is lost, so it must be retrieved from the backend
 
-// Demande a Django l'etat de la session utilisateur via les cookies 
-// (utilisateur est déjà connecté ou non)
+// Requests the user's session status from Django using cookies
+// (whether the user is already logged in)
 //
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { getCookie } from '@/services/site/getCookie'
 
-// Version apres modif auth
+// Version after the authentication changes
 
-// Verifie si un CSRF existe, sinon en cree un et retourne 200
-// si retourne un 4XX ou 5XX => erreur (back injoignable, problème technique...)
+// Checks whether a CSRF token exists; if not, creates one and returns 200
+// A 4XX or 5XX response indicates an error (backend unreachable, technical issue, etc.)
 export async function fetchSessionFromBack()
 {
-	// Si nouveau visiteur = pas de token CSRF => Demande de csrf (django retourne 200 et crée cookie si besoin)
+	// If this is a new visitor with no CSRF token, request one (Django returns 200 and creates a cookie if needed)
 	await fetch('/api/csrf/', {credentials: 'include'})
-	// demaonde d'authentification pour vérifier si user déjà connecté ou non
-	// si user connu/inconnu retourne 200 + donnée brute de l'etat de la session {authenticated: true/false, user: xxx}
-	// credentials: 'include' inclus le cookie à la requête pour que le back puisse vérifier si la session est valide
+	// Authenticate the request to check whether the user is already logged in
+	// For a known or unknown user, returns 200 + raw session status data {authenticated: true/false, user: xxx}
+	// credentials: 'include' includes the cookie in the request so the backend can validate the session
 	const response = await fetch('/api/auth/session/',
 		{
 			method: 'POST',
@@ -30,14 +30,14 @@ export async function fetchSessionFromBack()
 
 export async function getCookieInfoFromBack()
 {
-	// si fetch échoue (back éteint, réseau coupé...), erreur remonte au catch de AtStartInitStore
+	// If fetch fails (backend is down, network is disconnected, etc.), the error propagates to AtStartInitStore's catch
 	const response = await fetchSessionFromBack();
-	// si 4XX ou 5XX, on lance une erreur au lieu de retourner null(msg non utilisé)
+	// For a 4XX or 5XX response, throw an error instead of returning null (the message is not used)
 	if (!response.ok)
 		throw new Error(`Vérification de la session impossible, statut : ${response.status}`)
 	
 	const data = await response.json().catch(() => null);
-	// Si visiteur non connecté (cas normal) : null, sans erreur
+	// If the visitor is not logged in (the normal case), return null without an error
 	if (!data?.authenticated)
 		return null;
 	

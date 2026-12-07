@@ -3,17 +3,17 @@ import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 export async function sendRegisterToBack(userName: string, 
 			userMail: string, userPassword: string, userConfPassword: string) 
 {
-	const url = '/api/register/' // (l'URL dépend de l'API) '/api/register'
+	const url = '/api/register/' // (The URL depends on the API.) '/api/register'
 	// const response = await fetch(url,
 
-	// le back ne le demande pascd CSRF pour l'inscription, donc pas besoin de fetch('/api/csrf/', { credentials: 'include' }) 
+	// The backend does not require CSRF for registration, so there is no need to call fetch('/api/csrf/', { credentials: 'include' })
 	const response = await fetch(url, 
 	{
-	  // on precise un envoie au serveur avec POST
+	  // Specify a POST request to the server
 	  method: 'POST',
-	  // on precise au serveur que le corps de la requête est en JSON(Content-Type)
+	  // Specify that the request body is JSON (Content-Type)
 	  headers: { 'Content-Type': 'application/json' },
-	  // on fourni les données dans body de la requête, on les convertit en JSON avec JSON.stringify
+	  // Add the data to the request body, converting it to JSON with JSON.stringify
 	  body: JSON.stringify(
 	  {
 	    username: userName,
@@ -22,31 +22,31 @@ export async function sendRegisterToBack(userName: string,
 	    password_confirm: userConfPassword
 	  })
 	})
-	// On récupere la reponse du backend, on la convertit en JSON pour l'utiliser pour afficher un message de succès ou autre
-	// si n'est pas du JSON valide, donne null à la place d'une exception
+	// Get the backend response and convert it to JSON to display a success message or other information
+	// If it is not valid JSON, return null instead of throwing an exception
 	const backendResponse = await response.json().catch(() => null);
 
-	console.log(`Retour du backend register`, backendResponse, 'Statut :', response.status)
-// console.log('Back succes : ', backendResponse?.success )
-// console.log('Back detail : ', backendResponse?.detail )
-// console.log('Back status : ', response.status )
+	// console.log(`Retour du backend register`, backendResponse, 'Statut :', response.status)
+	// console.log('Back succes : ', backendResponse?.success )
+	// console.log('Back detail : ', backendResponse?.detail )
+	// console.log('Back status : ', response.status )
 
 	if (response.status === 202 && !backendResponse?.success)
 	{
-		//msg pour le cas ou backendResponse.detail soit null
+		// Message to use if backendResponse.detail is null
 		const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 		throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
-		// throw new Error(backendResponse?.detail ?? 'Une erreur est survenue, réessaie plus tard.')
+		// throw new Error(backendResponse?.detail ?? 'An error occurred. Please try again later.')
 	}
 	if (!response.ok) 
 	{
-	  // Renvoie sur la console la reponse du back et le statut HTTP(400, 404, 500 ...) pour debug
-	  console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
-	  //ou console.error('DEBUG: Réponse du back :', backendResponse, `Statut : ${ response.status }`)
-	  // si extractBackendMessage(backendResponse) est défini, on l'utilise sinon on utilise le message par défaut 'Une erreur est survenue...'
+	  // Log the backend response and HTTP status (400, 404, 500, etc.) to the console for debugging
+	  // console.error('DEBUG: Réponse du back :', backendResponse, 'Statut :', response.status)
+	  // Or: console.error('DEBUG: Backend response:', backendResponse, `Status: ${ response.status }`)
+	  // If extractBackendMessage(backendResponse) is defined, use it; otherwise, use the default message 'An error occurred...'
 	  const userErrorMsg = 'Une erreur est survenue, réessaie plus tard.'
 	  throw new Error(extractBackendMessage(backendResponse) ?? userErrorMsg)
 	}
-	//renvoie la reponse du back pour l'utiliser dans le composant LoginView.vue
+	// Return the backend response for use in LoginView.vue
 	return backendResponse
 }

@@ -6,13 +6,13 @@
 	import { formattedDate } from '@/services/site/formatted_date'
 	import BackLink from '@/components/site/BackLink.vue'
 
-	// dans template : {{ userName }} et {{ userMail }} pour afficher les infos de l'utilisateur connecté
+	// In the template, use {{ userName }} and {{ userMail }} to display the logged-in user's information
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
 
-	// Bloc Informations user
+	// User information section
 	// interface PublicProfile { id: number; username: string; usermail: string; avatar: string | null; date_joined: string }
 	const userId = computed(() => authentificationStore.currentUserId)
 	const userName = computed(() => authentificationStore.currentUserName)
@@ -31,16 +31,16 @@
 		router.push(`/users/${userId.value}`)
 	}
 
-//Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
+// Analytics section ---------------------------> Replace and remove by Lyes
 	const gameStats = ref([
 	{ label: 'Parties jouées', value: '—' },
 	{ label: 'Victoires', value: '—' },
 	{ label: 'Défaites', value: '—' },
 	])
 
-//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
+// Friends list section ------------------------> Replace and remove by Ferdinand
 	interface Friend { id: number; name: string; online: boolean }
-	// Données brute ==> remplacer par demande et réponse au back
+	// Raw data ==> replace with a request to and response from the backend
 	const friends = ref<Friend[]>([
 		{ id: 1, name: 'Celine42', online: true },
 		{ id: 2, name: 'Lyes2024', online: false },
@@ -53,13 +53,13 @@
 
 	}
 	function handleRequestAccepted() { 
-		// TODO : recharger la liste d'amis depuis le back (le nouvel ami doit apparaître)
+		// TODO: reload the friends list from the backend (the new friend should appear)
 	}
 	function handleRemoveFriend() {
 
 	}
 </script>
-<!-- onMounted = fonction de Vue qui dit : exécute ce code une seule fois, quand la page vient de s’afficher -->
+<!-- onMounted = Vue function that runs this code once, when the page has finished rendering -->
 
 <template>
 	<div class="profil-page flex-grow-1 d-flex flex-column">
@@ -69,7 +69,7 @@
 			</BackLink>
 		</nav>
 		<!-- <div class="flex-grow-1 d-flex justify-content-center w-100 px-3"> -->
-<!-- BContainer centre le contenu et gère les marges sur mobile -->
+<!-- BContainer centers the content and manages margins on mobile -->
 			<BContainer class="pb-5 px-3">
 				<div class="text-center mb-5">
 					<h1 class="display-5 fw-bold">Bienvenue sur ton profil</h1>
@@ -80,10 +80,10 @@
 					<!-- <h1>{{ authentificationStore.currentUserId }}/{{ authentificationStore.currentUserMail }}</h1> -->
 				</div>
 				<!-- BRow + BCol Deux cartes côte à côte (empilées sur mobile)          // -->
-<!--  Encadrement des blocs par ligne -->
+<!-- Frame the sections by row -->
 				<BRow class="g-4">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
-	<!-- Col 1 - BLOC INFORMATIONS  -->
+	<!-- Column 1 - INFORMATION SECTION -->
 					<BCol cols="12" md="12" lg="4">
 					<!-- <BCol md="5" lg="4"> -->
 						<section class="profil-card" aria-labelledby="infoTitle">
@@ -95,7 +95,7 @@
 									profil public
 								</BButton>
 							</div>
-			<!-- Date d'inscription  -->						
+			<!-- Registration date -->
 							<div class="info-row0">
 								<div class="info-label">inscrit depuis le </div>
 								<div class="info-value" data-testid="profile-DateJoined">{{ userDateJoined }}</div>
@@ -107,7 +107,7 @@
 									<img :src="userAvatar" alt="Mon avatar" class="avatar-img2" data-testid="current-avatar" />
 								<!-- </div> -->
 							</div>
-			<!-- Nom d'utilisateur -->
+			<!-- Username -->
 							<div class="info-row">
 									<div class="info-label">Nom d'utilisateur</div>
 									<div class="info-value" data-testid="profile-username">{{ userName }}</div>
@@ -117,12 +117,12 @@
 									<div class="info-label">E-mail</div>
 									<div class="info-value" data-testid="profile-mail">{{ userMail }}</div>
 							</div>
-			<!-- Mot de passe  -->						
+			<!-- Password -->
 							<div class="info-row">
 								<div class="info-label">Mot de passe</div>
 								<div class="info-value">••••••••</div>
 							</div>
-			<!-- Bouton vers settings -->												
+			<!-- Button to settings -->
 							<div class="d-flex justify-content-center">
 								<BButton variant="outline-secondary" class="btn-custom" size="sm" data-testid="go-to-settings" @click="handleGoToSettings">
 									Modifier mes informations
@@ -130,14 +130,14 @@
 							</div>
 						</section>
 					</BCol>
-<!-- Col 2 - BLOC ANALYTIQUES  ----------- > A remplacer et supprimer par Lyes  -->	
+<!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
 						<section class="profil-card" aria-labelledby="statsTitle">
 							<h3 id="statsTitle" class="card-title">Mes statistiques de jeu</h3>
 							<BRow class="g-3">
-								<!-- v-for = une tuile par élément de gameStats ; :key = identifiant unique pour Vue -->
+								<!-- v-for = one tile per item in gameStats; :key = unique identifier for Vue -->
 								<BCol v-for="stat in gameStats" :key="stat.label" cols="6">
-										<!-- v-for="stat in gameStats"> génère 1 col de grille Bootstrap par élément présent dans tableau gameStats. -->
+										<!-- v-for="stat in gameStats" generates one Bootstrap grid column for each item in gameStats -->
 									<div class="stat-tile">
 										<div class="stat-value">{{ stat.value }}</div>
 										<div class="stat-label">{{ stat.label }}</div>
@@ -146,14 +146,14 @@
 							</BRow>
 						</section>
 					</BCol>
-<!-- col 3 - BLOC AMIS   ---------------- > A remplacer et supprimer par Ferdinand  -->
+<!-- Column 3 - FRIENDS SECTION ---------------- > Replace and remove by Ferdinand -->
 					<BCol cols="12" md="12" lg="4">
 						<section class="profil-card" aria-labelledby="friendsTitle">
 							<h3 id="friendsTitle" class="card-title">
 								Mes amis
 								<span class="text-muted fs-6 ms-2">{{ onlineCount }} en ligne sur {{ friends.length }}</span>
 							</h3>
-		<!-- Ajout d'un ami -->
+		<!-- Add a friend -->
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
 								<input
@@ -166,13 +166,13 @@
 								<BButton type="submit" variant="primary" data-testid="add-friend">Ajouter</BButton>
 							</form>
 							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
-		<!-- Liste d'amis -->
+		<!-- Friends list -->
 							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
 									<div class="d-flex align-items-center gap-2">
-										<!-- Pastille + texte : le statut ne repose pas que sur la couleur -->
+										<!-- Badge + text: status is not conveyed by color alone -->
 										<span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 										<span>{{ friend.name }}</span>
 										<span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span>
@@ -202,7 +202,7 @@
 
 
 <style scoped>
-/* Page: fond clair, bordures fines, un seul accent (bleu) */
+/* Page: light background, thin borders, a single accent color (blue) */
 .profil-page {
 	--page-bg: #e6965c;
 	background: var(--page-bg);
@@ -213,7 +213,7 @@
 	--online: #2f9e44;
 	--offline: #adb5bd;
 }
-/* cadre autour des blocs */
+/* Frame around the sections */
 .profil-card {
 	background: #fff4e8;
 	border: 1px solid var(--card-border);
@@ -243,7 +243,7 @@
 	border-top: 1px solid var(--card-border);
 
 }
-/* Tous les boutons Modifier ont la même largeur et sont collés au bord droit du bloc */
+/* All Edit buttons have the same width and align with the right edge of the section */
 .btn-edit { min-width: 6rem; flex-shrink: 0; margin-left: 1rem; }
 .info-label { font-size: 0.85rem; color: var(--text-muted); }
 .avatar-img {
@@ -255,7 +255,7 @@
 }
 .info-value { font-weight: 500; word-break: break-all; }
 
-/* Avatar rond */
+/* Circular avatar */
 .avatar-img2 {
 	width: 72px;
 	height: 72px;
@@ -291,7 +291,7 @@
 .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
-/* Liste d'amis */
+/* Friends list */
 .friend-list { list-style: none; padding: 0; margin: 0; }
 .friend-item {
 	display: flex;
@@ -304,7 +304,7 @@
 .status-dot.is-online { background: var(--online); }
 .status-dot.is-offline { background: var(--offline); }
 
-/* Même mécanisme que RegisterView : le message d'erreur s'affiche avec la classe is-visible */
+/* Same mechanism as RegisterView: the error message is displayed with the is-visible class */
 .invalid-feedback.is-visible { display: block; }
 </style>
 

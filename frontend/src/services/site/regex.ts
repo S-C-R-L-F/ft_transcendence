@@ -1,12 +1,12 @@
-// regles de validation des inputs
+// Input validation rules
 
-// userName valide : 6 à 15 caractères, lettres et chiffres uniquement
+// Valid username: 6 to 15 characters, letters and digits only
 export const USERNAME_REGEX = /^[a-zA-Z0-9]{6,15}$/
 
-//mail valide : 1 caractère avant le @, 1 caractère après le @, 1 point, 2 caractères après le point
+// Valid email: 1 character before @, 1 character after @, one dot, and 2 characters after the dot
 // export const MAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 export const MAIL_REGEX = /^(?!.*\.\.)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
-// Mot de passe valide : 8 à 40 caractères, sans espace,
-// avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial
+// Valid password: 8 to 40 characters, no spaces,
+// with at least one lowercase letter, one uppercase letter, one digit, and one special character
 export const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s])\S{8,40}$/

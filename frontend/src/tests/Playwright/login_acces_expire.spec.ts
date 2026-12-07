@@ -24,7 +24,7 @@ NewWEB0_T/frontend/src/tests ***************************************************
 const NbminuteToWait = 1; // a adapter avec app/transcendance/settings.py : ACCESS_TOKEN_LIFETIME(ligne 180)
 
 // Test qui attend 5min que l'access token expire et verifie que le front en redemande un via le refresh
-test.fixme('Test  : Apres 5 min, l\'access token expire et le front en redemande un via le refresh', async ({ page }) =>
+test('Test  : Apres 5 min, l\'access token expire et le front en redemande un via le refresh', async ({ page }) =>
 {
 	// par defaut Playwright coupe un test a 30 s : on laisse NbminuteToWait + 1 minute
 	test.setTimeout((NbminuteToWait + 1)* 60 * 1000);

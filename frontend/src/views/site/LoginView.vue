@@ -11,88 +11,81 @@ import { USERNAME_REGEX } from '@/services/site/regex'
 import { MAIL_REGEX } from '@/services/site/regex'
 import { PASSWORD_REGEX } from '@/services/site/regex'
 
-// Importe les icones depuis src/assets/site/icons/ 
+// Import icons from src/assets/site/icons/
 import infoIcon from '@/assets/site/icons/info-circle.svg?raw'
 import eyeIcon from '@/assets/site/icons/eye.svg?raw'
 import eyeSlashIcon from '@/assets/site/icons/eye-slash.svg?raw'
 
-// Permet d'utiliser le routeur de Vue pour naviguer entre les pages du site
+// Use the Vue router to navigate between pages
 const router = useRouter()
 
 const userMail = ref('')
 const userPassword = ref('')
 
-// États pour savoir si l'utilisateur a quitté le champ (blur)
+// Track whether the user has left each field (blur)
 const mailTouched = ref(false)
 const passwordTouched = ref(false)
 
-// computed se recalcule automatiquement à chaque modification de userName
+// computed recalculates automatically whenever userName changes
 const isMailValid = computed(() => MAIL_REGEX.test(userMail.value))
 const isPasswordValid = computed(() => PASSWORD_REGEX.test(userPassword.value))
 const isFormValid = computed(() => isMailValid.value && isPasswordValid.value)
 
-// Etat d'affichage du password (masqué par defaut)
+// Password visibility state (hidden by default)
 const showPassword = ref(false)
 
-// Etat de chargement en cours(le bouton "envoyer" a été cliqué et on attend la réponse du serveur)
+// Loading state (the Submit button was clicked and the server response is pending)
 const submitState = ref(false)
 
-// Message d'erreur à afficher si la connexion échoue
+// Error message to display if login fails
 const errorMessage = ref('')
 
-// Accès au store Pinia pour gérer l'état d'authentification
+// Access the Pinia store to manage authentication state
 const authentificationStore = useAuthentificationStore()
 
-// Fonction pour gérer la soumission du formulaire
+// Handle form submission
 async function handleLogin()
 {
-  // On réinitialise le message d'erreur avant de tenter la connexion
+  // Clear the error message before attempting to log in
   errorMessage.value = '' 
-  // Re-check de la validité du formulaire avant de soumettre les données
+  // Recheck form validity before submitting the data
   if (!isFormValid.value)
 	return
-  // On met l'état de soumission à true pour désactiver le bouton et indiquer un chargement
+  // Set the submission state to true to disable the button and indicate loading
   submitState.value = true
 	try 
 	{
 		try
 		{
-			// Appel à la fonction sendLogInToBack qui envoie les informations de connexion au backend
+			// Call sendLogInToBack to send the login credentials to the backend
 			const backendResponse = await sendLogInToBack(userMail.value, userPassword.value)
-			console.log('DEBUG: Connexion réussie :', backendResponse)
-			//si le back refuse, on passe direct dans le catch avec l'erreur renvoyée par le if (!response.ok) de sendLogInToBack()
+			// If the backend rejects the request, execution goes directly to catch with the error thrown by sendLogInToBack() when !response.ok
 			
 		} 
 		catch (receivedError) 
 		{
-			// console.error = console.log mais en rouge
-			// ne contient pas le statut http (donc on garde le double log avec celui du if (!response.ok) de sendLogInToBack())
-			console.error('DEBUG: Erreur reçue par le catch:', receivedError)
-			// Si fetch n'a pas pu joindre le serveur (réseau, CORS, serveur éteint)
+			// If fetch could not reach the server (network, CORS, or server is down)
 			if (receivedError instanceof TypeError) 
 			{
-				console.error('DEBUG: TypeError, fetch n\'a pas pu joindre le serveur')
 				errorMessage.value = 'Impossible de joindre le serveur. Réessaie plus tard.'
 			}
-			// Si le back renvoie une erreur avec un message, renvoie l'erreur ou msg par defaut
-			// instanceof Error verifie si receivedError est une instance de la classe Error, si oui = l'objet a une propriété message
+			// If the backend returns an error with a message, use it; otherwise, use the default message
+			// instanceof Error checks whether receivedError is an instance of the Error class; if so, the object has a message property
 			else if (receivedError instanceof Error) 
 			{
-				console.error('DEBUG: Error, le back a renvoyé une erreur avec un message')
 				errorMessage.value =  receivedError.message
 			}
 			else
 			{
-				console.error('DEBUG: Erreur inconnue. Valeur inattendue de type ni TypeError, ni Error', typeof receivedError)
 				errorMessage.value = 'Erreur inconnue lors de la connexion.'
 			}
 			return
 		}
-	// ON SEPARE LES 2 REQUETES POUR LE CAS OU LA DEMANDE DE getCookieInfoFromBack() SOIT REFUSEE PAR LE BACK
-	// SINON user connecté mais pas de profil dans le store, donc pas de dashboard possible ==> message de faire un F5
+	// SEPARATE THE TWO REQUESTS IN CASE THE BACKEND REJECTS getCookieInfoFromBack()
+	// Otherwise, the user could be logged in without a profile in the store, making the dashboard unavailable; show a message to refresh
 		
-		// on declare en dehors du scope try/catch pour pouvoir l'utiliser après le catch
-		// ReturnType récupère ce type de promesse et Awaited en extrait ce qu'elle donne une fois attendue
+		// Declare this outside the try/catch scope so it can be used after the catch
+		// ReturnType gets the promise's type, and Awaited extracts the resolved value
 		let userInfo: Awaited<ReturnType<typeof getCookieInfoFromBack>>
 		try 
 		{
@@ -100,19 +93,18 @@ async function handleLogin()
 		}
 	catch (receivedError)
 		{
-			console.error('DEBUG: Login accepté, mais profil impossible à charger :', receivedError)
 			errorMessage.value = receivedError instanceof TypeError
 				? 'Connexion réussie, mais le serveur ne répond plus. Recharge la page dans un instant.'
 				: 'Connexion réussie, mais impossible de charger ton profil. Recharge la page pour réessayer.'
 			return
 		} 
-		// Si le back a accepté le login mais ne reconnaît pas la session (cookies refusés)
+		// The backend accepted the login but does not recognize the session (cookies were rejected)
 		if (!userInfo)
 		{
 			errorMessage.value = "Connexion acceptée, mais ta session n'a pas pu être ouverte. Vérifie que les cookies sont autorisés, puis réessaie."
 			return
 		}
-		// si le back a accepté la connexion et la demande de cookie, on rémplit le store
+		// If the backend accepted the login and the cookie request, populate the store
 		authentificationStore.setLogIn(
 			userInfo.id,
 			userInfo.name,
@@ -120,12 +112,12 @@ async function handleLogin()
 			userInfo.avatar,
 			userInfo.date_joined)
 		
-		// si le back accepte le login, on peut rediriger l'utilisateur vers la page du dashboard
+		// If the backend accepts the login, redirect the user to the dashboard
 		await router.push('/dashboard')
 	}
 	finally 
 	{
-		console.log('Fin de la tentative de login') //dégrise le bouton envoie
+		// Re-enable the Submit button
 		submitState.value = false
 	}
 }
@@ -139,21 +131,21 @@ async function handleLogin()
 			{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
 		</BackLink>
 	</nav>
-		<!-- w-100 et px-3 garantiune marge mini sur les côtés en format mobile -->
+		<!-- w-100 and px-3 ensure minimum side margins on mobile screens -->
 	<div class="connection-page flex-grow-1 pt-2 pb-5 px-3 w-100 d-flex flex-column justify-content-center align-items-center">
 		<BContainer class="mb-0">
 				<!-- <BRow class="justify-content-center g-4 mb-4"> -->
 				<BRow class="justify-content-center">
-					<!-- BCol indispensable dans BRow pour gérer largeurs et éviter débordements -->
+					<!-- BCol is required inside BRow to manage widths and prevent overflow -->
 					<BCol cols="12" sm="10" md="8" lg="6" xl="5">
-						<!-- @submit.prevent="handleLogin" appel handle -->
+						<!-- @submit.prevent="handleLogin" calls the handler -->
 						<form class="review-form" @submit.prevent="handleLogin">
 							<h2 class="d-flex justify-content-center">Heureux de te revoir</h2>
 							<h3 class="d-flex justify-content-center">Connecte-toi à ton compte</h3>
-<!-- INPUT MAIL -->
+<!-- EMAIL INPUT -->
 							<div class="form-field mt-5">
 								<label for="userMail">e-mail</label>
-		<!-- Champ de saisie -->
+		<!-- Input field -->
 								<div class="input-group has-validation">
 									<input 
 										id="userMail" 
@@ -162,15 +154,15 @@ async function handleLogin()
 										@blur="mailTouched = true"
 										:class="{ 'is-invalid': mailTouched && !isMailValid }"
 									/>
-			<!-- Message d'erreur en cas d'invalidation -->
+			<!-- Error message when the input is invalid -->
 									<div class="invalid-feedback" :class="{ 'is-visible': mailTouched && !isMailValid }">
 										Veuillez saisir une adresse mail valide.
 									</div>
 								</div>
 							</div>
-<!-- INPUT PASSWORD --> 
+<!-- PASSWORD INPUT -->
 							<div class="form-field mt-1">
-								<!-- Label avec icône d'information des regles-->
+								<!-- Label with an information icon about the rules -->
 								<label for="userPassword" class="form-label d-flex align-items-center gap-1">
 									<span>Mot de passe</span>
 									<IconButton
@@ -181,7 +173,7 @@ async function handleLogin()
 									/>
 								</label>
 								<div class="input-group password-input-group has-validation">
-		<!-- Champ de saisie -->
+		<!-- Input field -->
 									<input
 										id="userPassword"
 										v-model="userPassword"
@@ -199,20 +191,20 @@ async function handleLogin()
 										:aria-pressed="showPassword"
 										@click="showPassword = !showPassword"
 									/>
-			<!-- Message d'erreur en cas d'invalidation -->
+			<!-- Error message when the input is invalid -->
 									<div class="invalid-feedback" :class="{ 'is-visible': passwordTouched && !isPasswordValid }">
 										Veuillez respecter le format demandé.
 									</div>
 								</div>
 							</div>
-<!-- SI REFUS DU BACKEND DISPLAY LE MESSAGE D'ERREUR RECUPERE DANS LE CATCH -->
-							<!-- alert alert-danger = classe Bootstrap qui le colore en rouge -->
+<!-- IF THE BACKEND REJECTS THE REQUEST, DISPLAY THE ERROR MESSAGE CAUGHT IN THE CATCH BLOCK -->
+							<!-- alert alert-danger = Bootstrap class that colors the alert red -->
 							<div v-if="errorMessage" class="alert alert-danger mt-3">
 								{{ errorMessage }}
 							</div>
-<!-- BOUTON SUBMIT ACCESSIBLE UNIQUEMENT SI LES CHAMPS SONT VALIDES -->
+<!-- SUBMIT BUTTON IS ACCESSIBLE ONLY WHEN ALL FIELDS ARE VALID -->
 							<BButton id="submitBtn" variant="outline-primary" class="btn-custom mt-4" type="submit" :disabled="!isFormValid  || submitState">Envoyer</BButton>
-								<!-- :disabled="..." = binding dynamique, Vue évalue la condition isFormValid et met à jour l’attribut disabled -->
+								<!-- :disabled="..." = dynamic binding; Vue evaluates isFormValid and updates the disabled attribute -->
 						</form>
 					</BCol>
 				</BRow>
@@ -226,7 +218,7 @@ async function handleLogin()
   --page-bg: #e6965c;
 	background: var(--page-bg);
 }
-/* Conteneur principal du formulaire de avis (mise en page en colonne, largeur limitée et design encadré) */
+/* Main form container (column layout, limited width, and framed design) */
 .review-form {
   display: flex;
   flex-direction: column;
@@ -236,52 +228,52 @@ async function handleLogin()
   border: 2px solid #f1721d;
   border-radius: 20px;
   background: #fff4e8;
-  box-sizing: border-box; /* Inclut les bordures et les paddings dans le calcul de la largeur */
+  box-sizing: border-box; /* Includes borders and padding in the width calculation */
 }
 
-/* Style de base pour les champs de saisie ou zones de texte du formulaire */
+/* Base styles for form input fields and text areas */
 .form-field {
   width: 100%;
-  min-height: 100px; /* Garantit une hauteur minimale confortable (ex: pour les textarea) */
+  min-height: 100px; /* Ensures a comfortable minimum height (e.g. for text areas) */
 }
 
-/* Zone d'affichage des messages d'erreur de validation (gestion de l'espace et des retours à la ligne) */
+/* Validation error message area (manages spacing and line wrapping) */
 .invalid-feedback {
   display: block;
-  visibility: hidden;       /* Invisible par défaut */
+  visibility: hidden;       /* Hidden by default */
   /* color: red; */
-  opacity: 0;               /* Totalement transparent */
+  opacity: 0;               /* Fully transparent */
   width: 100%;
-  min-height: 26px;          /* Réserve une hauteur fixe pour éviter les sauts de contenu inopinés */
-  white-space: normal;       /* Autorise les retours à la ligne naturels */
-  overflow-wrap: break-word; /* Force la coupe des mots trop longs pour éviter les dépassements */
+  min-height: 26px;          /* Reserves a fixed height to prevent unexpected content shifts */
+  white-space: normal;       /* Allows natural line wrapping */
+  overflow-wrap: break-word; /* Wraps long words to prevent overflow */
 }
 
-/* Conteneur de groupe de champs (input group) s'adaptant à la largeur disponible sans saturer l'espace */
+/* Input group container that adapts to the available width without overflowing */
 .input-group {
   width: 100%;
-  min-width: 0; /* Évite les problèmes de dépassement inhérents aux conteneurs flexibles */
+  min-width: 0; /* Prevents overflow issues inherent to flex containers */
 }
 
-/* Champ de saisie situé à l'intérieur d'un groupe (autorise le rétrécissement correct) */
+/* Input field inside a group (allows it to shrink correctly) */
 .input-group .form-control {
-  min-width: 0; /* Empêche l'input de forcer l'élargissement du conteneur parent */
+  min-width: 0; /* Prevents the input from forcing its parent container to expand */
 }
 
-/* Classe active pour afficher l'erreur proprement */
+/* Active class for displaying the error neatly */
 .invalid-feedback.is-visible {
   visibility: visible;
   opacity: 1;
 }
 
-/* Styles spécifiques pour le groupe de saisie du mot de passe afin d'arrondir correctement les coins */
+/* Specific styles for the password input group to round the corners correctly */
 .password-input-group > .form-control {
   border-top-left-radius: 0.375rem !important;
   border-bottom-left-radius: 0.375rem !important;
   border-top-right-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
 }
-/* Styles spécifiques pour le bouton du groupe de saisie du mot de passe afin d'arrondir correctement les coins */
+/* Specific styles for the password input group button to round the corners correctly */
 .password-input-group > .btn {
   border-top-right-radius: 0.375rem !important;
   border-bottom-right-radius: 0.375rem !important;

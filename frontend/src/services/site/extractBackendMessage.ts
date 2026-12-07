@@ -1,43 +1,43 @@
-// Foncion pour récupérer le message d'erreur du backend et l'afficher à l'utilisateur
+// Extracts the backend error message and displays it to the user
 
-// le back renvoie un Objet avec la liste des messages 
-// si const data = { email: ["Email déjà utilisé."], username: ["Pseudo déjà utilisé."] }
+// The backend returns an object containing a list of messages
+// For example: const data = { email: ["Email already in use."], username: ["Username already in use."] }
 // Object.keys(data);    // ["email", "username"]
-// Object.values(data);  // ["Email invalide"], ["Pseudo déjà utilisé."]]
-// Object.entries(data); // [["email", ["Email invalide"]], ["username", ["Pseudo déjà utilisé."]]]
+// Object.values(data);  // ["Invalid email"], ["Username already in use."]]
+// Object.entries(data); // [["email", ["Invalid email"]], ["username", ["Username already in use."]]]
 export function extractBackendMessage (data : unknown) : string | null
 {
-  //si l'objet reçu n'est pas un objet ou est null
+  // If the received value is not an object or is null
   if (typeof data !== 'object' || data === null) 
 	return null
 
-  // Certaines réponses d'API placent les erreurs de champs sous une clé `errors`.
-  // Le format DRF direct ({ username: [...], email: [...] }) reste supporté.
+  // Some API responses place field errors under an `errors` key.
+  // The direct DRF format ({ username: [...], email: [...] }) is still supported.
   const responseData = 'errors' in data && typeof data.errors === 'object' && data.errors !== null
 	? data.errors
 	: data
 
-  //on crée un tableau de string pour recuperer les message
+  // Create a string array to collect the messages
   const message: string[] = []
-  // on parcours la valeur des message listé
-  // pour chaque element du tableau Object.values(data)mis dans la var dataMessage(recrée a chaque tour)
+  // Iterate over the values containing the messages
+  // For each item in Object.values(data), assign it to dataMessage (recreated on each iteration)
   for (const dataMessage of Object.values(responseData))
   {
-	// si c'est un tableau, on parcours chaque message du tableau et on le push dans message
-	// DRF : Django REST Framework pour les erreurs de champs(Statut 400)(ex: username, email, password)
+	// If it is an array, iterate over each message and push it into message
+	// DRF: Django REST Framework field errors (status 400), e.g. username, email, or password
 	if (Array.isArray(dataMessage))
-	  message.push(...dataMessage.map(String))    // .map fonction qui prend un tableau et retourne un nouveau tableau avec les éléments convertis en texte
-	                                              // String = fonction qui convertit en texte
-	// si c'est un texte seul pour les erreurs générales(erreur de de la requête, statut 401 403 404 405 ...)
-	//on push le message dans la variable message
+	  message.push(...dataMessage.map(String))    // .map takes an array and returns a new array with its elements converted to strings
+	                                              // String converts a value to a string
+	// If it is a single string for a general error (request error, status 401, 403, 404, 405, etc.)
+	// Push the message into the message variable
 	else if (typeof dataMessage === 'string')
 	  message.push(dataMessage)
   }
   return message.length > 0 ? message.join(' ') : null
 }
-// 401	non connecté sur une route protégée	{ "detail": "Authentication credentials were not provided." }
-// 401	mauvais identifiants au login (SimpleJWT)	{ "detail": "No active account found with the given credentials" }
-// 403	connecté, mais interdit d’agir	{ "detail": "You do not have permission to perform this action." }
-// 404	objet introuvable	{ "detail": "Not found." }
-// 405	mauvaise méthode (un GET sur une route POST)	{ "detail": "Method \"GET\" not allowed." }
-// 429	trop de requêtes (si une limite est configurée)	{ "detail": "Request was throttled. Expected available in 30 seconds." }
+// 401  Not logged in to a protected route  { "detail": "Authentication credentials were not provided." }
+// 401  Invalid login credentials (SimpleJWT)  { "detail": "No active account found with the given credentials" }
+// 403  Logged in, but not allowed to perform this action  { "detail": "You do not have permission to perform this action." }
+// 404  Object not found  { "detail": "Not found." }
+// 405  Invalid method (a GET request to a POST route)  { "detail": "Method \"GET\" not allowed." }
+// 429  Too many requests (if a limit is configured)  { "detail": "Request was throttled. Expected available in 30 seconds." }

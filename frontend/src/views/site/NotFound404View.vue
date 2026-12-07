@@ -11,7 +11,7 @@
 		class="not-found-page" 
 		:style="{ backgroundImage: `url(${error404Image})` }"
 	>
-		<!-- Retour à l'accueil ou sur /dashboard si utilisateur connecté  -->
+		<!-- Return to the home page or /dashboard if the user is logged in -->
 		<nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
 			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
 				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
@@ -40,7 +40,7 @@
 	top: 70%;
 	left: 3%;
 	color: white;
-	/* 1rem = valeur minimale, vw =  valeur idéale/fluide, rem = valeur max*/
+	/* 1rem = minimum value, vw = ideal/fluid value, rem = maximum value */
 	font-size: clamp(1rem, 2vw, 1.5rem);
 	text-align: center;
 	text-shadow: 0 2px 4px rgb(0 0 0 / 80%);

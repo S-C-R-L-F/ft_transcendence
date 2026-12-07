@@ -1,9 +1,6 @@
 import { test, expect } from './fixtures_Log_Back';
 import { type Page } from '@playwright/test'
-import { handleLogin, handleLogout, checkCSRFcookie, checkJWTcookies, 
-	openDropDownMenu, findmenuItem, goToLocalhost, goToLogin, goToRegister, 
-	goToDashboard, goToChat, goToTictactoe, goToProfil, goToPublicProfil, 
-	goToSetting , goToTerms, goToPrivacy, goToAbout} from './helpers'
+import { handleLogin } from './helpers'
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -21,10 +18,26 @@ const footerLinks = [
 	{ selector: '#link-about',   href: '/about',   url: /about/ },
 ];
 
+
+// Attend que la page ait fini de charger ses fichiers (Vite les charge un par un en mode dev).
+// Maximum 3 secondes : sur /chat une connexion SSE reste ouverte, le réseau n'est jamais "au repos".
+// Sans cette attente, quitter la page annule les chargements en cours et la console affiche
+// "Loading failed for the module" (surtout sur Firefox).
+async function waitPageSettled(page: Page)
+{
+	await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+}
+
+async function gotoAndSettle(page: Page, route: string)
+{
+	await page.goto(route);
+	await waitPageSettled(page);
+}
+
 // Le footer est visible et ses 3 liens pointent au bon endroit (sans cliquer)
 async function checkFooterPresence(page: Page, route: string)
 {
-	await page.goto(route);
+	await gotoAndSettle(page, route);
 	for (const link of footerLinks)
 	{
 		const el = page.locator(link.selector);
@@ -39,9 +52,11 @@ async function checkFooterClicks(page: Page, route: string)
 	for (const link of footerLinks)
 	{
 		console.log(`\x1b[36m Test : clic sur ${link.selector} redirige vers ${link.url} depuis ${route}`);
-		await page.goto(route);
+		await gotoAndSettle(page, route);
 		await page.locator(link.selector).click();
 		await expect(page).toHaveURL(link.url);
+		// on laisse la page d'arrivée finir de charger avant de repartir
+		await waitPageSettled(page);
 	}
 }
 

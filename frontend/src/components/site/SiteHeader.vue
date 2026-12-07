@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import headerLogo from '@/assets/site/Avatar/AvatarJeton.svg'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
-// Image de fond reçue du parent (optionnelle)
+// Optional background image provided by the parent
 const props = defineProps<{
 	backgroundImage?: string
 }>()
@@ -56,7 +56,7 @@ const headerStyle = computed(() => ({
 	background-position: center;
 	position: relative;
 }
-/* Tablette (>= 768px) */
+/* Tablet (>= 768px) */
 @media (min-width: 768px) {
 	.site-header {
 		min-height: 90px;
@@ -75,7 +75,7 @@ const headerStyle = computed(() => ({
     height: 100%;
     object-fit: contain;
 }
-/* Pour adapter image au header */
+/* Adjust the image to fit the header */
 .site-header {
 	background-size: contain;
 	background-repeat: no-repeat;
@@ -92,21 +92,10 @@ const headerStyle = computed(() => ({
 @media (min-width: 992px) {
 	.header-avatar { height: 100px; }
 }
-/* Voile sombre pour garder le texte lisible quelle que soit l'image */
-/* .site-header::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.4);
-} */
-/* logo, title, menu on top */
-/* .site-header > * {
-	position: relative;
-} */
 
 .header-content {
-	position: relative;  /* sans position, z-index est ignoré */
-	z-index: 1;          /* l'avatar passe devant l'image */
+	position: relative;  /* z-index has no effect without positioning */
+	z-index: 1;          /* Place the avatar in front of the image */
 }
 
 .site-header-background {
@@ -117,13 +106,13 @@ const headerStyle = computed(() => ({
 	object-fit: contain;
 	z-index: 0;
 
-	/* phone : l'image est entre l'avatar et le menu */
+	/* On phones, the image sits between the avatar and the menu */
 	left: 90px;
 	right: 70px;
 	width: calc(100% - 160px);
 }
 
-/* Tablette et plus : l'image reprend toute la largeur comme avant */
+/* On tablets and larger screens, the image spans the full width again */
 @media (min-width: 768px) {
 	.site-header-background {
 		left: 0;

@@ -1,12 +1,11 @@
 // src/services/site/updateProfil.ts
-// Toutes les modifications du profil qui appellent le back sont ici.
-// Même principe que sendRegisterToBack : si le back refuse, on lance une Error avec un message,
-// et le composant l'affiche dans son catch.
+// All profile updates that call the backend are handled here.
+// As with sendRegisterToBack, if the backend rejects an update, throw an Error with a message
+// for the component to display in its catch block.
 
-// TODO : vérifie le chemin et le type d'export (named ou default) de ton wrapper
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 
-// Forme de l'utilisateur renvoyé par le back après une modification (CurrentUserSerializer)
+// Shape of the user returned by the backend after an update (CurrentUserSerializer)
 export interface UpdatedUser
 {
 	id: number
@@ -15,19 +14,19 @@ export interface UpdatedUser
 	avatar: string | null
 }
 
-// Vérifie la réponse du back. Si elle est refusée, lance une Error avec le message du back.
-// ATTENTION : le back renvoie 202 + success:false quand les données sont invalides,
-// donc response.ok ne suffit pas : on vérifie aussi data.success
+// Checks the backend response. If the update is rejected, throws an Error with the backend message.
+// NOTE: the backend returns 202 + success:false when the data is invalid,
+// so response.ok is not enough; data.success must also be checked.
 async function checkBackendResponse(response: Response, defaultMessage: string)
 {
 	if (response.status === 401)
 		throw new Error('Session expirée, veuillez vous reconnecter.')
 
-	// Back injoignable (le wrapper renvoie une Response 503)
+	// Backend unreachable (the wrapper returns a 503 Response)
 	if (response.status === 503)
 		throw new Error('Serveur injoignable, réessayez plus tard.')
 
-	// On lit le JSON, et si le corps est vide ou invalide on continue avec un objet vide
+	// Read the JSON; if the body is empty or invalid, continue with an empty object
 	let data: any = {}
 	try
 	{
@@ -41,7 +40,7 @@ async function checkBackendResponse(response: Response, defaultMessage: string)
 	if (!response.ok || data.success === false)
 	{
 		let message = data.detail ?? defaultMessage
-		// Le back renvoie les erreurs sous la forme { errors: { username: ["Ce nom ... déjà utilisé."] } }
+		// The backend returns errors in this format: { errors: { username: ["This name ... is already in use."] } }
 		if (data.errors)
 		{
 			const firstField = Object.values(data.errors)[0]
@@ -54,11 +53,10 @@ async function checkBackendResponse(response: Response, defaultMessage: string)
 }
 
 /* ------------------------------------------------------------
-	 NOM D'UTILISATEUR  ->  PATCH me/
-	 renvoie l'utilisateur mis à jour { id, username, email, avatar }
+	 USERNAME  ->  PATCH me/
+	 returns the updated user { id, username, email, avatar }
 	 ------------------------------------------------------------ */
-// current_password : mot de passe demandé dans le popup
-// TODO back : UserProfileUpdateSerializer ignore pour l'instant ce champ (il ne vérifie pas le mot de passe)
+// current_password: the password requested in the popup
 export async function sendUserNameToBack(userName: string, currentPassword: string): Promise<UpdatedUser>
 {
 	const response = await sendAuthRequestToBack('/api/me/', {
@@ -71,7 +69,7 @@ export async function sendUserNameToBack(userName: string, currentPassword: stri
 }
 
 /* ------------------------------------------------------------
-	 E-MAIL  ->  PATCH me/
+	 EMAIL  ->  PATCH me/
 	 ------------------------------------------------------------ */
 export async function sendUserMailToBack(userMail: string, currentPassword: string): Promise<UpdatedUser>
 {
@@ -85,9 +83,8 @@ export async function sendUserMailToBack(userMail: string, currentPassword: stri
 }
 
 /* ------------------------------------------------------------
-	 MOT DE PASSE
+	 PASSWORD
 	 ------------------------------------------------------------ */
-// TODO back : cette route n'existe pas encore dans urls.py (à demander à ton collègue back)
 export async function sendPasswordToBack(newPassword: string, newPasswordConfirm: string, currentPassword: string)
 {
 	const response = await sendAuthRequestToBack('/api/me/password/', {
@@ -100,21 +97,20 @@ export async function sendPasswordToBack(newPassword: string, newPasswordConfirm
 
 /* ------------------------------------------------------------
 	 AVATAR  ->  PUT me/avatar/ (multipart)
-	 renvoie l'URL de l'avatar
+	 returns the avatar URL
 	 ------------------------------------------------------------ */
 export async function sendAvatarToBack(file: File): Promise<string>
 {
-	// FormData = envoi de fichier. On ne met PAS de Content-Type : le navigateur l'ajoute lui-même
-	// TODO : vérifie que sendAuthRequestToBack n'impose pas de Content-Type JSON
+	// FormData = file upload. Do NOT set Content-Type; the browser adds it automatically.
 	const formData = new FormData()
-	formData.append('avatar', file)   // "avatar" = le nom du champ attendu par AvatarUploadSerializer
+	formData.append('avatar', file)   // "avatar" = the field name expected by AvatarUploadSerializer
 	const response = await sendAuthRequestToBack('/api/me/avatar/', { method: 'PUT', body: formData })
 	const data = await checkBackendResponse(response, "Impossible de modifier l'avatar.")
 	return data.avatar
 }
 
-// Avatar choisi dans la liste : le back n'accepte que des fichiers envoyés,
-// on télécharge donc l'image de la liste puis on l'envoie comme si l'utilisateur l'avait téléversée
+// Avatar selected from the list: the backend only accepts uploaded files,
+// so download the selected image and send it as if the user had uploaded it
 export async function sendListAvatarToBack(avatarUrl: string, fileName: string): Promise<string>
 {
 	const imageResponse = await fetch(avatarUrl)

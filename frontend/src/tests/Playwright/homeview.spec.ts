@@ -1,9 +1,6 @@
 import { test, expect } from './fixtures_Log_Back';
 import type { Page } from '@playwright/test';
-import { handleLogin, handleLogout, checkCSRFcookie, checkJWTcookies, 
-	openDropDownMenu, findmenuItem, goToLocalhost, goToLogin, goToRegister, 
-	goToDashboard, goToChat, goToTictactoe, goToProfil, goToPublicProfil, 
-	goToSetting , goToTerms, goToPrivacy, goToAbout} from './helpers'
+import { handleLogin } from './helpers'
 
   const userMail = 'Hello66@yahoo.fr';
 	const userPassword = 'aaaaaaA0&';
