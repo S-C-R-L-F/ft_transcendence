@@ -2,14 +2,14 @@ import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue'
 import {
 	decideFriendRequest,
 	deleteFriendship,
-	getFriendships,
+	getFriendshipLists,
 	sendFriendRequestByUsername,
 	type Friendship,
 } from '@/services/site/Friendship'
 import { onBeforeRouteLeave } from 'vue-router'
 
 // 5 sec de refresh on peut augmenter a 10000 ou 15000 si trop de requete API
-const PROFIL_REFRESH_INTERVAL = 5000
+const PROFIL_REFRESH_INTERVAL = 7000
 
 export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	// la liste d'amis avec 0 contact dedans on met donc le type que l'on attends initialise a 0
@@ -34,11 +34,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		isLoading.value = true
 		errorMessage.value = ''
 		try {
-			const [friends, received, sent] = await Promise.all([
-				getFriendships('friends/'),
-				getFriendships('received/'),
-				getFriendships('sent/'),
-			])
+			const { friends, received, sent } = await getFriendshipLists()
 			acceptedFriendships.value = friends
 			receivedRequests.value = received
 			sentRequests.value = sent
