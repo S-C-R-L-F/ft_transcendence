@@ -1,5 +1,4 @@
 import { extractBackendMessage } from '@/services/site/extractBackendMessage'
-import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 
 // interface de ma Friendship necessaire aux demandes
@@ -27,53 +26,74 @@ interface CurrentUserResponse {
 	}
 }
 
+// allègement des appels
+export async function getFriendshipLists(): Promise<{
+    friends: Friendship[]
+    received: Friendship[]
+    sent: Friendship[]
+}> {
+    // Ce GET passe par le wrapper : il vérifie la session une seule fois.
+    const friends = await getFriendships('friends/')
+
+    // Ces deux GET utilisent la session/cookies déjà vérifiés.
+    const [receivedResponse, sentResponse] = await Promise.all([
+        fetch('/api/friendships/received/', { credentials: 'include' }),
+        fetch('/api/friendships/sent/', { credentials: 'include' }),
+    ])
+
+    const [received, sent] = await Promise.all([
+        parseResponse<Friendship[]>(receivedResponse),
+        parseResponse<Friendship[]>(sentResponse),
+    ])
+
+    return { friends, received, sent }
+}
+
 async function parseResponse<T>(response: Response): Promise<T> {
 	let data: any;
 	try {
 		data = await response.json()
 	} catch {
+		 if (!response.ok) {
+            throw new Error(`La requête a échoué (HTTP ${response.status}).`)
+        }
 		throw new Error('Reponse invalide')
 	}
-
+	const hasSuccessFalse = typeof data === 'object' && data !== null && 'success' in data && data.success === false
 	// si 202 success false -> error code
-	if (data.success === false)  {
-		let message: string | null = null
-		message = extractBackendMessage(data)
-		throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
-	}
+	if (!response.ok || hasSuccessFalse) {
+        const message = extractBackendMessage(data)
+        throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
+    }
 
     // si mauvaise réponse renvoie le json
 	return data as Promise<T>
 }
 
-// 
-async function sendMutation<T>( path: string, method: 'POST' | 'DELETE', body?: object, ): Promise<T | undefined> {
-    // demande de fetch csrf pour envoyer et recevoir cookies
-	const csrfResponse = await fetch(`/api/csrf/`, { credentials: 'include' })
-	if (!csrfResponse.ok) {
-		throw new Error(`Impossible d'obtenir le jeton CSRF (HTTP ${csrfResponse.status}).`)
-	}
-    // lit le jeton csrf -> x-csrfToken
-	const headers: Record<string, string> = {
-		'X-CSRFToken': getCookie('csrftoken') ?? '',
-	}
-    // si contenu alors transforme en json
-	if (body) {
-		headers['Content-Type'] = 'application/json'
-	}
+async function sendMutation<T>(
+    path: string, method: 'POST' | 'DELETE', body?: object,
+): Promise<T | undefined> {
+	// Prépare les en-têtes de la requête
+    const headers: Record<string, string> = {}
 
-    //  envoie de la requete protegée
-	const response = await sendAuthRequestToBack(`/api${path}`, {
-		method,
-		headers,
-		...(body ? { body: JSON.stringify(body) } : {}),
-	})
+    if (body) {
+        headers['Content-Type'] = 'application/json'
+    }
 
-	if (response.status === 204)
-		return undefined
+	// Le wrapper vérifie la session, récupère le CSRF et envoie la requête
+    const response = await sendAuthRequestToBack(`/api${path}`, {
+        method,
+        headers,
+        ...(body ? { body: JSON.stringify(body) } : {}),
+    })
 
-    // parsing par la fonction si contenu
-	return parseResponse<T>(response)
+	// Une réponse 204 indique que la requête a réussi sans contenu à parser
+    if (response.status === 204) {
+        return undefined
+    }
+
+	// Parse le contenu et transforme les réponses d'erreur en exceptions
+    return parseResponse<T>(response)
 }
 
 // recuperation de l'id ->data.user.id // definition par Backend CurrentUserView
