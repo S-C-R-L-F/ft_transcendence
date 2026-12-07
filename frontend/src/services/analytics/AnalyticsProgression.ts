@@ -107,26 +107,26 @@ function calculateCurrentLoseStreak(matches: UserMatch[]): number {
   return streak
 }
 
-function calculateNoGameLoginDays(
-  activityDays: LoginActivityDay[],
-  matches: UserMatch[]
-): number {
-  const matchDates = new Set<string>()
+// function calculateNoGameLoginDays(
+//   activityDays: LoginActivityDay[],
+//   matches: UserMatch[]
+// ): number {
+//   const matchDates = new Set<string>()
 
-  for (const match of matches) {
-    const matchDate = new Date(match.ended_at)
+//   for (const match of matches) {
+//     const matchDate = new Date(match.ended_at)
 
-    if (Number.isNaN(matchDate.getTime())) {
-      continue
-    }
+//     if (Number.isNaN(matchDate.getTime())) {
+//       continue
+//     }
 
-    matchDates.add(matchDate.toISOString().slice(0, 10))
-  }
+//     matchDates.add(matchDate.toISOString().slice(0, 10))
+//   }
 
-  return activityDays.filter(day => {
-    return day.logins > 0 && !matchDates.has(day.date)
-  }).length
-}
+//   return activityDays.filter(day => {
+//     return day.logins > 0 && !matchDates.has(day.date)
+//   }).length
+// }
 
 // Calculate achievement progress
 export function calculateAchievements(
@@ -136,7 +136,7 @@ export function calculateAchievements(
 ): Achievement[] {
   const winStreak = calculateCurrentWinStreak(matches)
   const loseStreak = calculateCurrentLoseStreak(matches)
-  const noGameLoginDays = calculateNoGameLoginDays(activityDays, matches)
+  // const noGameLoginDays = calculateNoGameLoginDays(activityDays, matches)
 
   return [
      {
@@ -194,18 +194,15 @@ export function calculateAchievements(
       unlocked: loseStreak >= 3,
       progress: Math.min(loseStreak, 3),
       target: 3
-    },
-    {
-    id: 'visiteur-fidele',
-    title: 'Bon, ça joue ?',
-    description: 'Se connecter pendant 3 jours distincts sans terminer de match',
-    unlocked: noGameLoginDays >= 3,
-    progress: Math.min(noGameLoginDays, 3),
-    target: 3
-  }
+    }
+    //,
+    // {
+    // id: 'visiteur-fidele',
+    // title: 'Bon, ça joue ?',
+    // description: 'Se connecter pendant 3 jours distincts sans terminer de match',
+    // unlocked: noGameLoginDays >= 3,
+    // progress: Math.min(noGameLoginDays, 3),
+    // target: 3
+    // }
   ]
 }
-// 	title: 'Bon, ça joue ?'
-// 	description: '3 connexions sans lancer de partie'
-//   ]
-// }
