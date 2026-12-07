@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, ref, type Ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import {
 	decideFriendRequest,
 	deleteFriendship,
@@ -14,11 +14,18 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	const acceptedFriendships = ref<Friendship[]>([])
 	const receivedRequests = ref<Friendship[]>([])
 	const sentRequests = ref<Friendship[]>([])
-	const isLoading = ref(false)
+	// isRefreshing: the list load (first load & polling)
+	const isRefreshing = ref(false)
+	// isSubmitting: a user action run (add, accept, reject, remove)
+	const isSubmitting = ref(false)
+	const isLoading = computed(() => isRefreshing.value || isSubmitting.value)
+	//const isLoading = ref(false)
 	const errorMessage = ref('')
 	const successMessage = ref('')
 	const newFriendName = ref('')
 	const friendError = ref('')
+	//true when errorMessage comes from loading the lists (not on user's action)
+	let errorFromLoading = false
 
 	const friends = computed(() =>
 		acceptedFriendships.value.map((friendship) => ({
@@ -26,30 +33,58 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		})),
 	)
 
+	// "add friend" error stays until the user changes the name (not cleared by polling)
+	// flush 'sync' => the error is cleared right away, before a new error can be set
+	watch (newFriendName, () => {
+			friendError.value = ''
+	}, {flush: 'sync' })
+
+	function showActionError(error: unknown, fallback: string){
+			errorMessage.value = error instanceof Error ? error.message : fallback
+			errorFromLoading = false
+	}
+	function clearMessages() {
+			errorMessage.value = ''
+			errorFromLoading = false
+			successMessage.value = ''
+	}
+
+
 //  We get all the value for all the lists, and we actualise it
 	async function loadFriendships() {
-		isLoading.value = true
-		errorMessage.value = ''
+		isRefreshing.value = true
+//		isLoading.value = true
+//		errorMessage.value = ''
 		try {
 			const { friends, received, sent } = await getFriendshipLists()
 			acceptedFriendships.value = friends
 			receivedRequests.value = received
 			sentRequests.value = sent
+			// the list are back : hide a old loading error, but keep error user action
+			if (errorFromLoading) {
+					errorMessage.value = ''
+					errorFromLoading = false
+			}
+
 		} catch (error) {
 			errorMessage.value = error instanceof Error ? error.message : 'Impossible de charger les relations.'
+			errorFromLoading = true
 		} finally {
-			isLoading.value = false
+				isRefreshing.value = false
 		}
 	}
 
 	// adding user by id or username
 	async function handleAddFriend() {
+		// action is already running (double click) => do nth
+		if (isSubmitting.value)
+				return
 		const username = newFriendName.value.trim()
 		if (!username){
 			friendError.value = 'Saisis un nom d`utilisateur'
 			return
 		}
-		isLoading.value = true
+		isSubmitting.value = true
 		friendError.value = ''
 		successMessage.value = ''
 		try {
@@ -61,7 +96,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		} catch (error) {
 			friendError.value = error instanceof Error ? error.message : 'Impossible d’envoyer la demande.'
 		} finally {
-			isLoading.value = false
+				isSubmitting = false
 		}
 	}
 
@@ -79,9 +114,10 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	}
 
 	async function handleRequestDecision(id: number, decision: 'accept' | 'reject') {
-		isLoading.value = true
-		errorMessage.value = ''
-		successMessage.value = ''
+		if (isSubmitting.value)
+				return
+		isSubmitting.value = true
+		clearMessages()
 		try {
 			await decideFriendRequest(id, decision)
 			await loadFriendships()
@@ -90,24 +126,32 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 				decision === 'accept' ? 'Demande acceptée.' : 'Demande refusée.',
 			)
 		} catch (error) {
-			errorMessage.value = error instanceof Error ? error.message: 'Impossible de traiter la demande.'
+			showActionError(error, 'Impossible de traiter la demande.')
+		//	errorMessage.value = error instanceof Error ? error.message: 'Impossible de traiter la demande.'
 		} finally {
-			isLoading.value = false
+			isSubmitting.value = false
+//			isLoading.value = false
 		}
 	}
 
 	async function handleRemoveFriend(id: number) {
-		isLoading.value = true
-		errorMessage.value = ''
-		successMessage.value = ''
+		if (isSubmitting.vlaue)
+				return
+		isSubmitting.value = true
+		clearMessages()
+	//	isLoading.value = true
+	//	errorMessage.value = ''
+	//	successMessage.value = ''
 		try {
 			await deleteFriendship(id)
 			await loadFriendships()
 			showSuccessMessage('Relation supprimée.')
 		} catch (error) {
-			errorMessage.value = error instanceof Error ? error.message : 'Impossible de supprimer la relation.'
+			showActionError(error, 'Impossible de supprimer la relation.')
+	//			errorMessage.value = error instanceof Error ? error.message : 'Impossible de supprimer la relation.'
 		} finally {
-			isLoading.value = false
+			isSubmitting.value = false
+//			isLoading.value = false
 		}
 	}
 
@@ -128,9 +172,8 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 	onMounted(() => {
 		void loadFriendships()
 		friendshipRefreshTimer = window.setInterval(() => {
-			// stop a new loading if another one is already on
+			// skip this refresh if a loading or a user action is already running
 			if (!isLoading.value) {
-				friendError.value = ''
 				void loadFriendships()
 			}
 		}, PROFIL_REFRESH_INTERVAL)
@@ -150,6 +193,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		receivedRequests,
 		sentRequests,
 		isLoading,
+		isSubmitting,
 		errorMessage,
 		successMessage,
 		newFriendName,
