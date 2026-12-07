@@ -116,16 +116,65 @@ frene - Ferdinand - Developer
 
 ## Project Management
 
-[todo : parler du trello, discord, webhook github, réunions]
+The project was developed collaboratively by a team of five members, with clearly defined roles and responsibilities.
+
+Our project management approach relies on task planning, regular communication, peer code reviews and automated testing to maintain code quality and coordinate development across the frontend, backend and infrastructure.
 
 ### Work Organization
 
-[todo : parler du backlog, organisation en tickets techniques, review, tests, CI, naming de branch et commits explicites, process de PR]
+Trello is used as the main project management tool to organize the backlog, track progress and distribute tasks among team members.
+
+Project requirements are divided into features and smaller technical tasks, allowing development to progress incrementally.
+
+Our work organization is based on the following principles:
+
+- Identification and prioritization of project requirements.
+- Division of features into manageable technical tasks.
+- Assignment of tasks according to team members' responsibilities.
+- Tracking of ongoing, completed and remaining work through Trello.
+- Regular team meetings to discuss progress, technical decisions, difficulties and upcoming priorities.
+- Continuous adjustments to the backlog according to project needs and integration requirements.
+
+Frontend and backend development are coordinated through shared API contracts and technical documentation, allowing team members to work independently while maintaining compatibility between the different components of the application.
 
 ### Git Workflow
 
+Git and GitHub are used for version control, collaborative development and code integration.
+
+The `main` branch serves as the central integration branch. New features, bug fixes and documentation updates are developed in dedicated branches.
+
+Our development workflow follows several principles:
+
+- Descriptive branch names identifying the feature or technical task.
+- Explicit commit messages describing the changes introduced.
+- Regular synchronization with the `main` branch.
+- Local testing before submitting changes for review.
+- Pull requests to propose and review changes before integration.
+- Peer code reviews to identify potential issues, discuss implementation choices and suggest improvements.
+- Automated testing through GitHub Actions.
+- Resolution of identified issues before merging changes into the `main` branch.
+
+GitHub Actions provides continuous integration through automated checks covering backend tests, frontend tests, end-to-end testing, Vault and cleanup services, and WAF/Nginx security configurations.
+
+This workflow helps maintain code quality, detect regressions and reduce integration issues between independently developed features.
 
 ### Communication
+
+Discord is the main communication platform used throughout the project.
+
+It is used for:
+
+- Daily communication between team members.
+- Technical discussions and collaborative troubleshooting.
+- Coordination between frontend, backend and infrastructure development.
+- Organization of team meetings.
+- Sharing documentation, test results and development updates.
+
+GitHub webhooks are integrated into Discord to automatically notify the team of repository activity and continuous integration results.
+
+Regular meetings complement asynchronous communication, allowing the team to review progress, discuss technical challenges, make collective decisions and redefine priorities when necessary.
+
+Trello, Discord and GitHub together provide a shared environment for task management, communication, version control and development tracking.
 
 ## Technical Stack
 
