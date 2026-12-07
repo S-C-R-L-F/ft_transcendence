@@ -17,8 +17,6 @@ function submitMessage() {
 }
 </script>
 
-
-
 <template>
 	<form class="message-input" @submit.prevent="submitMessage">
 		<input
@@ -31,8 +29,6 @@ function submitMessage() {
 		<button type="submit">Envoyer</button>
 	</form>
 </template>
-
-// case pour ecrire son message dans le chat + bouton send
 
 <style scoped>
 .message-input {
