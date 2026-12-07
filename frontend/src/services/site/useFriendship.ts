@@ -111,9 +111,9 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		}
 	}
 
-	let friendshipRefreshTimer: ReturnType<typeof setInterval> | undefined
+	let friendshipRefreshTimer: number | undefined
 	//  declaring a variable to refresh the success messages of different action (removing/adding,etc.)
-	let successMessageTimer: ReturnType<typeof window.setTimeout> | undefined
+	let successMessageTimer: number | undefined
 
 	function stopFriendshipPolling() {
 			if (friendshipRefreshTimer !== undefined) {
@@ -130,6 +130,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		friendshipRefreshTimer = window.setInterval(() => {
 			// stop a new loading if another one is already on
 			if (!isLoading.value) {
+				friendError.value = ''
 				void loadFriendships()
 			}
 		}, PROFIL_REFRESH_INTERVAL)
