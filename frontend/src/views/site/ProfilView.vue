@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-	import { ref, computed } from 'vue'
+	import { ref, computed, onMounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
@@ -31,14 +31,53 @@
 		router.push(`/users/${userId.value}`)
 	}
 
-// Analytics section ---------------------------> Replace and remove by Lyes
-	const gameStats = ref([
-	{ label: 'Parties jouées', value: '—' },
-	{ label: 'Victoires', value: '—' },
-	{ label: 'Défaites', value: '—' },
-	])
+//Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
+import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
+import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
+import AchievementsList from '@/components/analytics/AchievementsList.vue'
+import PlayerStats from '@/components/analytics/PlayerStats.vue'
+import MatchHistoryTable from '@/components/analytics/MatchHistoryTable.vue'
+import LeaderboardTable from '@/components/analytics/LeaderboardTable.vue'
+import ActivityAnalytics from '@/components/analytics/ActivityAnalytics.vue'
 
-// Friends list section ------------------------> Replace and remove by Ferdinand
+const {
+  userStats,
+  statsLoading,
+  statsError,
+  userMatches,
+  matchesLoading,
+  matchesError,
+  leaderboard,
+  leaderboardLoading,
+  leaderboardError,
+  activitySummary,
+  activityLoading,
+  activityError,
+  selectedActivityRange,
+  customActivityFrom,
+  customActivityTo,
+  activityDatasetVisibility,
+  winRate,
+  currentRank,
+  playerProgression,
+  playerAchievements,
+  activityChartLabels,
+  activityChartDatasets,
+  loadUserStats,
+  loadUserMatches,
+  loadLeaderboard,
+  changeActivityRange,
+  applyCustomActivityRange
+} = useProfileAnalytics()
+
+onMounted(() => {
+  loadUserStats()
+  loadUserMatches()
+  loadLeaderboard()
+  changeActivityRange('7')
+})
+
+//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
 	interface Friend { id: number; name: string; online: boolean }
 	// Raw data ==> replace with a request to and response from the backend
 	const friends = ref<Friend[]>([
@@ -132,18 +171,52 @@
 					</BCol>
 <!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
-						<section class="profil-card" aria-labelledby="statsTitle">
-							<h3 id="statsTitle" class="card-title">Mes statistiques de jeu</h3>
-							<BRow class="g-3">
-								<!-- v-for = one tile per item in gameStats; :key = unique identifier for Vue -->
-								<BCol v-for="stat in gameStats" :key="stat.label" cols="6">
-										<!-- v-for="stat in gameStats" generates one Bootstrap grid column for each item in gameStats -->
-									<div class="stat-tile">
-										<div class="stat-value">{{ stat.value }}</div>
-										<div class="stat-label">{{ stat.label }}</div>
-									</div>
-								</BCol>
-							</BRow>
+						<section class="profil-card" aria-label="Statistiques du joueur">							
+							<!-- Player progression -->
+							<PlayerProgression
+							  :progression="playerProgression"
+							  :loading="statsLoading"
+							/>
+							<!-- Achievements -->
+							<AchievementsList
+							  :achievements="playerAchievements"
+							  :loading="statsLoading || matchesLoading"
+							/>
+							<!-- Additional game statistics -->
+							<PlayerStats
+							  :user-stats="userStats"
+							  :win-rate="winRate"
+							  :current-rank="currentRank"
+							  :stats-loading="statsLoading"
+							  :stats-error="statsError"
+							  :leaderboard-loading="leaderboardLoading"
+							/>
+							<!-- Match history -->
+							<MatchHistoryTable
+							  :matches="userMatches"
+							  :loading="matchesLoading"
+							  :error="matchesError"
+							/>
+						    <!-- Global leaderboard -->
+							<LeaderboardTable
+							  :leaderboard="leaderboard"
+							  :loading="leaderboardLoading"
+							  :error="leaderboardError"
+							/>				
+							<!-- User activity analytics -->
+							<ActivityAnalytics
+							  :activity-summary="activitySummary"
+							  :activity-loading="activityLoading"
+							  :activity-error="activityError"
+							  :selected-activity-range="selectedActivityRange"
+							  v-model:custom-activity-from="customActivityFrom"
+							  v-model:custom-activity-to="customActivityTo"
+							  v-model:activity-dataset-visibility="activityDatasetVisibility"
+							  :activity-chart-labels="activityChartLabels"
+							  :activity-chart-datasets="activityChartDatasets"
+							  :change-activity-range="changeActivityRange"
+							  :apply-custom-activity-range="applyCustomActivityRange"
+							/>
 						</section>
 					</BCol>
 <!-- Column 3 - FRIENDS SECTION ---------------- > Replace and remove by Ferdinand -->
@@ -280,16 +353,6 @@
 .avatar-choice:hover { border-color: var(--card-border); }
 .avatar-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .avatar-choice.is-selected { border-color: var(--accent); }
-
-/* Tuiles de statistiques */
-.stat-tile {
-	background: #f8f9fb;
-	border-radius: 10px;
-	padding: 1rem;
-	text-align: center;
-}
-.stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
-.stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
 /* Friends list */
 .friend-list { list-style: none; padding: 0; margin: 0; }

@@ -1,0 +1,103 @@
+
+<script setup lang="ts">
+import type { UserStats } from '@/services/analytics/AnalyticsTypes'
+import ResultsDistributionChart from '@/components/analytics/ResultsDistributionChart.vue'
+
+defineProps<{
+  userStats: UserStats | null
+  winRate: number | null
+  currentRank: number | null
+  statsLoading: boolean
+  statsError: string
+  leaderboardLoading: boolean
+}>()
+</script>
+
+<template>
+  <section>
+    <h3 class="mt-4 mb-1">Répartition des résultats</h3>
+
+    <BRow class="g-3 mb-4 mt-0">
+      <!-- Win rate -->
+      <BCol cols="6" md="4">
+        <div class="stat-tile h-100">
+          <div class="stat-value">
+            <span v-if="statsLoading">—</span>
+            <span v-else-if="winRate !== null">
+              {{ winRate.toFixed(1) }}%
+            </span>
+            <span v-else>—</span>
+          </div>
+          <div class="stat-label">Taux de victoire</div>
+        </div>
+      </BCol>
+
+      <!-- Current rank -->
+      <BCol cols="6" md="4">
+        <div class="stat-tile h-100">
+          <div class="stat-value">
+            <span v-if="leaderboardLoading">—</span>
+            <span v-else-if="currentRank !== null">
+              #{{ currentRank }}
+            </span>
+            <span v-else>—</span>
+          </div>
+          <div class="stat-label">Classement actuel</div>
+        </div>
+      </BCol>
+
+      <!-- Total matches played -->
+      <BCol cols="6" md="4">
+        <div class="stat-tile h-100">
+          <div class="stat-value">
+            <span v-if="statsLoading">—</span>
+            <span v-else-if="userStats">
+              {{ userStats.games_played }}
+            </span>
+            <span v-else>—</span>
+          </div>
+          <div class="stat-label">Total parties jouées</div>
+        </div>
+      </BCol>
+    </BRow>
+
+    <BRow class="g-3">
+      <BCol cols="12">
+        <p v-if="statsLoading">
+          Chargement des statistiques...
+        </p>
+
+        <p v-else-if="statsError">
+          {{ statsError }}
+        </p>
+
+        <ResultsDistributionChart
+          v-else-if="userStats"
+          :wins="userStats.wins"
+          :losses="userStats.losses"
+          :draws="userStats.draws"
+        />
+      </BCol>
+    </BRow>
+  </section>
+</template>
+
+<style scoped>
+.stat-tile {
+  background: #f8f9fb;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+</style>
