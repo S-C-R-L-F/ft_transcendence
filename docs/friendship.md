@@ -1,51 +1,50 @@
 # Friendship
 
-L'authentification utilise des cookies JWT HttpOnly. Les requêtes POST et DELETE nécessitent également un token CSRF valide.
+Authentication uses HttpOnly JWT cookies. POST and DELETE requests also require a valid CSRF token.
 
 ## Model
 
-Le modèle `Friendship` contient :
+The `Friendship` model contains:
 
-| Champ | Description |
+| Field | Description |
 |---|---|
-| `id` | Identifiant de la relation |
-| `requester` | Utilisateur à l'origine de la demande |
-| `addressee` | Destinataire de la demande |
-| `status` | Statut de la relation |
-| `created_at` | Date de création |
-| `updated_at` | Date de modification |
+| `id` | Relationship identifier |
+| `requester` | User initiating the friendship request |
+| `addressee` | User receiving the friendship request |
+| `status` | Relationship status |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last update timestamp |
 
-**Statuts :**
+**Statuses:**
 
-- `PENDING` : demande en attente.
-- `ACCEPTED` : amitié acceptée.
-- `REJECTED` : demande refusée.
-- `BLOCKED` : statut prévu, non géré par les endpoints COM02.
+- `PENDING`: pending friendship request.
+- `ACCEPTED`: accepted friendship.
+- `REJECTED`: rejected friendship request.
+- `BLOCKED`: predefined status, not handled by the COM02 endpoints.
 
-Une amitié acceptée est réciproque : une seule relation est enregistrée en base.
+An accepted friendship is mutual: only one relationship is stored in the database.
 
-## Endpoints API
+## API Endpoints
 
-Toutes les routes sont accessibles sous `/api/`.
+All endpoints are accessible under `/api/`.
 
-| Méthode | Endpoint | Description | Succès |
+| Method | Endpoint | Description | Success |
 |---|---|---|---|
-| POST | `/friendships/` | Envoyer une demande | 201 |
-| GET | `/friendships/received/` | Invitations reçues en attente | 200 |
-| GET | `/friendships/sent/` | Invitations envoyées en attente | 200 |
-| POST | `/friendships/{id}/accept/` | Accepter une invitation | 200 |
-| POST | `/friendships/{id}/reject/` | Refuser une invitation | 200 |
-| GET | `/friendships/friends/` | Consulter ses amis et leur statut de connexion | 200 |
-| DELETE | `/friendships/{id}/` | Annuler une demande ou supprimer un ami | 204 |
+| POST | `/friendships/` | Send a friendship request | 201 |
+| GET | `/friendships/received/` | Retrieve pending incoming requests | 200 |
+| GET | `/friendships/sent/` | Retrieve pending outgoing requests | 200 |
+| POST | `/friendships/{id}/accept/` | Accept a friendship request | 200 |
+| POST | `/friendships/{id}/reject/` | Reject a friendship request | 200 |
+| GET | `/friendships/friends/` | Retrieve friends and their online status | 200 |
+| DELETE | `/friendships/{id}/` | Cancel a request or remove a friend | 204 |
 
-### Envoyer une demande
+### Send a Friendship Request
 
 `POST /api/friendships/`
 
-Le destinataire peut être identifé par son ID ou par son username.
+The recipient can be identified by either their ID or their username.
 
-**Demande par ID :**
-
+**Request by ID:**
 
 ```json
 {
@@ -53,7 +52,7 @@ Le destinataire peut être identifé par son ID ou par son username.
 }
 ```
 
-** Demande par username :**
+**Request by username:**
 
 ```json
 {
@@ -61,15 +60,16 @@ Le destinataire peut être identifé par son ID ou par son username.
 }
 ```
 
-- Un seul des 2 champs doit être renseigné.
-- La recherche par username est insensible à la casse.
-- Lesespaces en début et fin de username sont ignorés.
-- Les validations métier sont identiques pour les 2 modes.
-- Le requester est automatiquement déterminé à partir de l'utilisateur connecté.
+- Exactly one of the two fields must be provided.
+- Username lookup is case-insensitive.
+- Leading and trailing whitespace in usernames is ignored.
+- The same business validation rules apply to both identification methods.
+- The requester is automatically determined from the authenticated user.
 
-Succès : Réponse HTTP 201 :
+**Success: HTTP 201**
 
-Le format est idéntique pour les 2 modes d'identification.
+The response format is identical for both identification methods.
+
 ```json
 {
   "id": 5,
@@ -79,10 +79,11 @@ Le format est idéntique pour les 2 modes d'identification.
 }
 ```
 
-Echec de validation : HTTP 202
-Les échecs retournent un http 202 accompagné du champ success: false :
+**Validation failure: HTTP 202**
 
-Ex pour un utilisateur inexistant :
+Validation failures return an HTTP 202 response containing the `success: false` field.
+
+Example for a nonexistent user:
 
 ```json
 {
@@ -96,7 +97,7 @@ Ex pour un utilisateur inexistant :
 }
 ```
 
-Ex pour une demande en doublon :
+Example for a duplicate friendship request:
 
 ```json
 {
@@ -110,20 +111,22 @@ Ex pour une demande en doublon :
 }
 ```
 
-Les erreurs concernent :
-- Un destinataire inexistant, manquant ou invalide.
-- Si les deux modes d'identifications sont utilisés en même temps.
-- Une invitation à soi-même
-- Une relation déjà existante.
-Aucune relation n'est créee en cas d'échec.
+Validation errors include:
 
-Attention côté frontend : un http 202 est considéré comme un success http : response.ok retourne true. Il faut donc vérifier si le champ success vaut explicitement false pour identifier un échec fonctionnel.
-Les http 201 conservent leur logique normale et ne contiennent pas de champ success.
+- A nonexistent, missing or invalid recipient.
+- Both identification methods being used simultaneously.
+- A friendship request addressed to oneself.
+- An existing relationship.
 
+No relationship is created when validation fails.
 
-### Consulter les relations
+**Frontend warning:** HTTP 202 is considered a successful HTTP response: `response.ok` returns `true`. The frontend must therefore check whether the `success` field is explicitly set to `false` to identify an application-level failure.
 
-Exemple de réponse de `GET /api/friendships/friends/` :
+HTTP 201 responses retain their standard behavior and do not contain a `success` field.
+
+### Retrieve Relationships
+
+Example response from `GET /api/friendships/friends/`:
 
 ```json
 [
@@ -140,51 +143,50 @@ Exemple de réponse de `GET /api/friendships/friends/` :
 ]
 ```
 
-Le champ `is_online` est un booléen qui indique le statut
-de connexion de l'ami :
+The `is_online` field is a boolean indicating the friend's
+online status:
 
-- `true` : utilisateur ONLINE.
-- `false` : utilisateur OFFLINE.
+- `true`: user is ONLINE.
+- `false`: user is OFFLINE.
 
-Le statut retourné est toujours celui de l'autre utilisateur
-de la relation, que l'utilisateur connecté soit le requester
-ou l'addressee.
+The returned status always corresponds to the other user
+in the relationship, regardless of whether the authenticated
+user is the requester or the addressee.
 
-Le backend calcule ce statut à partir du champ `last_seen`
-du modèle `User`, mis à jour par le heartbeat général
-(`POST /api/heartbeat/`).
+The backend calculates this status using the `last_seen`
+field of the `User` model, which is updated by the general
+heartbeat (`POST /api/heartbeat/`).
 
-Un utilisateur est considéré comme OFFLINE si :
+A user is considered OFFLINE if:
 
-- Il n'a encore envoyé aucun heartbeat (`last_seen` à NULL).
-- Son dernier heartbeat remonte à 30 secondes ou plus.
+- They have never sent a heartbeat (`last_seen` is NULL).
+- Their last heartbeat was received 30 seconds ago or more.
 
-Le délai est configurable dans les settings Django via
+The timeout is configurable in Django settings through
 `USER_STATUS_TIMEOUT`.
 
-Le champ `last_seen` n'est pas exposé dans la réponse API.
-Le frontend n'a aucun calcul de présence à effectuer,
-il utilise directement le booléen `is_online`.
+The `last_seen` field is not exposed in the API response.
+The frontend does not need to perform any presence calculations
+and uses the `is_online` boolean directly.
 
-Le statut est recalculé à chaque récupération de la liste d'amis.
-Le frontend doit donc rafraîchir cette liste périodiquement
-pour actualiser l'affichage.
+The status is recalculated each time the friend list is retrieved.
+The frontend must therefore refresh this list periodically
+to keep the displayed status up to date.
 
-Les listes reçues et envoyées utilisent le même format,
-à l'exception du champ `is_online`, et retournent uniquement
-les demandes `PENDING`.
+Incoming and outgoing request lists use the same response format,
+except for the `is_online` field, and only return `PENDING`
+friendship requests.
 
-Le statut de connexion est uniquement accessible pour les
-relations `ACCEPTED`.
+Online status is only accessible for `ACCEPTED` relationships.
 
-Voir [Heartbeat général](heartbeat.md) pour le fonctionnement
-de la gestion de présence.
+See [General Heartbeat](heartbeat.md) for details on
+user presence management.
 
-### Accepter ou refuser
+### Accept or Reject a Friendship Request
 
 `POST /api/friendships/{id}/accept/`
 
-Réponse :
+Response:
 
 ```json
 {"detail": "Demande d'amitié acceptée."}
@@ -192,71 +194,74 @@ Réponse :
 
 `POST /api/friendships/{id}/reject/`
 
-Réponse :
+Response:
 
 ```json
 {"detail": "Demande d'amitié refusée."}
 ```
 
-### Annuler ou supprimer
+### Cancel a Request or Remove a Friend
 
 `DELETE /api/friendships/{id}/`
 
-Retourne **HTTP 204 No Content**, sans corps de réponse.
+Returns **HTTP 204 No Content**, without a response body.
 
 ## Permissions
 
-- Toutes les opérations nécessitent une authentification.
-- Un utilisateur ne peut pas s'envoyer de demande à lui-même.
-- Les demandes en doublon, y compris inversées, sont refusées par le serializer.
-- Seul le destinataire peut accepter ou refuser une demande `PENDING`.
-- Seul l'expéditeur peut annuler une demande `PENDING`.
-- Les deux utilisateurs peuvent supprimer une relation `ACCEPTED`.
-- Les relations `REJECTED` et `BLOCKED` ne peuvent pas être supprimées via le DELETE actuel.
-- Les listes ne retournent que les relations de l'utilisateur connecté.
-- Le statut de connexion est uniquement accessible aux amis
-  dont la relation est `ACCEPTED`.
-- Les invitations reçues et envoyées n'exposent ni `is_online`
-  ni `last_seen`.
+- All operations require authentication.
+- Users cannot send friendship requests to themselves.
+- Duplicate requests, including reverse requests, are rejected by the serializer.
+- Only the recipient can accept or reject a `PENDING` request.
+- Only the requester can cancel a `PENDING` request.
+- Both users can remove an `ACCEPTED` relationship.
+- `REJECTED` and `BLOCKED` relationships cannot be deleted through the current DELETE endpoint.
+- Lists only return relationships involving the authenticated user.
+- Online status is only accessible to friends whose relationship
+  is `ACCEPTED`.
+- Incoming and outgoing requests expose neither `is_online`
+  nor `last_seen`.
 
-**Principaux codes HTTP :** 
-`200` (succès),
-`201` (création),
-`202` (échec fonctionnel, success: false), 
-`204` (suppression),
-`400` (requête invalide),
-`401` (non authentifié),
-`403` (CSRF invalide ou absent), 
-`404` (relation introuvable ou action non autorisée).
+**Main HTTP status codes:**
 
-## Tests
+- `200`: Success.
+- `201`: Created.
+- `202`: Application-level failure, `success: false`.
+- `204`: Deletion successful, no content.
+- `400`: Invalid request.
+- `401`: Unauthenticated.
+- `403`: Missing or invalid CSRF token.
+- `404`: Relationship not found or action not permitted.
 
-Tests unitaires et d'intégration réalisés avec Django et DRF :
+## Testing
 
-- Création d'une demande par ID ou par username.
-- Recherche du username insensible à la casse.
-- Gestion des espaces en début et en fin de username.
-- Validation des destinataires inexistants, manquants ou invalides.
-- Interdiction d'utiliser simultanément les deux modes d'identification.
-- Validation des doublons, demandes inversées et invitations à soi-même.
-- Vérification des relations existantes selon leur statut.
-- Conservation du format de réponse HTTP 201.
-- Vérification des réponses HTTP 202 et du champ `success: false`.
-- Permissions selon les utilisateurs et les statuts.
-- Authentification JWT et protection CSRF.
-- Création, acceptation, refus, annulation et suppression.
-- Consultation des invitations et des amis dans les deux sens.
-- Récupération du statut ONLINE/OFFLINE des amis.
-- Identification de l'ami indépendamment du sens de la relation.
-- Gestion des utilisateurs n'ayant jamais envoyé de heartbeat.
-- Conservation du format de réponse des invitations.
-- Confidentialité du statut pour les relations `PENDING`.
-- Vérification de l'absence de requêtes SQL supplémentaires
-  lors de la sérialisation des relations préchargées.
-- Vérification de l'absence de requêtes N+1 lors de la
-  récupération de la liste d'amis.
+Unit and integration tests are implemented using Django and DRF.
 
-Exécution :
+The test suite covers:
+
+- Creation of friendship requests by ID or username.
+- Case-insensitive username lookup.
+- Handling of leading and trailing whitespace in usernames.
+- Validation of nonexistent, missing or invalid recipients.
+- Prevention of simultaneous use of both identification methods.
+- Validation of duplicate requests, reverse requests and self-invitations.
+- Validation of existing relationships according to their status.
+- Preservation of the HTTP 201 response format.
+- Verification of HTTP 202 responses and the `success: false` field.
+- Permissions based on users and relationship statuses.
+- JWT authentication and CSRF protection.
+- Creation, acceptance, rejection, cancellation and deletion.
+- Retrieval of friendship requests and friends in both relationship directions.
+- Retrieval of friends' ONLINE/OFFLINE status.
+- Identification of the friend regardless of the relationship direction.
+- Handling of users who have never sent a heartbeat.
+- Preservation of the friendship request response format.
+- Online status privacy for `PENDING` relationships.
+- Verification that no additional SQL queries are performed
+  when serializing preloaded relationships.
+- Verification that no N+1 queries occur when retrieving
+  the friend list.
+
+Run the tests:
 
 ```bash
 cd app
@@ -265,15 +270,18 @@ make test TEST=core.tests.test_friendship_view
 make test
 ```
 
-## Limites
+## Limitations
 
-- Le statut `BLOCKED` est laissé pour le moment en legacy, mais est destiné à disparaitre puisqu'on ne compte plus implémenter le module en question.
-- Les relations `REJECTED` sont conservées en base et empêchent actuellement une nouvelle invitation entre les mêmes utilisateurs.
-- Le statut ONLINE/OFFLINE n'est pas transmis en temps réel :
-  il est recalculé à chaque récupération de la liste d'amis.
-- Une fermeture du navigateur ou une perte de connexion
-  n'entraîne pas un passage immédiat au statut OFFLINE.
-  Le backend attend l'expiration du délai de présence.
-- Le statut ONLINE indique une présence récemment confirmée
-  sur le site, et non une activité effective de l'utilisateur
-  ou sa présence dans une partie.
+- The `BLOCKED` status is currently retained as a legacy value
+  but is intended to be removed, as the corresponding module
+  is no longer planned for implementation.
+- `REJECTED` relationships remain stored in the database and
+  currently prevent new friendship requests between the same users.
+- ONLINE/OFFLINE status is not transmitted in real time:
+  it is recalculated each time the friend list is retrieved.
+- Closing the browser or losing the connection does not
+  immediately change the user's status to OFFLINE.
+  The backend waits for the presence timeout to expire.
+- ONLINE status indicates recently confirmed presence
+  on the website, rather than actual user activity
+  or participation in a game.
