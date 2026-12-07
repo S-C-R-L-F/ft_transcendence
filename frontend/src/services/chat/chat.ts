@@ -103,10 +103,16 @@ export function useChat() {
 	const conversationId = ref<number | null>(null)
 	const messages = ref<Message[]>([])
 	const chatError = ref('')
+	// true -> while message is being sent: blocks a second send (double click)
+	const isSending = ref(false)
+
 	const maxMessageLength = 499
 	let messageRefreshTimer: ReturnType<typeof setInterval> | undefined
 	let messagesLoadCount = 0
 	let isMounted = false
+
+	// true when chatError comes from polling (not from a send or delete)
+	let errorFromRefresh = false
 
 	async function loadMessages(conversationId: number): Promise<void> {
 		messagesLoadCount += 1
@@ -117,16 +123,29 @@ export function useChat() {
 		}
 	}
 
+	function showActionError(error: unknown, fallback: string) {
+			chatError.value = error instanceof Error ? error.message : fallabck
+			errorFromRefresh = false
+	}
+	function clearError() {
+			chatError.value = ''
+			errorFromRefresh = false
+	}
+
+
 	async function refreshMessages(): Promise<void> {
 		if (conversationId.value === null || messagesLoadCount > 0) return
 
 		try {
 			await loadMessages(conversationId.value)
-			chatError.value = ''
+			if (errorFromRefresh)
+					clearError()
+			//chatError.value = ''
 		} catch (error) {
 			chatError.value = error instanceof Error
 				? error.message
 				: 'impossible de rafraichir le chat.'
+				errorFromRefresh = true
 		}
 	}
 
@@ -161,30 +180,54 @@ export function useChat() {
 			clearInterval(messageRefreshTimer)
 		}
 	})
-	
-	async function sendMessage(content: string): Promise<void> {
+
+	// Return true when the server saved the message
+	// -> After the input can be cleared
+	async function sendMessage(content: string): Promise<boolean> {
+		// Message is already sent (double click) => Do nothing
+		if (isSending.value)
+				return false
+
 		if (content.length > maxMessageLength) {
-			chatError.value = 'Les messages doivent contenir moins de 500 caractères.'
-			return
+				showActionError(null, 'Les messages doivent contenir moins de 500 caractères.')
+			return false
 		}
 
 		if (conversationId.value === null) {
-			chatError.value = 'Pas de conversation disponible.'
-			return
+			showActionError(null, 'Pas de conversation disponible.')
+			return false
+		}
+
+		const id = conversationId.value
+		isSending.value = true
+		clearError()
+
+
+		try {
+				await sendMessageApi(id, content)
+		//	await sendMessageApi(conversationId.value, content)
+		//	await loadMessages(conversationId.value)
+		} catch (error) {
+			showActionError(error, 'Impossible d\'envoyer un message')
+		//	chatError.value = error instanceof Error
+		//		? error.message
+		//		: 'Impossible d`envoyer un message.'
+			return false
+		} finally {
+				isSending.value = false
 		}
 
 		try {
-			await sendMessageApi(conversationId.value, content)
-			await loadMessages(conversationId.value)
+				await loadMessages(id)
 		} catch (error) {
-			chatError.value = error instanceof Error
-				? error.message
-				: 'Impossible d`envoyer un message.'
-		}
+				showActionError(error, 'Impossible de rafraichir le chat.')
+				return true
 	}
 
 	async function removeMessage(messageId: number): Promise<void> {
 		if (!window.confirm('Supprimer ce message?')) return
+
+		clearError()
 
 		try {
 			await deleteMessageApi(messageId)
@@ -192,17 +235,17 @@ export function useChat() {
 				await loadMessages(conversationId.value)
 			}
 		} catch (error) {
-			chatError.value = error instanceof Error
-				? error.message
-				: 'Impossible de supprimer ce message.'
+//			chatError.value = error instanceof Error
+//				? error.message
+//				: 'Impossible de supprimer ce message.'
+			showActionError(error, 'Impossible de supprimer ce message.')
 		}
 	}
-
-	
 
 	return {
 		displayedMessages: messages,
 		chatError,
+		isSending,
 		sendMessage,
 		removeMessage,
 	}
