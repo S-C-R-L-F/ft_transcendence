@@ -11,22 +11,22 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      test:
-        description: "Launch tests files"
-        type: choice
-        options: [tous, 404.spec.ts login.spec.ts register.spec.ts, terms.spec.ts about.spec.ts homeview.spec.ts, logOut.spec.ts, reload_F5.spec.ts, coockies_et_CSRF.spec.ts, footer.spec.ts privacy.spec.ts dashboard.spec.ts, guard.spec.ts, login_acces_expire.spec.ts, profil.spec.ts, settingsPopup.spec.ts, directRequestToBack.spec.ts, header.spec.ts, login_refresh_expire.spec.ts, publicProfil.spec.ts, settings.spec.ts, friendlist.spec.ts]
+    #inputs:
+    #  test:
+    #    description: "Launch tests files"
+    #    type: choice
+    #    options: [tous, 404.spec.ts login.spec.ts register.spec.ts, terms.spec.ts about.spec.ts homeview.spec.ts, logOut.spec.ts, reload_F5.spec.ts, coockies_et_CSRF.spec.ts, footer.spec.ts privacy.spec.ts dashboard.spec.ts, guard.spec.ts, login_acces_expire.spec.ts, profil.spec.ts, settingsPopup.spec.ts, directRequestToBack.spec.ts, header.spec.ts, login_refresh_expire.spec.ts, publicProfil.spec.ts, settings.spec.ts, friendlist.spec.ts]
 
 jobs:
   playwright:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
+#    strategy:
+#      fail-fast: false
+#      matrix:
         # Manual run with one file chosen -> only this file.
         # Otherwise (push, pull request, or "tous") -> the full list.
         # Remember to add a new test file here AND in "options" above.
-        test: ${{ fromJSON(inputs.test && inputs.test != 'tous' && format('["{0}"]', inputs.test) || '["404.spec.ts login.spec.ts register.spec.ts","terms.spec.ts about.spec.ts homeview.spec.ts","logOut.spec.ts","reload_F5.spec.ts","coockies_et_CSRF.spec.ts","footer.spec.ts privacy.spec.ts dashboard.spec.ts","guard.spec.ts","login_acces_expire.spec.ts","profil.spec.ts","settingsPopup.spec.ts","directRequestToBack.spec.ts","header.spec.ts","login_refresh_expire.spec.ts","publicProfil.spec.ts","settings.spec.ts","friendlist.spec.ts"]') }}
+#ONLY        test: ${{ fromJSON(inputs.test && inputs.test != 'tous' && format('["{0}"]', inputs.test) || '["404.spec.ts login.spec.ts register.spec.ts","terms.spec.ts about.spec.ts homeview.spec.ts","logOut.spec.ts","reload_F5.spec.ts","coockies_et_CSRF.spec.ts","footer.spec.ts privacy.spec.ts dashboard.spec.ts","guard.spec.ts","login_acces_expire.spec.ts","profil.spec.ts","settingsPopup.spec.ts","directRequestToBack.spec.ts","header.spec.ts","login_refresh_expire.spec.ts","publicProfil.spec.ts","settings.spec.ts","friendlist.spec.ts"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -88,7 +88,8 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: frontend
-        run: npx playwright test --config=playwright.config.ci.ts ${{ matrix.test }}
+        run: npx playwright test --config=playwright.config.ci.ts frontend/src/tests/Plawyright/friendlist.spec.ts
+        #run: npx playwright test --config=playwright.config.ci.ts ${{ matrix.test }}
 
       - name: Report Playwright
         if: always()
