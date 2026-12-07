@@ -474,3 +474,7 @@ At the beginning of the project, the team dedicated time to learning the technol
 This initial learning phase took place before the main development workflow began.
 
 ### Use of Artificial Intelligence
+
+**rcochran**
+
+ChatGPT was used as a technical and learning assistant during the project, for code reviews, optimization, and technical documentation. AI-generated suggestions and code were critically reviewed, adapted and tested before integration.
