@@ -143,7 +143,9 @@ try
 										<div class="input-group has-validation">
 											<input 
 												id="userName" 
+												name="username"
 												v-model="userName" 
+												autocomplete="username"
 												class="form-control"
 												@blur="userNameTouched = true"
 												:class="{ 'is-invalid': userNameTouched && !isUserNameValid }" 
@@ -169,6 +171,7 @@ try
 										<input 
 											id="userMail" 
 											v-model="userMail"
+											autocomplete="email"
 											class="form-control"
 											@blur="mailTouched = true"
 											:class="{ 'is-invalid': mailTouched && !isMailValid }"
