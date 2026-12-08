@@ -88,7 +88,7 @@ async function loadPublicProfile() {
 		if (!response.ok) throw new Error()
 			// UserProfileView directly returns { id, username, avatar, date_joined }
 			profile.value = await response.json()
-	} catch (error) {
+	} catch {
 		errorMessage.value = 'Impossible de charger ce profil'
 	} finally {
 		// Without resetting this to false, the page will load indefinitely
@@ -97,15 +97,15 @@ async function loadPublicProfile() {
 }
 
 // watch + immediate: loads on the first render AND whenever the ID changes (e.g. /users/3 -> /users/5)
-watch(profileId, loadPublicProfile, { immediate: true })
-
 watch(profileId, async (id) => {
-  if (Number.isNaN(id)) return
+	await loadPublicProfile()
+	if (Number.isNaN(id)) return
 
-  await Promise.all([
-    loadUserStats(),
-    loadUserMatches()
-  ])
+	await Promise.all([
+
+	loadUserStats(),
+	loadUserMatches()
+])
 }, { immediate: true })
 
 /* **************************************************
