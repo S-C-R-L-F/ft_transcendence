@@ -47,6 +47,7 @@ const MAX_POLLING_RETRY_DELAY = 15000
 let currentSessionId: number | null = null
 let finishedSessionId: number | null = null
 let matchmakingRequestId = 0
+let isUnmounted = false
 
 function getRequestErrorMessage(error: unknown, fallback: string): string {
   if (
@@ -195,6 +196,9 @@ function stopPartyPolling()
 
 function startPartyPolling(partyId: number)
 {
+  if (isUnmounted)
+    return
+
   stopPartyPolling()
   pollingRetryDelay = 2000
   pollingActive = true
@@ -252,10 +256,12 @@ async function findMatch()
   screen.value = 'queue'
 
   try {
-    currentUser.value = await getCurrentUser()
+    const user = await getCurrentUser()
 
     if (requestId !== matchmakingRequestId)
       return
+
+    currentUser.value = user
 
     const newParty = await joinMatchmaking()
 
@@ -469,6 +475,7 @@ async function cancelSearch()
 }
 
 onUnmounted(() => {
+  isUnmounted = true
   ++matchmakingRequestId
   stopPartyPolling()
 })
