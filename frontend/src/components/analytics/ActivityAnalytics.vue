@@ -47,7 +47,7 @@ const activityDatasetVisibility = defineModel<ActivityDatasetVisibility>(
 
 <template>
   <section>
-    <h3 class="mt-4 mb-3">Activité de connexion</h3>
+    <h3 id="activity-analytics-title" class="mt-4 mb-3">Activité de connexion</h3>
 
     <!-- Activity date filters -->
     <div class="mb-4">

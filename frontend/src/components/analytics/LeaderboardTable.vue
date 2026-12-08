@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
   <section>
-    <h3 class="mt-4 mb-3">Classement général</h3>
+    <h3 id="leaderboard-title" class="mt-4 mb-3">Classement général</h3>
 
     <p v-if="loading">
       Chargement du classement...
