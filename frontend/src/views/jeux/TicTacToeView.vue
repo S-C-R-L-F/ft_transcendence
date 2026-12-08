@@ -446,100 +446,116 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
-    <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
-      {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
-    </BackLink>
-  </nav>
-  <main class="page">
-    <!-- Screen 1 : Rule and Matchmaking -->
-    <section v-if="screen === 'lobby'" class="panel">
-      <p
-        v-if="errorMessage"
-        class="text-danger text-center"
-        role="alert"
+  <div class="game-page">
+    <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3 py-1 px-3 mb-2">
+      <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+        {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+      </BackLink>
+    </nav>
+
+    <main class="page">
+      <!-- Screen 1 : Rule and Matchmaking -->
+      <section v-if="screen === 'lobby'" class="panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+        <h1>TIC TAC TOE</h1>
+
+        <p class="intro">
+          Défiez un autre joueur dans une partie classique de morpion.
+        </p>
+
+        <h2>Règles du jeu</h2>
+
+        <ul class="rules">
+          <li>Les joueurs placent chacun à son tour un X et un O sur la grille.</li>
+          <li>Le premier joueur à aligner trois symboles horizontalement, verticalement ou en diagonale remporte la partie.</li>
+          <li>Si les neuf cases sont remplies sans qu'aucun joueur ne gagne, la partie se termine par un match nul.</li>
+        </ul>
+
+        <button class="game-action-button" @click="findMatch">
+          Trouver une partie
+        </button>
+
+      </section>
+
+      <!-- Screen 2 : Matchmaking queue -->
+      <section v-else-if="screen === 'queue'" class="panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+        <h1>Recherche d'une partie</h1>
+
+        <p class="intro">
+          Vous êtes dans la file d'attente.
+        </p>
+
+        <p class="notice">
+          En attente d'un adversaire...
+        </p>
+
+        <button class="game-action-button" @click="cancelSearch">
+          Annuler la recherche
+        </button>
+      </section>
+
+      <!-- Screen 3 : Game board -->
+      <section v-else-if="screen === 'playing'" class="panel game-panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+      <TicTacToeBoard
+        v-if="myPlayer !== null"
+        :my-player="myPlayer"
+        :match-result="matchResult"
+        :rematch-status="rematchStatus"
+        @play-move="handlePlayMove"
+        @request-rematch="requestRematch"
+        @back-to-lobby="backToLobby"
+      />
+
+      <p v-else class="text-danger text-center" role="alert">
+        Impossible de récupérer les informations de la partie.
+      </p>
+      <button
+      class="game-action-button"
+      @click="backToLobby"
       >
-        {{ errorMessage }}
-      </p>
-      <h1>TIC TAC TOE</h1>
-
-      <p class="intro">
-        Défiez un autre joueur dans une partie classique de morpion.
-      </p>
-
-      <h2>Règles du jeu</h2>
-
-      <ul class="rules">
-        <li>Les joueurs placent chacun à son tour un X et un O sur la grille.</li>
-        <li>Le premier joueur à aligner trois symboles horizontalement, verticalement ou en diagonale remporte la partie.</li>
-        <li>Si les neuf cases sont remplies sans qu'aucun joueur ne gagne, la partie se termine par un match nul.</li>
-      </ul>
-
-      <button class="primary-button" @click="findMatch">
-        Trouver une partie
+      Quitter la partie
       </button>
-
-    </section>
-
-    <!-- Screen 2 : Matchmaking queue -->
-    <section v-else-if="screen === 'queue'" class="panel">
-      <p
-        v-if="errorMessage"
-        class="text-danger text-center"
-        role="alert"
-      >
-        {{ errorMessage }}
-      </p>
-      <h1>Recherche d'une partie</h1>
-
-      <p class="intro">
-        Vous êtes dans la file d'attente.
-      </p>
-
-      <p class="notice">
-        En attente d'un adversaire...
-      </p>
-
-      <button class="secondary-button" @click="cancelSearch">
-        Annuler la recherche
-      </button>
-    </section>
-
-    <!-- Screen 3 : Game board -->
-    <section v-else-if="screen === 'playing'" class="panel game-panel">
-      <p
-        v-if="errorMessage"
-        class="text-danger text-center"
-        role="alert"
-      >
-        {{ errorMessage }}
-      </p>
-    <TicTacToeBoard
-      v-if="myPlayer !== null"
-      :my-player="myPlayer"
-      :match-result="matchResult"
-      :rematch-status="rematchStatus"
-      @play-move="handlePlayMove"
-      @request-rematch="requestRematch"
-      @back-to-lobby="backToLobby"
-    />
-
-    <p v-else class="text-danger text-center" role="alert">
-      Impossible de récupérer les informations de la partie.
-    </p>
-    <button
-  class="secondary-button"
-  @click="backToLobby"
->
-  Quitter la partie
-</button>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 </template>
 
 <style scoped>
+.game-page {
+  --page-bg: #e6965c;
+  --card-bg: #000000;
+  --card-border: #f1721d;
+
+  min-height: 100%;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--page-bg);
+  color: #212529;
+}
+
 .page {
-  min-height: 80vh;
+  flex-grow: 1;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -547,13 +563,17 @@ onUnmounted(() => {
 }
 
 .panel {
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   padding: 2rem;
-  border: 1px solid #d1d5db;
-  border-radius: 1rem;
-  background: #ffffff;
-  color: #1f2937;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 5%);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  color: #c9e8ff;
+}
+
+.panel h1,
+.panel h2 {
+  color: #8ecbff;
 }
 
 h1 {
@@ -578,45 +598,35 @@ h2 {
 .notice {
   margin: 1.5rem 0;
   padding: 1rem;
+  border: 1px solid #248bdf;
   border-radius: 0.5rem;
-  background: #f3f4f6;
+  background: #e8f3ff;
+  color: #174a73;
   line-height: 1.6;
 }
 
-.primary-button,
-.secondary-button {
+.game-action-button {
   display: block;
   width: 100%;
   margin-top: 1rem;
   padding: 0.8rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
+  border: 1px solid #248bdf;
+  border-radius: 12px;
+  background: transparent;
+  color: #248bdf;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.primary-button {
-  background: #1f2937;
+.game-action-button:hover {
+  background: #248bdf;
   color: #ffffff;
 }
 
-.primary-button:hover {
-  background: #374151;
-}
-
-.secondary-button {
-  background: #e5e7eb;
-  color: #1f2937;
-}
-
-.secondary-button:hover {
-  background: #d1d5db;
-}
-
-.primary-button:focus-visible,
-.secondary-button:focus-visible {
-  outline: 3px solid #64748b;
+.game-action-button:focus-visible {
+  outline: 3px solid #8ecbff;
   outline-offset: 3px;
 }
 
