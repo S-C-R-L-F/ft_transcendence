@@ -1,4 +1,4 @@
-# Stockage chiffrement 'volume'
+# Stockage encryption 'volume'
 storage "file" {
 	path 		= "/vault/file"
 }

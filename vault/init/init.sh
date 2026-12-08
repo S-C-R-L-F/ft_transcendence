@@ -23,7 +23,7 @@ unseal() {
 	n=0
 	for key in $(grep 'Unseal Key' "$KEYS" | head -n 3 | awk '{print $NF}'); do
 		if ! vault operator unseal "$key" >/dev/null; then
-			echo "ERREUR : échec du déscellement avec une des clés."
+			echo "ERROR : failed to unsealed with one of the keys."
 		fi
 		n=$((n + 1))
 	done
@@ -36,7 +36,7 @@ unseal() {
 if ! vault status -format=json 2>/dev/null | grep -q '"initialized": true'; then
 	echo "First init of Vault"
 	if ! vault operator init -key-shares=5 -key-threshold=3 > "$KEYS"; then
-		echo "ERREUR : vault operator init a échoué."
+		echo "ERROR : vault operator init has failed."
 		rm -f "$KEYS"
 		exit 1
 	fi
@@ -47,8 +47,8 @@ fi
 # ------------------------------------------------------------------
 # Unseal, with checks
 if [ ! -s "$KEYS" ]; then
-	echo "ERREUR : Vault est déjà initialisé mais $KEYS est absent ou vide."
-	echo "Les clés ont été perdues. Supprimez les volumes vault_* et relancez."
+	echo "ERROR : Vault is already init but $KEYS is missing or empty."
+	echo "The keys are lost. Delete volumes vault_* and re-launch."
 	exit 1
 fi
 
@@ -56,8 +56,8 @@ unseal
 
 vault status >/dev/null 2>&1
 if [ $? -eq 2 ]; then
-	echo "ERREUR : Vault est toujours scellé après le déscellement."
-	echo "Vérifiez le contenu de $KEYS."
+	echo "ERROR: Vault is still scealed after unsealing process"
+	echo "Check content of $KEYS."
 	exit 1
 fi
 echo "Vault is open"

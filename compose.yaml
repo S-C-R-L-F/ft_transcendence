@@ -3,7 +3,7 @@ x-podman:
   in_pod: false
 
 services:
-  # Base de donnees MariaDB
+  # Database MariaDB
   db:
     container_name: database
     image: docker.io/library/mariadb:11
@@ -236,7 +236,6 @@ services:
       - ./grafana/wait-secrets.sh:/usr/local/bin/wait-secrets.sh:ro,Z
     ports:
       - "127.0.0.1:3000:3000" 
-      # For dev only, later by Nginx with HTTPS
     networks:
       - monitoring
     restart: unless-stopped
