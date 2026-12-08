@@ -145,7 +145,7 @@ async function handleAddProfileFriend() {
 }
 
 /* ============================================================
-   3. STATS RÉDUITES (valeurs à remplacer par celles du back)
+   3. SUMMARY STATISTICS (replace placeholder values with data from the backend)
    ============================================================ */
 const gameStats = ref([
 	{ label: 'Parties jouées', value: '—' },
@@ -183,6 +183,10 @@ const gameStats = ref([
 							</div>
 							<!-- Badge + text: status is not conveyed by color alone -->
 				<!-- in/off line -->
+							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot is-online" aria-hidden="true"></span>
+								<span class="text-muted small">En ligne</span>
+							</div>
 							<div v-if="acceptedFriendship" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot" :class="acceptedFriendship.is_online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 								<span class="text-muted small">{{ acceptedFriendship.is_online ? 'En ligne' : 'Hors ligne' }}</span>
@@ -219,7 +223,11 @@ const gameStats = ref([
 										<p v-if="friendshipSuccessMessage" role="status" class="text-success">
 											{{ friendshipSuccessMessage }}
 										</p>
-						</div>
+							</div>
+								<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
+									Voici ce que les autres utilisateurs voient de ton profil
+								</p>
+						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div>
 					</section>
 				</BCol>
 
