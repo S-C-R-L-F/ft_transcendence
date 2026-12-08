@@ -1,13 +1,233 @@
 [
 {
   "model": "core.friendship",
+  "pk": 1,
+  "fields": {
+    "requester": 7,
+    "addressee": 6,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-29T19:52:48.872Z",
+    "updated_at": "2026-11-29T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 2,
+  "fields": {
+    "requester": 2,
+    "addressee": 1,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-28T19:52:48.872Z",
+    "updated_at": "2026-11-28T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 3,
+  "fields": {
+    "requester": 9,
+    "addressee": 10,
+    "status": "ACCEPTED",
+    "created_at": "2026-12-05T19:52:48.872Z",
+    "updated_at": "2026-12-05T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 4,
+  "fields": {
+    "requester": 6,
+    "addressee": 8,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-18T19:52:48.872Z",
+    "updated_at": "2026-11-18T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 5,
+  "fields": {
+    "requester": 2,
+    "addressee": 7,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
   "pk": 6,
   "fields": {
-    "requester": 5,
+    "requester": 6,
+    "addressee": 2,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-16T19:52:48.872Z",
+    "updated_at": "2026-11-16T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 7,
+  "fields": {
+    "requester": 10,
+    "addressee": 3,
+    "status": "ACCEPTED",
+    "created_at": "2026-12-03T19:52:48.872Z",
+    "updated_at": "2026-12-03T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 8,
+  "fields": {
+    "requester": 4,
+    "addressee": 7,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-23T19:52:48.872Z",
+    "updated_at": "2026-11-23T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 9,
+  "fields": {
+    "requester": 3,
+    "addressee": 8,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-19T19:52:48.872Z",
+    "updated_at": "2026-11-19T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 10,
+  "fields": {
+    "requester": 8,
+    "addressee": 9,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 11,
+  "fields": {
+    "requester": 1,
+    "addressee": 10,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 12,
+  "fields": {
+    "requester": 10,
     "addressee": 6,
-    "status": "REJECTED",
-    "created_at": "2026-11-09T10:25:00.103Z",
-    "updated_at": "2026-11-09T10:26:16.906Z"
+    "status": "ACCEPTED",
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 13,
+  "fields": {
+    "requester": 6,
+    "addressee": 9,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-15T19:52:48.872Z",
+    "updated_at": "2026-11-15T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 14,
+  "fields": {
+    "requester": 5,
+    "addressee": 3,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-21T19:52:48.872Z",
+    "updated_at": "2026-11-21T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 15,
+  "fields": {
+    "requester": 5,
+    "addressee": 10,
+    "status": "ACCEPTED",
+    "created_at": "2026-11-14T19:52:48.872Z",
+    "updated_at": "2026-11-14T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 16,
+  "fields": {
+    "requester": 2,
+    "addressee": 4,
+    "status": "PENDING",
+    "created_at": "2026-12-01T19:52:48.872Z",
+    "updated_at": "2026-12-01T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 17,
+  "fields": {
+    "requester": 10,
+    "addressee": 8,
+    "status": "PENDING",
+    "created_at": "2026-11-11T19:52:48.872Z",
+    "updated_at": "2026-11-11T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 18,
+  "fields": {
+    "requester": 8,
+    "addressee": 4,
+    "status": "PENDING",
+    "created_at": "2026-11-22T19:52:48.872Z",
+    "updated_at": "2026-11-22T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 19,
+  "fields": {
+    "requester": 7,
+    "addressee": 1,
+    "status": "PENDING",
+    "created_at": "2026-11-09T19:52:48.872Z",
+    "updated_at": "2026-11-09T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 20,
+  "fields": {
+    "requester": 10,
+    "addressee": 4,
+    "status": "PENDING",
+    "created_at": "2026-11-19T19:52:48.872Z",
+    "updated_at": "2026-11-19T19:52:48.872Z"
+  }
+},
+{
+  "model": "core.friendship",
+  "pk": 21,
+  "fields": {
+    "requester": 4,
+    "addressee": 1,
+    "status": "PENDING",
+    "created_at": "2026-11-26T19:52:48.872Z",
+    "updated_at": "2026-11-26T19:52:48.872Z"
   }
 }
 ]
