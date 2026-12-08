@@ -17,7 +17,7 @@ import { computed } from 'vue'
 			<!-- Welcome heading -->
 			<div class="text-center mb-5">
 				<h1 class="display-5 fw-bold">Bienvenue sur ta session</h1>
-				<h1>
+				<h1 class="display-5 fw-bold">
 					<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
 					{{ authentificationStore.currentUserName }}
 				</h1>

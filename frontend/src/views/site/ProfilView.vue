@@ -129,9 +129,9 @@ onMounted(() => {
 		<!-- <div class="flex-grow-1 d-flex justify-content-center w-100 px-3"> -->
 <!-- BContainer centers the content and manages margins on mobile -->
 			<BContainer class="pb-5 px-3">
-				<div class="text-center mb-5">
-					<h1 class="display-5 fw-bold">Bienvenue sur ton profil</h1>
-					<h1>
+				<div class="text-center mb-1">
+					<h1 class="display-5 fw-bold">
+						Bienvenue sur ton profil
 						<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
 						{{ authentificationStore.currentUserName }}
 					</h1>
@@ -436,6 +436,16 @@ onMounted(() => {
 .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
+/* Tuiles de statistiques */
+.stat-tile {
+	background: #f8f9fb;
+	border-radius: 10px;
+	padding: 1rem;
+	text-align: center;
+}
+.stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
+.stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
 /* Liste d'amis */
 /* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
 .friend-card {
@@ -474,3 +484,4 @@ onMounted(() => {
 /* Same mechanism as RegisterView: the error message is displayed with the is-visible class */
 .invalid-feedback.is-visible { display: block; }
 </style>
+
