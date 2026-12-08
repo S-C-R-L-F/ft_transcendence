@@ -106,7 +106,6 @@ onMounted(() => {
 		receivedRequests,
 		sentRequests,
 		isSubmitting,
-		isLoading,
 		errorMessage,
 		successMessage,
 		newFriendName,
@@ -191,7 +190,7 @@ onMounted(() => {
 					</BCol>
 <!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
-						<section class="profil-card" aria-label="Statistiques du joueur">							
+						<section class="profil-card" aria-label="Statistiques du joueur">					
 							<div class="d-flex justify-content-end mb-3">
 							  <BButton
 							    variant="outline-primary"

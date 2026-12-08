@@ -26,8 +26,9 @@ import { handleLogin, goToChat } from './helpers';
 
 // Follows the Django validators (8 characters min, 1 special character, not too common)
 const PASSWORD = 'aaaaaaA0&';
-// The chat refreshes every 3 s -> we add some margin
-const POLL_TIMEOUT = 6_000;
+// The chat refreshes every 3 s, and each call goes through the wrapper (3 requests):
+// we leave a large margin for slow machines
+const POLL_TIMEOUT = 10_000;
 // Max message length (frontend and backend)
 const MAX_LENGTH = 499;
 // Status used to simulate a server error (known by the fixture)
@@ -82,6 +83,7 @@ async function openSecondUser(browser: Browser, user: TestUser): Promise<Page> {
 	const page = await context.newPage();
 	await handleLogin(page, user.email, user.password);
 	await goToChat(page);
+	await waitChatReady(page);
 	return page;
 }
 
@@ -95,6 +97,12 @@ test.afterEach(async () => {
 const messageInput = (page: Page) => page.getByPlaceholder('Écrire un message');
 const sendButton = (page: Page) => page.getByRole('button', { name: 'Envoyer' });
 const chatError = (page: Page) => page.locator('.chat-error');
+const chatContainer = (page: Page) => page.locator('.chat-messages');
+
+// The chat is ready when the conversation is loaded: the send button is then enabled
+async function waitChatReady(page: Page) {
+	await expect(sendButton(page)).toBeEnabled({ timeout: POLL_TIMEOUT });
+}
 
 const message = (page: Page, text: string) =>
 	page.locator('.message-list article').filter({ hasText: text });
@@ -126,6 +134,30 @@ async function failMessagePosts(page: Page) {
 	});
 }
 
+// Sends several messages one after the other (waits for each send to finish)
+async function fillChat(page: Page, label: string, count: number) {
+	for (let index = 1; index <= count; index += 1) {
+		await sendMessage(page, uniqueMessage(`${label} ${index}`));
+		await expect(messageInput(page)).toHaveValue('');
+	}
+}
+
+// Scrolls the chat to the top at once, like a user reading old messages
+async function scrollChatToTop(page: Page) {
+	await chatContainer(page).evaluate((element) => {
+		element.style.scrollBehavior = 'auto';
+		element.scrollTop = 0;
+		element.dispatchEvent(new Event('scroll'));
+	});
+}
+
+// Distance in px between the visible part and the bottom of the chat
+async function distanceToBottom(page: Page): Promise<number> {
+	return chatContainer(page).evaluate(
+		(element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+	);
+}
+
 /* =================================================================
    TESTS
    ================================================================= */
@@ -141,6 +173,7 @@ test.describe('Chat', () => {
 		await handleLogin(page, userA.email, userA.password);
 		await goToChat(page);
 		await expect(messageInput(page)).toBeVisible();
+		await waitChatReady(page);
 	});
 
 	/* ---------- Sending ---------- */
@@ -151,7 +184,7 @@ test.describe('Chat', () => {
 		await sendMessage(page, text);
 
 		const item = message(page, text);
-		await expect(item).toBeVisible();
+		await expect(item).toBeVisible({ timeout: POLL_TIMEOUT });
 		await expect(item.locator('strong')).toHaveText(userA.username);
 		await expect(messageInput(page)).toHaveValue('');
 		await expect(chatError(page)).toHaveCount(0);
@@ -190,21 +223,19 @@ test.describe('Chat', () => {
 
 		await sendMessage(page, text);
 
-		await expect(message(page, start)).toBeVisible();
+		await expect(message(page, start)).toBeVisible({ timeout: POLL_TIMEOUT });
 		await expect(chatError(page)).toHaveCount(0);
 	});
 
 	test('Test 6 un double-clic sur "Envoyer" n\'envoie qu\'un seul message', async ({ page }) => {
-		// Passes today because the input is cleared right away.
-			// Input now keeps the text until the server answer [C1]
-			// send is blocked while a message is being sent(queue)
-		// Keep it when fixing bug [C1] (keep the text until the server answers).
+		// The input now keeps the text until the server answers (bug C1):
+		// the send is blocked while a message is being sent.
 		const postCount = countMessagePosts(page);
 		const text = uniqueMessage('Double');
 
 		await messageInput(page).fill(text);
 		await sendButton(page).dblclick();
-		await expect(message(page, text)).toHaveCount(1);
+		await expect(message(page, text)).toHaveCount(1, { timeout: POLL_TIMEOUT });
 		await page.waitForTimeout(1_500);
 
 		expect(postCount()).toBe(1);
@@ -226,7 +257,7 @@ test.describe('Chat', () => {
 		});
 		await message(page, text).getByRole('button', { name: 'Supprimer' }).click();
 
-		await expect(message(page, text)).toHaveCount(0);
+		await expect(message(page, text)).toHaveCount(0, { timeout: POLL_TIMEOUT });
 		// B sees it disappear through polling
 		await expect(message(pageB, text)).toHaveCount(0, { timeout: POLL_TIMEOUT });
 	});
@@ -234,7 +265,7 @@ test.describe('Chat', () => {
 	test('Test 8 annuler la confirmation garde le message', async ({ page }) => {
 		const text = uniqueMessage('A garder');
 		await sendMessage(page, text);
-		await expect(message(page, text)).toBeVisible();
+		await expect(message(page, text)).toBeVisible({ timeout: POLL_TIMEOUT });
 
 		page.once('dialog', async (dialog) => {
 			await dialog.dismiss();
@@ -242,7 +273,7 @@ test.describe('Chat', () => {
 		await message(page, text).getByRole('button', { name: 'Supprimer' }).click();
 
 		await page.waitForTimeout(1_000);
-		await expect(message(page, text)).toBeVisible();
+		await expect(message(page, text)).toBeVisible({ timeout: POLL_TIMEOUT });
 	});
 
 	test('Test 9 pas de bouton "Supprimer" sur le message d\'un autre', async ({ page, browser }) => {
@@ -270,28 +301,83 @@ test.describe('Chat', () => {
 		await expect(message(page, text)).toHaveCount(0);
 	});
 
+	/* ---------- Scrolling ---------- */
+
+	test('Test 11 en lisant l\'historique, un nouveau message ne fait pas descendre le chat', async ({ page, browser }) => {
+		const pageB = await openSecondUser(browser, userB);
+		// Enough messages so the chat can scroll
+		await fillChat(pageB, 'Historique', 12);
+		const lastText = uniqueMessage('Dernier');
+		await sendMessage(pageB, lastText);
+		await expect(message(page, lastText)).toBeVisible({ timeout: POLL_TIMEOUT });
+
+		const isScrollable = await chatContainer(page).evaluate((element) => element.scrollHeight > element.clientHeight);
+		expect(isScrollable).toBe(true);
+		await scrollChatToTop(page);
+
+		// B writes again while A reads the old messages
+		const newText = uniqueMessage('Nouveau');
+		await sendMessage(pageB, newText);
+		await expect(message(page, newText)).toHaveCount(1, { timeout: POLL_TIMEOUT });
+		await page.waitForTimeout(1_000);
+
+		// A is still at the top
+		const scrollTop = await chatContainer(page).evaluate((element) => element.scrollTop);
+		expect(scrollTop).toBeLessThan(50);
+	});
+
+	test('Test 12 son propre message fait toujours descendre le chat', async ({ page, browser }) => {
+		const pageB = await openSecondUser(browser, userB);
+		await fillChat(pageB, 'Remplissage', 12);
+		const lastText = uniqueMessage('Dernier');
+		await sendMessage(pageB, lastText);
+		await expect(message(page, lastText)).toBeVisible({ timeout: POLL_TIMEOUT });
+		await scrollChatToTop(page);
+
+		await sendMessage(page, uniqueMessage('Mon message'));
+
+		// The chat goes down to show A's own message
+		await expect.poll(() => distanceToBottom(page), { timeout: 5_000 }).toBeLessThan(80);
+	});
+
+	/* ---------- Loading ---------- */
+
+	test('Test 13 le bouton "Envoyer" est grisé tant que le chat charge', async ({ page }) => {
+		// Slow down the loading of the conversation by 2 s
+		await page.route('**/api/chat/conversations/', async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 2_000));
+			await route.continue();
+		});
+		await page.reload();
+
+		await expect(sendButton(page)).toBeDisabled();
+		// Once loaded: the button is enabled and there is no error
+		await waitChatReady(page);
+		await expect(chatError(page)).toHaveCount(0);
+	});
+
 	/* =================================================================
-	  fixed bugs 
+	   FIXED BUGS: these tests keep the bugs from coming back
 	   ================================================================= */
 
-	test.fail('Bug C1 si l\'envoi échoue, le texte reste dans le champ', async ({ page }) => {
+	test('Bug C1 si l\'envoi échoue, le texte reste dans le champ', async ({ page }) => {
 		await failMessagePosts(page);
 		const text = uniqueMessage('Perdu');
 
 		await sendMessage(page, text);
 		await expect(chatError(page)).toBeVisible();
 
-		// Today the input is cleared before the server answers
+		// The input must not be cleared before the server answers
 		await expect(messageInput(page)).toHaveValue(text, { timeout: 2_000 });
 	});
 
-	test.fail('Bug C3 l\'erreur d\'envoi reste affichee au moins 4 s', async ({ page }) => {
+	test('Bug C3 l\'erreur d\'envoi reste affichée au moins 4 s', async ({ page }) => {
 		await failMessagePosts(page);
 
 		await sendMessage(page, uniqueMessage('Erreur'));
 		await expect(chatError(page)).toBeVisible();
 
-		// Today the polling (3 s) must not clears chatError
+		// The polling (3 s) must not clear chatError any more
 		await page.waitForTimeout(4_000);
 		await expect(chatError(page)).toBeVisible({ timeout: 1_000 });
 	});

@@ -1,28 +1,25 @@
 <script setup lang="ts">
-//import { ref } from 'vue'
-
-//const content = ref('')
 const maxMessageLength = 499
 
-// (v-model): clears it only when the server saved the message
-const content = defineModel<string>({ default: ''})
+// The parent owns the text (v-model): it clears it only when the server saved the message
+const content = defineModel<string>({ default: '' })
 
-defineProps<{
-	//true while text is being sent
+const props = defineProps<{
+	// true while the chat is loading or a message is being sent
 	disabled?: boolean
 }>()
-
 
 const emit = defineEmits<{
 	send: [content: string]
 }>()
 
 function submitMessage() {
+	// The Enter key also submits the form: ignore it when the button is disabled
+	if (props.disabled) return
 	const message = content.value.trim()
 	if (!message || message.length > maxMessageLength) return
 
 	emit('send', message)
-//	content.value = ''
 }
 </script>
 
@@ -35,8 +32,7 @@ function submitMessage() {
 			@input="content = content.slice(0, maxMessageLength)"
 			placeholder="Écrire un message"
 		/>
-		<button type="submit" :diabled="disabled">Envoyer</button>
-		<!--<button type="submit">Envoyer</button> -->
+		<button type="submit" :disabled="disabled">Envoyer</button>
 	</form>
 </template>
 

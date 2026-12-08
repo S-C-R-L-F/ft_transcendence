@@ -298,7 +298,7 @@ test.describe('Liste d\'amis', () => {
 	   KNOWN BUGS (test.fail): change to test(...) once fixed
 	   ================================================================= */
 
-	test.fail('Bug B4 l\'erreur d\'ajout reste affichée au moins 8 s', async ({ page }) => {
+	test('Bug B4 l\'erreur d\'ajout reste affichée au moins 8 s', async ({ page }) => {
 		await sendRequest(page, `inconnu${Date.now()}`);
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.');
 
@@ -307,7 +307,7 @@ test.describe('Liste d\'amis', () => {
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.', { timeout: 1_000 });
 	});
 
-	test.fail('Bug B5 un double-clic sur "Ajouter" n\'envoie qu\'une seule demande', async ({ page }) => {
+	test('Bug B5 un double-clic sur "Ajouter" n\'envoie qu\'une seule demande', async ({ page }) => {
 		let postCount = 0;
 		page.on('request', (request) => {
 			if (request.method() === 'POST' && request.url().endsWith('/api/friendships/'))
