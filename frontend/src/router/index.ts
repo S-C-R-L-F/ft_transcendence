@@ -60,7 +60,7 @@ router.beforeEach(async (to) =>
 		// For safety, overwrite the store in case it has been modified
 		authentificationStore.setLogIn(sessionInfo.id, sessionInfo.name, sessionInfo.email, sessionInfo.avatar, sessionInfo.date_joined )
 	}
-	catch (error)
+	catch
 	{
 		return '/'
 	}

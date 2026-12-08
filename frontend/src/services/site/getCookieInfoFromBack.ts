@@ -4,8 +4,7 @@
 
 // Requests the user's session status from Django using cookies
 // (whether the user is already logged in)
-//
-import { useAuthentificationStore } from '@/stores/site/authentificationState'
+
 import { getCookie } from '@/services/site/getCookie'
 
 // Version after the authentication changes
