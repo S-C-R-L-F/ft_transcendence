@@ -14,7 +14,7 @@ function getPlayerAvatar(player: Player): string
   if (avatar === null || avatar === '')
     return defaultAvatar
 
-  return `https://localhost:8443${avatar}`
+  return avatar
 }
 
 const props = defineProps<{
@@ -68,7 +68,7 @@ function getCellLabel(index: number, cell: Cell): string
 
 <template>
   <section class="game">
-    <!-- Informations des joueurs -->
+    <!-- Players informations -->
     <div class="players">
       <div
         class="player-card player-x"
@@ -99,7 +99,7 @@ function getCellLabel(index: number, cell: Cell): string
       </div>
     </div>
 
-   <!-- Résultat de la partie -->
+   <!-- Game result -->
   <div
     v-if="props.matchResult !== null"
     class="match-result"
@@ -112,17 +112,17 @@ function getCellLabel(index: number, cell: Cell): string
     <p v-else class="result">
       {{ props.matchResult.winnerName }} a gagné !
     </p>
-    <!-- En attente de la réponse de l'adversaire -->
+    <!-- Waiting for opponent response -->
     <p v-if="props.rematchStatus === 'pending'" class="rematch-message">
       En attente de la réponse de {{ opponentName }}...
     </p>
 
-    <!-- L'adversaire a quitté la partie -->
+    <!-- Opponent has left -->
     <p v-else-if="props.rematchStatus === 'opponent-left'" class="rematch-message">
       Votre adversaire a quitté la partie.
     </p>
 
-    <!-- Actions disponibles tant qu'aucune demande n'est en attente -->
+    <!-- Available actions while no actions are queued -->
     <template v-else>
     <p class="intro">
       Envie de rejouer une partie ?
@@ -137,7 +137,7 @@ function getCellLabel(index: number, cell: Cell): string
     </button>
   </div>
 
-  <!-- Indication du joueur dont c'est le tour -->
+  <!-- Turn message -->
 <div v-if="!game.gameOver" class="turn-info">
   <p class="status">
     <span v-if="game.currentPlayer === props.myPlayer">
@@ -149,7 +149,7 @@ function getCellLabel(index: number, cell: Cell): string
     </span>
   </p>
 </div>
-    <!-- Plateau -->
+    <!-- Board -->
     <div class="board" role="group" aria-label="Grille de morpion">
       <button
         v-for="(cell, index) in game.board"
@@ -161,7 +161,7 @@ function getCellLabel(index: number, cell: Cell): string
           'winning-cell': game.isWinningCell(index)
         }"
         :aria-label="getCellLabel(index, cell)"
-        :disabled="cell !== null || game.gameOver"
+        :disabled="cell !== null || game.gameOver || game.currentPlayer !== props.myPlayer"
         @click="play(index)"
       >
         {{ cell }}

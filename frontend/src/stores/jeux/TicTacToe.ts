@@ -57,14 +57,19 @@ export const useTicTacToeStore = defineStore('ticTacToe', () =>
 
     const session = party.session
 
+    if (session.board.length !== 9)
+      return
+
     const newBoard: Cell[] = []
 
     for (const cell of session.board)
     {
       if (cell === '.')
         newBoard.push(null)
+      else if (cell === 'X' || cell === 'O')
+        newBoard.push(cell)
       else
-        newBoard.push(cell as Player)
+        return
     }
 
     board.value = newBoard

@@ -16,6 +16,7 @@ const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
 const party = ref<Party | null>(null)
 const currentUser = ref<CurrentUser | null>(null)
+const errorMessage = ref('')
 const authentificationStore = useAuthentificationStore()
 
 const myPlayer = computed<Player | null>(() => {
@@ -41,20 +42,25 @@ const myPlayer = computed<Player | null>(() => {
 let pollingTimer: ReturnType<typeof setTimeout> | null = null
 let pollingActive = false
 let pollingRetryDelay = 2000
+let pollingGeneration = 0
 const MAX_POLLING_RETRY_DELAY = 15000
 let currentSessionId: number | null = null
 let finishedSessionId: number | null = null
+let matchmakingRequestId = 0
 
 async function pollParty(partyId: number)
 {
+  const generation = pollingGeneration
+
   if (!pollingActive)
     return
 
+  
   try
   {
     const updatedParty = await getParty(partyId)
 
-    if (!pollingActive)
+    if (!pollingActive || generation !== pollingGeneration  || party.value?.id !== partyId)
       return
 
     pollingRetryDelay = 2000
@@ -132,10 +138,8 @@ async function pollParty(partyId: number)
   }
   catch (error)
   {
-    console.error('Erreur pendant le matchmaking:', error)
-
-    if (!pollingActive)
-      return
+    if (!pollingActive || generation !== pollingGeneration || party.value?.id !== partyId)
+     return
 
     const requestError = error as Error & {
       status?: number
@@ -164,6 +168,7 @@ async function pollParty(partyId: number)
 
 function stopPartyPolling()
 {
+  pollingGeneration++
   pollingActive = false
 
   if (pollingTimer !== null)
@@ -196,7 +201,7 @@ function startHeartbeat(partyId: number)
     {
       await sendHeartbeat(partyId)
     }
-    catch (error)
+    catch
     {
       //Heartbeat retries 10s later
     }
@@ -220,25 +225,46 @@ function stopHeartbeat()
 
 async function findMatch()
 {
+  const requestId = ++matchmakingRequestId
   stopPartyPolling()
 
+  errorMessage.value = ''
   matchResult.value = null
   rematchStatus.value = 'idle'
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'queue'
 
-  try
-  {
+  try {
     currentUser.value = await getCurrentUser()
-    party.value = await joinMatchmaking()
-    console.log('Party received:', party.value)
 
-    startPartyPolling(party.value.id)
+    if (requestId !== matchmakingRequestId)
+      return
+
+    const newParty = await joinMatchmaking()
+
+    // The user may have cancelled while the matchmaking request was pending.
+    if (requestId !== matchmakingRequestId) {
+      try {
+        await cancelMatchmaking(newParty.id)
+      }
+      catch {
+        // The party could not be cancelled automatically.
+      }
+      return
+    }
+
+    party.value = newParty
+    startPartyPolling(newParty.id)
   }
-  catch (error)
+  catch
   {
-    console.error('Erreur matchmaking:', error)
+    if (requestId !== matchmakingRequestId)
+      return
+
+    errorMessage.value = 'Impossible de trouver une partie.'
     party.value = null
     currentUser.value = null
     screen.value = 'lobby'
@@ -250,11 +276,16 @@ async function handlePlayMove(position: number)
   if (party.value === null || party.value.session === null)
     return
 
+  errorMessage.value = ''
+  const partyId = party.value.id
   const sessionId = party.value.session.id
 
   try
   {
     const updatedParty = await playMove(sessionId, position)
+
+    if (party.value?.id !== partyId || currentSessionId !== sessionId || screen.value !== 'playing')
+      return
 
     party.value = updatedParty
 
@@ -270,9 +301,9 @@ async function handlePlayMove(position: number)
       }
     }
   }
-  catch (error)
+  catch
   {
-    console.error('Erreur pendant le coup:', error)
+    errorMessage.value = 'Impossible de jouer ce coup. La partie va être actualisée.'
   }
 }
 
@@ -317,9 +348,16 @@ async function requestRematch()
   if (party.value === null)
     return
 
+  errorMessage.value = ''
+  const partyId = party.value.id
+
   try
   {
-    const updatedParty = await requestPartyRematch(party.value.id)
+    const updatedParty = await requestPartyRematch(partyId)
+
+    if (party.value?.id !== partyId || screen.value !== 'playing')
+      return
+
     party.value = updatedParty
 
     if (updatedParty.status === 'PLAYING' && updatedParty.session !== null)
@@ -339,14 +377,15 @@ async function requestRematch()
     if (updatedParty.status === 'REMATCH')
       rematchStatus.value = 'pending'
   }
-  catch (error)
+  catch
   {
-    console.error('Erreur pendant la demande de revanche:', error)
+    errorMessage.value = 'Impossible de demander une revanche.'
   }
 }
 
 async function backToLobby()
 {
+  errorMessage.value = ''
   stopPartyPolling()
 
   try
@@ -354,20 +393,29 @@ async function backToLobby()
     if (party.value !== null)
       await leaveParty(party.value.id)
   }
-  catch (error)
+  catch
   {
-    console.error('Erreur pendant la sortie de la partie:', error)
+    errorMessage.value = 'Impossible de quitter correctement la partie.'
+    
+    if (party.value !== null)
+      startPartyPolling(party.value.id)
+
+    return
   }
 
   matchResult.value = null
   rematchStatus.value = 'idle'
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'lobby'
 }
 
 async function cancelSearch()
 {
+  ++matchmakingRequestId
+  errorMessage.value = ''
   stopPartyPolling()
 
   try
@@ -375,12 +423,19 @@ async function cancelSearch()
     if (party.value !== null)
       await cancelMatchmaking(party.value.id)
   }
-  catch (error)
+  catch
   {
-    console.error('Erreur pendant l’annulation:', error)
+    errorMessage.value = 'Impossible d’annuler la recherche.'
+
+    if (party.value !== null)
+      startPartyPolling(party.value.id)
+
+    return
   }
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'lobby'
 }
 
@@ -397,8 +452,15 @@ onUnmounted(() => {
     </BackLink>
   </nav>
   <main class="page">
-    <!-- Écran 1 : Avant la partie -->
+    <!-- Screen 1 : Rule and Matchmaking -->
     <section v-if="screen === 'lobby'" class="panel">
+      <p
+        v-if="errorMessage"
+        class="text-danger text-center"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
       <h1>TIC TAC TOE</h1>
 
       <p class="intro">
@@ -419,8 +481,15 @@ onUnmounted(() => {
 
     </section>
 
-    <!-- Écran 2 : File d'attente -->
+    <!-- Screen 2 : Matchmaking queue -->
     <section v-else-if="screen === 'queue'" class="panel">
+      <p
+        v-if="errorMessage"
+        class="text-danger text-center"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
       <h1>Recherche d'une partie</h1>
 
       <p class="intro">
@@ -436,9 +505,15 @@ onUnmounted(() => {
       </button>
     </section>
 
-    <!-- Écran 3 : Partie en cours ou terminée -->
+    <!-- Screen 3 : Game board -->
     <section v-else-if="screen === 'playing'" class="panel game-panel">
-      
+      <p
+        v-if="errorMessage"
+        class="text-danger text-center"
+        role="alert"
+      >
+        {{ errorMessage }}
+      </p>
     <TicTacToeBoard
       v-if="myPlayer !== null"
       :my-player="myPlayer"
@@ -449,14 +524,8 @@ onUnmounted(() => {
       @back-to-lobby="backToLobby"
     />
 
-    <p v-else class="text-danger text-center">
-      Erreur : impossible de déterminer votre joueur.
-      <br>
-      Current user : {{ currentUser?.id }}
-      <br>
-      Party : {{ party?.id }}
-      <br>
-      Session : {{ party?.session?.id }}
+    <p v-else class="text-danger text-center" role="alert">
+      Impossible de récupérer les informations de la partie.
     </p>
     <button
   class="secondary-button"

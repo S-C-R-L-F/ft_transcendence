@@ -2,13 +2,29 @@ import { sendAuthRequestToBack } from '../site/sendAuthRequestToBack'
 import { getCookie } from '../site/getCookie'
 import type { Party, CurrentUser } from './TicTacToeTypes'
 
-const API_URL = 'https://localhost:8443'
+type RequestError = Error & {
+  status: number
+}
+
+async function readJson<T>(response: Response): Promise<T | null> {
+  try {
+    return await response.json() as T
+  } catch {
+    return null
+  }
+}
+
+function createRequestError(message: string, status: number): RequestError {
+  const error = new Error(`${message} (${status})`) as RequestError
+  error.status = status
+  return error
+}
 
 export async function joinMatchmaking(): Promise<Party>
 {
   const csrfToken = getCookie('csrftoken')
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/matchmaking/join/`,
+    `/api/matchmaking/join/`,
     {
       method: 'POST',
       headers: {
@@ -17,20 +33,19 @@ export async function joinMatchmaking(): Promise<Party>
     },
   )
 
-  const data = await response.json()
-  if (!response.ok || (response.status === 202 && data.success === false))
-    throw new Error(`Impossible de rejoindre le matchmaking (${response.status})`)
+  const data = await readJson<Party & { success?: boolean }>(response)
+  
+  if (!response.ok || data === null || (response.status === 202 && data.success === false))
+    throw createRequestError('Impossible de rejoindre le matchmaking', response.status)
 
-  const party: Party = data
-
-  return party
+  return data
 }
 
 export async function cancelMatchmaking(partyId: number): Promise<void>
 {
   const csrfToken = getCookie('csrftoken')
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/matchmaking/${partyId}/cancel/`,
+    `/api/matchmaking/${partyId}/cancel/`,
     {
       method: 'DELETE',
       headers: {
@@ -40,50 +55,46 @@ export async function cancelMatchmaking(partyId: number): Promise<void>
   )
 
   if (!response.ok)
-    throw new Error('Impossible d’annuler la recherche')
-}
+    throw createRequestError('Impossible d’annuler la recherche', response.status)}
 
 export async function getParty(partyId: number): Promise<Party>
 {
-  const response = await sendAuthRequestToBack(`${API_URL}/api/parties/${partyId}/`, {
+  const response = await sendAuthRequestToBack(`/api/parties/${partyId}/`, {
     method: 'GET',
   })
 
   if (!response.ok)
-  {
-    const error = new Error('Impossible de récupérer la partie') as Error & {
-      status: number
-    }
-    error.status = response.status
-    throw error
-  }
+    throw createRequestError('Impossible de récupérer la partie', response.status)
 
-  const party: Party = await response.json()
+  const party = await readJson<Party>(response)
+
+  if (party === null)
+    throw createRequestError('Réponse invalide lors de la récupération de la partie', response.status)
 
   return party
 }
 
 export async function getCurrentUser(): Promise<CurrentUser>
 {
-  const response = await sendAuthRequestToBack(`${API_URL}/api/me/`, {
+  const response = await sendAuthRequestToBack(`/api/me/`, {
     method: 'GET',
   })
 
   if (!response.ok)
-    throw new Error('Impossible de récupérer les informations utilisateur')
+    throw createRequestError('Impossible de récupérer les informations utilisateur', response.status)
 
-  const data = await response.json()
-  if (!data.success)
-    throw new Error('Impossible de récupérer les informations utilisateur')
+  const data = await readJson<{ success?: boolean; user?: CurrentUser }>(response)
 
-  const user: CurrentUser = data.user
-  return user
+  if (data === null || !data.success || data.user === undefined)
+    throw createRequestError('Réponse invalide lors de la récupération de l’utilisateur', response.status)
+
+  return data.user
 }
 
 export async function playMove(sessionId: number, position: number,): Promise<Party>
 {
   const csrfToken = getCookie('csrftoken')
-  const response = await sendAuthRequestToBack(`${API_URL}/api/sessions/${sessionId}/move/`, {
+  const response = await sendAuthRequestToBack(`/api/sessions/${sessionId}/move/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -93,10 +104,14 @@ export async function playMove(sessionId: number, position: number,): Promise<Pa
   })
 
   if (!response.ok)
-    throw new Error('Impossible de jouer ce coup')
+    throw createRequestError('Impossible de jouer ce coup', response.status)
 
-  const updatedParty: Party = await response.json()
-  return updatedParty
+  const party = await readJson<Party>(response)
+
+  if (party === null)
+    throw createRequestError('Réponse invalide après le coup', response.status)
+
+  return party
 }
 
 
@@ -105,7 +120,7 @@ export async function requestPartyRematch(partyId: number): Promise<Party>
   const csrfToken = getCookie('csrftoken')
 
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/parties/${partyId}/rematch/`,
+    `/api/parties/${partyId}/rematch/`,
     {
       method: 'POST',
       headers: {
@@ -114,13 +129,12 @@ export async function requestPartyRematch(partyId: number): Promise<Party>
     },
   )
 
-  const data = await response.json()
+  const data = await readJson<Party & { success?: boolean; detail?: string }>(response)
 
-  if (!response.ok || data.success === false)
-    throw new Error(data.detail || 'Impossible de demander une revanche')
+  if (!response.ok || data === null || data.success === false)
+    throw createRequestError(data?.detail || 'Impossible de demander une revanche', response.status)
 
-  const updatedParty: Party = data
-  return updatedParty
+  return data
 }
 
 
@@ -129,7 +143,7 @@ export async function leaveParty(partyId: number): Promise<void>
   const csrfToken = getCookie('csrftoken')
 
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/parties/${partyId}/leave/`,
+    `/api/parties/${partyId}/leave/`,
     {
       method: 'POST',
       headers: {
@@ -139,7 +153,7 @@ export async function leaveParty(partyId: number): Promise<void>
   )
 
   if (!response.ok)
-    throw new Error('Impossible de quitter la partie')
+        throw createRequestError('Impossible de quitter la partie', response.status)
 }
 
 export async function sendHeartbeat(partyId: number): Promise<void>
@@ -147,7 +161,7 @@ export async function sendHeartbeat(partyId: number): Promise<void>
   const csrfToken = getCookie('csrftoken')
 
   const response = await sendAuthRequestToBack(
-    `${API_URL}/api/parties/${partyId}/heartbeat/`,
+    `/api/parties/${partyId}/heartbeat/`,
     {
       method: 'POST',
       headers: {
@@ -157,5 +171,5 @@ export async function sendHeartbeat(partyId: number): Promise<void>
   )
 
   if (!response.ok)
-    throw new Error('Impossible d’envoyer le heartbeat')
-}
+    throw createRequestError('Impossible d’envoyer le heartbeat', response.status)
+  }
