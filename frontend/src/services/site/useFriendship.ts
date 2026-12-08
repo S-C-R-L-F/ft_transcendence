@@ -173,7 +173,6 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		friendshipRefreshTimer = window.setInterval(() => {
 			// skip this refresh if a loading or a user action is already running
 			if (!isLoading.value) {
-				friendError.value = '' 
 				void loadFriendships()
 			}
 		}, PROFIL_REFRESH_INTERVAL)
