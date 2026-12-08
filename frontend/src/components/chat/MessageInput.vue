@@ -33,7 +33,7 @@ function submitMessage() {
 			@input="content = content.slice(0, maxMessageLength)"
 			placeholder="Écrire un message"
 		/>
-		<button type="submit" :disabled="disabled">Envoyer</button>
+		<BButton variant="outline-secondary" class="btn-custom" type="submit">Envoyer</BButton>
 	</form>
 </template>
 
@@ -41,9 +41,9 @@ function submitMessage() {
 .message-input {
   display: flex;
   gap: 12px;
-  padding: 16px 24px 24px;
-  border-top: 1px solid #dee2e6;
-  background: white;
+  padding: 16px 24px 0px;
+  /* border-top: 1px solid #dee2e6; */
+  background: transparent;
 }
 
 .message-input input {
@@ -56,11 +56,13 @@ function submitMessage() {
 }
 
 .message-input input:focus {
-  border-color: #0d6efd;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+  /* border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15); */
+  border-color: #bd6b35;
+  box-shadow: 0 0 0 0.25rem rgba(241, 114, 29, 0.25);
 }
 
-.message-input button {
+/* .message-input button {
   padding: 12px 20px;
   border: 0;
   border-radius: 8px;
@@ -68,14 +70,7 @@ function submitMessage() {
   background: #0d6efd;
   font-weight: 600;
   cursor: pointer;
-}
+} */
 
-.message-input button:hover {
-  background: #0b5ed7;
-}
 
-.message-input button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 </style>
