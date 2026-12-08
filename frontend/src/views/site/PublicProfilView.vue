@@ -6,6 +6,12 @@ import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { formattedDate } from '@/services/site/formatted_date'
 import headerLogo from '@/assets/site/Avatar/AvatarJeton.svg'
 import BackLink from '@/components/site/BackLink.vue'
+import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
+import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
+import AchievementsList from '@/components/analytics/AchievementsList.vue'
+import PlayerStats from '@/components/analytics/PlayerStats.vue'
+
+
 
 const route = useRoute()
 const router = useRouter()
@@ -25,6 +31,24 @@ const profileId = computed(() => Number(route.params.id))
 // If no avatar is selected, use the default avatar
 const profilAvatar = computed(() => profile.value?.avatar || defaultAvatar)
 const joinedDate = computed(() => formattedDate(profile.value?.date_joined))
+
+const {
+  userStats,
+  statsLoading,
+  statsError,
+  matchesLoading,
+  winRate,
+  playerProgression,
+  playerAchievements,
+  loadUserStats,
+  loadUserMatches
+} = useProfileAnalytics(computed(() => {
+  if (Number.isNaN(profileId.value)) {
+    return null
+  }
+
+  return profileId.value
+}))
 
 // If viewing your own public profile, hide the friend request option
 // Compare the ID returned by the backend with the ID in the store
@@ -64,7 +88,7 @@ async function loadPublicProfile() {
 		if (!response.ok) throw new Error()
 			// UserProfileView directly returns { id, username, avatar, date_joined }
 			profile.value = await response.json()
-	} catch (error) {
+	} catch {
 		errorMessage.value = 'Impossible de charger ce profil'
 	} finally {
 		// Without resetting this to false, the page will load indefinitely
@@ -73,7 +97,16 @@ async function loadPublicProfile() {
 }
 
 // watch + immediate: loads on the first render AND whenever the ID changes (e.g. /users/3 -> /users/5)
-watch(profileId, loadPublicProfile, { immediate: true })
+watch(profileId, async (id) => {
+	await loadPublicProfile()
+	if (Number.isNaN(id)) return
+
+	await Promise.all([
+
+	loadUserStats(),
+	loadUserMatches()
+])
+}, { immediate: true })
 
 /* **************************************************
    2. STATUT EN LIGNE
@@ -107,13 +140,7 @@ async function handleRemoveFriend() {
 	}
 
 }
-/* ============================================================
-   4. STATS RÉDUITES (valeurs à remplacer par celles du back)
-   ============================================================ */
-const gameStats = ref([
-	{ label: 'Parties jouées', value: '—' },
-	{ label: 'Victoires', value: '—' },
-])
+
 </script>
 
 <template>
@@ -184,20 +211,31 @@ const gameStats = ref([
 					</section>
 				</BCol>
 
-<!-- Column 2 - SUMMARY STATISTICS ----------- > Replace and remove by Lyes -->
+<!-- Column 2 - PUBLIC PROFILE ANALYTICS -->
 				<BCol cols="12" md="7" lg="8">
-					<section class="profile-card" aria-labelledby="statsTitle">
-						<h3 id="statsTitle" class="card-title">Statistiques de jeu</h3>
-						<BRow class="g-3">
-							<!-- v-for = one tile per item in gameStats -->
-							<BCol v-for="stat in gameStats" :key="stat.label" cols="6">
-								<div class="stat-tile">
-									<div class="stat-value">{{ stat.value }}</div>
-									<div class="stat-label">{{ stat.label }}</div>
-								</div>
-							</BCol>
-						</BRow>
-					</section>
+				  <section class="profile-card" aria-labelledby="statsTitle">
+				    <h3 id="statsTitle" class="card-title">Statistiques de jeu</h3>
+				
+				    <PlayerProgression
+				      :progression="playerProgression"
+				      :loading="statsLoading"
+				    />
+				
+				    <AchievementsList
+				      :achievements="playerAchievements"
+				      :loading="statsLoading || matchesLoading"
+				    />
+				
+				    <PlayerStats
+				      :user-stats="userStats"
+				      :win-rate="winRate"
+				      :current-rank="null"
+				      :stats-loading="statsLoading"
+				      :stats-error="statsError"
+				      :leaderboard-loading="false"
+				      :show-rank="false"
+				    />
+				  </section>
 				</BCol>
 			</BRow>
 		</BContainer>

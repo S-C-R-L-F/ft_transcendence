@@ -33,13 +33,7 @@ const props = defineProps<Props>()
       <div class="empty-results-icon" aria-hidden="true">
         🎮
       </div>
-
       <h4>Aucune partie jouée pour le moment</h4>
-
-      <p>
-        Jouez votre première partie pour découvrir
-        vos statistiques et votre répartition des résultats !
-      </p>
     </div>
   </div>
 </template>

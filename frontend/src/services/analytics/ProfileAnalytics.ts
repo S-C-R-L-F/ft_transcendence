@@ -1,5 +1,5 @@
 
-import { ref, computed } from 'vue'
+import { ref, computed, type Ref } from 'vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import {
   getUserStats,
@@ -35,8 +35,12 @@ type ActivityDatasetKey =
   | 'losses'
   | 'draws'
 
-export function useProfileAnalytics() {
+export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   const authentificationStore = useAuthentificationStore()
+
+  const analyticsUserId = targetUserId ?? computed(
+    () => authentificationStore.currentUserId
+  )
 
   // Loading and error states
   const userStats = ref<UserStats | null>(null)
@@ -83,7 +87,7 @@ export function useProfileAnalytics() {
   })
 
   const currentRank = computed(() => {
-    const userId = authentificationStore.currentUserId
+    const userId = analyticsUserId.value
 
     if (userId === null) {
       return null
@@ -245,7 +249,7 @@ export function useProfileAnalytics() {
 
   // Load player statistics
   async function loadUserStats() {
-    const userId = authentificationStore.currentUserId
+    const userId = analyticsUserId.value
 
     if (userId === null) {
       statsError.value = 'Utilisateur non connecté.'
@@ -279,7 +283,7 @@ export function useProfileAnalytics() {
 
   // Load match history
   async function loadUserMatches() {
-    const userId = authentificationStore.currentUserId
+    const userId = analyticsUserId.value
 
     if (userId === null) {
       matchesError.value = 'Utilisateur non connecté.'
