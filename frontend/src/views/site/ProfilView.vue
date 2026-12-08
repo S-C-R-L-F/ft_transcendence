@@ -260,7 +260,7 @@ onMounted(() => {
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
 								<input id="newFriendName" v-model="newFriendName" class="form-control" placeholder="Nom d'utilisateur de l'ami" :class="{ 'is-invalid': friendError }"/>
-								<BButton type="submit" variant="primary" :disabled="isSubmitting" data-testid="add-friend">
+								<BButton type="submit" variant="outline-primary" class="btn-custom mt-4" :disabled="isSubmitting" data-testid="add-friend">
 									Ajouter
 								</BButton>
 							</form>
@@ -275,7 +275,7 @@ onMounted(() => {
 										<span>{{ friend.name }}</span>
 										<span class="text-muted small">{{ friend.is_online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
-									<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)"> 
+									<BButton variant="danger" size="sm" :disabled="isSubmitting" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)"> 
 										Supprimer
 									</BButton>
 								</li>
@@ -308,7 +308,7 @@ onMounted(() => {
 											<ul v-else class="friend-list">
 												<li v-for="request in sentRequests" :key="request.id" class="friend-item">
 													<span>{{ request.addressee_username }}</span>
-													<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" @click="handleRemoveFriend(request.id)">
+													<BButton variant="outline-primary" class="btn-custom mt-4" size="sm" :disabled="isSubmitting" @click="handleRemoveFriend(request.id)">
 														Annuler
 													</BButton>
 												</li>
@@ -327,10 +327,10 @@ onMounted(() => {
 												<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
 													<span>{{ request.requester_username }}</span>
 													<div class="d-flex gap-2">
-														<BButton variant="primary" size="sm" class="flex-column" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'accept')">
+														<BButton variant="outline-primary" class="btn-custom" size="sm" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'accept')">
 															Accepter
 														</BButton>
-														<BButton variant="outline-secondary" size="sm" class="flex-column" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'reject')">
+														<BButton variant="danger" size="sm" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'reject')">
 															Refuser
 														</BButton>
 													</div>
