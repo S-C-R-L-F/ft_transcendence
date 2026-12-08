@@ -30,7 +30,11 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 
 	const friends = computed(() =>
 		acceptedFriendships.value.map((friendship) => ({
-			id: friendship.id, name: friendship.requester === userId.value ? friendship.addressee_username : friendship.requester_username, is_online: friendship.is_online,
+			// id: friendship.id, name: friendship.requester === userId.value ? friendship.addressee_username : friendship.requester_username, is_online: friendship.is_online,
+			id: friendship.id,
+			userId: friendship.requester === userId.value ? friendship.addressee : friendship.requester,
+			name: friendship.requester === userId.value ? friendship.addressee_username : friendship.requester_username,
+			is_online: friendship.is_online,
 		})),
 	)
 
@@ -169,6 +173,7 @@ export function useFriendship(userId: Readonly<Ref<number | null>>) {
 		friendshipRefreshTimer = window.setInterval(() => {
 			// skip this refresh if a loading or a user action is already running
 			if (!isLoading.value) {
+				friendError.value = '' 
 				void loadFriendships()
 			}
 		}, PROFIL_REFRESH_INTERVAL)
