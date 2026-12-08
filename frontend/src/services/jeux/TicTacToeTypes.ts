@@ -4,7 +4,7 @@ export type PlayerSlot = 1 | 2
 
 export type Cell = Player | null
 
-export type GameResult = 'X_WIN' | 'O_WIN' | 'DRAW' | 'FORFEIT'
+export type GameResult = 'X_WIN' | 'O_WIN' | 'DRAW' | 'FORFEIT' | ''
 
 export type MatchResult = {
   winner: Player | null

@@ -48,6 +48,18 @@ let currentSessionId: number | null = null
 let finishedSessionId: number | null = null
 let matchmakingRequestId = 0
 
+function getRequestErrorMessage(error: unknown, fallback: string): string {
+  if (
+    error instanceof Error &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.message
+  )
+    return error.message
+
+  return fallback
+}
+
 async function pollParty(partyId: number)
 {
   const generation = pollingGeneration
@@ -136,23 +148,25 @@ async function pollParty(partyId: number)
     }
   
   }
+  
   catch (error)
   {
     if (!pollingActive || generation !== pollingGeneration || party.value?.id !== partyId)
-     return
-
-    const requestError = error as Error & {
-      status?: number
-    }
-
-    if (requestError.status === 401 || requestError.status === 403 || requestError.status === 404)
-    {
-      stopPartyPolling()
-      party.value = null
-      currentSessionId = null
-      finishedSessionId = null
-      screen.value = 'lobby'
       return
+
+    if (error instanceof Error && 'status' in error && typeof error.status === 'number')
+    {
+      const status = error.status
+
+      if (status === 401 || status === 403 || status === 404)
+      {
+        stopPartyPolling()
+        party.value = null
+        currentSessionId = null
+        finishedSessionId = null
+        screen.value = 'lobby'
+        return
+      }
     }
 
     pollingTimer = setTimeout(() => {
@@ -259,12 +273,15 @@ async function findMatch()
     party.value = newParty
     startPartyPolling(newParty.id)
   }
-  catch
+  catch (error)
   {
     if (requestId !== matchmakingRequestId)
       return
 
-    errorMessage.value = 'Impossible de trouver une partie.'
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de trouver une partie.',
+    )
     party.value = null
     currentUser.value = null
     screen.value = 'lobby'
@@ -301,9 +318,12 @@ async function handlePlayMove(position: number)
       }
     }
   }
-  catch
+  catch (error)
   {
-    errorMessage.value = 'Impossible de jouer ce coup. La partie va être actualisée.'
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de jouer ce coup. La partie va être actualisée.',
+    )
   }
 }
 
@@ -377,9 +397,12 @@ async function requestRematch()
     if (updatedParty.status === 'REMATCH')
       rematchStatus.value = 'pending'
   }
-  catch
+  catch (error)
   {
-    errorMessage.value = 'Impossible de demander une revanche.'
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de demander une revanche.',
+    )
   }
 }
 
@@ -393,10 +416,13 @@ async function backToLobby()
     if (party.value !== null)
       await leaveParty(party.value.id)
   }
-  catch
+  catch (error)
   {
-    errorMessage.value = 'Impossible de quitter correctement la partie.'
-    
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de quitter correctement la partie.',
+    )
+
     if (party.value !== null)
       startPartyPolling(party.value.id)
 
@@ -423,9 +449,12 @@ async function cancelSearch()
     if (party.value !== null)
       await cancelMatchmaking(party.value.id)
   }
-  catch
+  catch (error)
   {
-    errorMessage.value = 'Impossible d’annuler la recherche.'
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible d’annuler la recherche.',
+    )
 
     if (party.value !== null)
       startPartyPolling(party.value.id)
@@ -440,6 +469,7 @@ async function cancelSearch()
 }
 
 onUnmounted(() => {
+  ++matchmakingRequestId
   stopPartyPolling()
 })
 
