@@ -5,6 +5,7 @@
 	import { formattedDate } from '@/services/site/formatted_date'
 	import BackLink from '@/components/site/BackLink.vue'
 	import ScrollButton from '@/components/site/scrollTo.vue'
+	import UserProfilLink from '@/components/site/UserProfilLink.vue'
 	import { useFriendship } from '@/services/site/useFriendship'
 
 	// In the template, use {{ userName }} and {{ userMail }} to display the logged-in user's information
@@ -23,7 +24,6 @@
 	const userRawDateJoined = computed(() => authentificationStore.currentUserDateJoined)
 	const userDateJoined = computed(() => formattedDate(userRawDateJoined.value))
 
-
 	function handleGoToSettings()
 	{
 		router.push('/settings')
@@ -32,7 +32,7 @@
 	{
 		router.push(`/users/${userId.value}`)
 	}
-//Bloc analytics ---------------------------> A remplacer et supprimer par Lyes
+//Bloc analytics ---------------------------> 
 import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
 import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
 import AchievementsList from '@/components/analytics/AchievementsList.vue'
@@ -100,7 +100,6 @@ onMounted(() => {
 })
 
 //Friendship Bloc ------------------------>
-
 	const {
 		friends,
 		receivedRequests,
@@ -145,7 +144,6 @@ onMounted(() => {
 						<ScrollButton target="friendsTitle" label="Mes amis" />
 						<ScrollButton class="shortcut-gap-after-friends" target="succes-title" label="Succès" />
 						<ScrollButton target="results-distribution-title" label="Répartition des résultats" />
-						<ScrollButton target="results-distribution-title" label="Résultats" />
 						<ScrollButton target="match-history-title" label="Historique" />
 						<ScrollButton target="leaderboard-title" label="Classement général" />
 						<ScrollButton target="activity-analytics-title" label="Activité" />
@@ -291,7 +289,8 @@ onMounted(() => {
 									<div class="d-flex align-items-center gap-2">
 										<!-- Badge alone -->
 										<span class="status-dot" :class="friend.is_online ? 'is-online' : 'is-offline'" role="img" :aria-label="friend.is_online ? 'En ligne' : 'Hors ligne'"></span>
-										<span>{{ friend.name }}</span>
+										<!-- <span>{{ friend.name }}</span> -->
+										<UserProfilLink :user-id="friend.userId" :user-name="friend.name" />
 									</div>
 									<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)">
 										Supprimer
@@ -408,7 +407,12 @@ onMounted(() => {
 	
 }
 .shortcut-gap-after-friends {
-	margin-left: 6rem !important;
+	margin-left: 8rem !important;
+}
+@media (max-width: 991.98px) {
+	.shortcut-gap-after-friends {
+		margin-left: 0 !important;
+	}
 }
 .card-title {
 	font-size: 1.1rem;

@@ -10,7 +10,7 @@ import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
 import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
 import AchievementsList from '@/components/analytics/AchievementsList.vue'
 import PlayerStats from '@/components/analytics/PlayerStats.vue'
-
+import ScrollButton from '@/components/site/scrollTo.vue'
 
 
 const route = useRoute()
@@ -163,7 +163,7 @@ async function handleRemoveFriend() {
 			<BRow v-else-if="profile" class="g-4">
 <!-- Column 1 - INFORMATION SECTION -->
 				<BCol cols="12" md="5" lg="4">
-					<section class="profile-card" aria-labelledby="infoTitle">
+					<section class="profile-card profile-info-card" aria-labelledby="infoTitle">
 						<h3 id="infoTitle" class="card-title">Informations</h3>
 						<div class="text-center mb-3">
 				<!-- Avatar + username -->
@@ -194,7 +194,7 @@ async function handleRemoveFriend() {
 				<!-- Friend request/removal buttons -->
 <!-- To be adapted by Ferdinand -------------------------------------------------------->
 						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
-							<BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
+							<BButton v-if="friendshipStatus === 'none'" variant="outline-secondary" class="btn-custom" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
 								Ajouter en ami
 							</BButton>
 							<BButton v-else-if="friendshipStatus === 'sent'" variant="outline-secondary" disabled data-testid="friend-request-sent">
@@ -235,6 +235,9 @@ async function handleRemoveFriend() {
 				      :leaderboard-loading="false"
 				      :show-rank="false"
 				    />
+					<div class="d-flex justify-content-end mt-3">
+						<ScrollButton target="top" />
+					</div>
 				  </section>
 				</BCol>
 			</BRow>
@@ -261,6 +264,10 @@ async function handleRemoveFriend() {
 	border-radius: 12px;
 	padding: 1.5rem;
 	height: 100%;
+}
+
+.profile-info-card {
+	height: auto;
 }
 
 .card-title {
