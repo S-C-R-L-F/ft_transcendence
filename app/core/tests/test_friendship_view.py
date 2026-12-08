@@ -417,6 +417,20 @@ class FriendshipDecisionViewTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.perceval)
 
+    def assert_decision_failure(self, response):
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_202_ACCEPTED,
+        )
+        self.assertEqual(
+            response.data,
+            {
+                "success": False,
+                "detail": "Cette invitation n'est plus disponible.",
+            },
+        )
+
+
     def test_accept_request(self):
         url = reverse(
             "friendship-accept",
@@ -459,8 +473,7 @@ class FriendshipDecisionViewTests(TestCase):
 
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
+        self.assert_decision_failure(response)
         self.friendship.refresh_from_db()
         self.assertEqual(
             self.friendship.status,
@@ -473,10 +486,14 @@ class FriendshipDecisionViewTests(TestCase):
             kwargs={"id": self.friendship.id},
         )
 
-        self.client.post(url)
         response = self.client.post(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        
+        response = self.client.post(url)
+        self.assert_decision_failure(response)
+        self.friendship.refresh_from_db()
+        self.assertEqual(self.friendship.status, FriendshipStatus.ACCEPTED)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_cannot_accept_rejected_request(self):
         self.friendship.status = FriendshipStatus.REJECTED
@@ -488,8 +505,10 @@ class FriendshipDecisionViewTests(TestCase):
         )
 
         response = self.client.post(url)
+        self.assert_decision_failure(response)
+        self.friendship.refresh_from_db()
+        self.assertEqual(self.friendship.status, FriendshipStatus.REJECTED)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_decision_requires_authentication(self):
         self.client.force_authenticate(user=None)
@@ -505,6 +524,265 @@ class FriendshipDecisionViewTests(TestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
+
+
+    # un utilisateur ne peut pas accepter ou refuser une invitation destinée à quelqu'un d'autre
+    def test_other_user_cannot_accept(self):
+        other = User.objects.create_user(
+            username="OtherUser",
+            email="other@example.com",
+            password="TestPassword123!",
+        )
+
+        self.client.force_authenticate(user=other)
+
+        url = reverse(
+            "friendship-accept",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.PENDING,
+        )
+
+    def test_cannot_accept_unknown_request(self):
+        url = reverse(
+            "friendship-accept",
+            kwargs={"id": 424242},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+        self.assertEqual(Friendship.objects.count(), 1)
+
+
+    def test_cannot_accept_cancelled_request(self):
+        friendship_id = self.friendship.id
+        self.client.force_authenticate(user=self.karadoc)
+
+        delete_url = reverse("friendship-delete", kwargs={"id": friendship_id})
+
+        response = self.client.delete(delete_url)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+
+        self.client.force_authenticate(user=self.perceval)
+        url = reverse("friendship-accept", kwargs={"id": friendship_id})
+
+        response = self.client.post(url)
+        self.assert_decision_failure(response)
+        self.assertFalse(Friendship.objects.filter(id=friendship_id).exists())
+
+    def test_requester_cannot_reject(self):
+        self.client.force_authenticate(user=self.karadoc)
+
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.PENDING,
+        )
+
+
+    def test_cannot_reject_twice(self):
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        response = self.client.post(url)
+        self.assert_decision_failure(response)
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.REJECTED,
+        )
+
+    def test_cannot_reject_accepted_request(self):
+        self.friendship.status = FriendshipStatus.ACCEPTED
+        self.friendship.save()
+
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.ACCEPTED,
+        )
+
+    def test_cannot_reject_unknown_request(self):
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": 424242},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+        self.assertEqual(Friendship.objects.count(), 1)
+
+
+    def test_successful_decision_updates_timestamp(self):
+        old_timestamp = timezone.now() - timedelta(days=1)
+
+        Friendship.objects.filter(
+            id=self.friendship.id,
+        ).update(updated_at=old_timestamp)
+
+        url = reverse(
+            "friendship-accept",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.friendship.refresh_from_db()
+
+        self.assertGreater(
+            self.friendship.updated_at,
+            old_timestamp,
+        )
+
+    def test_failed_decision_preserves_timestamp(self):
+        self.friendship.status = FriendshipStatus.ACCEPTED
+        self.friendship.save()
+        self.friendship.refresh_from_db()
+
+        old_timestamp = self.friendship.updated_at
+
+        url = reverse(
+            "friendship-accept",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+
+        self.friendship.refresh_from_db()
+
+        self.assertEqual(
+            self.friendship.updated_at,
+            old_timestamp,
+        )
+
+
+    def test_other_user_cannot_reject(self):
+        other = User.objects.create_user(
+            username="OtherUser",
+            email="other@example.com",
+            password="TestPassword123!",
+        )
+
+        self.client.force_authenticate(user=other)
+
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assert_decision_failure(response)
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(self.friendship.status, FriendshipStatus.PENDING)
+
+    def test_cannot_reject_cancelled_request(self):
+        friendship_id = self.friendship.id
+
+        self.client.force_authenticate(user=self.karadoc)
+
+        delete_url = reverse(
+            "friendship-delete",
+            kwargs={"id": friendship_id},
+        )
+
+        response = self.client.delete(delete_url)
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+        self.client.force_authenticate(user=self.perceval)
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": friendship_id},
+        )
+
+        response = self.client.post(url)
+        self.assert_decision_failure(response)
+        self.assertFalse(Friendship.objects.filter(id=friendship_id).exists())
+
+    def test_reject_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.PENDING,
+        )
+
+
+    def test_decision_requires_csrf(self):
+        client = APIClient(enforce_csrf_checks=True)
+
+        token = AccessToken.for_user(self.perceval)
+        client.cookies[settings.JWT_ACCESS_COOKIE] = str(token)
+
+        for decision in ("accept", "reject"):
+            with self.subTest(decision=decision):
+                url = reverse(
+                    f"friendship-{decision}",
+                    kwargs={"id": self.friendship.id},
+                )
+
+                response = client.post(url)
+
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+                self.friendship.refresh_from_db()
+                self.assertEqual(self.friendship.status, FriendshipStatus.PENDING)
+
 
 @override_settings(USER_STATUS_TIMEOUT=30)
 class FriendshipFriendsViewTests(TestCase):
@@ -791,30 +1069,6 @@ class FriendshipDeleteViewTests(TestCase):
 # une requête POST ou DELETE avec un JWT valide, mais sans CSRF, doit être refusée
 # une demande existante ne peut pas être recréée dans le sens inverse
 
-    # un utilisateur ne peut pas accepter ou refuser une invitation destinée à quelqu'un d'autre
-    def test_other_user_cannot_accept(self):
-        other = User.objects.create_user(
-            username="OtherUser",
-            email="other@example.com",
-            password="TestPassword123!",
-        )
-
-        self.client.force_authenticate(user=other)
-
-        url = reverse(
-            "friendship-accept",
-            kwargs={"id": self.friendship.id},
-        )
-
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
-        self.friendship.refresh_from_db()
-        self.assertEqual(
-            self.friendship.status,
-            FriendshipStatus.PENDING,
-        )
 
     # une relation BLOCKED ne peut pas être supprimée via le endpoint d'amitié (à voir pour BLOCKEd)
     def test_cannot_delete_blocked_friendship(self):
