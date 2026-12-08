@@ -12,6 +12,7 @@ import AchievementsList from '@/components/analytics/AchievementsList.vue'
 import PlayerStats from '@/components/analytics/PlayerStats.vue'
 
 
+import { useFriendship } from '@/services/site/useFriendship'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,6 +56,7 @@ const {
 const isOwnProfile = computed(() =>
 	profile.value !== null && profile.value.id === authentificationStore.currentUserId
 )
+const userId = computed(() => authentificationStore.currentUserId)
 // 
 async function loadPublicProfile() {
 	// If the requested ID is not a number
@@ -117,30 +119,44 @@ const isOnline = ref(false)
 /* **************************************************
    3. RELATION D'AMITIÉ + BOUTONS
    ************************************************** */
-  
-  // Friendship status -> not friends / awaiting acceptance / friends
-  const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
-  // Track the friend request/removal state to prevent repeated button clicks
-  const isAddDeleteFriendLoading = ref(false)
+const {
+	friends,
+	receivedRequests,
+	sentRequests,
+	isSubmitting: isFriendshipLoading,
+	newFriendName,
+	friendError,
+	errorMessage: friendshipErrorMessage,
+	successMessage: friendshipSuccessMessage,
+	handleAddFriend: sendFriendRequest,
+	handleRequestDecision,
+	handleRemoveFriend: removeFriendship,
+} = useFriendship(userId)
 
-async function handleAddFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
+const acceptedFriendship = computed(() =>
+	friends.value.find((friend) => friend.userId === profileId.value)
+)
+// const isOnline = computed(() => acceptedFriendship.value?.is_online ?? false)
+const outgoingRequest = computed(() =>
+	sentRequests.value.find((request) => request.addressee === profileId.value)
+)
+const incomingRequest = computed(() =>
+	receivedRequests.value.find((request) => request.requester === profileId.value)
+)
+
+async function handleAddProfileFriend() {
+	if (!profile.value) return
+	newFriendName.value = profile.value.username
+	await sendFriendRequest()
 }
-async function handleRemoveFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
 
-}
-
+/* ============================================================
+   4. STATS RÉDUITES (valeurs à remplacer par celles du back)
+   ============================================================ */
+const gameStats = ref([
+	{ label: 'Parties jouées', value: '—' },
+	{ label: 'Victoires', value: '—' },
+])
 </script>
 
 <template>
@@ -173,17 +189,9 @@ async function handleRemoveFriend() {
 							</div>
 							<!-- Badge + text: status is not conveyed by color alone -->
 				<!-- in/off line -->
-							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
-								<span class="status-dot is-online" aria-hidden="true"></span>
-								<span class="text-muted small">En ligne</span>
-							</div>
-							<div v-else-if="isOnline" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
-								<span class="status-dot is-online" aria-hidden="true"></span>
-								<span class="text-muted small">En ligne</span>
-							</div>
-							<div v-else class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
-								<span class="status-dot" :class="isOnline ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
-								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
+							<div v-if="acceptedFriendship" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+								<span class="status-dot" :class="acceptedFriendship.is_online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
+								<span class="text-muted small">{{ acceptedFriendship.is_online ? 'En ligne' : 'Hors ligne' }}</span>
 							</div>
 						</div>
 				<!-- Member since -->
@@ -192,22 +200,32 @@ async function handleRemoveFriend() {
 							<div class="info-value">{{ joinedDate }}</div>
 						</div>
 				<!-- Friend request/removal buttons -->
-<!-- To be adapted by Ferdinand -------------------------------------------------------->
-						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
-							<BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
-								Ajouter en ami
-							</BButton>
-							<BButton v-else-if="friendshipStatus === 'sent'" variant="outline-secondary" disabled data-testid="friend-request-sent">
-								Demande envoyée
-							</BButton>
-							<BButton v-else variant="outline-danger" :disabled="isAddDeleteFriendLoading" data-testid="remove-friend" @click="handleRemoveFriend">
-								Supprimer des amis
-							</BButton>
+						<div v-if="authentificationStore.isLoggedIn && !isOwnProfile" class="d-grid gap-2 mt-3">
+								<BButton v-if="acceptedFriendship" type="button" variant="danger" :disabled="isFriendshipLoading" @click="removeFriendship(acceptedFriendship.id)" >
+								Supprimer l'ami
+								</BButton>
+								<BButton v-else-if="outgoingRequest" type="button"variant="outline-primary" class="btn-custom mt-4" :disabled="isFriendshipLoading" @click="removeFriendship(outgoingRequest.id)" >
+								Annuler la demande
+								</BButton>
+								<template v-else-if="incomingRequest">
+									<BButton type="button" variant="outline-primary" class="btn-custom"  :disabled="isFriendshipLoading" @click="handleRequestDecision(incomingRequest.id, 'accept')" >
+										Accepter
+									</BButton>
+									<BButton type="button" variant="danger" :disabled="isFriendshipLoading" @click="handleRequestDecision(incomingRequest.id, 'reject')" >
+										Refuser
+									</BButton>
+								</template>
+										<BButton v-else type="button" variant="outline-primary" class="btn-custom mt-4" :disabled="isFriendshipLoading" @click="handleAddProfileFriend">
+										Ajouter en ami
+										</BButton>
+									<p v-if="friendError" role="alert" class="text-danger">{{ friendError }}</p>
+										<p v-if="friendshipErrorMessage" role="alert" class="text-danger">
+											{{ friendshipErrorMessage }}
+										</p>
+										<p v-if="friendshipSuccessMessage" role="status" class="text-success">
+											{{ friendshipSuccessMessage }}
+										</p>
 						</div>
-						<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
-							Voici ce que les autres utilisateurs voient de ton profil
-						</p>
-						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div>
 					</section>
 				</BCol>
 
