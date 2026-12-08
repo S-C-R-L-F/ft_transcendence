@@ -1,4 +1,5 @@
 # bonne pratique : regrouper imports en 3 catégories : std, django, lib externes
+import time
 from functools import wraps
 
 from django.conf import settings
@@ -202,7 +203,7 @@ class CookieLogoutView(APIView):
 
         return response
 
-
+ACCESS_RENEW_MARGIN_SECONDS = 30
 
 @method_decorator(csrf_protect, name="dispatch") #protection csrf explicite
 class AuthSessionView(APIView):
@@ -220,12 +221,20 @@ class AuthSessionView(APIView):
                 #méthodes de validation simpleJWT
                 token = jwt_auth.get_validated_token(access_cookie) # token valide ?
                 user = jwt_auth.get_user(token) # user associé si authentifiable
-
-                return Response({
-                    "authenticated": True,
-                    "user": CurrentUserSerializer(user).data,
-                })
-
+#ADD FROM SEB
+                remaining = token["exp"] - time.time()
+                if remaining > ACCESS_RENEW_MARGIN_SECONDS:
+                    
+#END ADD FROM SEB
+#INDENT ADD BY SEB
+                    return Response({
+                        "authenticated": True,
+                        "user": CurrentUserSerializer(user).data,
+                    })
+                #Session close to expired, renew refresh 
+                # Without refresh token valid, session is done (response "non auth")
+                # Front redirect to /login without sending 401 console error
+#END INDENT ADD BY SEB
             except (InvalidToken, AuthenticationFailed, TokenError):
                 # cas access token expiré ou invalide
                 # on va taper sur le refresh token
