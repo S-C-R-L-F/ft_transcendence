@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 import BackLink from '@/components/site/BackLink.vue'
-import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
 import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
@@ -72,7 +71,7 @@ async function handleRegister()
   submitState.value = true
 try 
   {
-	const backendResponse = await sendRegisterToBack(
+	await sendRegisterToBack(
 				userName.value, userMail.value, userPassword.value, userPassword2.value)
 
 	// If the backend rejects the request (username already taken, format error, etc.), throw an error for the catch block

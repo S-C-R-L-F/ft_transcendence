@@ -21,7 +21,7 @@
 	  {
 		await sendGeneralHeartbeat()
 	  }
-	  catch (error)
+	  catch
 	  {
 		//Heartbeat retries 10s later
 	  }
@@ -36,7 +36,6 @@
 	  }
 	}
 	
-
 	function startGeneralHeartbeat()
 	{
 	  if (heartbeatTimer !== null)

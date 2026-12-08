@@ -1,6 +1,6 @@
 <script setup lang="ts">
 	import { ref, computed, watch, onBeforeUnmount } from 'vue'
-
+	import type { UpdatedUser } from '@/services/site/updateProfil'
 	import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
 	import popUpModal from '@/components/site/popUpModal.vue'
 	import { sendAvatarToBack, sendUserNameToBack, sendUserMailToBack, sendPasswordToBack,
@@ -24,7 +24,7 @@
 	// emit = the popup sends data to SettingsView.vue
 	const emit = defineEmits<{
 		(e: 'update:modelValue', value: boolean): void
-		(e: 'updated', payload: { field: string; user?: any; avatar?: string }): void   // change accepted by the backend
+		(e: 'updated', payload: { field: string; user?: UpdatedUser; avatar?: string }): void   // change accepted by the backend
 	}>()
 
 	// Current information

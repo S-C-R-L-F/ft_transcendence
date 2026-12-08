@@ -1,6 +1,5 @@
 <script setup lang="ts">
 	import { ref, computed } from 'vue'
-	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import BackLink from '@/components/site/BackLink.vue'
 
@@ -8,12 +7,9 @@
 	import EditProfilPopup from '@/components/site/EditProfilPopup.vue'
 	import type { UpdatedUser } from '@/services/site/updateProfil'
 
-
-	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
 	// User information section
-	const userId = computed(() => authentificationStore.currentUserId)
 	const userName = computed(() => authentificationStore.currentUserName)
 	const userMail = computed(() => authentificationStore.currentUserMail)
 	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
@@ -33,7 +29,7 @@
 	}
 
 	// Called by the popup when the backend accepts the update
-	function handleProfilUpdated(payload: { field: string; user?: any; avatar?: string })
+	function handleProfilUpdated(payload: { field: string; user?: UpdatedUser; avatar?: string })
 	{
 		// Get the currentUser object from the store
 		const storedUser = authentificationStore.currentUser
@@ -72,7 +68,7 @@
 <!-- Welcome heading -->
 			<div class="flex-grow-1 d-flex justify-content-center flex-column align-items-center w-100 px-3">
 				<h1 class="display-5 fw-bold">Modifie tes paramètres</h1>
-				<h1>
+				<h1 class="display-5 fw-bold">
 					<img :src="userAvatar" alt="Mon avatar" class="avatar-img" data-testid="current-avatar" />
 					{{ authentificationStore.currentUserName }}
 				</h1>
