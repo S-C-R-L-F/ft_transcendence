@@ -186,7 +186,7 @@ user presence management.
 
 `POST /api/friendships/{id}/accept/`
 
-Response:
+**Success: HTTP 200**
 
 ```json
 {"detail": "Demande d'amitié acceptée."}
@@ -194,11 +194,54 @@ Response:
 
 `POST /api/friendships/{id}/reject/`
 
-Response:
+**Success: HTTP 200**
 
 ```json
 {"detail": "Demande d'amitié refusée."}
 ```
+
+**Application-level failure: HTTP 202**
+
+Both endpoints return HTTP 202 when:
+
+- The friendship request does not exist.
+- The request has been cancelled by its sender.
+- The request is no longer in the `PENDING` state.
+- The authenticated user is not the recipient of the request.
+
+```json
+{
+  "success": false,
+  "detail": "Cette invitation n'est plus disponible."
+}
+```
+
+The same response is returned for unavailable and inaccessible requests
+to preserve the confidentiality of friendship relationships.
+
+No relationship is created or modified when the decision fails.
+
+**Frontend warning:** HTTP 202 does not indicate a successful
+friendship decision. The frontend must check whether the `success`
+field is explicitly set to `false` and refresh the relevant
+friendship lists accordingly.
+
+HTTP 200 responses retain their existing format and do not contain
+a `success` field.
+
+**Backend implementation:**
+
+The decision is performed using a conditional database update
+that filters on the relationship ID, the authenticated recipient
+and the `PENDING` status.
+
+The relationship status and its `updated_at` timestamp are updated
+in a single SQL query, without retrieving the relationship beforehand.
+
+If no row is updated, the API returns HTTP 202.
+
+This prevents concurrent acceptance or rejection attempts from
+processing the same pending invitation more than once.
 
 ### Cancel a Request or Remove a Friend
 
@@ -225,12 +268,14 @@ Returns **HTTP 204 No Content**, without a response body.
 
 - `200`: Success.
 - `201`: Created.
-- `202`: Application-level failure, `success: false`.
+- `202`: Application-level failure, `success: false`
+  (invalid friendship request creation or unavailable friendship decision).
 - `204`: Deletion successful, no content.
 - `400`: Invalid request.
 - `401`: Unauthenticated.
 - `403`: Missing or invalid CSRF token.
-- `404`: Relationship not found or action not permitted.
+- `404`: Relationship not found or deletion not permitted
+  on the DELETE endpoint.
 
 ## Testing
 
@@ -250,6 +295,17 @@ The test suite covers:
 - Permissions based on users and relationship statuses.
 - JWT authentication and CSRF protection.
 - Creation, acceptance, rejection, cancellation and deletion.
+- Handling of acceptance and rejection attempts on cancelled,
+  nonexistent or already processed friendship requests.
+- Verification of HTTP 202 responses for unavailable or
+  inaccessible friendship decisions.
+- Prevention of repeated or contradictory friendship decisions.
+- Preservation of relationship status when a decision fails.
+- Verification that cancelled requests are not recreated.
+- Verification that successful decisions update `updated_at`.
+- Preservation of `updated_at` when a decision fails.
+- Authentication and CSRF protection for both friendship
+  decision endpoints.
 - Retrieval of friendship requests and friends in both relationship directions.
 - Retrieval of friends' ONLINE/OFFLINE status.
 - Identification of the friend regardless of the relationship direction.

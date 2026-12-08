@@ -14,9 +14,8 @@ from core.serializers.friendship import (
     FriendshipFriendsSerializer,
 )
 
-from django.shortcuts import get_object_or_404
 from django.db.models import Q
-
+from django.utils import timezone
 
 # createAPIView fait le café tout seul :
 # serialize
@@ -79,21 +78,34 @@ class FriendshipDecisionView(APIView):
     #parameter decision en fonction du path choisi (passing extra option to view functions)
     def post(self, request, id, decision):
         # le destinataire uniquement peut traiter une demande en attente
-        friendship = get_object_or_404(
-            Friendship,
+
+        if decision == "accept":
+            new_status = FriendshipStatus.ACCEPTED
+            message = "Demande d'amitié acceptée."
+        else:
+            new_status = FriendshipStatus.REJECTED
+            message = "Demande d'amitié refusée."
+
+        to_update = Friendship.objects.filter(
             id=id,
             addressee=request.user,
             status=FriendshipStatus.PENDING,
         )
 
-        if decision == "accept":
-            friendship.status = FriendshipStatus.ACCEPTED
-            message = "Demande d'amitié acceptée."
-        else:
-            friendship.status = FriendshipStatus.REJECTED
-            message = "Demande d'amitié refusée."
+        updated = to_update.update(
+            status=new_status,
+            updated_at=timezone.now(), #obligé parce que du coup on passe pas par save()
+        )
+        # friendship.save(update_fields=["status", "updated_at"])
 
-        friendship.save(update_fields=["status", "updated_at"])
+        if updated == 0:
+            return Response(
+                {
+                    "success": False,
+                    "detail" : "Cette invitation n'est plus disponible.",
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
 
         return Response(
             {"detail": message},
