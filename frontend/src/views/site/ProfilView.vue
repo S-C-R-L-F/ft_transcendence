@@ -1,5 +1,5 @@
  <script setup lang="ts">
-	import { ref, computed, onMounted } from 'vue'
+	import { ref, computed, onMounted, onUnmounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
@@ -68,6 +68,8 @@ const {
   playerAchievements,
   activityChartLabels,
   activityChartDatasets,
+  startAnalyticsPolling,
+  stopAnalyticsPolling,
   loadUserStats,
   loadUserMatches,
   loadLeaderboard,
@@ -97,6 +99,11 @@ onMounted(() => {
   loadUserMatches()
   loadLeaderboard()
   changeActivityRange('7')
+  startAnalyticsPolling()
+})
+
+onUnmounted(() => {
+  stopAnalyticsPolling()
 })
 
 //Friendship Bloc ------------------------>
