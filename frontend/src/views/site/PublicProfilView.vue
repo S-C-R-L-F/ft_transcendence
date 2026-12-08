@@ -57,7 +57,7 @@ const isOwnProfile = computed(() =>
 	profile.value !== null && profile.value.id === authentificationStore.currentUserId
 )
 const userId = computed(() => authentificationStore.currentUserId)
-// 
+
 async function loadPublicProfile() {
 	// If the requested ID is not a number
 	if (Number.isNaN(profileId.value)) {
@@ -111,13 +111,7 @@ watch(profileId, async (id) => {
 }, { immediate: true })
 
 /* **************************************************
-   2. STATUT EN LIGNE
-   ************************************************** */
-// TODO: populate this when the backend returns the status (not currently included in the public serializer)
-const isOnline = ref(false)
-
-/* **************************************************
-   3. RELATION D'AMITIÉ + BOUTONS
+   2. FRIENDSHIP + BUTTONS
    ************************************************** */
 const {
 	friends,
@@ -151,7 +145,7 @@ async function handleAddProfileFriend() {
 }
 
 /* ============================================================
-   4. STATS RÉDUITES (valeurs à remplacer par celles du back)
+   3. STATS RÉDUITES (valeurs à remplacer par celles du back)
    ============================================================ */
 const gameStats = ref([
 	{ label: 'Parties jouées', value: '—' },
