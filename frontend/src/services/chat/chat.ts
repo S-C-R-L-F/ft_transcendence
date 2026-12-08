@@ -1,4 +1,4 @@
-import type { RawMessage, Conversation, Message } from '@/types/chat'
+import type { RawMessage, Conversation, Message, } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -71,6 +71,7 @@ export async function getMessages(conversationId: number): Promise<Message[]> {
 		id: message.id,
 		conversationId: message.conversation,
 		sender: message.sender.username,
+		senderId: message.sender.id,
 		content: message.content,
 		createdAt: message.created_at,
 	}))

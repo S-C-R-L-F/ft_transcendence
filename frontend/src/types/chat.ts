@@ -12,6 +12,7 @@ export interface Message{
     id: number
     conversationId: number
     sender: string
+	senderId: number
     content: string
     createdAt: string
 }
@@ -19,7 +20,7 @@ export interface Message{
 export interface RawMessage {
 	id: number
 	conversation: number
-	sender: { username: string }
+	sender: { id: number, username: string }
 	content: string
 	created_at: string
 }
