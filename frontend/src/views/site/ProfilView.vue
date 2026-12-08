@@ -1,15 +1,16 @@
-
-<script setup lang="ts">
+ <script setup lang="ts">
 	import { ref, computed, onMounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
 	import BackLink from '@/components/site/BackLink.vue'
+	import { useFriendship } from '@/services/site/useFriendship'
 
 	// In the template, use {{ userName }} and {{ userMail }} to display the logged-in user's information
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
+
 
 
 	// User information section
@@ -98,26 +99,23 @@ onMounted(() => {
   changeActivityRange('7')
 })
 
-//Bloc liste d'amis ------------------------> A remplacer et supprimer par Ferdinand
-	interface Friend { id: number; name: string; online: boolean }
-	// Raw data ==> replace with a request to and response from the backend
-	const friends = ref<Friend[]>([
-		{ id: 1, name: 'Celine42', online: true },
-		{ id: 2, name: 'Lyes2024', online: false },
-	])
-	const newFriendName = ref('')
-	const friendError = ref('')
-	const onlineCount = computed(() => friends.value.filter(friend => friend.online).length)
+//Friendship Bloc ------------------------>
 
-	function handleAddFriend(){
+	const {
+		friends,
+		receivedRequests,
+		sentRequests,
+		isSubmitting,
+		errorMessage,
+		successMessage,
+		newFriendName,
+		friendError,
+		handleAddFriend,
+		handleRequestDecision,
+		handleRemoveFriend,
+	} = useFriendship(userId)
 
-	}
-	function handleRequestAccepted() { 
-		// TODO: reload the friends list from the backend (the new friend should appear)
-	}
-	function handleRemoveFriend() {
 
-	}
 </script>
 <!-- onMounted = Vue function that runs this code once, when the page has finished rendering -->
 
@@ -192,7 +190,7 @@ onMounted(() => {
 					</BCol>
 <!-- Column 2 - ANALYTICS SECTION ----------- > Replace and remove by Lyes -->
 					<BCol cols="12" md="12" lg="8">
-						<section class="profil-card" aria-label="Statistiques du joueur">							
+						<section class="profil-card" aria-label="Statistiques du joueur">					
 							<div class="d-flex justify-content-end mb-3">
 							  <BButton
 							    variant="outline-primary"
@@ -251,60 +249,102 @@ onMounted(() => {
 							/>
 						</section>
 					</BCol>
-<!-- Column 3 - FRIENDS SECTION ---------------- > Replace and remove by Ferdinand -->
+<!-- Column 3 - FRIENDS SECTION ----------------> 
 					<BCol cols="12" md="12" lg="4">
 						<section class="profil-card" aria-labelledby="friendsTitle">
 							<h3 id="friendsTitle" class="card-title">
 								Mes amis
-								<span class="text-muted fs-6 ms-2">{{ onlineCount }} en ligne sur {{ friends.length }}</span>
+								<span class="text-muted fs-6 ms-2">({{ friends.length }})</span>
 							</h3>
 		<!-- Add a friend -->
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
-								<input
-									id="newFriendName"
-									v-model="newFriendName"
-									class="form-control"
-									placeholder="Nom d'utilisateur de l'ami"
-									:class="{ 'is-invalid': friendError }"
-								/>
-								<BButton type="submit" variant="primary" data-testid="add-friend">Ajouter</BButton>
+								<input id="newFriendName" v-model="newFriendName" class="form-control" placeholder="Nom d'utilisateur de l'ami" :class="{ 'is-invalid': friendError }"/>
+								<BButton type="submit" variant="primary" :disabled="isSubmitting" data-testid="add-friend">
+									Ajouter
+								</BButton>
 							</form>
-							<div class="text-danger small mb-3" style="min-height: 1.25rem;">{{ friendError }}</div>
+							<div class="text-danger small mb-3" style="min-height: 1rem;">{{ friendError }}</div>
 		<!-- Friends list -->
-							<!-- <FriendRequests @accepted="handleRequestAccepted" /> -->
 							<p v-if="friends.length === 0" class="text-muted mb-0">Aucun ami pour le moment.</p>
 							<ul v-else class="friend-list">
 								<li v-for="friend in friends" :key="friend.id" class="friend-item" data-testid="friend-item">
 									<div class="d-flex align-items-center gap-2">
 										<!-- Badge + text: status is not conveyed by color alone -->
-										<span class="status-dot" :class="friend.online ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
+										<span class="status-dot" :class="friend.is_online ? 'is-online' : 'is-offline'" aria-hidden="true"></span> 
 										<span>{{ friend.name }}</span>
-										<span class="text-muted small">{{ friend.online ? 'En ligne' : 'Hors ligne' }}</span>
+										<span class="text-muted small">{{ friend.is_online ? 'En ligne' : 'Hors ligne' }}</span>
 									</div>
-									<BButton
-										variant="outline-danger"
-										size="sm"
-										:aria-label="`Supprimer ${friend.name} de mes amis`"
-										@click="handleRemoveFriend()"
-									>Supprimer</BButton>
+									<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" :aria-label="`Supprimer ${friend.name} de mes amis`" @click="handleRemoveFriend(friend.id)"> 
+										Supprimer
+									</BButton>
 								</li>
 							</ul>
 						</section>
 					</BCol>
+		<!-- Invitation Bloc -->
+						<BCol cols="12" md="12" lg="8">
+							<section class="profil-card" aria-labelledby="invitationTitle">
+								<h3 id="invitationTitle" class="card-title">
+									Mes invitations
+								</h3>
+								<p v-if="errorMessage" class="text-danger small" role="alert">
+									{{ errorMessage }}
+								</p>
+								<p v-if="successMessage" class="text-success small" role="status">
+									{{ successMessage }}
+								</p>
+								<BRow class="g-3">
+		<!-- Sent bloc -->
+									<BCol cols="12" md="6">
+										<div class="friend-card h-100 text-start">
+											<h4 class="h6">
+												Demandes envoyées
+												<span class="text-muted">({{ sentRequests.length }})</span>
+											</h4>
+											<p v-if="sentRequests.length === 0" class="text-muted mb-0">
+												Aucune demande en attente.
+											</p>
+											<ul v-else class="friend-list">
+												<li v-for="request in sentRequests" :key="request.id" class="friend-item">
+													<span>{{ request.addressee_username }}</span>
+													<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" @click="handleRemoveFriend(request.id)">
+														Annuler
+													</BButton>
+												</li>
+											</ul>
+										</div>
+									</BCol>
+		<!-- Receive bloc -->
+									<BCol cols="12" md="6">
+										<div class="friend-card h-100 text-start">
+											<h4 class="h6">
+												Demandes reçues
+												<span class="text-muted">({{ receivedRequests.length }})</span>
+											</h4>
+											<p v-if="receivedRequests.length === 0" class="text-muted mb-0"> Aucune demande reçue en attente. </p>
+											<ul v-else class="friend-list">
+												<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
+													<span>{{ request.requester_username }}</span>
+													<div class="d-flex gap-2">
+														<BButton variant="primary" size="sm" class="flex-column" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'accept')">
+															Accepter
+														</BButton>
+														<BButton variant="outline-secondary" size="sm" class="flex-column" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'reject')">
+															Refuser
+														</BButton>
+													</div>
+												</li>
+											</ul>
+										</div>
+									</BCol>
+								</BRow>
+							</section>
+						</BCol>
 				</BRow>
 			</BContainer>
 	</div>
 </template>
-
-
-<!-- <Avatar_Essai
-  v-if="currentUser"
-  :user-id="currentUser.id"
-  :is-current-user="true"
-  @avatar-updated="loadCurrentUser"
-/> -->
-
 
 <style scoped>
 /* Page: light background, thin borders, a single accent color (blue) */
@@ -386,13 +426,45 @@ onMounted(() => {
 .avatar-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .avatar-choice.is-selected { border-color: var(--accent); }
 
-/* Friends list */
-.friend-list { list-style: none; padding: 0; margin: 0; }
+/* Tuiles de statistiques */
+.stat-tile {
+	background: #f8f9fb;
+	border-radius: 10px;
+	padding: 1rem;
+	text-align: center;
+}
+.stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
+.stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+/* Liste d'amis */
+/* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
+.friend-card {
+	background:  #edeef1;
+	/* border: 1px solid var(--card-border); */
+	border-radius: 12px;
+	padding: 1.5rem;
+	height: 100%;
+}
+
+
+.friend-list {
+	background: #edeef1;
+	list-style: none;
+	border-radius: 10px;
+	padding: 1rem;
+	text-align: center;
+	margin: 0;
+	max-height: 9.75rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
 .friend-item {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.6rem 0;
+	box-sizing: border-box;
+	height: 3.25rem;
+	padding: 0.35rem 0;
 	border-top: 1px solid var(--card-border);
 }
 .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -402,4 +474,3 @@ onMounted(() => {
 /* Same mechanism as RegisterView: the error message is displayed with the is-visible class */
 .invalid-feedback.is-visible { display: block; }
 </style>
-

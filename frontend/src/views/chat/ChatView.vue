@@ -1,40 +1,62 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import MessageList from '../../components/chat/MessageList.vue'
 import MessageInput from '../../components/chat/MessageInput.vue'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { useChat, useChaty } from '@/services/chat/chat'
 
-const { chatContainer, scrollToBottom } = useChaty()
+const { chatContainer, scrollToBottom, updateScrollPosition } = useChaty()
 
 const authentificationStore = useAuthentificationStore()
 const {
   displayedMessages,
   chatError,
+  isReady,
+  isSending,
   sendMessage,
   removeMessage,
 } = useChat()
 
+// Text being typed: cleared only after the server saved the message
+const draft = ref('')
+
+async function handleSend(content: string) {
+  const sent = await sendMessage(content)
+  // Clear only if the user did not type something new during the send
+  if (sent && draft.value.trim() === content)
+    draft.value = ''
+}
+
+// New last message: scroll down only if the user is at the bottom,
+// or if the new message is their own
 watch(
   () => displayedMessages.value[displayedMessages.value.length - 1]?.id,
-  () => void scrollToBottom(),
+  () => {
+    const lastMessage = displayedMessages.value[displayedMessages.value.length - 1]
+    const isOwnMessage = lastMessage?.sender === authentificationStore.currentUserName
+    void scrollToBottom(isOwnMessage)
+  },
   { flush: 'post', immediate: true },
 )
 
 </script>
 <template>
-
+  <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
+			<BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+				{{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+			</BackLink>
+		</nav>
 	<main class="chat-page">
 		<section class="chat-content">
       <p v-if="chatError" class="chat-error">{{ chatError }}</p>
-      <div ref="chatContainer" class="chat-messages">
+      <div ref="chatContainer" class="chat-messages" @scroll="updateScrollPosition">
         <MessageList
           :messages="displayedMessages"
           :current-user-name="authentificationStore.currentUserName"
           @delete="removeMessage"
         />
       </div>
-      <MessageInput @send="sendMessage" />
+      <MessageInput v-model="draft" :disabled="!isReady || isSending" @send="handleSend" />
 		</section>
 	</main>
 

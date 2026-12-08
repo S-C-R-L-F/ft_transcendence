@@ -26,7 +26,7 @@ function formatMessageDate(createdAt: string) {
 </script>
 <template>
 	<section class="message-list">
-		<p v-if="messages.length === 0">No messages yet.</p>
+		<p v-if="messages.length === 0"> Sois le premier à écrire dans le chat! </p>
 		<article v-for="message in messages" :key="message.id">
 			<strong>{{ message.sender }}</strong>
 			<time :datetime="message.createdAt">{{ formatMessageDate(message.createdAt) }}</time>
