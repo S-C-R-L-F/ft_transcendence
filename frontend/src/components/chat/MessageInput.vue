@@ -26,6 +26,7 @@ function submitMessage() {
 <template>
 	<form class="message-input" @submit.prevent="submitMessage">
 		<input
+			id="unused-sure"
 			v-model="content"
 			type="text"
 			:maxlength="maxMessageLength"
