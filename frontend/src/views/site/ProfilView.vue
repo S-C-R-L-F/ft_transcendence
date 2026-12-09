@@ -32,7 +32,7 @@
 	{
 		router.push(`/users/${userId.value}`)
 	}
-//Bloc analytics ---------------------------> 
+//Analytics Block ---------------------------> 
 import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
 import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
 import AchievementsList from '@/components/analytics/AchievementsList.vue'
@@ -106,7 +106,7 @@ onUnmounted(() => {
   stopAnalyticsPolling()
 })
 
-//Friendship Bloc ------------------------>
+//Friendship Block ------------------------>
 	const {
 		friends,
 		receivedRequests,
@@ -217,7 +217,7 @@ onUnmounted(() => {
 								{{ successMessage }}
 							</p>
 							<BRow class="g-3">
-								<!-- Sent bloc -->
+								<!-- Sent block -->
 								<BCol cols="12">
 									<div class="text-start  friend-card">
 										<h4 class="h6 request-heading ">
@@ -241,13 +241,13 @@ onUnmounted(() => {
 										</ul>
 									</div>
 								</BCol>
-								<!-- Receive bloc -->
+								<!-- Receive block -->
 								<BCol cols="12">
 									<div class="text-start friend-card">
 										<h4 class="h6 request-heading ">
 											Demandes reçues
 											<span class="text-muted">({{ receivedRequests.length }})</span>
-											<!-- Pastille du compteur (commentée) :
+											<!-- Commented-out counter badge:
 											<span class="request-count">{{ receivedRequests.length }}</span>
 											-->
 										</h4>
@@ -494,17 +494,7 @@ onUnmounted(() => {
 .avatar-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .avatar-choice.is-selected { border-color: var(--accent); }
 
-/* Tuiles de statistiques */
-.stat-tile {
-	background: #f8f9fb;
-	border-radius: 10px;
-	padding: 1rem;
-	text-align: center;
-}
-.stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
-.stat-label { font-size: 0.85rem; color: var(--text-muted); }
-
-/* Tuiles de statistiques */
+/* Statistics tiles */
 .stat-tile {
 	background: #f8f9fb;
 	border-radius: 10px;
@@ -548,7 +538,7 @@ onUnmounted(() => {
 }
 
 /*
-Variante 2 (commentée) : remplacer le soulignement par une barre à gauche.
+Variant 2 (commented) : replaced the underline by a left bar.
 .request-heading {
 	padding: 0.25rem 0 0.25rem 0.65rem;
 	border-bottom: 0;
@@ -557,7 +547,7 @@ Variante 2 (commentée) : remplacer le soulignement par une barre à gauche.
 */
 
 /*
-Style de la pastille, à activer avec le balisage commenté dans le template.
+Pellet style, To be enabled using the commented-out markup in the template.
 .request-heading { display: flex; justify-content: space-between; align-items: center; }
 .request-count {
 	padding: 0.15rem 0.5rem;
@@ -568,8 +558,8 @@ Style de la pastille, à activer avec le balisage commenté dans le template.
 }
 */
 
-/* Liste d'amis */
-/* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
+/* Friend List */
+/* Added scrolling after 3 contacts in each list to prevent excessively long lists on the profile page.  */
 .friend-list {
 	list-style: none;
 	padding: 0;

@@ -125,13 +125,13 @@ onUnmounted(() => {
 })
 
 /* **************************************************
-   2. STATUT EN LIGNE
+   2. ONLINE STATUS
    ************************************************** */
 // TODO: populate this when the backend returns the status (not currently included in the public serializer)
 const isOnline = ref(false)
 
 // /* **************************************************
-//    3. RELATION D'AMITIÉ + BOUTONS
+//    3. FRIENDSHIP STATUS + BUTTONS
 //    ************************************************** */
   
 //   // Friendship status -> not friends / awaiting acceptance / friends
