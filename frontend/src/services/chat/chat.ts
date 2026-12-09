@@ -239,7 +239,7 @@ export function useChat() {
 	}
 
 	async function removeMessage(messageId: number): Promise<void> {
-		if (!window.confirm('Supprimer ce message?')) return
+		if (!window.confirm('Supprimer ce message ?')) return
 
 		clearError()
 		try {
