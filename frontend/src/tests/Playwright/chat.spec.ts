@@ -252,7 +252,7 @@ test.describe('Chat', () => {
 
 		// Playwright closes dialogs by default: we accept the confirm ourselves
 		page.once('dialog', async (dialog) => {
-			expect(dialog.message()).toBe('Supprimer ce message?');
+			expect(dialog.message()).toBe('Supprimer ce message ?');
 			await dialog.accept();
 		});
 		await message(page, text).getByRole('button', { name: 'Supprimer' }).click();
