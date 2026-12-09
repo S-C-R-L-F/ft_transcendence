@@ -212,7 +212,7 @@ onMounted(() => {
 							<BRow class="g-3">
 								<!-- Sent bloc -->
 								<BCol cols="12">
-									<div class="text-start">
+									<div class="text-start  friend-card">
 										<h4 class="h6 request-heading ">
 											Demandes envoyées
 											<span class="text-muted">({{ sentRequests.length }})</span>
@@ -236,7 +236,7 @@ onMounted(() => {
 								</BCol>
 								<!-- Receive bloc -->
 								<BCol cols="12">
-									<div class="text-start">
+									<div class="text-start friend-card">
 										<h4 class="h6 request-heading ">
 											Demandes reçues
 											<span class="text-muted">({{ receivedRequests.length }})</span>

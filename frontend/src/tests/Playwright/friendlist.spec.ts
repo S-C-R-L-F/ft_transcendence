@@ -43,6 +43,11 @@ function uniqueUsername(): string {
 	return `pw${Date.now().toString(36)}${random}${userCounter}`.slice(0, 15);
 }
 
+// Valid username (letters and digits, under 15 characters) that does not exist in the database
+function unknownUsername(): string {
+	return `inc${Date.now().toString(36)}`;
+}
+
 // /api/register/ needs no login and no CSRF token
 async function registerUser(page: Page): Promise<TestUser> {
 	const username = uniqueUsername();
@@ -161,28 +166,34 @@ test.describe('Liste d\'amis', () => {
 		await expect(receivedItem(pageB, userA.username)).toBeVisible({ timeout: POLL_TIMEOUT });
 	});
 
-	test('Test 3 le pseudo est insensible à la casse et aux espaces', async ({ page }) => {
-		await sendRequest(page, `  ${userB.username.toUpperCase()}  `);
-		await expect(sentItem(page, userB.username)).toBeVisible();
+	test('Test 3 le pseudo est insensible à la casse, les espaces sont refusés', async ({ page }) => {
+	// Majuscules : accepté
+	await sendRequest(page, userB.username.toUpperCase());
+	await expect(sentItem(page, userB.username)).toBeVisible();
+
+	// Espaces autour du pseudo : bouton désactivé
+	await page.locator('#newFriendName').fill(`  ${userB.username}  `);
+	await expect(page.getByTestId('add-friend')).toBeDisabled();
 	});
 
 	/* ---------- Errors when sending ---------- */
 
-	test('Test 4 champ vide : message d\'erreur, aucune requête', async ({ page }) => {
+	test('Test 4 champ vide : bouton désactivé, aucune requête', async ({ page }) => {
 		let postCount = 0;
 		page.on('request', (request) => {
 			if (request.method() === 'POST' && request.url().endsWith('/api/friendships/'))
 				postCount += 1;
 		});
 
-		await sendRequest(page, '   ');
+		await page.locator('#newFriendName').fill('   ');
+		await expect(page.getByTestId('add-friend')).toBeDisabled();
+		await page.waitForTimeout(1_000);
 
-		await expect(friendError(page)).toHaveText('Saisis un nom d`utilisateur');
 		expect(postCount).toBe(0);
 	});
 
 	test('Test 5 pseudo inconnu : message du back', async ({ page }) => {
-		await sendRequest(page, `inconnu${Date.now()}`);
+		await sendRequest(page, unknownUsername());
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.');
 	});
 
@@ -275,7 +286,7 @@ test.describe('Liste d\'amis', () => {
 		await makeFriends(page, pageB, userA, userB);
 
 		const item = friendItem(page, userB.username);
-		await expect(item).toContainText('En ligne', { timeout: POLL_TIMEOUT });
+		await expect(item.getByRole('img', { name: 'En ligne' })).toBeVisible({ timeout: POLL_TIMEOUT });
 		await expect(item.locator('.status-dot')).toHaveClass(/is-online/);
 	});
 
@@ -284,23 +295,23 @@ test.describe('Liste d\'amis', () => {
 		test.slow();
 		const pageB = await openSecondUser(browser, userB);
 		await makeFriends(page, pageB, userA, userB);
-		await expect(friendItem(page, userB.username)).toContainText('En ligne', { timeout: POLL_TIMEOUT });
+		await expect(friendItem(page, userB.username).getByRole('img', { name: 'En ligne' })).toBeVisible({ timeout: POLL_TIMEOUT });
 
 		// B closes the browser: no more heartbeat
 		await pageB.context().close();
 
 		const item = friendItem(page, userB.username);
-		await expect(item).toContainText('Hors ligne', { timeout: 50_000 });
+		await expect(item.getByRole('img', { name: 'Hors ligne' })).toBeVisible({ timeout: 50_000 });
 		await expect(item.locator('.status-dot')).toHaveClass(/is-offline/);
 	});
-	
+
 	test('Test 14 cliquer sur le nom d\'un ami ouvre son profil public dans un nouvel onglet', async ({ page, browser }) => {
 		const pageB = await openSecondUser(browser, userB);
 		await makeFriends(page, pageB, userA, userB);
 
 		const [newTab] = await Promise.all([
 			page.context().waitForEvent('page'),
-			friendItem(page, userB.username).getByTestId('user-link').click(),
+			friendItem(page, userB.username).getByTestId('user-profil-link').click(),
 		]);
 
 		await expect(newTab).toHaveURL(/\/users\/\d+$/);
@@ -310,7 +321,7 @@ test.describe('Liste d\'amis', () => {
 	   ================================================================= */
 
 	test('Bug B4 l\'erreur d\'ajout reste affichée au moins 8 s', async ({ page }) => {
-		await sendRequest(page, `inconnu${Date.now()}`);
+		await sendRequest(page, unknownUsername());
 		await expect(friendError(page)).toHaveText('Utilisateur introuvable.');
 
 		// Today the polling (7 s) clears friendError
