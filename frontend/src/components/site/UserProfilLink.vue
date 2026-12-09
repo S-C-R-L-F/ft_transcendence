@@ -7,7 +7,13 @@ defineProps<{
 </script>
 
 <template>
-	<RouterLink :to="`/users/${userId}`" class="user-profil-link" data-testid="user-profil-link">
+	<RouterLink 
+	:to="`/users/${userId}`" 
+	class="user-profil-link" 
+	data-testid="user-profil-link"
+	target="_blank"
+	rel="noopener noreferrer">	
+	<!-- new page does not have access to the original tab(secutity) -->
 		{{ userName }}
 	</RouterLink>
 </template>

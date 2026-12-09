@@ -173,7 +173,7 @@ async function handleRemoveFriend() {
 							</div>
 							<!-- Badge + text: status is not conveyed by color alone -->
 				<!-- in/off line -->
-							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+							<!-- <div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot is-online" aria-hidden="true"></span>
 								<span class="text-muted small">En ligne</span>
 							</div>
@@ -184,7 +184,7 @@ async function handleRemoveFriend() {
 							<div v-else class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot" :class="isOnline ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
-							</div>
+							</div> -->
 						</div>
 				<!-- Member since -->
 						<div class="info-row">
@@ -193,7 +193,7 @@ async function handleRemoveFriend() {
 						</div>
 				<!-- Friend request/removal buttons -->
 <!-- To be adapted by Ferdinand -------------------------------------------------------->
-						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
+						<!-- <div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
 							<BButton v-if="friendshipStatus === 'none'" variant="outline-secondary" class="btn-custom" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
 								Ajouter en ami
 							</BButton>
@@ -207,7 +207,7 @@ async function handleRemoveFriend() {
 						<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
 							Voici ce que les autres utilisateurs voient de ton profil
 						</p>
-						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div>
+						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div> -->
 					</section>
 				</BCol>
 

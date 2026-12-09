@@ -224,7 +224,8 @@ onMounted(() => {
 										</p>
 										<ul v-else class="friend-list">
 											<li v-for="request in sentRequests" :key="request.id" class="friend-item">
-												<span>{{ request.addressee_username }}</span>
+												<!-- <span>{{ request.addressee_username }}</span> -->
+												<UserProfilLink :user-id="request.addressee" :user-name="request.addressee_username" />
 												<BButton variant="outline-danger" size="sm" :disabled="isSubmitting" @click="handleRemoveFriend(request.id)">
 													Annuler
 												</BButton>
@@ -245,7 +246,8 @@ onMounted(() => {
 										<p v-if="receivedRequests.length === 0" class="text-muted mb-0"> Aucune demande reçue en attente. </p>
 										<ul v-else class="friend-list">
 											<li v-for="request in receivedRequests" :key="request.id" class="friend-item">
-												<span>{{ request.requester_username }}</span>
+												<!-- <span>{{ request.requester_username }}</span> -->
+												<UserProfilLink :user-id="request.requester" :user-name="request.requester_username" />
 												<div class="d-flex gap-2">
 													<BButton variant="outline-secondary" size="sm" class="btn-custom" :disabled="isSubmitting" @click="handleRequestDecision(request.id, 'accept')">
 														Accepter

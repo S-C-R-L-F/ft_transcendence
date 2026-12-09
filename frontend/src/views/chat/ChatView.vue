@@ -52,7 +52,7 @@ watch(
 				<BCol cols="12" class="chat-col d-flex flex-column">
 					<section class="chat-content">
 						<p v-if="chatError" class="chat-error">{{ chatError }}</p>
-						<div ref="chatContainer" class="chat-messages">
+						<div ref="chatContainer" class="chat-messages" @scroll="updateScrollPosition">
 							<MessageList
 							:messages="displayedMessages"
 							:current-user-name="authentificationStore.currentUserName"
