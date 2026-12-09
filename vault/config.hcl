@@ -2,7 +2,7 @@
 storage "file" {
 	path 		= "/vault/file"
 }
-# Listen on 8200 port | Disable https between Django & Vault (cause network backend)
+# Listen on 8200 port | Enable TLS on Django & Vault (cause network backend)
 listener "tcp" {
 	address 	= "0.0.0.0:8200"
   tls_cert_file = "/vault/tls/vault.crt"
