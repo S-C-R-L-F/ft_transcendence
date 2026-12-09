@@ -59,7 +59,7 @@ watch(
 							@delete="removeMessage"
 							/>
 						</div>
-						<MessageInput @send="sendMessage" />
+						<MessageInput v-model="draft" :disabled="!isReady || isSending" @send="handleSend" />
 					</section>
 				</BCol>
 			</BRow>
