@@ -145,8 +145,8 @@ describe('useFriendship', () => {
 		await waitForInitialLoad()
 
 		expect(result.friends.value).toEqual([
-			{ id: 10, name: 'Clyde', is_online: undefined },
-			{ id: 11, name: 'Bonney', is_online: undefined },
+			{ id: 10, name: 'Clyde', is_online: undefined, userId: 2 },
+			{ id: 11, name: 'Bonney', is_online: undefined, userId: 3 },
 		])
 		expect(result.receivedRequests.value[0]?.requester_username).toBe('Dan')
 		expect(result.sentRequests.value[0]?.addressee_username).toBe('Edgar')
