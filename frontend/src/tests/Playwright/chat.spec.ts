@@ -101,7 +101,12 @@ const chatContainer = (page: Page) => page.locator('.chat-messages');
 
 // The chat is ready when the conversation is loaded: the send button is then enabled
 async function waitChatReady(page: Page) {
+	// await expect(sendButton(page)).toBeEnabled({ timeout: POLL_TIMEOUT });
+	await expect(messageInput(page)).toBeVisible({ timeout: POLL_TIMEOUT });
+	await messageInput(page).fill('x');
 	await expect(sendButton(page)).toBeEnabled({ timeout: POLL_TIMEOUT });
+	await messageInput(page).fill('');
+	// await expect(sendButton(page)).toBeEnabled({ timeout: POLL_TIMEOUT });
 }
 
 const message = (page: Page, text: string) =>
@@ -111,6 +116,7 @@ const message = (page: Page, text: string) =>
 
 async function sendMessage(page: Page, text: string) {
 	await messageInput(page).fill(text);
+	await expect(sendButton(page)).toBeEnabled({ timeout: POLL_TIMEOUT });
 	await sendButton(page).click();
 }
 
@@ -205,7 +211,12 @@ test.describe('Chat', () => {
 	test('Test 3 un message vide ou fait d\'espaces n\'est pas envoyé', async ({ page }) => {
 		const postCount = countMessagePosts(page);
 
-		await sendMessage(page, '     ');
+		await messageInput(page).fill('');
+		await expect(sendButton(page)).toBeDisabled();
+
+		await messageInput(page).fill('     ');
+		await expect(sendButton(page)).toBeDisabled();
+
 		await page.waitForTimeout(1_000);
 
 		expect(postCount()).toBe(0);
@@ -377,7 +388,7 @@ test.describe('Chat', () => {
 
 	const [newTab] = await Promise.all([
 		page.context().waitForEvent('page'),
-		item.getByTestId('user-link').click(),
+		item.getByTestId('user-profil-link').click(),
 	]);
 
 	await expect(newTab).toHaveURL(/\/users\/\d+$/);

@@ -37,7 +37,7 @@ const isMessageExist = computed(() => !content.value.trim() || content.value.len
 			@input="content = content.slice(0, maxMessageLength)"
 			placeholder="Écrire un message"
 		/>
-		<BButton variant="outline-secondary" class="btn-custom" type="submit" :disabled="isMessageExist">Envoyer</BButton>
+		<BButton variant="outline-secondary" class="btn-custom" type="submit" :disabled="isMessageExist  || props.disabled">Envoyer</BButton>
 	</form>
 </template>
 
