@@ -5,6 +5,8 @@ COMPOSE = podman-compose
 
 all: podman-socket
 	$(COMPOSE) up -d --build
+	@bash ./scripts/waiting_website.sh 
+	@echo "Website is ready"
 
 podman-socket:
 	@systemctl --user is-active --quiet podman.socket || \
