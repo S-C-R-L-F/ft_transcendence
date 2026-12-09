@@ -241,6 +241,16 @@ test.describe('Chat', () => {
 		expect(postCount()).toBe(1);
 		await expect(message(page, text)).toHaveCount(1);
 	});
+// vérifie qu'aucune balise n'a été créée dans le message affiché.
+	test('Test 15 le HTML dans un message est affiché comme texte', async ({ page }) => {
+		const text = uniqueMessage('<b>gras</b>');
+
+		await sendMessage(page, text);
+
+		const item = message(page, text);
+		await expect(item).toBeVisible({ timeout: POLL_TIMEOUT });
+		await expect(item.locator('b')).toHaveCount(0);
+	});
 
 	/* ---------- Deleting ---------- */
 
@@ -356,6 +366,22 @@ test.describe('Chat', () => {
 		await expect(chatError(page)).toHaveCount(0);
 	});
 
+	test('Test 14 cliquer sur le nom de l\'auteur ouvre son profil public dans un nouvel onglet', async ({ page, browser }) => {
+	const pageB = await openSecondUser(browser, userB);
+	const text = uniqueMessage('Profil');
+
+	await sendMessage(pageB, text);
+
+	const item = message(page, text);
+	await expect(item).toBeVisible({ timeout: POLL_TIMEOUT });
+
+	const [newTab] = await Promise.all([
+		page.context().waitForEvent('page'),
+		item.getByTestId('user-link').click(),
+	]);
+
+	await expect(newTab).toHaveURL(/\/users\/\d+$/);
+	});
 	/* =================================================================
 	   FIXED BUGS: these tests keep the bugs from coming back
 	   ================================================================= */

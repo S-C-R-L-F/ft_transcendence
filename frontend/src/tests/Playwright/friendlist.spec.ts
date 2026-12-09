@@ -293,7 +293,18 @@ test.describe('Liste d\'amis', () => {
 		await expect(item).toContainText('Hors ligne', { timeout: 50_000 });
 		await expect(item.locator('.status-dot')).toHaveClass(/is-offline/);
 	});
+	
+	test('Test 14 cliquer sur le nom d\'un ami ouvre son profil public dans un nouvel onglet', async ({ page, browser }) => {
+		const pageB = await openSecondUser(browser, userB);
+		await makeFriends(page, pageB, userA, userB);
 
+		const [newTab] = await Promise.all([
+			page.context().waitForEvent('page'),
+			friendItem(page, userB.username).getByTestId('user-link').click(),
+		]);
+
+		await expect(newTab).toHaveURL(/\/users\/\d+$/);
+	});
 	/* =================================================================
 	   KNOWN BUGS (test.fail): change to test(...) once fixed
 	   ================================================================= */

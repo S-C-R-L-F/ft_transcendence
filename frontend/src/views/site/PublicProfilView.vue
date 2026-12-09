@@ -108,38 +108,37 @@ watch(profileId, async (id) => {
 ])
 }, { immediate: true })
 
-/* **************************************************
-   2. STATUT EN LIGNE
-   ************************************************** */
-// TODO: populate this when the backend returns the status (not currently included in the public serializer)
-const isOnline = ref(false)
+// /* **************************************************
+//    2. STATUT EN LIGNE
+//    ************************************************** */
+// // TODO: populate this when the backend returns the status (not currently included in the public serializer)
+// const isOnline = ref(false)
 
-/* **************************************************
-   3. RELATION D'AMITIÉ + BOUTONS
-   ************************************************** */
+// /* **************************************************
+//    3. RELATION D'AMITIÉ + BOUTONS
+//    ************************************************** */
   
-  // Friendship status -> not friends / awaiting acceptance / friends
-  const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
-  // Track the friend request/removal state to prevent repeated button clicks
-  const isAddDeleteFriendLoading = ref(false)
+//   // Friendship status -> not friends / awaiting acceptance / friends
+//   const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
+//   // Track the friend request/removal state to prevent repeated button clicks
+//   const isAddDeleteFriendLoading = ref(false)
 
-async function handleAddFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
-}
-async function handleRemoveFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
-
-}
+// async function handleAddFriend() {
+// 	isAddDeleteFriendLoading.value = true
+// 	try {}
+// 	catch {}
+// 	finally {
+// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
+// 	}
+// }
+// async function handleRemoveFriend() {
+// 	isAddDeleteFriendLoading.value = true
+// 	try {}
+// 	catch {}
+// 	finally {
+// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
+// 	}
+// }
 
 </script>
 
@@ -203,11 +202,11 @@ async function handleRemoveFriend() {
 							<BButton v-else variant="outline-danger" :disabled="isAddDeleteFriendLoading" data-testid="remove-friend" @click="handleRemoveFriend">
 								Supprimer des amis
 							</BButton>
-						</div>
-						<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
+						</div> -->
+						<p v-if="isOwnProfile" class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
 							Voici ce que les autres utilisateurs voient de ton profil
 						</p>
-						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div> -->
+						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div>
 					</section>
 				</BCol>
 
