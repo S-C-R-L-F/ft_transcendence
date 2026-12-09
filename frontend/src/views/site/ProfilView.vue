@@ -3,6 +3,7 @@
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
+	import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
 	import BackLink from '@/components/site/BackLink.vue'
 	import ScrollButton from '@/components/site/scrollTo.vue'
 	import UserProfilLink from '@/components/site/UserProfilLink.vue'
@@ -13,8 +14,6 @@
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()
 
-
-
 	// User information section
 	// interface PublicProfile { id: number; username: string; usermail: string; avatar: string | null; date_joined: string }
 	const userId = computed(() => authentificationStore.currentUserId)
@@ -23,6 +22,7 @@
 	const userAvatar = computed(() => authentificationStore.currentUserAvatar)
 	const userRawDateJoined = computed(() => authentificationStore.currentUserDateJoined)
 	const userDateJoined = computed(() => formattedDate(userRawDateJoined.value))
+	
 
 	function handleGoToSettings()
 	{
@@ -114,6 +114,7 @@ onMounted(() => {
 		handleRemoveFriend,
 	} = useFriendship(userId)
 
+	const isUserNameValid = computed(() => USERNAME_REGEX.test(newFriendName.value))
 
 </script>
 <!-- onMounted = Vue function that runs this code once, when the page has finished rendering -->
@@ -273,7 +274,7 @@ onMounted(() => {
 							<form class="d-flex gap-2 mb-1" @submit.prevent="handleAddFriend">
 								<label for="newFriendName" class="visually-hidden">Nom d'utilisateur de l'ami</label>
 								<input id="newFriendName" v-model="newFriendName" class="form-control" placeholder="Nom d'utilisateur de l'ami" :class="{ 'is-invalid': friendError }"/>
-								<BButton type="submit" variant="outline-secondary" size="sm" class="btn-custom" :disabled="isSubmitting" data-testid="add-friend">
+								<BButton variant="outline-secondary" size="sm" class="btn-custom"  type="submit" :disabled="!isUserNameValid" data-testid="add-friend">
 									Ajouter
 								</BButton>
 							</form>
