@@ -205,7 +205,13 @@ test('user can retry cancellation after a failure', async ({ page }) => {
 
     await route.fulfill({ status: 204 })
   })
-
+   // Wait for the first successful party poll: proves the party is stored
+  // in the component and polling is running before we try to cancel
+  const firstPollPromise = page.waitForResponse(response =>
+    response.url().includes('/api/parties/999/') &&
+    response.request().method() === 'GET' &&
+    response.status() === 200
+  ) 
   await page.getByRole('button', { name: 'Trouver une partie' }).click()
 
   // Verify the mocked waiting screen
@@ -214,9 +220,10 @@ test('user can retry cancellation after a failure', async ({ page }) => {
   ).toBeVisible()
 
   // Wait until the mocked party has been retrieved
-  await expect(
-    page.getByRole('button', { name: 'Annuler la recherche' })
-  ).toBeVisible()
+//  await expect(
+//    page.getByRole('button', { name: 'Annuler la recherche' })
+//  ).toBeVisible()
+  await firstPollPromise
 
   // First cancellation attempt should fail
   await page.getByRole('button', { name: 'Annuler la recherche' }).click()
