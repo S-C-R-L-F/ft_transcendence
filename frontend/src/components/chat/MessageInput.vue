@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const maxMessageLength = 499
 
 // The parent owns the text (v-model): it clears it only when the server saved the message
@@ -21,6 +23,8 @@ function submitMessage() {
 
 	emit('send', message)
 }
+const isMessageExist = computed(() => !content.value.trim() || content.value.length > maxMessageLength)
+
 </script>
 
 <template>
@@ -33,7 +37,7 @@ function submitMessage() {
 			@input="content = content.slice(0, maxMessageLength)"
 			placeholder="Écrire un message"
 		/>
-		<BButton variant="outline-secondary" class="btn-custom" type="submit">Envoyer</BButton>
+		<BButton variant="outline-secondary" class="btn-custom" type="submit" :disabled="isMessageExist">Envoyer</BButton>
 	</form>
 </template>
 
