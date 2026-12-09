@@ -14,7 +14,7 @@ function getPlayerAvatar(player: Player): string
   if (avatar === null || avatar === '')
     return defaultAvatar
 
-  return `https://localhost:8443${avatar}`
+  return avatar
 }
 
 const props = defineProps<{
@@ -68,7 +68,7 @@ function getCellLabel(index: number, cell: Cell): string
 
 <template>
   <section class="game">
-    <!-- Informations des joueurs -->
+    <!-- Players informations -->
     <div class="players">
       <div
         class="player-card player-x"
@@ -99,7 +99,7 @@ function getCellLabel(index: number, cell: Cell): string
       </div>
     </div>
 
-   <!-- Résultat de la partie -->
+   <!-- Game result -->
   <div
     v-if="props.matchResult !== null"
     class="match-result"
@@ -112,32 +112,32 @@ function getCellLabel(index: number, cell: Cell): string
     <p v-else class="result">
       {{ props.matchResult.winnerName }} a gagné !
     </p>
-    <!-- En attente de la réponse de l'adversaire -->
+    <!-- Waiting for opponent response -->
     <p v-if="props.rematchStatus === 'pending'" class="rematch-message">
       En attente de la réponse de {{ opponentName }}...
     </p>
 
-    <!-- L'adversaire a quitté la partie -->
+    <!-- Opponent has left -->
     <p v-else-if="props.rematchStatus === 'opponent-left'" class="rematch-message">
       Votre adversaire a quitté la partie.
     </p>
 
-    <!-- Actions disponibles tant qu'aucune demande n'est en attente -->
+    <!-- Available actions while no actions are queued -->
     <template v-else>
     <p class="intro">
       Envie de rejouer une partie ?
     </p>
-    <button class="primary-button" @click="requestRematch">
+    <button class="game-primary-button" @click="requestRematch">
       Demander une revanche
     </button>
   </template>
 
-    <button class="secondary-button" @click="backToLobby">
+    <button class="game-secondary-button" @click="backToLobby">
       Retour au menu
     </button>
   </div>
 
-  <!-- Indication du joueur dont c'est le tour -->
+  <!-- Turn message -->
 <div v-if="!game.gameOver" class="turn-info">
   <p class="status">
     <span v-if="game.currentPlayer === props.myPlayer">
@@ -149,7 +149,7 @@ function getCellLabel(index: number, cell: Cell): string
     </span>
   </p>
 </div>
-    <!-- Plateau -->
+    <!-- Board -->
     <div class="board" role="group" aria-label="Grille de morpion">
       <button
         v-for="(cell, index) in game.board"
@@ -161,7 +161,7 @@ function getCellLabel(index: number, cell: Cell): string
           'winning-cell': game.isWinningCell(index)
         }"
         :aria-label="getCellLabel(index, cell)"
-        :disabled="cell !== null || game.gameOver"
+        :disabled="cell !== null || game.gameOver || game.currentPlayer !== props.myPlayer"
         @click="play(index)"
       >
         {{ cell }}
@@ -191,20 +191,37 @@ function getCellLabel(index: number, cell: Cell): string
   align-items: center;
   gap: 0.5rem;
   padding: 1rem 0.5rem;
-  border: 2px solid #d1d5db;
+  border: 2px solid #444444;
   border-radius: 0.75rem;
-  background: #f9fafb;
+  background: #171717;
+  color: #ffffff;
   transition: border-color 0.2s, background-color 0.2s;
 }
 
-.player-card.active {
-  border-color: #2563eb;
-  background: #eff6ff;
+.player-card.player-x {
+  border-color: #ff3b81;
+}
+
+.player-card.player-o {
+  border-color: #ffd400;
+}
+
+.player-card.player-x.active {
+  background: #351323;
+  border-color: #ff3b81;
 }
 
 .player-card.player-o.active {
-  border-color: #db2777;
-  background: #fdf2f8;
+  background: #352f0c;
+  border-color: #ffd400;
+}
+
+.player-card.player-x .player-name {
+  color: #ff3b81;
+}
+
+.player-card.player-o .player-name {
+  color: #ffd400;
 }
 
 .avatar {
@@ -236,13 +253,16 @@ function getCellLabel(index: number, cell: Cell): string
 .match-result {
   margin-bottom: 1.5rem;
   padding: 1rem;
+  border: 1px solid #248bdf;
   border-radius: 0.75rem;
-  background: #f3f4f6;
+  background: #171717;
+  color: #c9e8ff;
   text-align: center;
 }
 
 .match-result h2 {
   margin: 0 0 0.5rem;
+  color: #8ecbff;
 }
 
 .result {
@@ -256,46 +276,50 @@ function getCellLabel(index: number, cell: Cell): string
   line-height: 1.6;
 }
 
-.primary-button,
-.secondary-button {
+.game-primary-button,
+.game-secondary-button {
   display: block;
   width: 100%;
   margin-top: 0.75rem;
   padding: 0.8rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
+  border: 1px solid #248bdf;
+  border-radius: 0.75rem;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.primary-button {
-  background: #1f2937;
+.game-primary-button {
+  background: #248bdf;
   color: #ffffff;
 }
 
-.primary-button:hover {
-  background: #374151;
+.game-primary-button:hover {
+  background: #1769aa;
+  border-color: #1769aa;
 }
 
-.secondary-button {
-  background: #e5e7eb;
-  color: #1f2937;
+.game-secondary-button {
+  background: #171717;
+  color: #248bdf;
 }
 
-.secondary-button:hover {
-  background: #d1d5db;
+.game-secondary-button:hover {
+  background: #102a43;
+  color: #8ecbff;
 }
 
-.primary-button:focus-visible,
-.secondary-button:focus-visible {
-  outline: 3px solid #64748b;
+.game-primary-button:focus-visible,
+.game-secondary-button:focus-visible {
+  outline: 3px solid #8ecbff;
   outline-offset: 3px;
 }
 
 .turn-info {
   margin-bottom: 1.5rem;
   text-align: center;
+  color: #8ecbff;
 }
 
 .status {
@@ -312,13 +336,14 @@ function getCellLabel(index: number, cell: Cell): string
 
 .cell {
   aspect-ratio: 1;
-  border: 2px solid #d1d5db;
+  border: 2px solid #248bdf;
   border-radius: 0.75rem;
-  background: #ffffff;
-  color: #1f2937;
+  background: #171717;
+  color: #c9e8ff;
   font-size: clamp(2rem, 10vw, 3.5rem);
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .cell:disabled {
@@ -326,22 +351,22 @@ function getCellLabel(index: number, cell: Cell): string
 }
 
 .cell-x {
-  color: #2563eb;
+  color: #ff3b81;
 }
 
 .cell-o {
-  color: #db2777;
+  color: #ffd400;
 }
 
 .cell:focus-visible {
-  outline: 3px solid #64748b;
+  outline: 3px solid #8ecbff;
   outline-offset: 3px;
 }
 
 .cell.winning-cell {
-  background-color: #dcfce7;
-  border-color: #16a34a;
-  box-shadow: 0 0 8px rgba(22, 163, 74, 0.4);
+  background-color: #16466b;
+  border-color: #8ecbff;
+  box-shadow: 0 0 8px rgba(36, 139, 223, 0.5);
 }
 
 .rematch-message {

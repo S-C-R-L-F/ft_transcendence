@@ -1,6 +1,10 @@
 export type Player = 'X' | 'O'
 
+export type PlayerSlot = 1 | 2
+
 export type Cell = Player | null
+
+export type GameResult = 'X_WIN' | 'O_WIN' | 'DRAW' | 'FORFEIT' | ''
 
 export type MatchResult = {
   winner: Player | null
@@ -34,9 +38,9 @@ export type GameSession = {
   status: GameSessionStatus
   board: string
   current_turn: Player
-  x_player_slot: number
-  winner_slot: number | null
-  result: string
+  x_player_slot: PlayerSlot
+  winner_slot: PlayerSlot | null
+  result: GameResult
 }
 
 export type Party = {

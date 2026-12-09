@@ -16,6 +16,7 @@ const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
 const party = ref<Party | null>(null)
 const currentUser = ref<CurrentUser | null>(null)
+const errorMessage = ref('')
 const authentificationStore = useAuthentificationStore()
 
 const myPlayer = computed<Player | null>(() => {
@@ -41,20 +42,38 @@ const myPlayer = computed<Player | null>(() => {
 let pollingTimer: ReturnType<typeof setTimeout> | null = null
 let pollingActive = false
 let pollingRetryDelay = 2000
+let pollingGeneration = 0
 const MAX_POLLING_RETRY_DELAY = 15000
 let currentSessionId: number | null = null
 let finishedSessionId: number | null = null
+let matchmakingRequestId = 0
+let isUnmounted = false
+
+function getRequestErrorMessage(error: unknown, fallback: string): string {
+  if (
+    error instanceof Error &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.message
+  )
+    return error.message
+
+  return fallback
+}
 
 async function pollParty(partyId: number)
 {
+  const generation = pollingGeneration
+
   if (!pollingActive)
     return
 
+  
   try
   {
     const updatedParty = await getParty(partyId)
 
-    if (!pollingActive)
+    if (!pollingActive || generation !== pollingGeneration  || party.value?.id !== partyId)
       return
 
     pollingRetryDelay = 2000
@@ -130,25 +149,25 @@ async function pollParty(partyId: number)
     }
   
   }
+  
   catch (error)
   {
-    console.error('Erreur pendant le matchmaking:', error)
-
-    if (!pollingActive)
+    if (!pollingActive || generation !== pollingGeneration || party.value?.id !== partyId)
       return
 
-    const requestError = error as Error & {
-      status?: number
-    }
-
-    if (requestError.status === 401 || requestError.status === 403 || requestError.status === 404)
+    if (error instanceof Error && 'status' in error && typeof error.status === 'number')
     {
-      stopPartyPolling()
-      party.value = null
-      currentSessionId = null
-      finishedSessionId = null
-      screen.value = 'lobby'
-      return
+      const status = error.status
+
+      if (status === 401 || status === 403 || status === 404)
+      {
+        stopPartyPolling()
+        party.value = null
+        currentSessionId = null
+        finishedSessionId = null
+        screen.value = 'lobby'
+        return
+      }
     }
 
     pollingTimer = setTimeout(() => {
@@ -164,6 +183,7 @@ async function pollParty(partyId: number)
 
 function stopPartyPolling()
 {
+  pollingGeneration++
   pollingActive = false
 
   if (pollingTimer !== null)
@@ -176,6 +196,9 @@ function stopPartyPolling()
 
 function startPartyPolling(partyId: number)
 {
+  if (isUnmounted)
+    return
+
   stopPartyPolling()
   pollingRetryDelay = 2000
   pollingActive = true
@@ -196,7 +219,7 @@ function startHeartbeat(partyId: number)
     {
       await sendHeartbeat(partyId)
     }
-    catch (error)
+    catch
     {
       //Heartbeat retries 10s later
     }
@@ -220,25 +243,51 @@ function stopHeartbeat()
 
 async function findMatch()
 {
+  const requestId = ++matchmakingRequestId
   stopPartyPolling()
 
+  errorMessage.value = ''
   matchResult.value = null
   rematchStatus.value = 'idle'
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'queue'
 
-  try
-  {
-    currentUser.value = await getCurrentUser()
-    party.value = await joinMatchmaking()
-    console.log('Party received:', party.value)
+  try {
+    const user = await getCurrentUser()
 
-    startPartyPolling(party.value.id)
+    if (requestId !== matchmakingRequestId)
+      return
+
+    currentUser.value = user
+
+    const newParty = await joinMatchmaking()
+
+    // The user may have cancelled while the matchmaking request was pending.
+    if (requestId !== matchmakingRequestId) {
+      try {
+        await cancelMatchmaking(newParty.id)
+      }
+      catch {
+        // The party could not be cancelled automatically.
+      }
+      return
+    }
+
+    party.value = newParty
+    startPartyPolling(newParty.id)
   }
   catch (error)
   {
-    console.error('Erreur matchmaking:', error)
+    if (requestId !== matchmakingRequestId)
+      return
+
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de trouver une partie.',
+    )
     party.value = null
     currentUser.value = null
     screen.value = 'lobby'
@@ -250,11 +299,16 @@ async function handlePlayMove(position: number)
   if (party.value === null || party.value.session === null)
     return
 
+  errorMessage.value = ''
+  const partyId = party.value.id
   const sessionId = party.value.session.id
 
   try
   {
     const updatedParty = await playMove(sessionId, position)
+
+    if (party.value?.id !== partyId || currentSessionId !== sessionId || screen.value !== 'playing')
+      return
 
     party.value = updatedParty
 
@@ -272,7 +326,10 @@ async function handlePlayMove(position: number)
   }
   catch (error)
   {
-    console.error('Erreur pendant le coup:', error)
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de jouer ce coup. La partie va être actualisée.',
+    )
   }
 }
 
@@ -317,9 +374,16 @@ async function requestRematch()
   if (party.value === null)
     return
 
+  errorMessage.value = ''
+  const partyId = party.value.id
+
   try
   {
-    const updatedParty = await requestPartyRematch(party.value.id)
+    const updatedParty = await requestPartyRematch(partyId)
+
+    if (party.value?.id !== partyId || screen.value !== 'playing')
+      return
+
     party.value = updatedParty
 
     if (updatedParty.status === 'PLAYING' && updatedParty.session !== null)
@@ -341,33 +405,49 @@ async function requestRematch()
   }
   catch (error)
   {
-    console.error('Erreur pendant la demande de revanche:', error)
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de demander une revanche.',
+    )
   }
 }
 
 async function backToLobby()
 {
+  errorMessage.value = ''
   stopPartyPolling()
 
   try
   {
-    if (party.value !== null)
+    if (party.value !== null && party.value.status !== 'CLOSED')
       await leaveParty(party.value.id)
   }
   catch (error)
   {
-    console.error('Erreur pendant la sortie de la partie:', error)
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible de quitter correctement la partie.',
+    )
+
+    if (party.value !== null)
+      startPartyPolling(party.value.id)
+
+    return
   }
 
   matchResult.value = null
   rematchStatus.value = 'idle'
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'lobby'
 }
 
 async function cancelSearch()
 {
+  ++matchmakingRequestId
+  errorMessage.value = ''
   stopPartyPolling()
 
   try
@@ -377,100 +457,142 @@ async function cancelSearch()
   }
   catch (error)
   {
-    console.error('Erreur pendant l’annulation:', error)
+    errorMessage.value = getRequestErrorMessage(
+      error,
+      'Impossible d’annuler la recherche.',
+    )
+
+    if (party.value !== null)
+      startPartyPolling(party.value.id)
+
+    return
   }
   party.value = null
   currentUser.value = null
+  currentSessionId = null
+  finishedSessionId = null
   screen.value = 'lobby'
 }
 
 onUnmounted(() => {
+  isUnmounted = true
+  ++matchmakingRequestId
   stopPartyPolling()
 })
 
 </script>
 
 <template>
-  <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3  py-1 px-3 mb-2">
-    <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
-      {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
-    </BackLink>
-  </nav>
-  <main class="page">
-    <!-- Écran 1 : Avant la partie -->
-    <section v-if="screen === 'lobby'" class="panel">
-      <h1>TIC TAC TOE</h1>
+  <div class="game-page">
+    <nav aria-label="Return-home" class="d-flex justify-content-end align-items-end pt-3 py-1 px-3 mb-2">
+      <BackLink data-testid="toplink" :to="authentificationStore.isLoggedIn ? '/dashboard' : '/'">
+        {{ authentificationStore.isLoggedIn ? ' Retour au dashboard' : " Retour à l'accueil" }}
+      </BackLink>
+    </nav>
 
-      <p class="intro">
-        Défiez un autre joueur dans une partie classique de morpion.
+    <main class="page">
+      <!-- Screen 1 : Rule and Matchmaking -->
+      <section v-if="screen === 'lobby'" class="panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+        <h1>TIC TAC TOE</h1>
+
+        <p class="intro">
+          Défiez un autre joueur dans une partie classique de morpion.
+        </p>
+
+        <h2>Règles du jeu</h2>
+
+        <ul class="rules">
+          <li>Les joueurs placent chacun à son tour un X et un O sur la grille.</li>
+          <li>Le premier joueur à aligner trois symboles horizontalement, verticalement ou en diagonale remporte la partie.</li>
+          <li>Si les neuf cases sont remplies sans qu'aucun joueur ne gagne, la partie se termine par un match nul.</li>
+        </ul>
+
+        <button class="game-action-button" @click="findMatch">
+          Trouver une partie
+        </button>
+
+      </section>
+
+      <!-- Screen 2 : Matchmaking queue -->
+      <section v-else-if="screen === 'queue'" class="panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+        <h1>Recherche d'une partie</h1>
+
+        <p class="intro">
+          Vous êtes dans la file d'attente.
+        </p>
+
+        <p class="notice">
+          En attente d'un adversaire...
+        </p>
+
+        <button class="game-action-button" @click="cancelSearch">
+          Annuler la recherche
+        </button>
+      </section>
+
+      <!-- Screen 3 : Game board -->
+      <section v-else-if="screen === 'playing'" class="panel game-panel">
+        <p
+          v-if="errorMessage"
+          class="text-danger text-center"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+      <TicTacToeBoard
+        v-if="myPlayer !== null"
+        :my-player="myPlayer"
+        :match-result="matchResult"
+        :rematch-status="rematchStatus"
+        @play-move="handlePlayMove"
+        @request-rematch="requestRematch"
+        @back-to-lobby="backToLobby"
+      />
+
+      <p v-else class="text-danger text-center" role="alert">
+        Impossible de récupérer les informations de la partie.
       </p>
-
-      <h2>Règles du jeu</h2>
-
-      <ul class="rules">
-        <li>Les joueurs placent chacun à son tour un X et un O sur la grille.</li>
-        <li>Le premier joueur à aligner trois symboles horizontalement, verticalement ou en diagonale remporte la partie.</li>
-        <li>Si les neuf cases sont remplies sans qu'aucun joueur ne gagne, la partie se termine par un match nul.</li>
-      </ul>
-
-      <button class="primary-button" @click="findMatch">
-        Trouver une partie
+      <button
+      class="game-action-button"
+      @click="backToLobby"
+      >
+      Quitter la partie
       </button>
-
-    </section>
-
-    <!-- Écran 2 : File d'attente -->
-    <section v-else-if="screen === 'queue'" class="panel">
-      <h1>Recherche d'une partie</h1>
-
-      <p class="intro">
-        Vous êtes dans la file d'attente.
-      </p>
-
-      <p class="notice">
-        En attente d'un adversaire...
-      </p>
-
-      <button class="secondary-button" @click="cancelSearch">
-        Annuler la recherche
-      </button>
-    </section>
-
-    <!-- Écran 3 : Partie en cours ou terminée -->
-    <section v-else-if="screen === 'playing'" class="panel game-panel">
-      
-    <TicTacToeBoard
-      v-if="myPlayer !== null"
-      :my-player="myPlayer"
-      :match-result="matchResult"
-      :rematch-status="rematchStatus"
-      @play-move="handlePlayMove"
-      @request-rematch="requestRematch"
-      @back-to-lobby="backToLobby"
-    />
-
-    <p v-else class="text-danger text-center">
-      Erreur : impossible de déterminer votre joueur.
-      <br>
-      Current user : {{ currentUser?.id }}
-      <br>
-      Party : {{ party?.id }}
-      <br>
-      Session : {{ party?.session?.id }}
-    </p>
-    <button
-  class="secondary-button"
-  @click="backToLobby"
->
-  Quitter la partie
-</button>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 </template>
 
 <style scoped>
+.game-page {
+  --page-bg: #e6965c;
+  --card-bg: #000000;
+  --card-border: #f1721d;
+
+  min-height: 100%;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--page-bg);
+  color: #212529;
+}
+
 .page {
-  min-height: 80vh;
+  flex-grow: 1;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -478,13 +600,17 @@ onUnmounted(() => {
 }
 
 .panel {
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   padding: 2rem;
-  border: 1px solid #d1d5db;
-  border-radius: 1rem;
-  background: #ffffff;
-  color: #1f2937;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 5%);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--card-bg);
+  color: #c9e8ff;
+}
+
+.panel h1,
+.panel h2 {
+  color: #8ecbff;
 }
 
 h1 {
@@ -509,45 +635,35 @@ h2 {
 .notice {
   margin: 1.5rem 0;
   padding: 1rem;
+  border: 1px solid #248bdf;
   border-radius: 0.5rem;
-  background: #f3f4f6;
+  background: #e8f3ff;
+  color: #174a73;
   line-height: 1.6;
 }
 
-.primary-button,
-.secondary-button {
+.game-action-button {
   display: block;
   width: 100%;
   margin-top: 1rem;
   padding: 0.8rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
+  border: 1px solid #248bdf;
+  border-radius: 12px;
+  background: transparent;
+  color: #248bdf;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.primary-button {
-  background: #1f2937;
+.game-action-button:hover {
+  background: #248bdf;
   color: #ffffff;
 }
 
-.primary-button:hover {
-  background: #374151;
-}
-
-.secondary-button {
-  background: #e5e7eb;
-  color: #1f2937;
-}
-
-.secondary-button:hover {
-  background: #d1d5db;
-}
-
-.primary-button:focus-visible,
-.secondary-button:focus-visible {
-  outline: 3px solid #64748b;
+.game-action-button:focus-visible {
+  outline: 3px solid #8ecbff;
   outline-offset: 3px;
 }
 
