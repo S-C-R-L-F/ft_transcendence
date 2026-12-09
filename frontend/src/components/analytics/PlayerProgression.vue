@@ -53,21 +53,45 @@ defineProps<{
 </template>
 
 <style scoped>
+
 .stat-tile {
-  background: #f8f9fb;
+  background: #fff4e8;
+  border: 1px solid #f1721d;
   border-radius: 10px;
   padding: 1rem;
   text-align: center;
+  color: #34302c;
 }
 
 .stat-value {
   font-size: 1.6rem;
   font-weight: 600;
-  color: var(--accent);
+  color: #963d03;
 }
 
 .stat-label {
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: #796b60;
 }
+
+/* XP progress bar */
+.stat-tile .progress {
+  background-color: #fbd5b5;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.stat-tile .progress-bar {
+  background-color: #bd6b35;
+}
+
+/* Progress messages */
+.stat-tile p {
+  color: #796b60;
+}
+
+.stat-tile p.text-muted {
+  color: #796b60 !important;
+}
+
 </style>

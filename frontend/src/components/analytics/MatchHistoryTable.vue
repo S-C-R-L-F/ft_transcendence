@@ -49,7 +49,17 @@ function getMatchResultLabel(result: MatchResult): string {
         <tbody>
           <tr v-for="match in matches" :key="match.id">
             <td>{{ formatMatchDate(match.ended_at) }}</td>
-            <td>{{ match.opponent.username }}</td>
+            <td>
+              <RouterLink
+                :to="`/users/${match.opponent.id}`"
+                class="user-profil-link"
+                data-testid="user-profil-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ match.opponent.username }}
+              </RouterLink>
+            </td>
             <td>{{ getMatchResultLabel(match.result) }}</td>
             <td>{{ match.my_symbol }}</td>
           </tr>
@@ -60,6 +70,7 @@ function getMatchResultLabel(result: MatchResult): string {
 </template>
 
 <style scoped>
+
 .table-scroll {
   overflow-x: auto;
   overflow-y: auto;
@@ -67,12 +78,68 @@ function getMatchResultLabel(result: MatchResult): string {
 
 .match-history-scroll {
   max-height: 300px;
+  border: 1px solid #f1c49f;
+  border-radius: 10px;
 }
 
+/* Table */
+.table {
+  margin-bottom: 0;
+  color: #34302c;
+  background-color: #fff4e8;
+  --bs-table-bg: #fff4e8;
+  --bs-table-color: #34302c;
+  --bs-table-border-color: #f1c49f;
+  --bs-table-hover-bg: #fbd5b5;
+  --bs-table-hover-color: #34302c;
+}
+
+/* Sticky header */
 .table-scroll thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background-color: #ffffff;
+  background-color: #fbd5b5;
+  color: #963d03;
+  border-bottom: 2px solid #bd6b35;
+  white-space: nowrap;
 }
+
+/* Table cells */
+.table tbody td {
+  vertical-align: middle;
+  border-color: #f1c49f;
+}
+
+/* Alternating rows */
+.table tbody tr:nth-child(even) {
+  --bs-table-bg: #fff0dc;
+}
+
+/* Hover */
+.table tbody tr:hover {
+  --bs-table-bg: #fbd5b5;
+}
+
+/* Opponent profile link */
+.user-profil-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.user-profil-link:hover {
+  color: #963d03;
+  text-decoration: underline;
+}
+
+/* Loading, error and empty states */
+section > p {
+  color: #796b60;
+  background-color: #fff4e8;
+  border: 1px solid #f1c49f;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
 </style>

@@ -19,7 +19,7 @@ const props = defineProps<Props>()
         {
           label: 'Connexions',
           data: props.logins,
-          backgroundColor: '#4c6ef5',
+          backgroundColor: '#bd6b35',
           borderRadius: 5
         }
       ]"
@@ -28,7 +28,13 @@ const props = defineProps<Props>()
 </template>
 
 <style scoped>
+
 .login-activity-chart {
   width: 100%;
+  background-color: #fff4e8;
+  border: 1px solid #f1c49f;
+  border-radius: 10px;
+  padding: 1rem;
 }
+
 </style>

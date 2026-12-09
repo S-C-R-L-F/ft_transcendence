@@ -313,19 +313,18 @@ onUnmounted(() => {
 	<!-- Column 2 - ANALYTICS SECTION -->
 					<BCol cols="12" lg="8">
 						<section class="profil-card" aria-label="Statistiques du joueur">
-							<div class="d-flex justify-content-end mb-3">
-								<ScrollButton target="bottom" />
-							</div>
-							<div class="d-flex justify-content-end mb-3">
-								<BButton
-									variant="outline-primary"
-									size="sm"
-									:disabled="statsLoading || matchesLoading || activityLoading || !userStats || !playerProgression"
-									@click="handleExportAnalytics"
-								>
-									<i class="bi bi-download me-2"></i>
-									Exporter mes statistiques (CSV)
-								</BButton>
+							<div class="d-flex justify-content-between align-items-center mb-2">
+							    <BButton
+							        class="analytics-export-button"
+							        size="sm"
+							        :disabled="statsLoading || matchesLoading || activityLoading || !userStats || !playerProgression"
+							        @click="handleExportAnalytics"
+							    >
+							        <i class="bi bi-download me-2"></i>
+							        Exporter mes statistiques (CSV)
+							    </BButton>
+							
+							    <ScrollButton target="bottom" />
 							</div>
 							<!-- Player progression -->
 							<PlayerProgression
@@ -514,6 +513,32 @@ onUnmounted(() => {
 }
 .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+.analytics-export-button {
+    color: #bd6b35;
+    background-color: #fbd5b5;
+    border: 1px solid #b84d06;
+}
+
+.analytics-export-button:hover:not(:disabled) {
+    color: #ffffff;
+    background-color: #e6965c;
+    border-color: #b84d06;
+}
+
+.analytics-export-button:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(241, 114, 29, 0.25);
+}
+
+.analytics-export-button:active:not(:disabled) {
+    color: #ffffff;
+    background-color: #ee7727;
+    border-color: #963d03;
+}
+
+.analytics-export-button:disabled {
+    opacity: 0.6;
+}
 
 /* friends invitation section title */
 .request-heading {
