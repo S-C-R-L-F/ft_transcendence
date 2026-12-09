@@ -7,7 +7,6 @@ import { getCookieInfoFromBack } from '@/services/site/getCookieInfoFromBack'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import BackLink from '@/components/site/BackLink.vue'
 
-import { USERNAME_REGEX } from '@/services/site/regex'
 import { MAIL_REGEX } from '@/services/site/regex'
 import { PASSWORD_REGEX } from '@/services/site/regex'
 
@@ -58,7 +57,7 @@ async function handleLogin()
 		try
 		{
 			// Call sendLogInToBack to send the login credentials to the backend
-			const backendResponse = await sendLogInToBack(userMail.value, userPassword.value)
+			await sendLogInToBack(userMail.value, userPassword.value)
 			// If the backend rejects the request, execution goes directly to catch with the error thrown by sendLogInToBack() when !response.ok
 			
 		} 

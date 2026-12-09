@@ -18,7 +18,7 @@ withDefaults(defineProps<{
 
 <template>
   <section>
-    <h3 class="mt-4 mb-1">Répartition des résultats</h3>
+    <h3 id="results-distribution-title" class="mt-4 mb-1">Répartition des résultats</h3>
 
     <BRow class="g-3 mb-4 mt-0">
       <!-- Win rate -->

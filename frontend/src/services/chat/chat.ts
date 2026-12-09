@@ -71,6 +71,7 @@ export async function getMessages(conversationId: number): Promise<Message[]> {
 		id: message.id,
 		conversationId: message.conversation,
 		sender: message.sender.username,
+		senderId: message.sender.id,
 		content: message.content,
 		createdAt: message.created_at,
 	}))

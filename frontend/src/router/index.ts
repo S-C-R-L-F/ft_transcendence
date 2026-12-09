@@ -25,7 +25,7 @@ const router = createRouter({
 
 	{ path: '/dashboard', name: 'dashboard', component: () => import('../views/site/DashboardView.vue'),meta: { requiresAuth: true, navBackground: headerDashboard }},
 	{ path: '/tictactoe', name: 'tictactoe', component: () => import('../views/jeux/TicTacToeView.vue'), meta: { requiresAuth: true, navBackground: headerGame} },
-	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'), meta: { requiresAuth: true, navBackground: headerChat} },
+	{ path: '/chat', name: 'chat', component: () => import('../views/chat/ChatView.vue'), meta: { requiresAuth: true, navBackground: headerChat, fixedHeight: true } },
 
 	{ path: '/profil', name: 'profil', component: () => import('../views/site/ProfilView.vue'),	meta: { requiresAuth: true, verifySession: true, navBackground: headerProfil} },
 	{ path: '/users/:id', name: 'userProfile', component: () => import('../views/site/PublicProfilView.vue'), meta: { requiresAuth: true, navBackground: headerProfil } },
@@ -60,7 +60,7 @@ router.beforeEach(async (to) =>
 		// For safety, overwrite the store in case it has been modified
 		authentificationStore.setLogIn(sessionInfo.id, sessionInfo.name, sessionInfo.email, sessionInfo.avatar, sessionInfo.date_joined )
 	}
-	catch (error)
+	catch
 	{
 		return '/'
 	}

@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 
 import BackLink from '@/components/site/BackLink.vue'
-import { extractBackendMessage } from '@/services/site/extractBackendMessage'
 import { sendRegisterToBack } from '@/services/site/sendRegisterToBack'
 
 import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
@@ -72,7 +71,7 @@ async function handleRegister()
   submitState.value = true
 try 
   {
-	const backendResponse = await sendRegisterToBack(
+	await sendRegisterToBack(
 				userName.value, userMail.value, userPassword.value, userPassword2.value)
 
 	// If the backend rejects the request (username already taken, format error, etc.), throw an error for the catch block
@@ -144,7 +143,9 @@ try
 										<div class="input-group has-validation">
 											<input 
 												id="userName" 
+												name="username"
 												v-model="userName" 
+												autocomplete="username"
 												class="form-control"
 												@blur="userNameTouched = true"
 												:class="{ 'is-invalid': userNameTouched && !isUserNameValid }" 
@@ -170,6 +171,7 @@ try
 										<input 
 											id="userMail" 
 											v-model="userMail"
+											autocomplete="email"
 											class="form-control"
 											@blur="mailTouched = true"
 											:class="{ 'is-invalid': mailTouched && !isMailValid }"

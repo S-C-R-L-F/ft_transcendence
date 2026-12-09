@@ -21,7 +21,7 @@ function getMatchResultLabel(result: MatchResult): string {
 
 <template>
   <section>
-    <h3 class="mt-4 mb-3">Historique des matchs</h3>
+    <h3 id="match-history-title" class="mt-4 mb-3">Historique des matchs</h3>
 
     <p v-if="loading">
       Chargement de l'historique...

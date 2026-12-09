@@ -1,7 +1,5 @@
 <script setup lang="ts">
 	// import { BContainer, BRow, BCol, BCard, BButton } from 'bootstrap-vue-next'
-	import {ref} from 'vue'
-	import { computed } from 'vue'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import Dashboard from './DashboardView.vue'
 

@@ -21,7 +21,7 @@
 	  {
 		await sendGeneralHeartbeat()
 	  }
-	  catch (error)
+	  catch
 	  {
 		//Heartbeat retries 10s later
 	  }
@@ -36,7 +36,6 @@
 	  }
 	}
 	
-
 	function startGeneralHeartbeat()
 	{
 	  if (heartbeatTimer !== null)
@@ -71,7 +70,7 @@
   <BApp>
 	<!-- d-flex flex-column min-vh-100: the page is at least as tall as the screen,
 	which keeps the footer at the bottom -->
-	<div class="d-flex flex-column min-vh-100">
+	<div class="d-flex flex-column" :class="route.meta.fixedHeight ? 'vh-100' : 'min-vh-100'">
 <!-- HEADER: site logo + title -->
 		<SiteHeader
 			v-if="route.name !== undefined && route.name !== 'not-found'"
@@ -85,7 +84,7 @@
 			{{ authentificationStore.sessionError }}
 			<button type="button" class="btn-close" aria-label="Fermer" @click="authentificationStore.SetSessionError(null)"></button>
 		</div>
-	  <main class="flex-grow-1 d-flex flex-column">
+	  <main class="main-content flex-grow-1 d-flex flex-column">
 	    <RouterView />
 	  </main>
 <!-- FOOTER: links to the terms of use and privacy policy -->
@@ -114,4 +113,8 @@
 
 <style scoped>
 /* Styles for this component */
+.main-content {
+	min-height: 0;   /* permet à la zone centrale de rétrécir */
+	overflow: hidden;
+}
 </style>

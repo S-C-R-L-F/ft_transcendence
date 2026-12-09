@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Message } from '../../types/chat'
+import UserProfilLink from '@/components/site/UserProfilLink.vue'
 
 defineProps<{
 	messages: Message[]
@@ -28,7 +29,10 @@ function formatMessageDate(createdAt: string) {
 	<section class="message-list">
 		<p v-if="messages.length === 0"> Sois le premier à écrire dans le chat! </p>
 		<article v-for="message in messages" :key="message.id">
-			<strong>{{ message.sender }}</strong>
+			<!-- <strong>{{ message.sender }}</strong> -->
+			<strong>
+				<UserProfilLink :user-id="message.senderId" :user-name="message.sender" />
+			</strong>
 			<time :datetime="message.createdAt">{{ formatMessageDate(message.createdAt) }}</time>
 			<p>{{ message.content }}</p>
 			<button

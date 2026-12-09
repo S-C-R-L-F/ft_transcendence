@@ -13,6 +13,13 @@ export interface UpdatedUser
 	email: string
 	avatar: string | null
 }
+interface BackendResponse {
+    success?: boolean
+    detail?: string
+    errors?: Record<string, unknown>
+    user?: UpdatedUser
+    avatar?: string
+}
 
 // Checks the backend response. If the update is rejected, throws an Error with the backend message.
 // NOTE: the backend returns 202 + success:false when the data is invalid,
@@ -27,7 +34,7 @@ async function checkBackendResponse(response: Response, defaultMessage: string)
 		throw new Error('Serveur injoignable, réessayez plus tard.')
 
 	// Read the JSON; if the body is empty or invalid, continue with an empty object
-	let data: any = {}
+	let data: BackendResponse = {}
 	try
 	{
 		data = await response.json()

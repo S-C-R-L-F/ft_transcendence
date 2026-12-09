@@ -10,7 +10,7 @@ import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
 import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
 import AchievementsList from '@/components/analytics/AchievementsList.vue'
 import PlayerStats from '@/components/analytics/PlayerStats.vue'
-
+import ScrollButton from '@/components/site/scrollTo.vue'
 
 
 const route = useRoute()
@@ -108,38 +108,37 @@ watch(profileId, async (id) => {
 ])
 }, { immediate: true })
 
-/* **************************************************
-   2. STATUT EN LIGNE
-   ************************************************** */
-// TODO: populate this when the backend returns the status (not currently included in the public serializer)
-const isOnline = ref(false)
+// /* **************************************************
+//    2. STATUT EN LIGNE
+//    ************************************************** */
+// // TODO: populate this when the backend returns the status (not currently included in the public serializer)
+// const isOnline = ref(false)
 
-/* **************************************************
-   3. RELATION D'AMITIÉ + BOUTONS
-   ************************************************** */
+// /* **************************************************
+//    3. RELATION D'AMITIÉ + BOUTONS
+//    ************************************************** */
   
-  // Friendship status -> not friends / awaiting acceptance / friends
-  const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
-  // Track the friend request/removal state to prevent repeated button clicks
-  const isAddDeleteFriendLoading = ref(false)
+//   // Friendship status -> not friends / awaiting acceptance / friends
+//   const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
+//   // Track the friend request/removal state to prevent repeated button clicks
+//   const isAddDeleteFriendLoading = ref(false)
 
-async function handleAddFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
-}
-async function handleRemoveFriend() {
-	isAddDeleteFriendLoading.value = true
-	try {}
-	catch {}
-	finally {
-		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-	}
-
-}
+// async function handleAddFriend() {
+// 	isAddDeleteFriendLoading.value = true
+// 	try {}
+// 	catch {}
+// 	finally {
+// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
+// 	}
+// }
+// async function handleRemoveFriend() {
+// 	isAddDeleteFriendLoading.value = true
+// 	try {}
+// 	catch {}
+// 	finally {
+// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
+// 	}
+// }
 
 </script>
 
@@ -163,7 +162,7 @@ async function handleRemoveFriend() {
 			<BRow v-else-if="profile" class="g-4">
 <!-- Column 1 - INFORMATION SECTION -->
 				<BCol cols="12" md="5" lg="4">
-					<section class="profile-card" aria-labelledby="infoTitle">
+					<section class="profile-card profile-info-card" aria-labelledby="infoTitle">
 						<h3 id="infoTitle" class="card-title">Informations</h3>
 						<div class="text-center mb-3">
 				<!-- Avatar + username -->
@@ -173,7 +172,7 @@ async function handleRemoveFriend() {
 							</div>
 							<!-- Badge + text: status is not conveyed by color alone -->
 				<!-- in/off line -->
-							<div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
+							<!-- <div v-if="isOwnProfile" class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot is-online" aria-hidden="true"></span>
 								<span class="text-muted small">En ligne</span>
 							</div>
@@ -184,7 +183,7 @@ async function handleRemoveFriend() {
 							<div v-else class="d-flex align-items-center justify-content-center gap-2 mt-1" data-testid="public-status">
 								<span class="status-dot" :class="isOnline ? 'is-online' : 'is-offline'" aria-hidden="true"></span>
 								<span class="text-muted small">{{ isOnline ? 'En ligne' : 'Hors ligne' }}</span>
-							</div>
+							</div> -->
 						</div>
 				<!-- Member since -->
 						<div class="info-row">
@@ -193,8 +192,8 @@ async function handleRemoveFriend() {
 						</div>
 				<!-- Friend request/removal buttons -->
 <!-- To be adapted by Ferdinand -------------------------------------------------------->
-						<div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
-							<BButton v-if="friendshipStatus === 'none'" variant="primary" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
+						<!-- <div v-if="!isOwnProfile" class="d-grid gap-2 mt-3">
+							<BButton v-if="friendshipStatus === 'none'" variant="outline-secondary" class="btn-custom" :disabled="isAddDeleteFriendLoading" data-testid="add-friend" @click="handleAddFriend">
 								Ajouter en ami
 							</BButton>
 							<BButton v-else-if="friendshipStatus === 'sent'" variant="outline-secondary" disabled data-testid="friend-request-sent">
@@ -203,8 +202,8 @@ async function handleRemoveFriend() {
 							<BButton v-else variant="outline-danger" :disabled="isAddDeleteFriendLoading" data-testid="remove-friend" @click="handleRemoveFriend">
 								Supprimer des amis
 							</BButton>
-						</div>
-						<p v-else class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
+						</div> -->
+						<p v-if="isOwnProfile" class=" text-muted small text-center mt-3 mb-0" data-testid="own-profile">
 							Voici ce que les autres utilisateurs voient de ton profil
 						</p>
 						<div v-if="errorMessage" class="alert alert-danger mt-3 mb-0">{{ errorMessage }}</div>
@@ -235,6 +234,9 @@ async function handleRemoveFriend() {
 				      :leaderboard-loading="false"
 				      :show-rank="false"
 				    />
+					<div class="d-flex justify-content-end mt-3">
+						<ScrollButton target="top" />
+					</div>
 				  </section>
 				</BCol>
 			</BRow>
@@ -261,6 +263,10 @@ async function handleRemoveFriend() {
 	border-radius: 12px;
 	padding: 1.5rem;
 	height: 100%;
+}
+
+.profile-info-card {
+	height: auto;
 }
 
 .card-title {

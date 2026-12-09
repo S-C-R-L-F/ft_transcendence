@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
   <section>
-    <h3 class="mt-4 mb-3">Succès</h3>
+    <h3 id="succes-title" class="mt-4 mb-3">Succès</h3>
 
     <p v-if="loading">
       Chargement des succès...

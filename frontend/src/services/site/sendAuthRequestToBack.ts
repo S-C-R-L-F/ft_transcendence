@@ -75,7 +75,7 @@ export async function sendAuthRequestToBack(url: string, options: RequestInit = 
 		// (HTTP status, headers, and raw body)
 		return await fetch(url, { ...options, headers, credentials: 'include' as const })
 		}
-		catch (error)
+		catch
 		{
 			// Backend unreachable: do not sign out or redirect
 			// console.log('DEBUG: Error in sendAuthRequestToBack; backend unreachable, returning a 503 response:', error)

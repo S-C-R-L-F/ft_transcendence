@@ -19,7 +19,7 @@ export async function handleLogOut(): Promise<string | null>
 		{
         	await router.push('/login')
     	} 
-		catch (error) 
+		catch
 		{
 			return 'Déconnexion réussie, mais la redirection a échoué.'
     	}
