@@ -419,7 +419,7 @@ async function backToLobby()
 
   try
   {
-    if (party.value !== null)
+    if (party.value !== null && party.value.status !== 'CLOSED')
       await leaveParty(party.value.id)
   }
   catch (error)
