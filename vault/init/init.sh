@@ -196,10 +196,6 @@ export_secret mailpit ui_password "$MAILPIT_SECRETS" ui_auth "$MAILPIT_UID" "adm
 
 echo "Secrets Mariadb are ready now"
 
-# Root Password: generated once, never stored in Vault
-#
-[ -s "$DB_SECRETS/root_password" ] || gen 32 | put_db_in_file root_password
-echo "Secrets Mariadb are ready now"
 
 # -----------------------------------------------------------------
 # Watch: unseal again if Vault restarts

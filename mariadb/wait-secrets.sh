@@ -2,7 +2,7 @@
 # Wait passwords written by vault-init, then start MariaDB
 #
 
-for p in root_password app_password clean_password; do
+for f in root_password app_password clean_password; do
 	i=0
 	until [ -s "/run/db-secrets/$f" ]; do
 		i=$((i + 1))
