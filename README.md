@@ -82,7 +82,48 @@ The application answers to `localhost` and `127.0.0.1` only: any other host name
 
 ### Demonstration Data
 
-TODO : complete this block after merging pr #67 or delete it.
+The project includes a demonstration data generator designed to showcase the application's features without requiring users to manually create accounts, friendships or game sessions.
+
+#### Generating Demonstration Data
+
+Once the application is running and database migrations have been applied, run the following command from the root directory:
+
+```bash
+make django-seed-demo
+```
+
+The generator creates:
+
+- 10 demonstration user accounts.
+- 15 accepted friendships and 6 pending friendship requests.
+- 100 multiplayer parties, each containing between 1 and 3 game sessions.
+- 50 general chat messages.
+- Historical login activity records.
+
+Game and activity data cover the previous 30 days, allowing users to explore player profiles, friendships, game history, player statistics, leaderboards, general chat and user activity analytics with recent data.
+
+The generation process is atomic: if an error occurs, the database transaction is rolled back.
+
+Generation is refused if any of the demonstration usernames or email addresses already exist.
+
+#### Demonstration Accounts
+
+| Username | Email |
+|---|---|
+| DemoArthur | demoarthur@kaamelott.demo |
+| DemoLeodagan | demoleodagan@kaamelott.demo |
+| DemoPerceval | demoperceval@kaamelott.demo |
+| DemoKaradoc | demokaradoc@kaamelott.demo |
+| DemoLancelot | demolancelot@kaamelott.demo |
+| DemoBohort | demobohort@kaamelott.demo |
+| DemoMerlin | demomerlin@kaamelott.demo |
+| DemoVenec | demovenec@kaamelott.demo |
+| DemoGuethenoc | demoguethenoc@kaamelott.demo |
+| DemoRoparzh | demoroparzh@kaamelott.demo |
+
+All demonstration accounts share the following password: `DemoPassword123!`
+
+These credentials are intended exclusively for demonstration purposes.
 
 ### Useful Commands
 
@@ -122,6 +163,7 @@ More commands are available, type the help command to display the whole list.
 
 **rcochran - Raphaël - Product Owner**
 
+Project requirements analysis, feature prioritization, backlog management, backend architecture and development, database design, API contracts, backend testing, code reviews and technical documentation. Technical and architectural decisions were made collectively with the team.
 
 
 **lfournie - Lyes - Project Manager**
@@ -762,6 +804,24 @@ As a Developer, his main contributions focused on frontend implementation:
 He also handled Git integration challenges, including branch synchronization and conflict resolution, and participated in code reviews and feature validation.
 
 ### Raphaël — rcochran
+**Implemented :**
+- Django backend architecture, database modeling, migrations and REST API development.
+- Authentication and security : JWT, HttpOnly cookies, CSRF protection and user management.
+- Profile and avatar management, friendships and online presence.
+- Multiplayer game backend : game logic, matchmaking, session management, concurrency handling and inactive party cleanup ; this whole part has been developed in close collaboration with Lyes (lfournie) through pair programming and joint business logic design.
+- Player statistics, match history, leaderboard and user activity analytics.
+- Contribution to general chat integration and improvements.
+- Demonstration data generator and fixture management.
+- Backend automated testing, debugging and pull requests reviews.
+- Technical documentation, database diagrams.
+
+**Difficulties encountered:**
+
+- Learning Python, Django, Django REST Framework ; progressive learning, official documentation, experimentation and incremental implementation.
+- Securing authentication while maintaining a seamless user experience : iterative implementation of cookie-based JWT authentication, CSRF protection, token refresh and session restoration, supported by extensive automated testing.
+- Handling concurrent requests in multiplayer matchmaking and game management : database transactions, row-level locking and dedicated concurrency tests.
+- Maintaining backend reliability as the application grew more complex : modular code organization, automated testing, regression tests and peer code reviews.
+
 ### Sébastien — seruff
 ### Sébastien — seruff
 Sébastien researched and presented to the team the possible choices for the stack, then designed and built the infrastructure, the security layer, the monitoring and the continuous integration.
