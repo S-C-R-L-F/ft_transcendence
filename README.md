@@ -111,6 +111,7 @@ More commands are available, type the help command to display the whole list.
 rcochran - Raphaël - Product Owner
 lfournie - Lyes - Project Manager
 seruff - Sébastien - Technical Lead
+Oversaw technical decisions: defined the architecture, chose the technology stack, and ensured code quality by reviewing critical changes.
 cle-rouz - Céline - Developer
 frene - Ferdinand - Developer
 
@@ -466,6 +467,8 @@ For a detailed description of all core models, field types, relationships, integ
 ### Lyes — lfournie
 ### Raphaël — rcochran
 ### Sébastien — seruff
+Researched and presented to the team every candidate component and service for the stack.
+Built the ticketing system, the containerized infrastructure, the security layer (WAF/ModSecurity, HashiCorp Vault), the DevOps tooling and the continuous integration pipeline.
 
 ## Testing
 
