@@ -40,19 +40,23 @@ grafana-password:
 mailpit-password:
 	@podman exec vault-init cat /vault/mailpit-secrets/ui_auth; echo
 
+mail-test:
+	@bash ./scripts/send_mail.sh
+
 help:
 	@echo "Common Commands :"
 	@echo ""
-	@echo "make                Construct and start the projetct"
+	@echo "make                Construct and start the project"
 	@echo "make ps             State of each containers"
 	@echo "make logs           All services logs"
 	@echo "make down           Stop every container (volumes stay)"
 	@echo "make re             Re-Launch"
 	@echo ""
+	@echo "make mail-test      Send a test email to Mailpit through Django"	
 	@echo "make django-help    CMDs Django"
 	@echo "make vault-help     CMDs Vault"
-	@echo "make grafana-password	Print generated grafana passsword (Access dev page)"
+	@echo "make grafana-password	Print generated grafana password (Access dev page)"
 	@echo "make mailpit-password	Print generated mailpit password (Access website's moderation)"
 	@echo "make check-prom	   Apply Promtool to check prometheus.yml file"
 
-.PHONY: all ps logs down re help check-prom grafana-password mailpit-password
+.PHONY: all ps logs down re help check-prom grafana-password mailpit-password podman-socket mail-test
