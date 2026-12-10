@@ -121,13 +121,24 @@ More commands are available, type the help command to display the whole list.
 ## Team Information
 
 **rcochran - Raphaël - Product Owner**
+
+
+
 **lfournie - Lyes - Project Manager**
+
+team coordination, meeting organization and reporting, Trello structure and automation, task tracking, communication management and conflict resolution.
+
 **seruff - Sébastien - Technical Lead**
 Oversaw technical decisions: defined the architecture, chose the technology stack, and ensured code quality by reviewing critical changes.
 
+
 **cle-rouz - Céline - Developer**
+
 frontend structure and common pages (home, registration, authentication, dashboard,  profile, settings), navigation, authentication state, reusable components and frontend tests.
+
 **frene - Ferdinand - Developer**
+
+
 
 ## Project Management
 
@@ -571,13 +582,134 @@ For a detailed description of all core models, field types, relationships, integ
 
 ## Modules
 
-### Major Modules
-### Minor Modules
+### <u>Major Modules</u>
+
+#### <u>**_User Management - Standard user management and authentication_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Web - Allow users to interact with other users_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Web - A public API to interact with the database_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Gaming and user experience - Implement a complete web-based game where users can play against each other._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Cybersecurity - Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Data and Analytics - Advanced analytics dashboard with data visualization._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Devops - Monitoring system with Prometheus and Grafana._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+### <u>Minor Modules</u>
+
+#### <u>**_Web - Use a frontend framework (React, Vue, Angular, Svelte, etc.)._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Web - Use a backend framework (Express, Fastify, NestJS, Django, etc.)._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Web - Use an ORM for the database_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Web - Custom-made design system with reusable components, including a proper color palette, typography, and icons (minimum: 10 reusable components)._**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_User Management - User activity analytics and insights dashboard_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_User Management - Game statistics and match history (requires a game module)_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
+#### <u>**_Devops - Health check and status page system with automated backups and disaster recovery procedures_**</u>
+
+**Justification**
+
+**Implementation**
+
+**Contributors**
+
 ### Points Summary
 
+| Module Category | Number of Modules | Points per Module | Point Total |
+|---|---:|---:|---:|
+| Major | 7 | 2 | 14 |
+| Minor | 7 | 1 | 7 |
+| **Total** | **14** | | **21** |
+
+The project achieves 21 points through the implementation of 7 Major modules and 7 Minor modules.
+
 ## Individual Contributions
-[ chacun un petit mot  ci-après svp ]
-#### Céline — cle-rouz
+### Céline — cle-rouz
 Céline developed the whole frontend, except for the game and the chat pages (developed by Lyes and Ferdinand), and created the visual style of the site, which the game and the chat were then adapted to.
 **Implemented:**
 - Single-page application shell: the root component `App.vue` (footer, `<router-view>` that displays the current page), so that pages change without reloading the site.
@@ -597,6 +729,23 @@ Céline developed the whole frontend, except for the game and the chat pages (de
 
 ### Ferdinand — frene
 ### Lyes — lfournie
+
+As Project Manager, Lyes facilitated team coordination and communication throughout the project.
+
+His project management responsibilities included:
+
+- **Meeting Organization:** Scheduled and led team meetings to review progress, discuss technical challenges and set priorities. Documented decisions and action items in meeting reports.
+- **Trello Organization:** Set up two Trello boards for overall project tracking and technical tickets, designing their structure, automation and defined their content in collaboration with the Product Owner and Technical Lead.
+- **Team Communication:** Managed group communication and helped resolve interpersonal and organizational friction through discussion and coordination.
+
+As a Developer, his main contributions focused on frontend implementation:
+
+- **Tic-Tac-Toe:** Implemented the multiplayer game's frontend, including matchmaking, game state management, board interactions, synchronization and rematches. Addressed synchronization and lifecycle issues through debugging and end-to-end testing.
+- **Profile Analytics:** Designed and implemented the analytics dashboard using Chart.js and reusable components, integrating statistics and activity data.
+- **Heartbeat:** Implemented frontend heartbeat requests for online presence detection and active game session management.
+
+He also handled Git integration challenges, including branch synchronization and conflict resolution, and participated in code reviews and feature validation.
+
 ### Raphaël — rcochran
 ### Sébastien — seruff
 ### Sébastien — seruff
@@ -859,6 +1008,7 @@ This initial learning phase took place before the main development workflow bega
 ChatGPT was used as a technical and learning assistant during the project, for code reviews, optimization, and technical documentation. AI-generated suggestions and code were critically reviewed, adapted and tested before integration.
 
 **cle-rouz**
+
 AI assistants were used primarily as a learning tool, to ensure understanding before writing code:
 
 - Understand how a website functions as a whole: the roles of the backend and frontend, and how they communicate.
@@ -868,7 +1018,8 @@ AI assistants were used primarily as a learning tool, to ensure understanding be
 - Create images used on the site. 
 
 **lfournie - Lyes - Project Manager**
-[ chacun un petit mot  ci-après svp ]
+
+An AI agent was used as a technical assistant for learning, debugging, code reviews, refactoring and technical documentation, particularly in Vue.js, TypeScript, Chart.js and Playwright. AI-generated suggestions were reviewed, adapted and tested before integration, with all final implementation decisions remaining under the developer's responsibility.
 
 **seruff - Sébastien - Technical Lead**
 Claude (Anthropic) was used as a technical and learning assistant, mainly to understand infrastructure and security concepts and to diagnose configuration issues. Every suggestion was questioned validated by running the stack and its test suites.
