@@ -197,13 +197,15 @@ services:
       MP_UI_AUTH_FILE: /run/mailpit-secrets/ui_auth
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: "500"
+      MP_WEBROOT: "/mailpit/"
     volumes:
       - mailpit_data:/data
       - mailpit_secrets:/run/mailpit-secrets:ro
-    ports:
-      - "8025:8025"
+#    ports:
+#      - "8025:8025"
     networks:
       - mail
+      - frontend
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 10s
@@ -221,6 +223,8 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: Anafarg
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/grafana-secrets/admin_password
+      GF_SERVER_ROOT_URL: "https://localhost:8443/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
@@ -234,9 +238,10 @@ services:
       - grafana_data:/var/lib/grafana
       - grafana_secrets:/run/grafana-secrets:ro
       - ./grafana/wait-secrets.sh:/usr/local/bin/wait-secrets.sh:ro,Z
-    ports:
-      - "127.0.0.1:3000:3000" 
+   # ports:
+   #   - "127.0.0.1:3000:3000" 
     networks:
+      - frontend
       - monitoring
     restart: unless-stopped
     depends_on:
@@ -254,8 +259,8 @@ services:
     volumes:
       - ./prometheus/config:/etc/prometheus:ro,Z
       - prometheus_data:/prometheus
-    ports:
-      - "127.0.0.1:9091:9090"
+ #   ports:
+ #     - "127.0.0.1:9091:9090"
     networks:
       - monitoring
     restart: unless-stopped
