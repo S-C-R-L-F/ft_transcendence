@@ -48,7 +48,7 @@ export async function getFriendshipLists(): Promise<{
 }
 
 async function parseResponse<T>(response: Response): Promise<T> {
-	let data: any;
+	let data: unknown;
 	try {
 		data = await response.json()
 	} catch {
@@ -63,7 +63,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
         throw new Error(message ?? `La requête a échoué (HTTP ${response.status}).`)
     }
 
-	return data as Promise<T>
+	return data as T
 }
 
 async function sendMutation<T>(

@@ -16,7 +16,6 @@ import type {
   UserStats,
   UserMatch,
   LeaderboardEntry,
-  MatchResult,
   UserActivityResponse,
   UserActivitySummary,
   LoginActivityDay
@@ -140,7 +139,7 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   // Activity chart data
   const activityChartLabels = computed(() => {
     return activityDates.value.map(date => {
-      const [year, month, day] = date.split('-')
+      const [_year, month, day] = date.split('-')
       return `${day}/${month}`
     })
   })
@@ -282,7 +281,7 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
         statsError.value = 'Impossible de charger les statistiques.'
       }
     }
-    catch (error) {
+    catch {
     //   console.error('Error loading user statistics:', error)
       statsError.value = 'Une erreur est survenue.'
     }
@@ -320,7 +319,7 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
         matchesError.value = 'Impossible de charger l’historique.'
       }
     }
-    catch (error) {
+    catch {
     //   console.error('Error loading user matches:', error)
       matchesError.value = 'Une erreur est survenue.'
     }
@@ -348,7 +347,7 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
         leaderboardError.value = 'Impossible de charger le classement.'
       }
     }
-    catch (error) {
+    catch {
     //   console.error('Error loading leaderboard:', error)
       leaderboardError.value = 'Une erreur est survenue.'
     }
@@ -412,35 +411,13 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       activityDates.value = completeActivity.map(day => day.date)
       activityLogins.value = completeActivity.map(day => day.logins)
     }
-    catch (error) {
+    catch {
     //   console.error('Error loading user activity:', error)
       activityError.value = 'Une erreur est survenue.'
     }
     finally {
       if (!silent)
         activityLoading.value = false
-    }
-  }
-
-  // Load full activity history for achievements
-  async function loadAchievementActivity() {
-
-    try {
-      const response = await getUserActivity()
-
-      if (response.status !== 200) {
-        return
-      }
-
-      const data = await response.json() as UserActivityResponse
-
-      if (!data.success) {
-        return
-      }
-
-    }
-    catch (error) {
-    //   console.error('Error loading achievement activity:', error)
     }
   }
 

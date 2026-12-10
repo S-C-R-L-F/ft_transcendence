@@ -1,15 +1,16 @@
  <script setup lang="ts">
-	import { ref, computed, onMounted, onUnmounted } from 'vue'
+	import { computed, onMounted, onUnmounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
-	import { USERNAME_REGEX, MAIL_REGEX, PASSWORD_REGEX } from '@/services/site/regex'
+	import { USERNAME_REGEX } from '@/services/site/regex'
 	import BackLink from '@/components/site/BackLink.vue'
 	import ScrollButton from '@/components/site/scrollTo.vue'
 	import UserProfilLink from '@/components/site/UserProfilLink.vue'
 	import { useFriendship } from '@/services/site/useFriendship'
 
 	// In the template, use {{ userName }} and {{ userMail }} to display the logged-in user's information
+
 
 	const router = useRouter()
 	const authentificationStore = useAuthentificationStore()

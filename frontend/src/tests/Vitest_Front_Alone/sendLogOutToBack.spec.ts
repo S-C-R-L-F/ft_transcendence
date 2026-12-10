@@ -81,7 +81,7 @@ describe('sendLogOutToBack', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(fetchMock).toHaveBeenNthCalledWith(1, csrfUrl, { credentials: 'include' })
-		expect(fetchMock.mock.calls[1][0]).toBe(logoutUrl)
+		expect(fetchMock.mock.calls[1]?.[0]).toBe(logoutUrl)
 	})
 
 	// Vérifie que la déconnexion utilise POST avec les cookies et le jeton CSRF

@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures_Log_Back';
-import {Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { handleLogin, goToSetting } from './helpers';
 import path from 'path';
 

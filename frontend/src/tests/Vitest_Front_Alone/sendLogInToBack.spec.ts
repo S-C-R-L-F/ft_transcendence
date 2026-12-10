@@ -87,7 +87,7 @@ describe('sendLogInToBack', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(fetchMock).toHaveBeenNthCalledWith(1, csrfUrl, { credentials: 'include' })
-		expect(fetchMock.mock.calls[1][0]).toBe(loginUrl)
+		expect(fetchMock.mock.calls[1]?.[0]).toBe(loginUrl)
 	})
 
 	// Vérifie que les identifiants sont envoyés avec la méthode POST

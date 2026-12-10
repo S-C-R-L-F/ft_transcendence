@@ -48,8 +48,14 @@ describe('handleLogOut', () => {
 		setLogOut.mockReset()
 		vi.mocked(router.push).mockReset()
 		vi.mocked(sendLogOutToBack).mockReset()
+		const mockedAuthStore: Pick<
+			ReturnType<typeof useAuthentificationStore>,
+			'setLogOut'
+			> = { setLogOut }
 		// la fonction appelle useAuthentificationStore() : on lui donne un faux store qui contient seulement setLogOut
-		vi.mocked(useAuthentificationStore).mockReturnValue({ setLogOut } as any)
+		vi.mocked(useAuthentificationStore).mockReturnValue(
+			mockedAuthStore as ReturnType<typeof useAuthentificationStore>,
+		)
 	})
 
 	afterEach(() => {

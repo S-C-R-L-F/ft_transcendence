@@ -2,7 +2,7 @@ import type { RawMessage, Conversation, Message } from '@/types/chat'
 import { getCookie } from '@/services/site/getCookie'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { watch, nextTick } from 'vue';
+import { nextTick } from 'vue';
 
 const API_ROOT = '/api/chat'
 const MESSAGE_REFRESH_INTERVAL = 3000

@@ -72,6 +72,9 @@ export async function sendUserNameToBack(userName: string, currentPassword: stri
 		body: JSON.stringify({ username: userName, current_password: currentPassword }),
 	})
 	const data = await checkBackendResponse(response, "Impossible de modifier le nom d'utilisateur.")
+	if (!data.user) {
+ 		throw new Error('Réponse invalide du serveur : user manquant')
+	}
 	return data.user
 }
 
@@ -86,6 +89,9 @@ export async function sendUserMailToBack(userMail: string, currentPassword: stri
 		body: JSON.stringify({ email: userMail, current_password: currentPassword }),
 	})
 	const data = await checkBackendResponse(response, "Impossible de modifier l'e-mail.")
+	if (!data.user) {
+  		throw new Error('Réponse invalide du serveur : mail manquant')
+	}
 	return data.user
 }
 
@@ -113,6 +119,9 @@ export async function sendAvatarToBack(file: File): Promise<string>
 	formData.append('avatar', file)   // "avatar" = the field name expected by AvatarUploadSerializer
 	const response = await sendAuthRequestToBack('/api/me/avatar/', { method: 'PUT', body: formData })
 	const data = await checkBackendResponse(response, "Impossible de modifier l'avatar.")
+	if (!data.avatar) {
+		throw new Error('Réponse invalide du serveur : avatar manquant')
+	}
 	return data.avatar
 }
 
