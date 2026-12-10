@@ -1,7 +1,6 @@
 //print les retour du backend dans le terminal
 import { test, expect } from './fixtures_Log_Back';
 import { handleLogin, gotoAndSettle, waitPageSettled } from './helpers'
-import type { Page } from '@playwright/test';
 import { type Route } from '@playwright/test';
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';

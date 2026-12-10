@@ -24,15 +24,9 @@
 import { test, expect } from './fixtures_Log_Back';
 import { type APIRequestContext } from '@playwright/test';
 
-const id = Date.now();
-const freshName = `${id}`;           // pseudo neuf (13 chiffres)
-const freshMail = `${id}@hello.fr`;  // email neuf
-
 /* username et userMail existant */ 
 const userName = 'hello66';
 const userMail = 'Hello66@yahoo.fr';
-const otherUserName = 'hello';
-const otherMail = 'hello@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
 const newUserName = 'hello00';

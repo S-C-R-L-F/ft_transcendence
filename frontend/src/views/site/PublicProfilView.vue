@@ -124,38 +124,6 @@ onUnmounted(() => {
   stopAnalyticsPolling()
 })
 
-/* **************************************************
-   2. ONLINE STATUS
-   ************************************************** */
-// TODO: populate this when the backend returns the status (not currently included in the public serializer)
-const isOnline = ref(false)
-
-// /* **************************************************
-//    3. FRIENDSHIP STATUS + BUTTONS
-//    ************************************************** */
-  
-//   // Friendship status -> not friends / awaiting acceptance / friends
-//   const friendshipStatus= ref<'none' | 'sent' | 'friends'>('none')
-//   // Track the friend request/removal state to prevent repeated button clicks
-//   const isAddDeleteFriendLoading = ref(false)
-
-// async function handleAddFriend() {
-// 	isAddDeleteFriendLoading.value = true
-// 	try {}
-// 	catch {}
-// 	finally {
-// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-// 	}
-// }
-// async function handleRemoveFriend() {
-// 	isAddDeleteFriendLoading.value = true
-// 	try {}
-// 	catch {}
-// 	finally {
-// 		isAddDeleteFriendLoading.value = false  // <- Set back to false here
-// 	}
-// }
-
 </script>
 
 <template>

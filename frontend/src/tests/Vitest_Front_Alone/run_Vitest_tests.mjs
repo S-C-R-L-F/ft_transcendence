@@ -10,7 +10,6 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.
 const cyan = text => `\x1b[36m${text}\x1b[0m`
 const green = text => `\x1b[32m${text}\x1b[0m`
 const red = text => `\x1b[31m${text}\x1b[0m`
-const magenta = text => `\x1b[35m${text}\x1b[0m`
 
 // parcourt un dossier et ses sous-dossiers, renvoie tous les fichiers .spec.ts
 function findSpecFiles(directory)

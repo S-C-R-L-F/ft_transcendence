@@ -1,7 +1,6 @@
 import { test, expect } from './fixtures_Log_Back'
 import { handleLogin, goToTictactoe } from './helpers'
 
-const userName = 'hello66'
 const userMail = 'Hello66@yahoo.fr'
 const userPassword = 'aaaaaaA0&'
 

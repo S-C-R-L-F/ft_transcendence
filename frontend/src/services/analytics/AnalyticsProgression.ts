@@ -2,7 +2,7 @@
 import type {
   UserStats,
   UserMatch,
-  LoginActivityDay
+//   LoginActivityDay
 } from './AnalyticsTypes'
 
 export interface Achievement {
@@ -119,11 +119,11 @@ function calculateLongestLoseStreak(matches: UserMatch[]): number {
 export function calculateAchievements(
   stats: UserStats,
   matches: UserMatch[],
-  activityDays: LoginActivityDay[] = []
+//   activityDays: LoginActivityDay[] = []
 ): Achievement[] {
-  const latestMatches = [...matches].sort((a, b) => {
-    return new Date(b.ended_at).getTime() - new Date(a.ended_at).getTime()
-  })
+//   const latestMatches = [...matches].sort((a, b) => {
+//     return new Date(b.ended_at).getTime() - new Date(a.ended_at).getTime()
+//   })
 
   const chronologicalMatches = [...matches].sort((a, b) => {
     return new Date(a.ended_at).getTime() - new Date(b.ended_at).getTime()

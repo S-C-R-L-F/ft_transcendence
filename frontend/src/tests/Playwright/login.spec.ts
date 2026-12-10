@@ -51,9 +51,6 @@ const password = 'aaaaaaA0&';
 const badEmail = `dwdsfbnkj@hello.fr`;
 const passwordBad = 'dbvfnbA0&';
 
-const userMail = 'Hello66@yahoo.fr';
-const userPassword = 'aaaaaaA0&';
-
 const badMails= [
     '@yahoo.fr',
     'Hello66@',

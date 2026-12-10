@@ -27,7 +27,6 @@ import {
 	sendFriendRequestByUsername,
 } from '@/services/site/Friendship'
 import { useFriendship } from '@/services/site/useFriendship'
-import type { Friendship } from '@/services/site/Friendship'
 
 vi.mock('@/services/site/Friendship', () => ({
 	decideFriendRequest: vi.fn(),
