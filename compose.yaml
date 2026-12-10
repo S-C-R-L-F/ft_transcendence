@@ -58,6 +58,7 @@ services:
     networks:
       - monitoring
       - backend
+      - frontend
       - mail
     restart: unless-stopped
   # Frontend de Vue.js: dev serveur using Vite (auto Reload)
