@@ -126,7 +126,7 @@ frontend structure and common pages (home, registration, authentication, dashboa
 
 **frene - Ferdinand - Developer**
 
-
+In charge of the development and implementation of the chat feature and friend list.
 
 ## Project Management
 
@@ -410,7 +410,7 @@ For a detailed description of all core models, field types, relationships, integ
 | Avatars | Default avatar, predefined list, or custom upload (validated by the backend) | Céline |
 | Design system | Reusable components (`DropDownMenu`, `PopupModal`, `UserLink`, form inputs…) used by the whole team | Céline |
 | Dashboard page | Landing page after login with access to every page | Céline |
-| Chat page |  |  |
+| Chat page | Shared chat interface that loads messages, lets users send and delete messages, and refreshes periodically | Ferdinand |
 | Game page |  |  |
 | Profile page | User information, game analytics (Chart.js), friends block with online status | Céline, Lyes, ferdinand |
 | Public profile | Page of another player (avatar, status, member since, statistics, friend buttons) | Céline, Lyes, ferdinand |
@@ -569,6 +569,21 @@ Céline developed the whole frontend, except for the game and the chat pages (de
 - No warning or error in the browser console. A failed request makes the browser log an error, which we wanted to avoid We solved it through many discussions with the backend team, the backend now has dedicated endpoints which always answer 202 and a success bolean, and the front handles depending on the status of the success
 
 ### Ferdinand — frene
+
+Ferdinand contributed to the design and implementation of the chat feature for both Frontend and Backend and the Friendlist
+
+**Implemented:**
+
+- Chat frontend: Built the chat page and message interface, including loading, sending and deleting messages, periodic refresh, and error handling.
+- Chat backend (team contribution): Contributed to the backend chat implementation alongside Raphael, including conversation and message handling.
+- Friend-list: Built the friend-list interface and connected it to the backend for displaying friends and online status, and managing friend requests.
+
+**Difficulties encountered:**
+
+The learning Process and the communication were the two most challenging aspects for me. 
+For the former learning from scratch not one language but several ones plus new technologies all at once was quite challenging. On top of that, understanding the relationship between frontend to backend, as well as grasping the purpose and mechanics of request and APIS, took time and effort to fully understand.
+As for the later, I'm not used to communicate often, and this is something I genuinely struggle with, i must improve on. But "Practices makes it perfect." And while it's not overcomed at all, I've still got a long way to go, I still must work on it!
+
 ### Lyes — lfournie
 
 As Project Manager, Lyes facilitated team coordination and communication throughout the project.
@@ -802,4 +817,7 @@ An AI agent was used as a technical assistant for learning, debugging, code revi
 [ chacun un petit mot  ci-après svp ]
 
 **frene - Ferdinand - Developer**
-[ chacun un petit mot  ci-après svp ]
+
+Have been using Copilot directly within Vscode to make learning easier and more efficient for both frontend and backend development. 
+Those notes weren't blindly trusted and were double-checked (first by trying to understand where it came from and secondly by cross-referencing other sources if the ia sources weren't fully trusted).
+The AI solution wether they involved explanation or code, were always tested and adapted for the sake of the project.
