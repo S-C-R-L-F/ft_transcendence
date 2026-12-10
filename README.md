@@ -260,18 +260,106 @@ Database access is managed through Django's ORM using the `mysqlclient` database
 The database service is isolated within the backend container network and does not expose its port directly to the host machine.
 
 ### Infrastructure
-MariaDB : version 11
-HashiCorp Vault : 1.21
-Nginx : 4.25.1-nginx-lts
-Grafana : 13.2
-Prometheus : 3.13.3
-Mailpit : 1.31.0
-Nginx Prometheus Exporter : 1.21.2
-Alpine Linux (certificates) : 3.23
+
+The whole application runs in containers managed by **rootless Podman** and **Podman Compose**. A single command (`make`) builds the images, generates the certificates and secrets, and starts every service. No value has to be entered by hand and no `.env` file is required.
+
+![Containers and networks](docs/diagrams/infrastructure_networks.png)
+
+#### Images and Versions
+
+| Component | Image / Version | Purpose |
+|---|---|---|
+| Nginx + ModSecurity | `owasp/modsecurity-crs:4.25.1-nginx-lts` (ModSecurity v3, OWASP CRS 4.25.1) | Reverse proxy, TLS termination, web application firewall |
+| MariaDB | `mariadb:11` | Relational database |
+| HashiCorp Vault | `hashicorp/vault:1.21` | Secrets management |
+| Prometheus | `prom/prometheus:v3.13.3` | Metrics collection and storage |
+| Grafana | `grafana/grafana:13.2` | Monitoring dashboards |
+| Nginx Prometheus Exporter | `nginx/nginx-prometheus-exporter:1.5.1` | Nginx metrics |
+| Podman Prometheus Exporter | `navidys/prometheus-podman-exporter:v1.21.2` | Container metrics |
+| Mailpit | `axllent/mailpit:v1.31.0` | Email capture for development |
+| Node.js | `node:lts-slim` | Vite development server |
+| Alpine Linux | `alpine:3.23` | One-shot TLS certificate generation |
+
+#### Services
+
+| Container | Role | Networks | Published ports |
+|---|---|---|---|
+| `nginx` | Single entry point: HTTPS, WAF, reverse proxy, static and protected media files | frontend | `8080` (redirect), `8443` (HTTPS) |
+| `web` | Django REST API served by Gunicorn (3 workers) | frontend, backend, monitoring, mail | — |
+| `vite` | Vue.js development server (hot reload) | frontend | — |
+| `database` | MariaDB database | backend | — |
+| `vault` | Secrets storage (HTTPS listener) | backend | — |
+| `vault-init` | Initializes, unseals and configures Vault, distributes credentials | backend | — |
+| `cleanup` | Periodic cleanup of inactive game parties (same image as `web`) | backend | — |
+| `certs` | One-shot job generating the self-signed TLS certificates | — | — |
+| `prometheus` | Scrapes and stores metrics | monitoring | — |
+| `grafana` | Dashboards, served through Nginx under `/grafana/` | monitoring, frontend | — |
+| `exporter-nginx` | Exposes Nginx connection metrics | frontend, monitoring | — |
+| `exporter-podman` | Exposes container metrics through the Podman socket | monitoring | — |
+| `mailpit` | Captures emails sent by Django, UI served through Nginx under `/mailpit/` | mail, frontend | — |
+
+#### Planned Evolution
+
+The frontend is currently served by the Vite development server behind Nginx. A production build (`vite build`, compiled files served directly by Nginx) is prepared in a separate branch and will be merged once the remaining frontend work is integrated.
+
 
 ### Security
 
-[ coucou seb, un petit mot ]
+#### HTTPS and TLS
+
+- Nginx is the only entry point. Every connection from a browser or a script uses HTTPS on port `8443`, with TLS 1.2 and TLS 1.3 only.
+- Port `8080` only answers with a permanent redirect (`301`) to HTTPS.
+- A self-signed certificate (RSA 2048, valid 365 days, for `localhost` and `127.0.0.1`) is generated at first start by the `certs` container. Its private key is only readable by Nginx.
+- Grafana and Mailpit are served through Nginx under `/grafana/` and `/mailpit/`. Prometheus is not exposed at all.
+- Inside the backend, Vault also uses TLS: clients verify its certificate, plain HTTP and unknown certificates are refused.
+- Nginx does not disclose its version (`server_tokens off`).
+
+#### Web Application Firewall
+
+Nginx embeds **ModSecurity v3** with the **OWASP Core Rule Set 4.25.1**, in blocking mode:
+
+- Anomaly scoring: each matching rule adds points, and a request reaching the inbound threshold (5) is rejected with `403`.
+- Paranoia level 1, which blocks common attacks with a low false positive rate.
+- Allowed HTTP methods: `GET`, `HEAD`, `POST`, `OPTIONS`, `PUT`, `PATCH`, `DELETE`.
+- Request bodies are limited to 20 MB. 
+
+Project-specific rules:
+
+| Rule | Scope | Purpose |
+|---|---|---|
+| `10002` | Frontend routes | Blocks backticks in request arguments |
+| `10001` | `/@id/` only | Disables rule 930130 for the internal paths of the Vite development server |
+| `10010` | `POST /grafana/api/ds/query` only | Disables rule 942100: Grafana's PromQL queries are detected as SQL injection (false positive) |
+
+Each exception is limited to one rule and one path, so the rest of the rule set stays active everywhere.
+
+Protected media (user avatars) are served by Nginx only after Django has authorized the request, through an internal location that cannot be requested directly by a browser.
+
+#### Secrets Management with HashiCorp Vault
+
+No secret is stored in the repository or in an environment file. `vault/init/secrets.list` only declares secret names.
+
+- **Generated secrets**: Django and cleanup secret keys, database passwords, and Grafana and Mailpit passwords are randomly generated at first start and stored in Vault (KV version 2 engine, under `secret/`). Vault encrypts its data before writing it to the `vault_data` volume.
+- **One identity per service**: Django and the cleanup service each have their own AppRole and a read-only policy limited to their own secrets path (`secret/django`, `secret/cleanup`). Neither can read the secrets of the other.
+- **Automatic initialization**: `vault-init` initializes Vault once (5 key shares, 3 required to unseal), unseals it at every start, configures the engines, policies and AppRoles, then watches Vault and unseals it again if it restarts.
+- **Services without Vault support**: MariaDB, Grafana and Mailpit cannot query Vault. `vault-init` writes their passwords into files, each in a dedicated volume mounted read-only in that service only (`chmod 400`, owned by the service user). The MariaDB root password is generated once and never stored in Vault.
+- **Startup safety**: Django waits up to 60 seconds for Vault (reachable, unsealed, credentials available) and refuses to start without its secrets.
+
+#### Application Security
+
+User passwords are hashed and salted by Django (PBKDF2). JWT access and refresh tokens are stored in `HttpOnly`, `Secure`, `SameSite=Lax` cookies, and CSRF protection is enforced on unsafe requests (see [Technical Choices](#technical-choices)).
+
+#### Accepted Trade-offs
+
+Some choices are imposed by the requirement of a fully automatic start with a single command on a local machine:
+
+| Trade-off | Mitigation | Production alternative |
+|---|---|---|
+| Vault unseal keys and root token stored in the `vault_keys` volume | Volume mounted only in `vault-init`, file in `chmod 600`, root token removed from memory after configuration | Auto-unseal with an external KMS or HSM, root token revoked |
+| Self-signed TLS certificates | Certificates verified by every Vault client, private keys mounted only where needed | Certificates issued by a certificate authority |
+| `disable_mlock = true` in Vault (rootless containers lack the `IPC_LOCK` capability) | No secret is swapped to disk if the machine has no swap | Vault run with `IPC_LOCK` |
+| Service passwords stored as files in volumes | One volume per service, read-only, `chmod 400` | Vault database engine with short-lived credentials |
+
 
 ### Monitoring
 
@@ -422,8 +510,53 @@ Backend test files are located in [`app/core/tests/`](app/core/tests/).
 [ coucou le front, à vous l'antenne ]
 
 ### Continuous Integration
+GitHub Actions runs four workflows. Each one starts on a push that modifies its area, on every pull request targeting `main`, and manually from the Actions tab.
 
-[ coucou seb, un petit mot ]
+| Workflow | Triggered by changes in | Checks |
+|---|---|---|
+| Django and Vite Tests | `app/` | Django test suite against a MariaDB 11 service container, Vitest unit tests |
+| Playwright tests | `frontend/` | End-to-end tests in Chromium against a running stack | 
+| Vault & Cleanup tests | `vault/` | Vault configuration and permissions, cleanup service |
+| WAF/NGINX tests | `nginx/` | HTTPS configuration, Nginx hardening, WAF |
+
+#### Django and Vite Tests
+
+The Django tests run on the GitHub runner against a MariaDB 11 service container, with secrets provided by GitHub Secrets. The Vitest suite runs in a separate job.
+
+#### Playwright Tests
+
+A partial stack (`certs`, `db`, `nginx`, `web`, `vite`) is started with Podman Compose, and two test accounts are created inside the runner. The test files are distributed over a matrix of parallel jobs, so that one failing file does not stop the others. A single file can be selected when the workflow is started manually. Reports, screenshots and traces are uploaded as artifacts for 7 days.
+
+#### Vault & Cleanup Tests
+
+The workflow starts the stack with Vault and runs:
+
+- `scripts/test_cleanup.sh --full`: the cleanup service runs, connects as the restricted `cleanup` user, cannot read the users table, cannot read Django's secrets in Vault, deletes abandoned parties, closes running parties as a forfeit when a player leaves, and stops cleanly.
+- `scripts/test_vault.sh`: Vault is initialized and unsealed, Django obtains its secrets through its AppRole, the AppRole cannot write secrets or read other paths, Nginx cannot reach Vault or the database, no secret appears in the container configuration, Vault unseals itself after a restart, and restarting `vault-init` does not regenerate any secret.
+
+#### WAF/NGINX Tests
+
+`scripts/nginx.sh` checks:
+
+- **HTTPS and TLS**: HTTP to HTTPS redirection, security headers, hidden server version, obsolete TLS protocols disabled.
+- **Nginx behavior**: oversized uploads (25 MB) rejected, forged `Host` header, `TRACE` and unknown methods rejected, oversized URIs and headers.
+- **Sensitive files**: path traversal, off-by-slash misconfigurations, `.env` and `.git` not exposed, unknown API routes returning `404`.
+- **Attacks blocked by the WAF**: 31 malicious requests (SQL injection, path traversal, local and remote file inclusion, command injection, Shellshock, PHP code injection, Log4Shell, security scanners and XSS) sent in query strings, form bodies, JSON bodies, cookies and headers.
+- **False positives**: legitimate requests (accents, quotes, emojis, chat messages containing SQL keywords, Irish names, email addresses) must not be blocked.
+
+#### CI Stack Without Vault
+
+The Playwright and WAF workflows only need part of the stack. `compose.ci.yaml` is merged on top of `compose.yaml` to disable Vault for these tests: Django and MariaDB then read their passwords from GitHub Secrets. The main `compose.yaml` offers no way to disable Vault.
+
+#### Running the Tests Locally
+
+```bash
+make django-test                                            # Django test suite
+bash scripts/nginx.sh                                       # WAF and Nginx
+bash scripts/test_vault.sh                                  # Vault (add --full for disruptive tests)
+bash scripts/test_cleanup.sh                                # Cleanup service (add --full)
+cd frontend && npx playwright test --config=playwright.config.ci.ts   # End-to-end tests
+```
 
 ## Resources
 
