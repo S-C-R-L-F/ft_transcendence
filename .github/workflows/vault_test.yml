@@ -41,7 +41,7 @@ jobs:
           EOF 
 
       - name: Starting partial stack
-        run: podman-compose -f compose.yaml up -d --build db certs web nginx vite vault vault-init cleanup
+        run: podman-compose -f compose.yaml up -d --build db certs web nginx vault vault-init cleanup
 
       - name: Waiting Database to be ready
         run: bash scripts/waiting_database.sh
