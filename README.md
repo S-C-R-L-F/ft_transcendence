@@ -4,17 +4,17 @@
 
 ## Table of Contents
 
-- Description
-- Instructions
-- Team Information
-- Project Management
-- Technical Stack
-- Database Schema
-- Features List
-- Modules
-- Individual Contributions
-- Testing
-- Resources
+- [Description](#description)
+- [Instructions](#instructions)
+- [Team Information](#team-information)
+- [Project Management](#project-management)
+- [Technical Stack](#technical-stack)
+- [Database Schema](#database-schema)
+- [Features List](#features-list)
+- [Modules](#modules)
+- [Individual Contributions](#individual-contributions)
+- [Testing](#testing)
+- [Resources](#resources)
 
 ## Description
 ft_transcendence is a full-stack multiplayer web application developed as part of the final common core project of the 42 curriculum.
@@ -108,11 +108,12 @@ More commands are available, type the help command to display the whole list.
 
 ## Team Information
 
-rcochran - Raphaël - Product Owner
-lfournie - Lyes - Project Manager
-seruff - Sébastien - Technical Lead
-cle-rouz - Céline - Developer
-frene - Ferdinand - Developer
+**rcochran - Raphaël - Product Owner**
+**lfournie - Lyes - Project Manager**
+**seruff - Sébastien - Technical Lead**
+**cle-rouz - Céline - Developer**
+frontend structure and common pages (home, registration, authentication, dashboard,  profile, settings), navigation, authentication state, reusable components and frontend tests.
+**frene - Ferdinand - Developer**
 
 ## Project Management
 
@@ -179,17 +180,45 @@ Trello, Discord and GitHub together provide a shared environment for task manage
 ## Technical Stack
 
 ### Frontend
-- Vue.js ^3.5.42 - Frontend framework
-- Typescript ~6.0.0 - Static typing
-- Vite ^8.2.2 - Development and build server
-- Pinia ^4.0.3 - State management
-- Vue Router ^5.3.1 - Navigation
-- Bootstrap ^5.3.8 - Responsive interface
-- Bootstrap Vue Next ^1.2.2 - Vue components
-- Chart.js ^4.6.2 - Statistics visualization
-- Vue Chart.js ^5.3.7 - Graphics integration
-- Vitest ^5.0.5 - Frontend tests
-- Playwright ^1.64.1 - End-to-end functional tests
+| Technology | Version | Purpose |
+| :--- | :--- | :--- |
+| Vue.js | `^3.5.42` | Frontend framework |
+| Typescript | `^6.0.0` | Static typing |
+| Vite | `^8.2.2` | Development and build server |
+| Pinia | `^4.0.3` | State management |
+| Vue Router | `^5.3.1` | Navigation |
+| Bootstrap | `^5.3.8` | Responsive interface |
+| Bootstrap Vue Next | `^1.2.2` | Vue components |
+| Chart.js | `^4.6.2` | Statistics visualization |
+| Vue Chart.js | `^5.3.7` | Graphics integration |
+| Vitest | `^5.0.5` | Frontend tests |
+| Playwright | `^1.64.1` | End-to-end functional tests |
+
+#### Frontend Technical Choices
+
+**Vue.js and Bootstrap**
+Vue.js and Bootstrap were chosen because they are among the easiest frameworks to learn for a team of beginners in HTML, CSS and JavaScript. Vue's component system lets us build pages from small reusable parts, and Bootstrap provides a responsive layout and ready-made components without writing all the CSS by hand.
+
+**TypeScript**
+TypeScript adds static typing to JavaScript. It catches errors (wrong types, missing fields in backend responses) while coding instead of in the browser.
+
+**Vite**
+Vite provides a fast development server and a simple build process, with very little configuration needed to work with Vue and TypeScript.
+
+**Pinia**
+Pinia is the official state management library for Vue. We use it to store the authentication state (current user, logged-in or not) so that every page can access it without asking the backend again.
+
+**Vue Router**
+Vue Router makes the site a single-page application: it handles navigation between pages without reloading the site, and its navigation guards protect the pages reserved to logged-in users.
+
+**Bootstrap Vue Next**
+It provides Bootstrap components as native Vue components (dropdowns, modals, navbar), which avoids writing and maintaining them ourselves.
+
+**Chart.js**
+Chart.js displays the game statistics and analytics as charts. It is simple to configure and well integrated with Vue through Vue Chart.js.
+
+**Vitest and Playwright**
+Vitest runs fast unit tests on the frontend code (services, store, router). Playwright tests the real application in a browser, from the user's point of view.
 
 ### Backend
 
@@ -330,6 +359,54 @@ For a detailed description of all core models, field types, relationships, integ
 - Containerized infrastructure
 - Application monitoring
 - Automated testing and continuous integration
+### Backend
+
+| Feature | How it works | Team |
+|---|---|---|
+| User registration and authentication | Django REST Framework and Simple JWT; access and refresh tokens stored in HttpOnly cookies, CSRF protection on unsafe requests | Raphaël |
+| User profile management and custom avatars | Endpoints to read and update the username, e-mail and password; uploaded avatars are checked by the backend (format and dimensions, with Pillow) and served by Nginx only after Django has authorized the request | Raphaël |
+| Friendship requests and friend list management | Friendship model with a requester, an addressee and a status; endpoints to send, accept and remove requests | Raphaël |
+| Online user presence detection | The frontend sends a regular heartbeat; the backend updates the `last_seen` field of the user | Raphaël |
+| General chat | Conversations, memberships and messages stored in the database and exposed through the API | Raphaël |
+| Online multiplayer tic-tac-toe | Two players per party, game rounds stored as game sessions | Raphaël |
+| Automatic matchmaking | The backend pairs waiting players into a party | Raphaël |
+| Server-side game logic and move validation | Every move is checked by the backend (turn, free cell, winner) before being saved | Raphaël |
+| Game session management, rematches and forfeits | A party can contain several sessions; players can ask for a rematch, and leaving a game counts as a forfeit | Raphaël |
+| Game history and individual player statistics | Computed from the stored parties and game sessions | Raphaël |
+| Global leaderboard | Ranking of players computed from game results | Raphaël |
+| User activity analytics | Based on the login activity records | Raphaël |
+
+### Infrastructure and Quality
+
+| Feature | How it works | Team |
+|---|---|---|
+| Secure HTTPS communication | Nginx is the only entry point, TLS 1.2 and 1.3 only, HTTP redirected to HTTPS, ModSecurity with the OWASP Core Rule Set | Sébastien |
+| Containerized infrastructure | Rootless Podman and Podman Compose, one `make` command builds and starts all services; secrets managed by HashiCorp Vault | Sébastien |
+| Application monitoring | Prometheus collects metrics, Grafana displays provisioned dashboards | Sébastien |
+| Automated testing and continuous integration | Django, Vitest, Playwright, Vault, cleanup and WAF tests run by GitHub Actions on every pull request | Sébastien |
+
+
+### Frontend
+
+| Feature | How it works | Team |
+|---|---|---|
+| Registration and login | Forms validated in the frontend (username length, password rules) then by the backend; errors are shown to the user | Céline |
+| Session handling | At startup the frontend asks the backend for the session; JWT cookies are refreshed automatically | Céline |
+| Logout | Backend blacklists the refresh token and deletes the cookies; a message is displayed if it fails | Céline |
+| Navigation and protected pages | Dropdown menu and router guards: pages are reachable only according to the login state | Céline |
+| Avatars | Default avatar, predefined list, or custom upload (validated by the backend) | Céline |
+| Design system | Reusable components (`DropDownMenu`, `PopupModal`, `UserLink`, form inputs…) used by the whole team | Céline |
+| Dashboard page | Landing page after login with access to every page | Céline |
+| Chat page |  |  |
+| Game page |  |  |
+| Profile page | User information, game analytics (Chart.js), friends block with online status | Céline, Lyes, ferdinand |
+| Public profile | Page of another player (avatar, status, member since, statistics, friend buttons) | Céline, Lyes, ferdinand |
+| Settings | Editing username, e-mail, password and avatar through popups | Céline |
+| About page | Presents the project and the team; reachable from the footer (`/about`) | Céline |
+| Terms of Service page | Page describing the rules of use of the site; reachable from the footer (`/terms`) | Céline |
+| Privacy Policy page | Page explaining which personal data is collected and how it is used; reachable from the footer (`/privacy`) | Céline |
+| Design system | Reusable components (dropdown, popup, inputs, user link...) | Céline |
+| Visual identity of the site | Overall aesthetics (colors, typography, layout), header images, About page images and default/predefined avatar images, reused by the game and the chat | Céline |
 
 ## Modules
 
@@ -339,7 +416,24 @@ For a detailed description of all core models, field types, relationships, integ
 
 ## Individual Contributions
 [ chacun un petit mot  ci-après svp ]
-### Céline — cle-rouz
+#### Céline — cle-rouz
+Céline developed the whole frontend, except for the game and the chat pages (developed by Lyes and Ferdinand), and created the visual style of the site, which the game and the chat were then adapted to.
+**Implemented:**
+- Single-page application shell: the root component `App.vue` (footer, `<router-view>` that displays the current page), so that pages change without reloading the site.
+- Frontend architecture: routing, authentication store, folder organisation (`views`, `components`, `services`, `stores`).
+- Common pages: home, registration, login, dashboard, profile, public profile of another player, settings, about, terms & privacy.
+- Header with navigation menu, footer.
+- Authentication flow with the backend: cookies, CSRF, session restoration at startup, automatic token refresh.
+- Avatar management (default, predefined list, custom upload) and editing popups for username, e-mail, password and avatar.
+- Reusable components used by the whole team, forming the custom-made design system.
+- Visual identity of the site: overall aesthetics (colors, typography, layout) and the avatar/header/about images.
+- Unit tests (Vitest) and end-to-end tests (Playwright).
+
+**Difficulties encountered:**
+- Learning Vue, TypeScript, and Bootstrap from scratch → small, incremental steps, component by component, using official documentation.
+- Understanding the front-end/back-end connection (API calls, response formats) → shared API documentation (`docs/` folder) and regular coordination with the back-end team.
+- No warning or error in the browser console. A failed request makes the browser log an error, which we wanted to avoid We solved it through many discussions with the backend team, the backend now has dedicated endpoints which always answer 202 and a success bolean, and the front handles depending on the status of the success
+
 ### Ferdinand — frene
 ### Lyes — lfournie
 ### Raphaël — rcochran
@@ -385,13 +479,73 @@ Backend test files are located in [`app/core/tests/`](app/core/tests/).
 
 ### Frontend Tests
 
-[ coucou le front, à vous l'antenne ]
+Frontend tests are split in two levels.
+
+#### Unit tests (Vitest)
+
+Vitest tests the frontend logic without a browser. The specs are located in `frontend/src/tests/Vitest_Front_Alone/` and cover:
+
+- The services calling the backend (`src/services/site/`): login, logout, session retrieval.
+- `sendAuthRequestToBack`, the wrapper used for every authenticated request: token refresh on a 401 response, logout and redirection to `/login` if the refresh fails, and a 503 response (without logout) if the backend is unreachable.
+- The authentication store (`authentificationState`): login and logout state changes.
+- The router (`router/index.ts`): protected and public routes.
+- The form validation rules (username length, password rules: 8 to 40 characters, no space, at least one lowercase, one uppercase, one digit and one special character).
+
+To run all the unit tests from the frontend/ directory
+
+```
+npx vitest run 
+```
+
+#### End-to-end tests (Playwright)
+
+Playwright drives a real browser on the running application (`https://localhost:8443`). Chromium is used by default, and other browsers such as Firefox or Microsoft Edge can be added in `playwright.config.ts`. The tests are in `frontend/e2e/` and the login is done through a shared helper (`connect_Helpers.ts`). They cover:
+
+- Login: valid credentials, wrong username, wrong password.
+- Logout: the refresh token is blacklisted after logout (replaying it returns 401), and a custom error message is displayed if the backend fails during logout.
+- Dashboard: footer links, navigation menu.
+- Profile and public profile pages: information, friends, statistics, error cases.
+- Settings: editing the username, e-mail, password and avatar through popups (including the refusal of an already used e-mail and the upload of several test images).
+- Router guards: access to pages depending on whether the user is logged in or not.
+
+An additional test checks the behaviour with an expired refresh token. It only works if the token lifetime is shortened in the settings, so it is excluded from the default run.
+
+To run the end-to-end tests(chromium by default) from the frontend/ directory:
+```
+npx playwright test
+```
+To run the tests on other browsers, add a project in `playwright.config.ts`, install firefox, edge and opera:
+
+    projects: [
+      { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+      { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+      { name: 'edge',     use: { ...devices['Desktop Edge'], channel: 'msedge' } },
+	  { name: 'opera', 
+	    use: { ...devices['Desktop Chrome'], 
+	  	launchOptions: { executablePath:'<opera.exe path>'}}},
+    ],
+
+- Firefox must be installed first with
+```
+npx playwright install firefox
+```
+- Edge must be installed on the machine
+```
+sudo dnf config-manager addrepo --from-repofile=https://packages.microsoft.com/yumrepos/edge/config.repo
+sudo dnf install microsoft-edge-stable
+```
+- Opera must be installed on the machine (https://www.opera.com/fr/download)
+(Opera is not an officially supported Playwright browser, it works because Opera is based on Chromium.)
+To run the tests on a single browser: 
+```
+npx playwright test --project=firefox
+```
 
 ### Continuous Integration
 
 [ coucou seb, un petit mot ]
 
-## Resources
+## Resources                     
 
 ### Official Documentation
 
@@ -478,3 +632,21 @@ This initial learning phase took place before the main development workflow bega
 **rcochran**
 
 ChatGPT was used as a technical and learning assistant during the project, for code reviews, optimization, and technical documentation. AI-generated suggestions and code were critically reviewed, adapted and tested before integration.
+
+**cle-rouz**
+AI assistants were used primarily as a learning tool, to ensure understanding before writing code:
+
+- Understand how a website functions as a whole: the roles of the backend and frontend, and how they communicate.
+- Understand concepts related to Vue.js, Pinia, Vue Router, Bootstrap Vue Next, and TypeScript, through step-by-step explanations tailored to a beginner level.
+- Reformulate explanations and documentation to verify that the information was correctly understood.
+- Generate code suggestions and examples, which were never copied blindly: each one was read, understood, discussed, then modified and adapted to my own code and naming choices, and tested before being integrated.
+- Create images used on the site. 
+
+**lfournie - Lyes - Project Manager**
+[ chacun un petit mot  ci-après svp ]
+
+**seruff - Sébastien - Technical Lead**
+[ chacun un petit mot  ci-après svp ]
+
+**frene - Ferdinand - Developer**
+[ chacun un petit mot  ci-après svp ]
