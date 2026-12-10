@@ -1,0 +1,14 @@
+# Container file to build the Vue.js Frontend
+
+FROM docker.io/library/node:lts-slim AS build
+WORKDIR /app
+
+# Load depedencies 
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Serve files with Nginx + ModSecurity (same image as in compose.yaml)
+FROM docker.io/owasp/modsecurity-crs:4.25.1-nginx-lts
+COPY --from=build /app/dist /srv/frontend

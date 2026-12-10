@@ -50,7 +50,7 @@ jobs:
           EOF
 
       - name: Start Partial Stack
-        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web vite
+        run: podman-compose -f compose.yaml -f compose.ci.yaml up -d --build certs db nginx web
 
       # The stack keeps starting in the background during the next 3 steps,
       # which do not need it: this time is no longer lost waiting.

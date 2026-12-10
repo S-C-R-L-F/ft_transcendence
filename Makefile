@@ -13,6 +13,12 @@ podman-socket:
 		( echo "Enabling podman.socket if necessary..." && \
 			systemctl --user enable --now podman.socket )
 
+dev:
+	podman-compose -f compose.yaml -f compose.dev.yaml up -d --build
+
+dev-down:
+	podman-compose -f compose.yaml -f compose.dev.yaml down
+
 ps:
 	$(COMPOSE) ps
 
