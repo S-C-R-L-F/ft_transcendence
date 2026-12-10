@@ -1,11 +1,9 @@
 import { test, expect } from './fixtures_Log_Back';
-import type { Page } from '@playwright/test';
 import { handleLogin } from './helpers'
 
   const userMail = 'Hello66@yahoo.fr';
 	const userPassword = 'aaaaaaA0&';
 	const userName = 'hello66';
-	const otherUserID = 1;
 
 // Test 1 : visiteur → le VRAI back répond 200 {authenticated: false} (pas de 401 dans la console)
 test('Test 1 : session visiteur, réponse du vrai back', async ({ page }) => {

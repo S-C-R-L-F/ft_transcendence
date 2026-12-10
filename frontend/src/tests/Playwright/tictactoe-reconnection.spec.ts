@@ -15,7 +15,6 @@ declare global {
 const userName = 'hello66'
 const userMail = 'Hello66@yahoo.fr'
 
-const otherUserName = 'hello'
 const otherMail = 'hello@yahoo.fr'
 
 const userPassword = 'aaaaaaA0&'

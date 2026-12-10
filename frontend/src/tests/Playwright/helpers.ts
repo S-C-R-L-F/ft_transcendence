@@ -8,7 +8,7 @@
 */
 
 
-import { test, expect } from './fixtures_Log_Back';
+import { expect } from './fixtures_Log_Back';
 import type { Page } from '@playwright/test';
 
 // export const userName = 'hello66';
@@ -23,7 +23,7 @@ export const userPassword = 'aaaaaaA0&';
 
 export async function handleLogin(page: Page, userMail: string, userPassword: string) {
   await page.goto('/')
-  const submitButton = page.locator('#submitBtnLogin');
+  await page.locator('#submitBtnLogin');
 //  await submitButton.click()
    await page.goto('/login')
   await expect(page).toHaveURL(/login/);

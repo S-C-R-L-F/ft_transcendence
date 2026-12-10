@@ -47,7 +47,13 @@ describe('sendAuthRequestToBack', () =>
 		fetchMock.mockReset()
 		vi.mocked(getCookie).mockReturnValue('csrf-test')
 		vi.mocked(fetchSessionFromBack).mockReset()
-		vi.mocked(useAuthentificationStore).mockReturnValue({ setLogOut } as any)
+		const mockedAuthStore: Pick<
+		ReturnType<typeof useAuthentificationStore>,
+		'setLogOut'
+		> = { setLogOut }
+		vi.mocked(useAuthentificationStore).mockReturnValue(
+ 			mockedAuthStore as ReturnType<typeof useAuthentificationStore>,
+		)
 		vi.stubGlobal('fetch', fetchMock)
 	})
 	afterEach(() =>
@@ -97,7 +103,7 @@ describe('sendAuthRequestToBack', () =>
 	// Vérifie qu'un cookie absent donne un header vide, sans planter.
 	it('\x1b[36m envoie un X-CSRFToken vide si le cookie csrftoken est absent', async () =>
 	{
-		vi.mocked(getCookie).mockReturnValue(undefined as any)
+		vi.mocked(getCookie).mockReturnValue(null)
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
 		fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
 		const response = await sendAuthRequestToBack(url)

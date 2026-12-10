@@ -36,7 +36,7 @@ import { test, expect } from './fixtures_Log_Back';
 import { type Page } from '@playwright/test';
 // donne accès aux opérations sur les fichiers avec async/await
 import { appendFile } from 'node:fs/promises';
-import { goToRegister, goToLocalhost, gotoAndSettle, waitPageSettled  } from './helpers'
+import { goToRegister, goToLocalhost, waitPageSettled  } from './helpers'
 
 //renvoie nombre de millisecondes écoulées depuis le 01/01/1970(13 caractere)
 // const id = Date.now();
@@ -44,11 +44,7 @@ import { goToRegister, goToLocalhost, gotoAndSettle, waitPageSettled  } from './
 const existingUsername = 'hello66';     // existe en base (confirmé par la sortie API)
 const existingEmail = 'Hello66@yahoo.fr';  // existe en base
 
-const userPassword = 'aaaaaaA0&';
 const password = 'aaaaaaA0&';
-
-const badUsername = `hella`;
-const badPassword = 'aaaaaA0&';
 
 // Remplit le formulaire : valeurs valides et uniques par défaut
 async function fillRegisterForm(page: Page, fields: { username?: string; email?: string; pwd?: string; confirm?: string; terms?: boolean } = {})
@@ -465,7 +461,6 @@ test('Test 9 inscription avec connexion', async ({ page }) => {
   const emailInput = page.locator('#userMail');
   const passwordInput = page.locator('#userPassword');
   const confPasswordInput = page.locator('#userPassword2');
-  const acceptTermsCheckbox = page.locator('#acceptTerms');
   const submitButton2 = page.locator('#submitBtn');
 
   // message pour input username KO
