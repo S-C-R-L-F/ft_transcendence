@@ -260,7 +260,7 @@ fi
 section "2. NGINX tests"
 
 expect_code "Home page reachable" "200 302" "$(http_code "$URL/")"
-expect_code "Static file served" "200 404" "$(http_code "$URL/static/admin/css/base.css")"
+expect_code "Static file served" "200" "$(http_code "$URL/static/admin/css/base.css")"
 
 if command -v podman >/dev/null 2>&1; then
 		if podman exec "$NGINX_CTR" nginx -t >/dev/null 2>&1; then
