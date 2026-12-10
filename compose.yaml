@@ -109,17 +109,19 @@ services:
   # Image running in root-less (Podman) with internal ports 8080(HTTP) and 8443(HTTPS) only
   nginx:
     container_name: nginx
-    image: docker.io/owasp/modsecurity-crs:4.25.1-nginx-lts
+    build: ./frontend
     ports:
       - "8080:8080"
       - "8443:8443"
     environment:
       SERVER_NAME: localhost 
+      FRONTEND_MODE: prod
       ALLOWED_METHODS: "GET HEAD POST OPTIONS PUT PATCH DELETE"
       MODSEC_RULE_ENGINE: "On"
       BLOCKING_PARANOIA: "1"
     volumes:
       - ./nginx/default.conf:/etc/nginx/templates/conf.d/default.conf.template:ro,Z
+      - ./nginx/frontend:/etc/nginx/frontend:ro,Z
       - ./nginx/10-resolvers.envsh:/docker-entrypoint.d/10-resolvers.envsh:ro,Z
       - certs:/certs:ro,Z
       - static_files:/static:ro
