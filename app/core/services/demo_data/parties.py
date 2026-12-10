@@ -46,7 +46,7 @@ def create_demo_game_session(party, started_at, x_slot, rng):
         ended_at=ended_at,
     )
 
-    # update pour contourner les timestamps automatiques
+    # Update to bypass automatic timestamps
     GameSession.objects.filter(pk=session.pk).update(
         started_at=started_at,
         updated_at=ended_at,
@@ -92,17 +92,17 @@ def create_demo_party_sessions(party, started_at, rng):
         played_sessions += 1
         ended_at = session.ended_at
 
-        # un forfait entraîne la fermeture du lobby
+        # A forfeit closes the lobby
         if session.result == GameSessionResult.FORFEIT:
             break
 
-        # alternance des symboles lors d'une revanche
+        # Alternate symbols during a rematch
         if x_slot == 1:
             x_slot = 2
         else:
             x_slot = 1
 
-        # délai avant le lancement de la revanche
+        # Delay before starting the rematch
         started_at = ended_at + timedelta(
             seconds=rng.randint(
                 DEMO_MIN_REMATCH_DELAY,

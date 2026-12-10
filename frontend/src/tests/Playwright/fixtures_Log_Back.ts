@@ -1,62 +1,62 @@
 /*
- * FIXTURE : affiche dans la console toutes les réponses du back pendant un test
+ * FIXTURE: log all backend responses to the console during a test.
  *
- * NOUVELLE VERSION
- * - Une seule condition `includes('/api/')` : toutes les routes du back sont
- *   loguées, y compris les futures routes
- * - Le listener n'est plus `async` : il lance la lecture du body et range la
- *   promesse dans `pendingLogs`.
- * - Après `await use(page)` (le test est fini), `await Promise.all(pendingLogs)`
- *   attend que tous les logs soient écrits avant de fermer la page.
- * - `.catch(...)` sur `response.text()` : si le body n'est pas lisible
- *   (redirection, requête annulée), on affiche un texte au lieu de planter.
+ * NEW VERSION
+ * - A single `includes('/api/')` condition: all backend routes are
+ *   logged, including future routes.
+ * - The listener is no longer `async`: it starts reading the body and stores the
+ *   promise in `pendingLogs`.
+ * - After `await use(page)` (when the test is finished), `await Promise.all(pendingLogs)`
+ *   waits for all logs to be written before closing the page.
+ * - `.catch(...)` on `response.text()`: if the body cannot be read
+ *   (redirect, canceled request), display a message instead of crashing.
  *
- * Note : "BACKEND" veut dire "réponse reçue par le navigateur". Pour une route
- * simulée avec `page.route` + `route.fulfill`, c'est la réponse simulée qui
- * s'affiche, pas celle du vrai serveur.
+ * Note: "BACKEND" means "response received by the browser". For a route
+ * mocked with `page.route` + `route.fulfill`, the mocked response is
+ * displayed, not the real server's response.
  */
 import {
   test as base,
   expect,
 } from '@playwright/test';
 
-// true : le test échoue si le back renvoie un vrai statut d'erreur ou si la console du navigateur contient un problème
-// false : les problèmes sont seulement affichés dans le terminal
+// true: the test fails if the backend returns a real error status or the browser console contains a problem.
+// false: problems are only displayed in the terminal.
 const FAIL_ON_PROBLEMS = true;
 
-// Statut inventé par les tests pour simuler une erreur du back : ce n'est pas un problème du code
+// Status invented by tests to simulate a backend error; it is not a code issue.
 const SIMULATED_STATUS = 599;
 
 export const test = base.extend({
   page: async ({ page }, use) => {
-    // Liste des lectures de réponses encore en cours
+    // List of response reads still in progress.
     const pendingLogs: Promise<void>[] = [];
-    // Statuts d'erreur réellement renvoyés par le back (>= 400, hors statut simulé)
+    // Actual error statuses returned by the backend (>= 400, excluding the simulated status).
     const errorsFromBack: string[] = [];
-    // Erreurs, avertissements et exceptions de la console du navigateur
+    // Errors, warnings, and exceptions from the browser console.
     const consoleProblems: string[] = [];
 
-    // ---------- CONSOLE DU NAVIGATEUR ----------
+    // ---------- BROWSER CONSOLE ----------
     page.on('console', msg => {
       if (msg.type() !== 'error' && msg.type() !== 'warning')
         return;
       const text = msg.text();
-      // console.error('DEBUG: ...') du code de l'appli : supprimés à la fin du projet, ignorés d'ici là
+      // console.error('DEBUG: ...') from the app code: remove at the end of the project; ignore for now.
       if (text.startsWith('DEBUG'))
         return;
-      // erreurs que le navigateur affiche à cause des simulations des tests (statut 599, réseau coupé par route.abort)
+      // Errors displayed by the browser due to test simulations (status 599, network cut off by route.abort).
       if (text.includes(`status of ${SIMULATED_STATUS}`) || text.includes('net::ERR_FAILED'))
         return;
       consoleProblems.push(`[${msg.type()}] ${text} (${msg.location().url})`);
     });
-    // exceptions non rattrapées et promesses rejetées
+    // Uncaught exceptions and rejected promises.
     page.on('pageerror', error => consoleProblems.push(`[exception] ${error.message}`));
 
-    // ---------- RÉPONSES DU BACK ----------
+    // ---------- BACKEND RESPONSES ----------
     page.on('response', response => {
       if (!response.url().includes('/api/'))
         return;
-      // flux continu (SSE) : le body ne se termine jamais, on ne le lit pas
+      // Continuous stream (SSE): the body never ends, so do not read it.
       if (response.headers()['content-type']?.includes('text/event-stream'))
         return;
 
@@ -64,16 +64,16 @@ export const test = base.extend({
         errorsFromBack.push(`${response.request().method()} ${response.status()} ${response.url()}`);
 
       const log = (async () => {
-        // On lit la reponse brute
+        // Read the raw response.
         const buffer = await response.body().catch(() => null);
 
         let body = '(body non disponible)';
         if (buffer)
         {
-          // on convertit en texte le buffer (si image binaire, ça fout le bordel dans la console)
+          // Convert the buffer to text (binary images would make a mess in the console).
           const text = buffer.toString('utf-8');
           const isBinary = text.includes('\uFFFD') || text.includes('\0');
-          // pour ne pas avoir toutes les info du tchat dans la console
+          // Avoid logging all chat information to the console.
           const maxLength = 200;
           if (isBinary)
             body = `(contenu binaire, ${buffer.length} octets)`;
@@ -95,7 +95,7 @@ export const test = base.extend({
 
     await use(page);
 
-    // Le test est fini : on attend que tous les logs en cours se terminent
+    // The test is finished: wait for all in-progress logs to complete.
 		// Seb test begin
 	await Promise.race([
 		Promise.all(pendingLogs),
@@ -103,9 +103,9 @@ export const test = base.extend({
 	]); // Start A and B at same time. And stop if one is done
     	//await Promise.all(pendingLogs);
 		// Seb test end
-    // on verifie pas de >= 400  MAIS BLOQUE LE RESTE DES TESTS
+    // Do not check for >= 400; it BLOCKS THE REST OF THE TESTS.
     // expect(errorsFromBack).toEqual([]);
-    // donc on print un console.log pour que l'utilisateur voit les erreurs du back
+    // Instead, print a console.log so the user can see backend errors.
 
     const rougeGras = '\x1b[1;31m';
     const jauneGras = '\x1b[1;33m';
@@ -128,7 +128,7 @@ export const test = base.extend({
       );
     }
 
-    // soft : les deux vérifications sont rapportées, même si la première échoue
+    // soft: report both checks even if the first one fails.
     if (FAIL_ON_PROBLEMS) {
       expect.soft(errorsFromBack, "Le back a renvoyé un statut d'erreur (>= 400) :").toEqual([]);
       expect.soft(consoleProblems, 'La console du navigateur contient des erreurs ou des avertissements :').toEqual([]);

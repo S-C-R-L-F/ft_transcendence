@@ -1,18 +1,18 @@
 from rest_framework import status
 from rest_framework.test import APITestCase
-#APITestCase etend le systeme de tests django
-# et expose un client http pour api
+#APITestCase extends the Django test system
+#and exposes an HTTP client for the API
 
 from core.models.user import User
 
 
 class UserRegisterViewTest(APITestCase):
 
-    # check qu'une inscription valide
-    # retourne un HTTP 201 created,
-    # renvoie les informations publiques,
-    # ne renvoie jamais le mot de passe,
-    # et crée bien l'utilisateur en base
+    #check a valid registration
+    #returns HTTP 201 Created,
+    #returns public information,
+    #never returns the password,
+    # and correctly creates the user in the database
     def test_register_user_success(self):
         data = {
             "username": "testuser",
@@ -20,14 +20,14 @@ class UserRegisterViewTest(APITestCase):
             "password": "StrongPassword123!",
             "password_confirm": "StrongPassword123!",
         }
-        #on construit une requête de test 
+        #build a test request
         response = self.client.post(
             "/api/register/",
             data,
             format="json",
         )
-        # format = json évite de faire un json.dumps(data)
-        # ni ajouter content-type: application/json
+        # format=json avoids using json.dumps(data)
+        # nor add content-type: application/json
 
         self.assertEqual(
             response.status_code,
@@ -57,9 +57,9 @@ class UserRegisterViewTest(APITestCase):
         )
 
 
-    # check qu'une adresse mail invalide est refusé par l'api,
-    # retourne une 202,
-    # expose une erreur associée au champ email
+    # check that an invalid email address is refused by the API,
+    #returns a 202,
+    # expose an error associated with the email field
     def test_register_user_invalid_email(self):
         data = {
             "username": "testuser",
@@ -68,9 +68,9 @@ class UserRegisterViewTest(APITestCase):
             "password_confirm": "StrongPassword123!",
         }
 
-        # APITestCase fournit un client HTTP adapté aux API
-        # format="json" sérialise automatiquement les données en JSON
-        # et ajoute le content-type approprié
+        # APITestCase provides an HTTP client suitable for APIs
+        # format="json" automatically serializes the data as JSON
+        # and adds the appropriate content type
         response = self.client.post(
             "/api/register/",
             data,
@@ -86,8 +86,8 @@ class UserRegisterViewTest(APITestCase):
         self.assertIn("email", response.data["errors"])
         self.assertFalse(User.objects.filter(username="testuser").exists())
 
-    # check que les 2 mots de passe différents empêchent la création de compte,
-    # return un 202, expose une erreur sur password_confirm
+    # check that two different passwords prevent account creation,
+    #returns a 202 and exposes an error on password_confirm
     def test_register_user_password_mismatch(self):
         data = {
             "username": "testuser",
@@ -110,7 +110,7 @@ class UserRegisterViewTest(APITestCase):
         self.assertIn("password_confirm", response.data["errors"])
         self.assertEqual(User.objects.count(), 0)
 
-    # check qu'une adresse déjà utilisée bloque la création d'un second user
+    # check that an already-used address blocks creation of a second user
     def test_register_user_duplicate_email(self):
         User.objects.create_user(
             username="existinguser",
@@ -145,7 +145,7 @@ class UserRegisterViewTest(APITestCase):
         )
 
 
-    # check de l'endpoint sur autre méthod que post (ici get() correspond à la méthode GET) 
+    # check the endpoint with a method other than POST (here get() corresponds to GET)
     def test_register_get_not_allowed(self):
         response = self.client.get("/api/register/")
 
@@ -154,16 +154,16 @@ class UserRegisterViewTest(APITestCase):
             status.HTTP_405_METHOD_NOT_ALLOWED,
         )
 
-    # check qu'un username déjà utilisé empêche l'inscription
+    # check that an already-used username prevents registration
     def test_register_user_duplicate_username(self):
-        # crée un utilisateur existant
+        # create an existing user
         User.objects.create_user(
             username="existinguser",
             email="existing@example.com",
             password="ExistingPassword123!",
         )
 
-        # on tente de créer un autre utilisateur avec le même username
+        # try to create another user with the same username
         data = {
             "username": "existinguser",
             "email": "new@example.com",
@@ -182,9 +182,9 @@ class UserRegisterViewTest(APITestCase):
             status.HTTP_202_ACCEPTED,
         )
         self.assertIs(response.data["success"], False)
-        # l'erreur doit être associée au champ username
+        # the error must be associated with the username field
         self.assertIn("username", response.data["errors"])
-        # le deuxième utilisateur ne doit pas avoir été créé : on ne doit avoir qu'un result à la querry
+        # the second user should not have been created: only one result should remain in the query
         self.assertEqual(
             User.objects.filter(username="existinguser").count(),
             1,

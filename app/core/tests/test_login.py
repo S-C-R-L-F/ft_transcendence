@@ -4,17 +4,17 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-# tests endpoint POST /api/login/ :
+#POST /api/login/ endpoint tests:
 # auth par email + password
-# simplejwt stock les tokens dans des cookies httponly
+#SimpleJWT stores tokens in HttpOnly cookies
 
-# - identifiants valides : HTTP 200, création des cookies access et refresh
-# - cookies sécurisés : vérification des attributs httpOnly, secure, sameSite et path
+# - valid credentials: HTTP 200, create access and refresh cookies
+# - secure cookies: verify httpOnly, secure, sameSite, and path attributes
 
-# - identifiants invalides ou utilisateur inexistant : HTTP 202, success=False
-# - champs obligatoires manquants ou vides : HTTP 202, erreurs par champ
+# - invalid credentials or nonexistent user: HTTP 202, success=False
+# - required fields missing or empty: HTTP 202, field-specific errors
 # - protection CSRF : HTTP 403
-# - requête GET non autorisée : HTTP 405
+# - unauthorized GET request: HTTP 405
 
 class UserLoginTests(APITestCase):
     def setUp(self):
@@ -27,11 +27,11 @@ class UserLoginTests(APITestCase):
             email="test@example.com",
             password=self.password,
         )
-        #init du cookie csrf (== requête front)
+        #initialize the CSRF cookie (== frontend request)
         self.client.get(reverse("csrf"))
         self.csrf_token = self.client.cookies["csrftoken"].value
 
-    # check que identifiants valides créént bien les cookies jwt sans exposer les tokens
+    # check that valid credentials create JWT cookies without exposing the tokens
     def test_login_valid_credentials(self):
         response = self.client.post(self.url, {
             "email": "test@example.com",
@@ -46,7 +46,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn("access", response.data)
         self.assertNotIn("refresh", response.data)
 
-    #check que les cookies jwt ont les bons attributs de sécurité
+    #check that the JWT cookies have the correct security attributes
     def test_login_secure_cookies(self):
         response = self.client.post(self.url, {
             "email": "test@example.com",
@@ -64,7 +64,7 @@ class UserLoginTests(APITestCase):
             self.assertEqual(cookie["samesite"], settings.JWT_COOKIE_SAMESITE)
             self.assertEqual(cookie["path"], settings.JWT_COOKIE_PATH)
 
-    #un mdp invalid est refusé sans créer de cookie jwt
+    #an invalid password is rejected without creating a JWT cookie
     def test_login_invalid_password(self):
         response = self.client.post(self.url, {
             "email": "test@example.com",
@@ -77,7 +77,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
-    #check qu'un email inexistant ne peut pas se connecter
+    #check that a nonexistent email cannot log in
     def test_login_unknown_user(self):
         response = self.client.post(self.url, {
             "email": "unknown@example.com",
@@ -90,7 +90,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)  
 
-    #connexion sans token refusée
+    #connection without a token is refused
     def test_login_without_csrf(self):
         response = self.client.post(self.url, {
             "email": "test@example.com",
@@ -100,7 +100,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
-    # check qu'un header avec CSRF invalide une 403
+    # check that a header with invalid CSRF gives a 403
     def test_login_invalid_csrf(self):
         response = self.client.post(self.url, {
             "email": "test@example.com",
@@ -112,7 +112,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
 
-    #insensible à la casse sur champ email
+    #case-insensitive email field
     def test_login_email_case_insensitive(self):
         response = self.client.post(
             self.url,
@@ -132,7 +132,7 @@ class UserLoginTests(APITestCase):
         self.assertIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
-    #le username ne fonctionne plus pour s'authentifer
+    #the username can no longer be used to authenticate
     def test_login_with_username_rejected(self):
         response = self.client.post(
             self.url,
@@ -152,7 +152,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
 
-    # champ email obligatoire
+    # email field required
     def test_login_missing_email(self):
         response = self.client.post(
             self.url,
@@ -167,7 +167,7 @@ class UserLoginTests(APITestCase):
         self.assertIs(response.data["success"], False)
         self.assertIn("email", response.data["errors"])
 
-    #champ password obligatoire
+    #password field required
     def test_login_missing_password(self):
         response = self.client.post(
             self.url,
@@ -203,7 +203,7 @@ class UserLoginTests(APITestCase):
         self.assertNotIn(settings.JWT_ACCESS_COOKIE, response.cookies)
         self.assertNotIn(settings.JWT_REFRESH_COOKIE, response.cookies)
 
-    # endpoint login accepte uniquement POST, GET refuse avec une 405
+    #login endpoint accepts only POST; GET is refused with 405
     def test_login_get_not_allowed(self):
         response = self.client.get(self.url)
 

@@ -7,14 +7,14 @@ class AvatarUploadSerializer(serializers.Serializer):
     avatar = serializers.ImageField()
 
     def validate_avatar(self, value):
-        # taille max : 2 mo
+        # Maximum size: 2 MB
         if value.size > 2 * 1024 * 1024:
             raise serializers.ValidationError(
                 "L'image ne doit pas dépasser 2 Mo."
             )
 
-        # check format et les dimensions
-        value.seek(0) # replace le curseur de lecture au début du fichier
+        # Check the format and dimensions
+        value.seek(0) # Reset the read cursor to the beginning of the file
 
         with Image.open(value) as image:
             if image.format not in ("PNG", "JPEG", "WEBP"):

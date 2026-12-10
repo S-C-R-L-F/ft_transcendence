@@ -85,11 +85,11 @@ clean:
 
 fclean: clean
 
-# generation des donnees de demo
+# Generate demo data
 seed-demo:
 	$(DJANGO) seed_demo $(ARGS)
 
-# import des json fixtures
+# Import JSON fixtures
 fixtures:
 	@echo "Loading fixtures..."
 	$(DJANGO) loaddata \

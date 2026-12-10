@@ -42,11 +42,11 @@ def simulate_demo_game(rng):
             current_turn,
         )
 
-        # fin de manche
+        # End of the round
         if check_winner(board) is not None or is_draw(board):
             break
 
-        # changement de joueur
+        # Switch players
         if current_turn == GameSymbol.X:
             current_turn = GameSymbol.O
         else:
@@ -77,7 +77,7 @@ def simulate_demo_unfinished_game(rng):
     board = "........."
     current_turn = GameSymbol.X
 
-    # interruption de la manche avant une victoire possible
+    # End the round before a possible win
     move_count = rng.randint(0, 4)
 
     for _ in range(move_count):

@@ -97,7 +97,7 @@ class PartyLeaveApiTest(TestCase):
         )
 
     def test_leave_during_rematch(self):
-        # La manche est déjà terminée par une victoire de X.
+        # The round has already ended with X winning.
         self.session.status = GameSessionStatus.FINISHED
         self.session.result = GameSessionResult.X_WIN
         self.session.winner_slot = 1

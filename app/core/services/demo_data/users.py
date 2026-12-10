@@ -14,7 +14,7 @@ from .constants import (
 
 
 def create_demo_users(now):
-    # vérification de l'absence de comptes existants
+    # Check that no accounts already exist
     for username in DEMO_USERNAMES:
         email = f"{username.lower()}@{DEMO_EMAIL_DOMAIN}"
 
@@ -38,7 +38,7 @@ def create_demo_users(now):
             password=DEMO_PASSWORD,
         )
 
-        # update pour contourner auto_now_add
+        # Update to bypass auto_now_add
         User.objects.filter(pk=user.pk).update(
             date_joined=account_created_at,
             created_at=account_created_at,

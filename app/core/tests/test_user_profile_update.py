@@ -10,7 +10,7 @@ from core.models.user import User
 class UserProfileUpdateTests(APITestCase):
 
     def setUp(self):
-        # on force l'activation des vérification csrf pour ses tests, désactivé par défaut par APITestCase
+        # force CSRF verification activation for these tests, disabled by default by APITestCase
         self.client = APIClient(enforce_csrf_checks=True)
     
         self.user = User.objects.create_user(
@@ -182,7 +182,7 @@ class UserProfileUpdateTests(APITestCase):
     def test_update_without_csrf(self):
         self.authenticate(self.user, with_csrf=False)
 
-        # on vérifie bien que le browser de test ne possède pas de cookie csrf
+        # verify that the test browser has no CSRF cookie
         self.assertNotIn("csrftoken", self.client.cookies)
 
         response = self.patch_profile(
@@ -193,7 +193,7 @@ class UserProfileUpdateTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 403)
-        #la requête étant refusée, rien ne doit être updaté en base
+        #because the request is refused, nothing should be updated in the database
         self.user.refresh_from_db()
         self.assertEqual(self.user.username, "Toto123")
 
@@ -233,7 +233,7 @@ class UserProfileUpdateTests(APITestCase):
         self.assertNotIn("is_staff", response.data["user"])
         self.assertNotIn("is_superuser", response.data["user"])
 
-    # tester un jeton csrf invalide
+    #test an invalid CSRF token
     def test_update_invalid_csrf(self):
         self.authenticate(self.user)
 
@@ -247,7 +247,7 @@ class UserProfileUpdateTests(APITestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    #tester une origine non autorisée
+    #test an unauthorized origin
     def test_update_invalid_origin(self):
         csrf = self.authenticate(self.user)
 

@@ -35,7 +35,7 @@ class ChatMessageSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "conversation", "sender", "created_at", "updated_at")
 
     def validate_content(self, value):
-        # est ce que l'on pourra envoyer des messages vides, seulement si ils contiennent des espaces etc etc
+        # Can empty messages be sent, or only messages containing whitespace, etc.?
         if not value.strip():
             raise serializers.ValidationError("Message content cannot be empty.")
         return value

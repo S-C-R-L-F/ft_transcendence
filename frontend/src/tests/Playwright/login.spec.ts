@@ -1,43 +1,43 @@
 /*
- * Tests de la page de connexion.
+ * Login page tests.
  *
- * Vérifications effectuées :
+ * Checks performed:
  *
- * 1. Accès à la page d'accueil et navigation vers /login.
+ * 1. Open the home page and navigate to /login.
  *
- * 2. Vérification du bouton de retour :
- *    - le bouton est visible ;
- *    - son texte indique le retour vers l'accueil ;
- *    - le clic redirige vers /.
+ * 2. Check the back button:
+ *    - the button is visible;
+ *    - its text indicates that it returns to the home page;
+ *    - clicking it redirects to /.
  *
- * 3. Vérification des éléments du formulaire :
- *    - infobulle expliquant les règles du mot de passe ;
- *    - affichage et masquage du mot de passe ;
- *    - conservation de la valeur saisie.
+ * 3. Check the form elements:
+ *    - tooltip explaining the password rules;
+ *    - show and hide the password;
+ *    - preserve the entered value.
  *
- * 4. Vérification de plusieurs formats d'adresses email invalides :
- *    - affichage du message d'erreur ;
- *    - ajout de la classe is-invalid ;
- *    - désactivation du bouton d'envoi.
+ * 4. Check several invalid email address formats:
+ *    - display the error message;
+ *    - add the is-invalid class;
+ *    - disable the submit button.
  *
- * 5. Vérification de plusieurs formats de mots de passe invalides :
- *    - affichage du message d'erreur ;
- *    - ajout de la classe is-invalid ;
- *    - désactivation du bouton d'envoi.
+ * 5. Check several invalid password formats:
+ *    - display the error message;
+ *    - add the is-invalid class;
+ *    - disable the submit button.
  *
- * 6. Vérification d'une connexion réussie :
- *    - saisie d'identifiants valides ;
- *    - redirection vers /dashboard.
+ * 6. Check a successful login:
+ *    - enter valid credentials;
+ *    - redirect to /dashboard.
  *
- *  7. - email inexistant ;
- *  8. - mauvais mot de passe ;
+ *  7. - nonexistent email;
+ *  8. - incorrect password;
  * 
- *   A FAIRE
- *    - serveur inaccessible ;
- *    - message d'erreur renvoyé par le back.
+ *   TODO
+ *    - unreachable server;
+ *    - error message returned by the backend.
  */
 
-//print les retour du backend dans le terminal
+// Print backend responses in the terminal.
 import { test, expect } from './fixtures_Log_Back';
 import { goToLogin, goToLocalhost, goToDashboard, goToTerms, goToProfil, goToPrivacy, goToAbout, goToTictactoe, goToChat, gotoAndSettle, waitPageSettled } from './helpers'
 import type { Page } from '@playwright/test';
@@ -66,42 +66,42 @@ const badMails= [
   ];
 
 const badPasswords = [
-    'abc',            // trop court
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@', // trop long
-    'abcdefgh1!',     // pas de majuscule
-    'ABCDEFGH1!',     // pas de minuscule
-    'Abcdefgh!',      // pas de chiffre
-    'Abcdefgh1',      // pas de caractère spécial
-    'aaaaaaaa',       // juste des lettres minuscules
-    'AAAAAAAA',       // juste des lettres majuscules
-    '0123456789',     // juste des chiffres
-    'ˇ~#{[|`^]}',     // juste des caractères spéciaux
+    'abc',            // too short
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@', // too long
+    'abcdefgh1!',     // No Uppercase
+    'ABCDEFGH1!',     // No Lowercase
+    'Abcdefgh!',      // No digit
+    'Abcdefgh1',      // No special character
+    'aaaaaaaa',       // Lowercase letters only.
+    'AAAAAAAA',       // Uppercase letters only.
+    '0123456789',     // Digits only.
+    'ˇ~#{[|`^]}',     // Special characters only.
     '',
   ];
 
-// Vérifie qu'un login refusé ne connecte pas l'utilisateur
+// Verify that a rejected login does not log in the user.
 async function expectLoginRefused(page: Page)
 {
-	// Message du back, affiché dans l'alerte rouge du formulaire
+	// Backend message, displayed in the form's red alert.
 	const errorElement = page.locator('.alert.alert-danger');
 	await expect(errorElement).toBeVisible();
 	await expect(errorElement).toHaveText('Email ou mot de passe incorrect.');
 	console.log('\x1b[33m Message du back récupéré :\x1b[0m', (await errorElement.textContent())?.trim());
 
-	// Reste sur /login, et le bouton est réactivé (submitState remis à false)
+	// Stay on /login and re-enable the button (submitState reset to false).
 	await expect(page).toHaveURL(/login/);
 	await expect(page.locator('#submitBtn')).toBeEnabled();
 
-	// Toujours non connecté : logo dans le header, pas de menu
+	// Still logged out: logo in the header, no menu.
 	await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
 	await expect(page.locator('#menu')).toHaveCount(0);
 
-	// Aucune session créée : une page protégée renvoie vers l'accueil
+	// No session created: a protected page redirects to the home page.
 	await page.goto('/dashboard');
 	await expect(page).not.toHaveURL(/dashboard/);
 }
 
-// Test 1: Test d'acces à la page login avec verif de tous les elements texte
+// Test 1: open the login page and verify all text elements.
 test('Test 1 accés à la page login', async ({ page }) => {
   console.log('\x1b[36m Test 1 accés à la page login');
   await page.goto('https://localhost:8443/');
@@ -117,7 +117,7 @@ test('Test 1 accés à la page login', async ({ page }) => {
   await expect(page.getByText("Connecte-toi à ton compte")).toBeVisible();
 })
 
-// Test du liens "← retour au dashboard" (Dashboard.vue)
+// Test the "← back to dashboard" links (Dashboard.vue).
 test('Test 2 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 {
   await goToLogin(page);
@@ -131,12 +131,12 @@ test('Test 2 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
   await topLink.click();
   await expect(page).toHaveURL(/\/$/);
 })
-// Test 3: Test des elements du formulaire de login (infobulles/eyeButton/message d'erreur des input invalides)
+// Test 3: login form elements (tooltips/eyeButton/error message for invalid inputs).
 test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async ({ page }) => {
   console.log('\x1b[36m test 3 chek element de la page login');
   await goToLogin(page);
 
-  // Test de l'infobulle password
+  // Test the password tooltip.
   console.log('\x1b[36m  - test 3.1 chek infobulle password');  
   const passwordInfoIcon = page.locator(
 	'label[for="userPassword"]')
@@ -148,7 +148,7 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   await expect(passwordTooltip).toBeVisible();
   await expect(passwordTooltip).toContainText('Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
 
-  // Test de l'icône "oeil" pour afficher/masquer le mot de passe
+  // Test the "eye" icon to show/hide the password.
   console.log('\x1b[36m  - test 3.2 chek icône oeil password');
   const eyeButton = page.locator('button[aria-controls="userPassword"]');
   const passwordInput = page.locator('#userPassword');
@@ -165,7 +165,7 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
 })
 
-// Test 4 : tentative de log avec differents email invalides + log reussi
+// Test 4: attempt to log in with different invalid emails, then log in successfully.
 test('Test 4 : email invalide', async ({ page }) => {
   console.log('\x1b[36m Test 4 email invalide avec check des erreurs et du bouton envoyer(submit) désactivé');
   // console.log(`userName : userEmail : ${email}, password : ${password}`);
@@ -195,7 +195,7 @@ test('Test 4 : email invalide', async ({ page }) => {
   await expect(page).toHaveURL(/dashboard/);
 })
 
-// Test 5 : tentative de log avec differents password invalides + log reussi
+// Test 5: attempt to log in with different invalid passwords, then log in successfully.
 test('Test 5 : password invalide', async ({ page }) => {
   console.log('\x1b[36m Test 5 password invalide avec check des erreurs et du bouton envoyer(submit) désactivé');
   // console.log(`userName : userEmail : ${email}, password : ${password}`);
@@ -224,7 +224,7 @@ test('Test 5 : password invalide', async ({ page }) => {
   await expect(page).toHaveURL(/dashboard/);
 })
 
-// Test 6 : connexion reussi depuis la page d'acceuil + acces toute les pages du site
+// Test 6: log in successfully from the home page and access every page on the site.
 test('Test 6 log reussi', async ({ page }) => {
   console.log('\x1b[36m Test 6 log réussi')
   test.setTimeout(90000);
@@ -239,13 +239,13 @@ test('Test 6 log reussi', async ({ page }) => {
   const passwordInput = page.locator('#userPassword');
   const submitButton2 = page.locator('#submitBtn');
 
-  // message pour input username KO
+  // Error message for an invalid username input.
   await emailInput.fill(email);
   await passwordInput.fill(password);
   await submitButton2.click();
   await expect(page).toHaveURL(/dashboard/);
   await waitPageSettled(page);
-//Verifie acces à toute les pages du site
+// Verify access to every page on the site.
   await gotoAndSettle(page, '/')
   await expect(page).toHaveURL(/dashboard/);
   await gotoAndSettle(page, '/login')
@@ -271,7 +271,7 @@ test('Test 6 log reussi', async ({ page }) => {
   await waitPageSettled(page);
 });
 
-// Test 7 : log avec email inconnu
+// Test 7: log in with an unknown email.
 test('Test 7 log avec email inconnu', async ({ page }) => {
 	console.log('\x1b[36m Test 7 log avec email inconnu');
 	await goToLogin(page);
@@ -283,7 +283,7 @@ test('Test 7 log avec email inconnu', async ({ page }) => {
 	await expectLoginRefused(page);
 });
 
-// Test 8 : log avec mauvais mot de passe
+// Test 8: log in with an incorrect password.
 test('Test 8 log avec mauvais mot de passe', async ({ page }) => {
 	console.log('\x1b[36m Test 8 log avec mauvais mot de passe');
 	await goToLogin(page);
@@ -295,7 +295,7 @@ test('Test 8 log avec mauvais mot de passe', async ({ page }) => {
 	await expectLoginRefused(page);
 });
 
-// Test 9 : back injoignable → TypeError dans le fetch → message réseau
+// Test 9: backend unreachable → TypeError from fetch → network message.
 test('Test 9 : back injoignable à la connexion', async ({ page }) => {
 	console.log('\x1b[36m Test 9 login avec back injoignable');
 	console.log('simulation d\'une coupure réseau');
@@ -312,7 +312,7 @@ test('Test 9 : back injoignable à la connexion', async ({ page }) => {
 	await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
 });
 
-// Test 10 : pendant l'envoi, le bouton est bloqué et un 2e envoi (touche Entrée) est ignoré
+// Test 10: while submitting, the button is disabled and a second submission (Enter key) is ignored.
 test('Test 10 : pas de double envoi pendant la connexion', async ({ page }) => {
 	console.log('\x1b[36m Test 10 un seul envoi du login malgré un 2e essai');
 	await goToLogin(page);
@@ -336,7 +336,7 @@ test('Test 10 : pas de double envoi pendant la connexion', async ({ page }) => {
 	expect(loginCalls, 'le login a été envoyé plusieurs fois').toBe(1);
 });
 
-// Test 11 : l'alerte d'erreur disparaît dès le nouvel envoi
+// Test 11: the error alert disappears as soon as the next submission starts.
 test('Test 11 : l\'alerte disparaît au nouvel essai', async ({ page }) => {
 	console.log('\x1b[36m Test 11 alerte effacée quand on réessaie');
 	await goToLogin(page);
@@ -345,7 +345,7 @@ test('Test 11 : l\'alerte disparaît au nouvel essai', async ({ page }) => {
 	await page.route('**/api/login/', async route => {
 		loginCalls++;
 		if (loginCalls === 2)
-			await new Promise(resolve => setTimeout(resolve, 1500)); // 2e réponse lente
+			await new Promise(resolve => setTimeout(resolve, 1500)); // Second slow response.
 		await route.continue();
 	});
 
@@ -357,11 +357,11 @@ test('Test 11 : l\'alerte disparaît au nouvel essai', async ({ page }) => {
 
 	await page.locator('#userPassword').fill(password);
 	await page.locator('#submitBtn').click();
-	await expect(alert).toBeHidden();             // effacée dès l'envoi, avant la réponse du back
+	await expect(alert).toBeHidden();             // Cleared as soon as the request is sent, before the backend response.
 	await expect(page).toHaveURL(/dashboard/);
 });
 
-// Test 12 : envoi avec la touche Entrée
+// Test 12: submit using the Enter key.
 test('Test 12 : touche Entrée envoie le formulaire seulement s\'il est valide', async ({ page }) => {
 	console.log('\x1b[36m Test 12 Entrée : formulaire invalide ignoré, valide envoyé');
 	await goToLogin(page);
@@ -373,7 +373,7 @@ test('Test 12 : touche Entrée envoie le formulaire seulement s\'il est valide',
 	await page.locator('#userMail').fill(email);
 	await passwordInput.fill('abc');
 	await passwordInput.press('Enter');
-	await page.waitForTimeout(500); // laisse le temps à une requête indésirable de partir
+	await page.waitForTimeout(500); // Give any unintended request time to be sent.
 	expect(loginCalls, 'login envoyé avec un mot de passe invalide').toBe(0);
 	await expect(page).toHaveURL(/login/);
 
@@ -383,7 +383,7 @@ test('Test 12 : touche Entrée envoie le formulaire seulement s\'il est valide',
 	expect(loginCalls).toBe(1);
 });
 
-// Test 13 : pas d'erreur affichée avant que l'utilisateur quitte le champ
+// Test 13: no error is displayed until the user leaves the field.
 test('Test 13 : l\'erreur n\'apparaît qu\'après avoir quitté le champ', async ({ page }) => {
 	console.log('\x1b[36m Test 13 validation déclenchée au blur uniquement');
 	await goToLogin(page);
@@ -392,14 +392,14 @@ test('Test 13 : l\'erreur n\'apparaît qu\'après avoir quitté le champ', async
 	await expect(page.locator('#submitBtn')).toBeDisabled();
 	await expect(emailInput).not.toHaveClass(/is-invalid/);
 
-	await emailInput.pressSequentially('abc'); // le champ garde le focus
+	await emailInput.pressSequentially('abc'); // The field keeps focus.
 	await expect(emailInput).not.toHaveClass(/is-invalid/);
 
 	await emailInput.blur();
 	await expect(emailInput).toHaveClass(/is-invalid/);
 });
 
-// Test 14 : limites exactes du mot de passe (PASSWORD_REGEX : 8 à 40 caractères, sans espace)
+// Test 14: exact password limits (PASSWORD_REGEX: 8 to 40 characters, no spaces).
 const passwordsRefused = [
 	{ label: '7 caractères',      value: 'Aa1!' + 'a'.repeat(3) },
 	{ label: '41 caractères',     value: 'Aa1!' + 'a'.repeat(37) },
@@ -439,7 +439,7 @@ test('Test 14 : limites du mot de passe', async ({ page }) => {
 	}
 });
 
-// Test 15 : le back refuse le login avec différents formats de réponse (extractBackendMessage)
+// Test 15: the backend rejects the login with different response formats (extractBackendMessage).
 const backendErrors = [
   { label: '599 avec detail',       status: 599, body: JSON.stringify({ detail: 'erreur simulée' }),
     expected: 'erreur simulée' },
@@ -469,7 +469,7 @@ backendErrors.forEach((err, index) => {
   });
 });
 
-// Test 16 : le login est accepté, puis la vérification de session échoue (OBSERVATION, aucun expect)
+// Test 16: login succeeds, then the session check fails (OBSERVATION, no expect).
 const sessionFailures = [
   { label: 'session en erreur 599', reload: true,
     handler: (r: Route) => r.fulfill({ status: 599, contentType: 'application/json', body: JSON.stringify({ detail: 'erreur serveur simulée' }) }),
@@ -486,7 +486,7 @@ sessionFailures.forEach((failure, index) => {
   test(`Test 16.${index + 1} : login accepté puis ${failure.label}`, async ({ page }) => {
     console.log(`\x1b[36m Test 16.${index + 1} : login accepté par le back, puis ${failure.label} → message + reste sur /login`);
     await goToLogin(page);
-    // Installé APRÈS le chargement de /login : seul l'appel de handleLogin est intercepté
+    // Installed AFTER /login loads: only the handleLogin call is intercepted.
     await page.route('**/api/auth/session/', failure.handler);
 
     await page.locator('#userMail').fill(email);
@@ -498,7 +498,7 @@ sessionFailures.forEach((failure, index) => {
     await expect(page.locator('#submitBtn')).toBeEnabled();
     await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
 
-    // Le message dit de recharger : le back a bien ouvert la session, donc F5 mène au dashboard
+    // The message says to reload: the backend opened the session, so F5 leads to the dashboard.
     if (failure.reload)
     {
       await page.unroute('**/api/auth/session/');

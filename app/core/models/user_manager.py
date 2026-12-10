@@ -11,7 +11,7 @@ class UserManager(BaseUserManager):
         if not username:
             raise ValueError("Le nom d'utilisateur est obligatoire.")
 
-        # normalisation de l'email en lowercase
+        # Normalize the email to lowercase
         email = self.normalize_email(email).lower()
 
         user = self.model(
@@ -20,7 +20,7 @@ class UserManager(BaseUserManager):
             **extra_fields,
         )
 
-        # toujours le hachage du mot de passe avec django
+        # Always hash the password with Django
         user.set_password(password)
         user.save(using=self._db)
 

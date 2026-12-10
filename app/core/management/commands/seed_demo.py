@@ -9,14 +9,14 @@ from core.services.demo_data import (
     DEMO_USERNAMES,
 )
 
-#base command fournit plusieurs args par defaut et les gère avec argparse : 
+# BaseCommand provides several default arguments and handles them with argparse:
 # --help, version, verbosity, settings, traceback, no-color
-# (testé avec --help seulement pour l'instant)
+# (Tested with --help only so far)
 class Command(BaseCommand):
     help = "Generate demonstration data for Transcendence."
 
     def add_arguments(self, parser):
-        #ajoute args input aux args gérés de base déjà par django
+        # Add input arguments to the defaults already handled by Django
         parser.add_argument(
             "--seed",
             type=int,

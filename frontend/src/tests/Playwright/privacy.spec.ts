@@ -1,9 +1,9 @@
 /*
-Tests de la page Privacy (PrivacyView.vue)
-  - contenu : titre et premier article
-  - boutons retour du haut et du bas : visiteur → accueil, connecté → dashboard
-Les liens du footer sont testés dans footer.spec.ts,
-le menu et la déconnexion dans header.spec.ts.
+Privacy page tests (PrivacyView.vue)
+  - content: title and first article
+  - top and bottom back buttons: visitor → home page, logged in → dashboard
+Footer links are tested in footer.spec.ts,
+and the menu and logout are tested in header.spec.ts.
 */
 import { test, expect } from './fixtures_Log_Back';
 import { handleLogin, goToPrivacy } from './helpers'
@@ -19,7 +19,7 @@ test('Test 1 : contenu de la page /privacy', async ({ page }) => {
 	await expect(page.getByTestId('bottomlink')).toBeVisible();
 });
 
-// Test 2 : les deux boutons retour, pour un visiteur puis pour un utilisateur connecté
+// Test 2: both back buttons, first for a visitor and then for a logged-in user.
 const backLinks = [
 	{ testid: 'toplink',    position: 'haut' },
 	{ testid: 'bottomlink', position: 'bas' },
@@ -37,7 +37,7 @@ for (const link of backLinks)
 			console.log(`\x1b[36m Test 2 : ${state.label} : bouton du ${link.position} affiche "${state.text}" et redirige vers ${state.url}`);
 			if (state.loggedIn)
 				await handleLogin(page, userMail, userPassword);
-			await goToPrivacy(page); // rechargement complet : le libellé dépend de la session restaurée au démarrage
+			await goToPrivacy(page); // Full reload: the label depends on the session restored at startup.
 
 			const backLink = page.getByTestId(link.testid);
 			await expect(backLink).toBeVisible();

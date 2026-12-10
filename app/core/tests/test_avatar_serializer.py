@@ -11,7 +11,7 @@ from core.serializers.avatar import AvatarUploadSerializer
 class AvatarUploadSerializerTests(SimpleTestCase):
 
     def test_valid_png(self):
-        buffer = BytesIO()# créer une image en mémoire
+        buffer = BytesIO()# create an image in memory
         Image.new("RGB", (64, 64)).save(buffer, format="PNG")
 
         file = SimpleUploadedFile(

@@ -64,7 +64,7 @@ todo.md
 test.txt
 .vscode/
 
-# Dossier A_moi
+# directory "A_moi"
 A_moi/
 
 # Dossier dist
@@ -74,6 +74,6 @@ components.d.ts
 # MailHog/Mailer
 mailhog_data
 
-# Dossier Rapport d'echec
+# directory "Rapport d'echec"
 frontend/test-results
 frontend/components.d.ts

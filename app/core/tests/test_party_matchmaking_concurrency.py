@@ -43,12 +43,12 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
         barrier = Barrier(2)
 
         def search_match(player_id):
-            # chaque thread utilise sa propre connexion Django
+            #each thread uses its own Django connection
             close_old_connections()
 
             try:
                 player = User.objects.get(pk=player_id)
-                # les deux recherches partent ensemble
+                #both searches start together
                 barrier.wait(timeout=5)
 
                 party = join_matchmaking(player)
@@ -69,7 +69,7 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             party_id_1 = future_1.result(timeout=15)
             party_id_2 = future_2.result(timeout=15)
 
-        # les deux joueurs doivent rejoindre le même lobby
+        # both players must join the same lobby
         self.assertEqual(party_id_1, party_id_2)
         self.assertEqual(Party.objects.count(), 1)
 
@@ -81,7 +81,7 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             {self.player_1.pk, self.player_2.pk},
         )
 
-        # enfin, une seule manche doit avoir été créée
+        # finally, only one round should have been created
         self.assertEqual(GameSession.objects.count(), 1)
 
     def test_matchmaking_respects_fifo(self):
@@ -164,7 +164,7 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             )
 
     def test_matchmaking_and_expiration_simultaneously(self):
-        # lobby créé en attente par karadoc
+        # lobby created while waiting by Karadoc
         party = Party.objects.create(
             player_1=self.player_1,
             status=PartyStatus.WAITING,
@@ -176,7 +176,7 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
         old_party_id = party.pk
         barrier = Barrier(2)
 
-        # perceval recherche un adversaire
+        #Perceval searches for an opponent
         def join():
             close_old_connections()
 
@@ -192,12 +192,12 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        # 2e thread -> le serveur cleanup l'ancien lobby
+        #2nd thread -> the cleanup server removes the old lobby
         def expire():
             close_old_connections()
 
             try:
-                # patienter jusqu'à avoir le matchmaking prêt
+                # wait until matchmaking is ready
                 barrier.wait(timeout=5)
 
                 return expire_inactive_party(old_party_id)
@@ -205,7 +205,7 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        # les deux opérations vont s'effecturer dans des threads séparés
+        # the two operations run in separate threads
         with ThreadPoolExecutor(max_workers=2) as executor:
             join_future = executor.submit(join)
             expire_future = executor.submit(expire)
@@ -213,30 +213,30 @@ class MatchmakingConcurrencyTest(TransactionTestCase):
             new_party_id = join_future.result(timeout=15)
             expiration_result = expire_future.result(timeout=15)
 
-        # le lobby expiré ne doit plus être présent
+        # the expired lobby must no longer be present
         self.assertFalse(
             Party.objects.filter(pk=old_party_id).exists()
         )
 
-        # perceval n'est pas dans l'ancien lobby
+        #Perceval is not in the old lobby
         self.assertNotEqual(new_party_id, old_party_id)
 
-        # mais doit avoir créé sa propre recherche
+        # but must have created its own search
         new_party = Party.objects.get(pk=new_party_id)
 
         self.assertEqual(new_party.player_1, self.player_2)
         self.assertIsNone(new_party.player_2)
         self.assertEqual(new_party.status, PartyStatus.WAITING)
 
-        # donc là on a qu'une party
+        # at this point, we have only one match
         self.assertEqual(Party.objects.count(), 1)
 
-        # et 0 manche démarrée
+        # and no round started
         self.assertEqual(GameSession.objects.count(), 0)
 
-        # dépendant de l'ordre des threads :
-        # - "deleted" : le nettoyage a supprimé le lobby
-        # - "unchanged" : le matchmaking l'avait déjà supprimé
+        # depends on the thread order:
+        # - "deleted": cleanup removed the lobby
+        # - "unchanged": matchmaking had already removed it
         self.assertIn(
             expiration_result,
             ("deleted", "unchanged"),

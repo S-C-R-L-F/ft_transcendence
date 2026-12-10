@@ -3,12 +3,12 @@ import type { Page } from '@playwright/test';
 import { handleLogin, goToSetting } from './helpers';
 import path from 'path';
 
-// Identifiants du compte de test (à adapter aux tiens)
+// Test account credentials (adapt these to your own).
 const userName = 'hello66';
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
-// Nouvelles valeurs de test (respectent les regex du front)
+// New test values (they match the frontend regexes).
 const newUserName = 'nouveauNom1';
 const newUserMail = 'nouveau.mail@test.com';
 const newPassword = 'Nouveau1234!';
@@ -38,10 +38,10 @@ const AVATAR_TEST_FILES = [
   { name: 'KO_SVG.svg',          expectedError: ERROR_FORMAT },
   { name: 'KO_XCF.xcf',          expectedError: ERROR_FORMAT },
   { name: 'KO_GIF.gif',          expectedError: ERROR_FORMAT },
-  { name: 'KO_bmp.bmp',          expectedError: ERROR_FORMAT }, // image non supportée + image de plus de 2 Mo
-//   { name: '???jackie-chan.jpg',  expectedError: null },	// Ne marchait pas sur pc ecole
-//   { name: '???pika.jpg',         expectedError: null },	// Ne marchait pas sur pc ecole
-//   { name: '???pika2.jpg',        expectedError: null },	// Ne marchait pas sur pc ecole
+  { name: 'KO_bmp.bmp',          expectedError: ERROR_FORMAT }, // Unsupported image + image larger than 2 MB.
+//   { name: '???jackie-chan.jpg',  expectedError: null },	// Did not work on the school computer.
+//   { name: '???pika.jpg',         expectedError: null },	// Did not work on the school computer.
+//   { name: '???pika2.jpg',        expectedError: null },	// Did not work on the school computer.
 ].map(file => ({ ...file, path: path.resolve(AVATAR_TEST_DIR, file.name) }));
 
 test.beforeEach(async ({ page }) => {
@@ -50,15 +50,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 /*****************************************
-* Fonctions utilitaires pour les popups  *
+* Utility functions for popups            *
 ******************************************/
-// Ouvre le popup et vérifie qu'il est affiché (le bouton Valider du popup est visible)
+// Open the popup and verify that it is displayed (the popup's Validate button is visible).
 async function openPopup(page: Page, testId: string) {
   await page.getByTestId(testId).click();
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
 }
 
-// Clic sur Valider, puis sur Oui dans le 2e popup de confirmation
+// Click Validate, then Yes in the second confirmation popup.
 async function validatePopup(page: Page) {
   await page.getByTestId('popup-confirm').click();
   await expect(page.getByText('Êtes-vous sûr de vouloir modifier vos informations ?')).toBeVisible();
@@ -105,7 +105,7 @@ async function changePassword(page: Page, newPass: string, currentPassword: stri
 }
 
 /*********************
-* POPUP NOM          *
+* NAME POPUP         *
 **********************/
 test('Test 1 popup nom : contenu et bouton Valider grisé', async ({ page }) => {
   console.log('\x1b[36m Test 1 popup nom : contenu et bouton Valider grisé');
@@ -141,13 +141,13 @@ test('Test 3 popup nom : le bouton oeil affiche/masque le mot de passe', async (
 test('Test 4 popup nom : modification réussie puis remise de l\'ancien nom', async ({ page }) => {
   console.log('\x1b[36m Test 4 popup nom : modification réussie puis remise de l\'ancien nom');
   await changeUserName(page, newUserName, userPassword);
-  // on remet l'ancien nom pour ne pas casser les autres tests
+  // Restore the old name so other tests are not affected.
   await changeUserName(page, userName, userPassword);
 })
 
 test('Test 5 popup nom : refus du back (nom déjà utilisé)', async ({ page }) => {
   console.log('\x1b[36m Test 5 popup nom : refus du back (nom déjà utilisé)');
-  // on simule la réponse du back : 202 + success:false
+  // Simulate the backend response: 202 + success:false.
   await page.route('**/api/me/', async (route) => {
     if (route.request().method() !== 'PATCH')
       return route.continue();
@@ -162,7 +162,7 @@ test('Test 5 popup nom : refus du back (nom déjà utilisé)', async ({ page }) 
   await page.locator('#newUserName').fill(newUserName);
   await validatePopup(page);
   await expect(page.getByTestId('popup-error')).toHaveText("Ce nom d'utilisateur est déjà utilisé.");
-  // le popup reste ouvert, on l'annule, et le nom affiché n'a pas changé
+  // The popup stays open; cancel it and verify that the displayed name has not changed.
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
   await page.getByTestId('popup-cancel').click();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
@@ -170,7 +170,7 @@ test('Test 5 popup nom : refus du back (nom déjà utilisé)', async ({ page }) 
 })
 
 /*********************
-* POPUP E-MAIL       *
+* EMAIL POPUP        *
 **********************/
 test('Test 6.1 popup e-mail : contenu et bouton Valider grisé', async ({ page }) => {
   console.log('\x1b[36m Test 1 popup e-mail : contenu et bouton Valider grisé');
@@ -200,18 +200,18 @@ test('Test 7 popup e-mail : modification réussie puis remise de l\'ancien mail'
 })
 
 /*********************
-* POPUP MOT DE PASSE *
+* PASSWORD POPUP     *
 **********************/
 test('Test 8 popup mot de passe : format invalide et confirmation différente', async ({ page }) => {
   console.log('\x1b[36m Test 8 popup mot de passe : format invalide et confirmation différente');
   await openPopup(page, 'edit-password');
   await expect(page.getByText('Modifier le mot de passe')).toBeVisible();
   await page.locator('#currentPassword').fill(userPassword);
-  // format invalide
+  // Invalid format.
   await page.locator('#userPassword').fill('abc');
   await page.locator('#userPassword').blur();
   await expect(page.getByTestId('invalid-feedback3')).toBeVisible();
-  // confirmation différente
+  // Mismatched confirmation.
   await page.locator('#userPassword').fill(newPassword);
   await page.locator('#userPassword2').fill('Autre1234!');
   await page.locator('#userPassword2').blur();
@@ -228,7 +228,7 @@ test('Test 9 popup mot de passe : modification réussie puis remise de l\'ancien
 
 test('Test 10 popup e-mail : refus du back (e-mail déjà utilisé)', async ({ page }) => {
   console.log('\x1b[36m Test 10 popup e-mail : refus du back (e-mail déjà utilisé)');
-  // on simule la réponse du back : 202 + success:false
+  // Simulate the backend response: 202 + success:false.
   await page.route('**/api/me/', async (route) => {
     if (route.request().method() !== 'PATCH')
       return route.continue();
@@ -243,7 +243,7 @@ test('Test 10 popup e-mail : refus du back (e-mail déjà utilisé)', async ({ p
   await page.locator('#newUserMail').fill(newUserMail);
   await validatePopup(page);
   await expect(page.getByTestId('popup-error')).toHaveText('Cet e-mail est déjà utilisé.');
-  // le popup reste ouvert, on l'annule, et le mail affiché n'a pas changé
+  // The popup stays open; cancel it and verify that the displayed email has not changed.
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
   await page.getByTestId('popup-cancel').click();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
@@ -251,7 +251,7 @@ test('Test 10 popup e-mail : refus du back (e-mail déjà utilisé)', async ({ p
 })
 
 /*********************
-* POPUP AVATAR       *
+* AVATAR POPUP       *
 **********************/
 test('Test 11 popup avatar : contenu et bouton Valider grisé', async ({ page }) => {
   console.log('\x1b[36m Test 11 popup avatar : contenu et bouton Valider grisé');
@@ -306,31 +306,31 @@ test('Test 15 popup avatar : modification réussie avec un avatar de la liste', 
   await validatePopup(page);
   expect((await response).ok()).toBeTruthy();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
-  // SettingsView ajoute ?v=... à l'URL de l'avatar
+  // SettingsView adds ?v=... to the avatar URL.
   await expect(page.getByTestId('current-avatar').first()).toHaveAttribute('src', /\?v=/);
-  // le nom ne doit pas avoir disparu après le changement d'avatar
+  // The name must not disappear after changing the avatar.
   await expect(page.getByTestId('profile-username')).toHaveText(userName);
 })
 
 test('Test 16 popup avatar : boucle sur les 10 images de test', async ({ page }) => {
   console.log('\x1b[36m Test 16 popup avatar : boucle sur les 10 images de test');
-  test.setTimeout(90000);   // 10 images, certaines envoyées au back : on laisse plus de temps
+  test.setTimeout(90000);     // 10 images, some sent to the backend: allow more time.
 
   for (const avatar of AVATAR_TEST_FILES) {
     console.log('\x1b[36m   image testée :', avatar.name);
-    // on rouvre le popup à chaque image : le formulaire repart vide
+    // Reopen the popup for each image: the form should be empty again.
     await openPopup(page, 'edit-avatar');
     await page.locator('#avatarFile').setInputFiles(avatar.path);
 
     if (avatar.expectedError) {
-      // image refusée par le front : message d'erreur, Valider grisé, rien d'envoyé
+      // Image rejected by the frontend: error message, Validate disabled, nothing sent.
       await expect(page.getByTestId('popup-error'), avatar.name).toHaveText(avatar.expectedError);
       await expect(page.getByTestId('popup-confirm'), avatar.name).toBeDisabled();
       await page.getByTestId('popup-cancel').click();
       await expect(page.getByTestId('popup-confirm')).toBeHidden();
     }
     else {
-      // image acceptée : aperçu affiché, pas d'erreur, puis envoi au back
+      // Image accepted: preview displayed, no error, then sent to the backend.
       await expect(page.getByAltText("Aperçu de l'avatar"), avatar.name).toBeVisible();
       await expect(page.getByTestId('popup-error'), avatar.name).toHaveCount(0);
       await expect(page.getByTestId('popup-confirm'), avatar.name).toBeEnabled();
@@ -345,7 +345,7 @@ test('Test 16 popup avatar : boucle sur les 10 images de test', async ({ page })
 })
 
 /*********************************
-* BOUTONS ANNULER / CONFIRMATION *
+* CANCEL / CONFIRMATION BUTTONS  *
 **********************************/
 test('Test 17 Annuler ferme le popup et les champs sont vides à la réouverture', async ({ page }) => {
   console.log('\x1b[36m Test 17 Annuler ferme le popup et les champs sont vides à la réouverture');
@@ -353,18 +353,18 @@ test('Test 17 Annuler ferme le popup et les champs sont vides à la réouverture
   await page.locator('#newUserName').fill(newUserName);
   await page.getByTestId('popup-cancel').click();
   await expect(page.getByTestId('popup-confirm')).toBeHidden();
-  // on rouvre : le formulaire repart vide
+  // Reopen it: the form should be empty again.
   await openPopup(page, 'edit-username');
   await expect(page.locator('#newUserName')).toHaveValue('');
   await expect(page.locator('#currentPassword')).toHaveValue('');
-  // et rien n'a changé sur la page
+  // Nothing on the page has changed.
   await page.getByTestId('popup-cancel').click();
   await expect(page.getByTestId('profile-username')).toHaveText(userName);
 })
 
 test('Test 18 popup de confirmation : Non annule l\'envoi', async ({ page }) => {
   console.log('\x1b[36m Test 18 popup de confirmation : Non annule l\'envoi');
-  // on compte les requêtes PATCH envoyées au back : il ne doit y en avoir aucune
+  // Count PATCH requests sent to the backend: there should be none.
   let patchCount = 0;
   page.on('request', (request) => {
     if (request.url().includes('/api/me/') && request.method() === 'PATCH')
@@ -374,19 +374,19 @@ test('Test 18 popup de confirmation : Non annule l\'envoi', async ({ page }) => 
   await page.locator('#currentPassword').fill(userPassword);
   await page.locator('#newUserName').fill(newUserName);
   await page.getByTestId('popup-confirm').click();
-  // 2e popup de confirmation
+  // Second confirmation popup.
   await expect(page.getByText('Confirmation', { exact: true })).toBeVisible();
   await expect(page.getByText('Êtes-vous sûr de vouloir modifier vos informations ?')).toBeVisible();
   await page.getByTestId('popup-confirm-no').click();
   await expect(page.getByTestId('popup-confirm-no')).toBeHidden();
-  // on est revenu sur le formulaire, avec les valeurs saisies
+  // We are back on the form, with the entered values.
   await expect(page.locator('#newUserName')).toHaveValue(newUserName);
   expect(patchCount).toBe(0);
 })
 
 
 /**************************************************
-* MAUVAIS MOT DE PASSE ACTUEL (nom et e-mail)      *
+* INCORRECT CURRENT PASSWORD (name and email)      *
 ***************************************************/
 test('Test 19 popup nom : mauvais mot de passe actuel refusé par le back', async ({ page }) => {
   console.log('\x1b[36m Test 19 popup nom : mauvais mot de passe actuel refusé par le back');
@@ -394,12 +394,12 @@ test('Test 19 popup nom : mauvais mot de passe actuel refusé par le back', asyn
   await page.locator('#currentPassword').fill(wrongPassword);
   await page.locator('#newUserName').fill(newUserName);
   await validatePopup(page);
-  // message renvoyé par validate_current_password du back
+  // Message returned by the backend's validate_current_password.
   await expect(page.getByTestId('popup-error')).toHaveText('Le mot de passe actuel est incorrect.');
-  // le popup reste ouvert
+  // The popup remains open.
   await expect(page.getByTestId('popup-confirm')).toBeVisible();
   await page.getByTestId('popup-cancel').click();
-  // après rechargement (le guard de /settings relit le back), le nom est inchangé
+  // After reloading (the /settings guard reads from the backend again), the name is unchanged.
   await page.reload();
   await expect(page.getByTestId('profile-username')).toHaveText(userName);
 })

@@ -223,7 +223,7 @@ class GameMoveApiTest(TestCase):
         self.assertEqual(response.data["session"]["board"], "....X....")
         self.assertEqual(response.data["session"]["current_turn"], "O")
 
-        # Vérifier aussi la sauvegarde dans MariaDB
+        # also verify saving in MariaDB
         self.session.refresh_from_db()
         self.assertEqual(self.session.board, "....X....")
 
@@ -364,7 +364,7 @@ class GameMoveApiTest(TestCase):
             current_turn="X",
         )
 
-        #joueur 1 revient sur l'interface de matchmaking
+        #player 1 returns to the matchmaking interface
         self.client.force_authenticate(user=self.player_1)
 
         response = self.client.post("/api/matchmaking/join/")

@@ -1,13 +1,13 @@
 /**
- * Fichier de test unitaire pour la fonction `sendAuthRequestToBack`.
+ * Unit test file for the `sendAuthRequestToBack` function.
  * 
- * Résumé des tests :
- * - Vérifie l'exécution séquentielle (vérification de la session en amont, puis exécution de la requête protégée).
- * - Valide la transmission correcte des options tout en forçant `credentials: 'include'`.
- * - Gère les réponses HTTP standard de la ressource protégée (200, 403, 404, 500, 401).
- * - Valide la gestion des sessions expirées ou invalides (`authenticated: false`) : déconnexion, redirection vers `/login`, blocage de la requête et retour d'un statut 401.
- * - Gère les pannes ou indisponibilités du back-end lors de la vérification de session ou de l'appel protégé (retour d'un statut 503 sans déconnexion intempestive).
- * - Gère les erreurs de navigation du routeur lors d'une redirection de déconnexion.
+ * Test summary:
+ * - Verify sequential execution (check the session first, then execute the protected request).
+ * - Validate that options are passed correctly while forcing `credentials: 'include'`.
+ * - Handle standard HTTP responses from the protected resource (200, 403, 404, 500, 401).
+ * - Validate handling of expired or invalid sessions (`authenticated: false`): logout, redirect to `/login`, block the request, and return status 401.
+ * - Handle backend failures or unavailability during session checks or protected requests (return status 503 without logging out unexpectedly).
+ * - Handle router navigation errors during a logout redirect.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -22,7 +22,7 @@ vi.mock('@/stores/site/authentificationState', () => ({ useAuthentificationStore
 vi.mock('@/services/site/getCookie', () => ({ getCookie: vi.fn() }))
 vi.mock('@/services/site/getCookieInfoFromBack', () => ({ fetchSessionFromBack: vi.fn() }))
 
-// Réponse fabriquée de auth/session/ (le back répond 200 dans tous les cas de session)
+// Mock response from auth/session/ (the backend responds with 200 for every session).
 function sessionResponse(authenticated: boolean, status = 200) {
 	const body = authenticated
 		? { authenticated: true, user: { username: 'machintruc' } }
@@ -34,7 +34,7 @@ describe('sendAuthRequestToBack', () =>
 {
 	const url = '/api/profile'
 	const setLogOut = vi.fn()
-	const fetchMock = vi.fn()   // la vraie requête protégée uniquement
+	const fetchMock = vi.fn()   // Only the real protected request.
 	function sentHeaders(): Headers {
 		const init = fetchMock.mock.calls[0]![1] as RequestInit
 		return init.headers as Headers
@@ -43,7 +43,7 @@ describe('sendAuthRequestToBack', () =>
 	{
 		vi.spyOn(console, 'log').mockImplementation(() => {})
 		vi.clearAllMocks()
-		// mockReset vide aussi les réponses programmées d'un test précédent
+		// mockReset also clears responses configured by a previous test.
 		fetchMock.mockReset()
 		vi.mocked(getCookie).mockReturnValue('csrf-test')
 		vi.mocked(fetchSessionFromBack).mockReset()
@@ -61,7 +61,7 @@ describe('sendAuthRequestToBack', () =>
 		vi.unstubAllGlobals()
 	})
 
-	// Vérifie qu'en cas de session valide, la vérification s'effectue bien avant la requête protégée et que celle-ci aboutit.
+	// Verify that with a valid session, the check happens before the protected request and the request succeeds.
 	it('\x1b[36m session valide : vérifie la session AVANT, puis retourne la réponse de la requête', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -71,7 +71,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(fetchSessionFromBack).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({ credentials: 'include' }))
-		// la session est vérifiée avant la requête (c'est ce qui évite le 401 dans la console)
+		// The session is checked before the request (this prevents a 401 in the console).
 		const sessionCall = vi.mocked(fetchSessionFromBack).mock.invocationCallOrder[0]
 		const requestCall = fetchMock.mock.invocationCallOrder[0]
 		if (sessionCall === undefined || requestCall === undefined)
@@ -81,7 +81,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(router.push).not.toHaveBeenCalled()
 	})
 
-	// Vérifie que le token CSRF lu dans le cookie est envoyé dans l'en-tête X-CSRFToken.
+	// Verify that the CSRF token read from the cookie is sent in the X-CSRFToken header.
 	it('\x1b[36m ajoute le token CSRF du cookie dans le header X-CSRFToken', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -91,7 +91,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(sentHeaders().get('X-CSRFToken')).toBe('csrf-test')
 	})
 
-	// Vérifie que le token du cookie écrase un X-CSRFToken fourni par l'appelant.
+	// Verify that the cookie token overwrites an X-CSRFToken supplied by the caller.
 	it('\x1b[36m le token du cookie remplace un X-CSRFToken fourni par l\'appelant', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -100,7 +100,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(sentHeaders().get('X-CSRFToken')).toBe('csrf-test')
 	})
 
-	// Vérifie qu'un cookie absent donne un header vide, sans planter.
+	// Verify that a missing cookie results in an empty header without crashing.
 	it('\x1b[36m envoie un X-CSRFToken vide si le cookie csrftoken est absent', async () =>
 	{
 		vi.mocked(getCookie).mockReturnValue(null)
@@ -111,7 +111,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(sentHeaders().get('X-CSRFToken')).toBe('')
 	})
 
-	// Vérifie que les codes de statut HTTP classiques (403, 404, 500) sont renvoyés tels quels par la fonction.
+	// Verify that common HTTP status codes (403, 404, 500) are returned unchanged by the function.
 	it.each([403, 404, 500])('\x1b[36m retourne la réponse telle quelle pour un statut %i', async (status) =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -123,7 +123,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(router.push).not.toHaveBeenCalled()
 	})
 
-	// Vérifie que les options personnalisées de l'appelant sont transmises tout en garantissant l'inclusion des credentials.
+	// Verify that the caller's custom options are passed through while ensuring credentials are included.
 	it('\x1b[36m transmet les options de l\'appelant et impose credentials: include', async () =>
 {
 	vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -140,26 +140,26 @@ describe('sendAuthRequestToBack', () =>
 		body: '{"score":5}',
 		credentials: 'include',
 	}))
-	// les headers de l'appelant sont conservés
+	// The caller's headers are preserved.
 	expect(sentHeaders().get('Content-Type')).toBe('application/json')
 })
 
-	// Vérifie qu'une session morte déclenche la déconnexion, la redirection vers la page de login et bloque l'appel API.
+	// Verify that an expired session triggers logout, redirects to the login page, and blocks the API call.
 	it('\x1b[36m session morte (authenticated: false) : déconnecte, redirige vers /login et n\'envoie PAS la requête', async () =>
 	{
-		// access et refresh invalides : le back répond 200 + authenticated: false
+		// Invalid access and refresh tokens: the backend responds with 200 + authenticated: false.
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(false))
 		const response = await sendAuthRequestToBack(url)
 		expect(setLogOut).toHaveBeenCalledTimes(1)
 		expect(router.push).toHaveBeenCalledWith('/login')
-		expect(fetchMock).not.toHaveBeenCalled()   // aucune requête protégée : donc aucun 401 dans la console
-		expect(response.status).toBe(401)          // réponse fabriquée par le code, invisible dans la console
+		expect(fetchMock).not.toHaveBeenCalled()   // No protected request, so no 401 in the console.
+		expect(response.status).toBe(401)          // Response created by the code, invisible in the console.
 	})
 
-	// Vérifie le cas particulier où la requête protégée échoue par un 401 malgré une session validée juste avant.
+	// Verify the special case where the protected request fails with 401 despite a session check just succeeding.
 	it('\x1b[36m renvoie la réponse telle quelle si la requête répond 401 malgré une session valide (access expiré entre les deux)', async () =>
 	{
-		// cas rare : pas de nouvel essai, pas de boucle
+		// Rare case: no retry and no loop.
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
 		fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }))
 		const response = await sendAuthRequestToBack(url)
@@ -170,18 +170,18 @@ describe('sendAuthRequestToBack', () =>
 		expect(router.push).not.toHaveBeenCalled()
 	})
 
-	// Vérifie qu'une panne du back-end (statuts 500, 502, 503) lors de la vérification de session renvoie 503 sans déconnecter l'utilisateur.
+	// Verify that a backend failure (status 500, 502, or 503) during the session check returns 503 without logging out the user.
 	it.each([500, 502, 503])('\x1b[36m renvoie 503 sans déconnexion si auth/session/ répond %i (back en panne)', async (status) =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(new Response(null, { status }))
 		const response = await sendAuthRequestToBack(url)
 		expect(response.status).toBe(503)
 		expect(fetchMock).not.toHaveBeenCalled()
-		expect(setLogOut).not.toHaveBeenCalled()       // l'utilisateur reste connecté
-		expect(router.push).not.toHaveBeenCalled()     // pas de redirection vers /login
+		expect(setLogOut).not.toHaveBeenCalled()       // The user remains logged in.
+		expect(router.push).not.toHaveBeenCalled() // No redirect to /login.
 	})
 
-	// Vérifie qu'un échec réseau (injoignable) pendant la vérification de session retourne un statut 503 sécurisé.
+	// Verify that a network failure (unreachable backend) during the session check returns a safe 503 status.
 	it('\x1b[36m renvoie 503 sans déconnexion si le back est injoignable pendant la vérification de session', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockRejectedValueOnce(new TypeError('Failed to fetch'))
@@ -192,7 +192,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(router.push).not.toHaveBeenCalled()
 	})
 
-	// Vérifie qu'une coupure réseau survenant pendant l'exécution de la requête protégée retourne un code 503.
+	// Verify that a network failure during the protected request returns status 503.
 	it('\x1b[36m renvoie 503 sans déconnexion si le back tombe pendant la requête protégée', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(true))
@@ -203,7 +203,7 @@ describe('sendAuthRequestToBack', () =>
 		expect(router.push).not.toHaveBeenCalled()
 	})
 
-	// Vérifie que si la redirection vers la page de login échoue, la fonction renvoie tout de même un code 503 après avoir déconnecté l'utilisateur.
+	// Verify that if the redirect to the login page fails, the function still returns status 503 after logging out the user.
 	it('\x1b[36m renvoie 503 si la redirection vers login échoue', async () =>
 	{
 		vi.mocked(fetchSessionFromBack).mockResolvedValueOnce(sessionResponse(false))

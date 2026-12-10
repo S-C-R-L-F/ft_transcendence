@@ -6,19 +6,19 @@ const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
 const ownId = 2;
-const otherId = 1; // id d'un autre compte (pour la route /users/:id)
+const otherId = 1; // ID of another account (for the /users/:id route).
 
-// Pages avec meta requiresAuth
+// Pages with requiresAuth metadata.
 const PROTECTED_ROUTES = ['/dashboard', '/tictactoe', '/chat', '/profil', '/settings', `/users/${ownId}`, `/users/${otherId}`];
-// Pages avec meta verifySession : le guard demande au back si la session est valide
+// Pages with verifySession metadata: the guard asks the backend whether the session is valid.
 const VERIFY_SESSION_ROUTES = ['/profil', '/settings'];
-// Pages avec meta guestOnly (/home est l'alias de /)
+// Pages with guestOnly metadata (/home is an alias for /).
 const GUEST_ONLY_ROUTES = ['/', '/home', '/login', '/register'];
-// Pages sans meta : accessibles à tout le monde
+// Pages without metadata: accessible to everyone.
 const PUBLIC_ROUTES = ['/privacy', '/terms', '/about'];
 
 /*****************************
-* UTILISATEUR NON CONNECTÉ   *
+* LOGGED-OUT USER            *
 ******************************/
 test('Test 1 non connecté : les pages protégées redirigent vers l\'accueil', async ({ page }) => {
   console.log('\x1b[36m Test 1 non connecté : les pages protégées redirigent vers l\'accueil');
@@ -42,14 +42,14 @@ test('Test 2 non connecté : les pages guestOnly et publiques sont accessibles',
 
 test('Test 3 une page inexistante redirige vers /not-found', async ({ page }) => {
   console.log('\x1b[36m Test 3 une page inexistante affiche la page not-found');
-  // pas de redirection : la route "attrape-tout" affiche NotFound404View, l'URL reste celle tapée
+  // No redirect: the catch-all route displays NotFound404View, and the URL stays as entered.
   await page.goto('/cette-page-nexiste-pas');
   await expect(page).toHaveURL('/cette-page-nexiste-pas');
   await waitPageSettled(page);
 })
 
 /*****************************
-* UTILISATEUR CONNECTÉ       *
+* LOGGED-IN USER             *
 ******************************/
 test('Test 4 connecté : les pages protégées sont accessibles', async ({ page }) => {
   console.log('\x1b[36m Test 4 connecté : les pages protégées sont accessibles');
@@ -85,7 +85,7 @@ test('Test 6 connecté : les pages publiques restent accessibles', async ({ page
 })
 
 /*****************************
-* APRÈS DÉCONNEXION / COOKIES *
+* AFTER LOGOUT / COOKIES     *
 ******************************/
 test('Test 7 après déconnexion : les pages protégées redirigent vers l\'accueil', async ({ page }) => {
   console.log('\x1b[36m Test 7 après déconnexion : les pages protégées redirigent vers l\'accueil');
@@ -99,14 +99,14 @@ test('Test 7 après déconnexion : les pages protégées redirigent vers l\'accu
   }
 })
 
-// Un test par page verifySession : après la 1re redirection le store est déconnecté,
-// il faut donc se reconnecter pour tester la page suivante
+// One test per verifySession page: after the first redirect, the store is logged out,
+// so log in again to test the next page.
 for (const route of VERIFY_SESSION_ROUTES) {
   test(`Test 8 cookies supprimés : ${route} redirige vers l'accueil`, async ({ page }) => {
     console.log('\x1b[36m Test 8 cookies supprimés :', route);
     await handleLogin(page, userMail, userPassword);
     await waitPageSettled(page);
-    // on supprime les cookies : le back ne reconnaît plus la session
+    // Remove the cookies: the backend no longer recognizes the session.
     await page.context().clearCookies();
     await gotoAndSettle(page, route);
     await expect(page).toHaveURL('/');

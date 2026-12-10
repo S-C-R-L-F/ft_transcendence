@@ -56,7 +56,7 @@ class LeavePartyConcurrencyTest(TransactionTestCase):
             try:
                 player = User.objects.get(pk=self.player_1.pk)
 
-                # On synchronise le départ des deux opérations
+                # Synchronize the start of the two operations
                 barrier.wait(timeout=5)
 
                 leave_party(player, self.party.pk)
@@ -74,12 +74,12 @@ class LeavePartyConcurrencyTest(TransactionTestCase):
                 barrier.wait(timeout=5)
 
                 try:
-                    # Perceval tente de terminer la ligne O O O
+                    #Perceval tries to complete the O O O line
                     play_move(self.session.pk, player, 5)
                     return "played"
 
                 except ValueError:
-                    # Le coup est refusé si l'abandon a gagné
+                    # The move is refused if the resignation has won
                     return "rejected"
 
             finally:
@@ -92,26 +92,26 @@ class LeavePartyConcurrencyTest(TransactionTestCase):
             leave_result = leave_future.result(timeout=15)
             move_result = move_future.result(timeout=15)
 
-        # On recharge les valeurs réellement enregistrées
+        # Reload the values actually recorded
         self.party.refresh_from_db()
         self.session.refresh_from_db()
 
-        # L'abandon doit toujours fermer le lobby
+        #The resignation must always close the lobby
         self.assertEqual(leave_result, "left")
         self.assertEqual(self.party.status, PartyStatus.CLOSED)
 
-        # La manche doit être terminée
+        # The round must be ended
         self.assertEqual(
             self.session.status,
             GameSessionStatus.FINISHED,
         )
         self.assertIsNotNone(self.session.ended_at)
 
-        # Perceval doit être déclaré gagnant
+        # Perceval must be declared the winner
         self.assertEqual(self.session.winner_slot, 2)
 
         if move_result == "played":
-            # Le coup gagnant a été enregistré en premier
+            # The winning move was recorded first
             self.assertEqual(
                 self.session.board,
                 "XX.OOO..X",
@@ -122,7 +122,7 @@ class LeavePartyConcurrencyTest(TransactionTestCase):
             )
 
         else:
-            # L'abandon a été enregistré en premier
+            # The resignation was recorded first
             self.assertEqual(move_result, "rejected")
             self.assertEqual(
                 self.session.board,
@@ -133,7 +133,7 @@ class LeavePartyConcurrencyTest(TransactionTestCase):
                 GameSessionResult.FORFEIT,
             )
 
-        # Aucun lobby actif ni manche en cours ne subsiste
+        # No active lobby or ongoing round remains
         self.assertEqual(
             Party.objects.exclude(
                 status=PartyStatus.CLOSED,

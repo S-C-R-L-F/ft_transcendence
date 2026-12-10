@@ -1,5 +1,5 @@
-#cas principaux de consultation
-# utilisation de jwt, mais juste TU insuffisant, il faudra tester manuellement chemin utilisateur : parcours login et règles csrf
+#main profile retrieval cases
+# JWT is used, but unit tests are insufficient; the user flow and CSRF rules must be tested manually: login flow
 from django.conf import settings
 from django.urls import reverse
 from rest_framework.test import APITestCase

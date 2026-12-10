@@ -2,12 +2,12 @@
 from django.conf import settings
 from django.db import models
 
-# player_1 et player_2 remplacent la tablea party_member puisqu'on aura qu'un seul jeu et max 2 joueurs par lobby.
-# le 1er joueur arrive par matchmaking, puis le 2e rejoint le lobby.
-# player_2 est nullable vu qu'une party en attente n'a qu'un seul joueur à l'init
+# player_1 and player_2 replace the party_member table, since there is only one game and at most two players per lobby.
+# The first player is matched, then the second joins the lobby.
+# player_2 is nullable because a party waiting for an opponent starts with only one player
 
-# last_seen_at permet de suivre la présence des joueurs (vu qu'on compte implémenter un kick AFK)
-# wants rematch si on décide d'implémenter la proposition de revanche
+# last_seen_at tracks player presence (for a planned AFK kick feature)
+# wants_rematch is for a planned rematch offer feature
 
 class PartyStatus(models.TextChoices):
     WAITING = "WAITING", "Waiting"
@@ -63,7 +63,7 @@ class Party(models.Model):
         auto_now=True,
     )
 
-    # interdiction qu'un user occupe les 2 emplacements du lobby
+    # Prevent a user from occupying both slots in the lobby
     class Meta:
         constraints = [
             models.CheckConstraint(

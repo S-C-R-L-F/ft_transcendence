@@ -1,25 +1,25 @@
 /**
- * Tests unitaires du store useAuthentificationStore.
+ * Unit tests for the useAuthentificationStore store.
  *
- * Ces tests vérifient :
- * - l'état initial lorsque l'utilisateur est déconnecté
- * - l'absence d'utilisateur au démarrage
- * - la connexion avec setLogIn
- * - l'enregistrement du pseudo
- * - le remplacement d'un utilisateur par un autre
- * - la déconnexion avec setLogOut
- * - la remise à zéro des informations utilisateur
- * - l'absence d'erreur lors d'une déconnexion sans connexion préalable
- * - la possibilité d'appeler plusieurs fois setLogOut
- * - la reconnexion après une déconnexion
- * - le partage du même état entre plusieurs appels au store
- * - la syntaxe des userName et password avec les expressions régulières
+ * These tests verify:
+ * - the initial state when the user is logged out
+ * - that no user is present at startup
+ * - logging in with setLogIn
+ * - saving the username
+ * - replacing one user with another
+ * - logging out with setLogOut
+ * - resetting user information
+ * - that logging out without a prior login does not cause an error
+ * - that setLogOut can be called multiple times
+ * - logging in again after logging out
+ * - that multiple calls to the store share the same state
+ * - the userName and password syntax using regular expressions
  *
- * beforeEach() créé un nouveau Pinia avant chaque test afin que les tests
- * restent indépendants et ne se contaminent pas entre eux.
+ * beforeEach() creates a new Pinia before each test so that tests
+ * remain independent and do not affect one another.
  */
 
-// @cible: src/stores/site/authentificationState.ts
+// @target: src/stores/site/authentificationState.ts
 
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
@@ -27,18 +27,18 @@ import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import DefaultAvatar from '@/assets/site/Avatar/AvatarJeton.svg'
 
 beforeEach(() => {
-	// un store neuf avant chaque test : les tests ne se contaminent pas
+	// A fresh store before each test: tests do not affect one another.
 	setActivePinia(createPinia())
 })
 
 describe('useAuthentificationStore', () => {
-	// ----- état initial deconnecté-----
-	// Vérifie que le store démarre avec un utilisateur déconnecté
+	// ----- Initial logged-out state -----
+	// Verify that the store starts with a logged-out user.
 	it('\x1b[36m user est déconnecté au départ', () => {
 		const authentificationStore = useAuthentificationStore()
 		expect(authentificationStore.isLoggedIn).toBe(false)
 	})
-	// Vérifie que les informations utilisateur sont vides au démarrage
+	// Verify that user information is empty at startup.
 	it('\x1b[36m currentUser est null et les infos utilisateur sont vides au départ', () => {
 		const authentificationStore = useAuthentificationStore()
 		expect(authentificationStore.currentUser).toBeNull()
@@ -51,7 +51,7 @@ describe('useAuthentificationStore', () => {
 	})
 
 	// ----- setLogIn -----
-	// Vérifie que setLogIn connecte l'utilisateur et sauvegarde ses infos (avatar et date absents = vides)
+	// Verify that setLogIn logs in the user and saves their information (missing avatar and date are empty).
 	it('\x1b[36m setLogIn connecte l utilisateur et donne son pseudo', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', '', '')
@@ -63,7 +63,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
-	// Vérifie que l'objet currentUser contient toutes les infos fournies
+	// Verify that the currentUser object contains all the supplied information.
 	it('\x1b[36m setLogIn enregistre l objet utilisateur complet', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(
@@ -89,7 +89,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserDateJoined).toBe('2026-11-17T07:03:38.379121Z')
 	})
 
-	// Vérifie qu'une info optionnelle vide n'empêche pas l'autre d'être enregistrée
+	// Verify that an empty optional value does not prevent the other from being saved.
 	it('\x1b[36m setLogIn fonctionne avec la date mais sans avatar', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', undefined, '2026-11-17T07:03:38.379121Z')
@@ -113,7 +113,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 	
-	// Vérifie qu'une nouvelle connexion remplace l'utilisateur précédent
+	// Verify that a new login replaces the previous user.
 	it('\x1b[36m setLogIn avec un autre pseudo remplace le précédent', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
@@ -127,7 +127,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserDateJoined).toBe('2025-06-23T12:03:34.379121Z')
 	})
 // ----- SetSessionError -----
-	// Vérifie que setLogIn efface sessionError
+	// Verify that setLogIn clears sessionError.
 	it('\x1b[36m setLogIn efface sessionError', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.SetSessionError('Erreur session')
@@ -135,7 +135,7 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.sessionError).toBeNull()
 	})
 
-	// ----- Vérifie que SetSessionError(null) efface sessionError -----
+	// ----- Verify that SetSessionError(null) clears sessionError -----
 	it('\x1b[36m SetSessionError enregistre et efface le message d erreur', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.SetSessionError('Token invalide')
@@ -145,14 +145,14 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.sessionError).toBeNull()
 	})
 	// ----- setLogOut -----
-	// Vérifie que setLogOut déconnecte l'utilisateur
+	// Verify that setLogOut logs out the user.
 	it('\x1b[36m setLogOut déconnecte l utilisateur', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
 		authentificationStore.setLogOut()
 		expect(authentificationStore.isLoggedIn).toBe(false)
 	})
-	// Vérifie que setLogOut efface toutes les informations utilisateur
+	// Verify that setLogOut clears all user information.
 	it('\x1b[36m setLogOut remet currentUser à null et currentUserName à vide', () => {
 		const authentificationStore = useAuthentificationStore()
 		authentificationStore.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
@@ -165,15 +165,15 @@ describe('useAuthentificationStore', () => {
 		expect(authentificationStore.currentUserDateJoined).toBe('')
 	})
 
-	// Vérifie qu'une déconnexion sans connexion préalable ne provoque pas d'erreur
+	// Verify that logging out without a prior login does not cause an error.
 	it('\x1b[36m setLogOut sans être connecté ne provoque pas d erreur', () => {
 		const authentificationStore = useAuthentificationStore()
-		//expect(fonction).toThrow() vérifie que l’appel de la fonction provoque une erreur. .not.toThrow() vérifie qu’elle ne provoque pas d’erreur.
+		// expect(fn).toThrow() verifies that calling the function throws an error. .not.toThrow() verifies that it does not.
 		expect(() => authentificationStore.setLogOut()).not.toThrow()
 		expect(authentificationStore.isLoggedIn).toBe(false)
 	})
 
-	// Vérifie que plusieurs appels à setLogOut restent sans effet indésirable.
+	// Verify that multiple calls to setLogOut have no unwanted effect.
 	it('\x1b[36m setLogOut peut être appelé plusieurs fois', () => {
 		const store = useAuthentificationStore()
 
@@ -190,7 +190,7 @@ describe('useAuthentificationStore', () => {
 		expect(store.currentUserDateJoined).toBe('')
 	})
 
-	// Vérifie qu'une reconnexion après une déconnexion fonctionne correctement.
+	// Verify that logging in again after logging out works correctly.
 	it('\x1b[36m setLogIn fonctionne après setLogOut', () => {
 		const store = useAuthentificationStore()
 		store.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')
@@ -212,10 +212,10 @@ describe('useAuthentificationStore', () => {
 		expect(store.currentUserDateJoined).toBe('2025-06-23T12:03:34.379121Z')
 	})
 
-	// ----- partage de l'état -----
-	// Vérifie que tous les appels au store partagent le même état Pinia
+	// ----- Shared state -----
+	// Verify that all calls to the store share the same Pinia state.
 	it('\x1b[36m deux appels au store partagent le même état', () => {
-		// c'est ce qui permet au router, au wrapper et aux vues de voir le même utilisateur
+		// This lets the router, wrapper, and views see the same user.
 		const storeA = useAuthentificationStore()
 		const storeB = useAuthentificationStore()
 		storeA.setLogIn(1, 'machintruc', 'machin@mail.com', 'src/assets/site/Avatar/AvatarJeton.png', '2026-11-17T07:03:38.379121Z')

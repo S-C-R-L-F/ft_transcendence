@@ -1,26 +1,26 @@
-# service chargé de la rencontre entre joueurs
+# Service responsible for matching players
 
 # join matchmaking
-# - user déjà en matchmaking ou en lobby ?
-# - si lobby non existant le créer, sinon ajouter en tant que player_2
-# - créer une GameSession, attribution aléatoire de X et O
-# - basculer l'état du lobby à PLAYING
+# - Is the user already in matchmaking or in a lobby?
+# - If no lobby exists, create one; otherwise, join as player_2
+# - Create a GameSession and randomly assign X and O
+# - Set the lobby status to PLAYING
 
-# abandon et déconnexion
-# quitter : défaite immédiate si manche active
-# joueur ferme le navigateur : lobby conservé, 
-# si reconnexion avant 60 secondes (AFK time) il retrouve sa partie
-# sinon défaite par abandon
+# Forfeits and disconnections
+# Leaving causes an immediate loss if a round is active
+# If a player closes the browser, keep the lobby;
+# if they reconnect within 60 seconds (the AFK timeout), they can resume the game
+# otherwise, they lose by forfeit
 
 # leave_parti(party, user)
 # update_presence(party, user)
 # check_inactive_players(party)
 
-# cas à penser : si premier joueur déco alors qu'il attend un adversaire : que devient le lobby
+# Case to consider: what happens to the lobby if the first player disconnects while waiting for an opponent?
 
-# gestion revanche : si les 2 joueurs ont accepté, création d'une nouvelle GameSession
+# Rematch handling: create a new GameSession if both players accept
 
-# permission de refuser une revanche ou quitter le lobby sans pénalité entre 2 manches
+# Allow players to decline a rematch or leave the lobby without penalty between rounds
 
 import secrets
 from datetime import timedelta
@@ -67,20 +67,20 @@ def matchmaking_lock():
 
 
 def create_waiting_party(user):
-    # on vérifie si l'utilisateur participe déjà
-    # à un lobby actif, en player_1 ou player_2
+    # Check whether the user is already participating
+    # in an active lobby as player_1 or player_2
     active_party = Party.objects.filter(
         Q(player_1=user) | Q(player_2=user)
     ).exclude(
         status=PartyStatus.CLOSED
-    ).exists() # évite de charger les objets complets depuis mariadb
+    ).exists() # Avoids loading complete objects from MariaDB
 
     if active_party:
         raise ValidationError(
             "Vous participez déjà à un lobby actif."
-        ) # TODO: convertir cette erreur en response http lors de la vue DRF
+        ) # TODO: Convert this error to an HTTP response in the DRF view
 
-    # pas de lobby actif : on crée un lobby en attente
+    # No active lobby: create a waiting lobby
     return Party.objects.create(
         player_1=user,
         status=PartyStatus.WAITING,
@@ -90,7 +90,7 @@ def create_waiting_party(user):
 
 @transaction.atomic
 def join_waiting_party(user):
-    # un joueur ne peut pas rejoindre un autre lobby actif
+    # A player cannot join another active lobby
     if Party.objects.filter(
         Q(player_1=user) | Q(player_2=user)
     ).exclude(status=PartyStatus.CLOSED).exists():
@@ -98,7 +98,7 @@ def join_waiting_party(user):
             "Vous participez déjà à un lobby actif."
         )
 
-    # on prend le lobby disponible le plus ancien
+    # Choose the oldest available lobby
     party = (
         Party.objects
         .select_for_update()
@@ -111,16 +111,16 @@ def join_waiting_party(user):
         .first()
     )
 
-    # aucun lobby disponible
+    # No lobby available
     if party is None:
         return None
 
-    # le deuxième joueur rejoint le lobby
+    # The second player joins the lobby
     party.player_2 = user
     party.player_2_last_seen_at = timezone.now()
     party.status = PartyStatus.PLAYING
 
-    # enregistrement du lobby
+    # Save the lobby
     party.save(update_fields=[
         "player_2",
         "player_2_last_seen_at",
@@ -128,10 +128,10 @@ def join_waiting_party(user):
         "updated_at",
     ])
 
-    # /rand pour déterminer qui joue X et O
-    x_player_slot = secrets.randbelow(2) + 1 # borne max exclu
+    # Randomly determine who plays X and O
+    x_player_slot = secrets.randbelow(2) + 1 # Upper bound is exclusive
 
-    # création de la première manche
+    # Create the first round
     GameSession.objects.create(
         party=party,
         x_player_slot=x_player_slot,
@@ -143,10 +143,10 @@ def join_waiting_party(user):
 def join_matchmaking(user):
     with matchmaking_lock():
         with transaction.atomic():
-            #on nettoie avant de chercher un adversaire 
+            # Clean up before searching for an opponent
             cleanup_expired_waiting_parties()
 
-            #récupération du lobby actif du joueur s'il existe
+            # Retrieve the player's active lobby, if one exists
             existing_party = (
                 Party.objects.select_for_update().filter(
                     Q(player_1=user) | Q(player_2=user)
@@ -164,7 +164,7 @@ def join_matchmaking(user):
                 if result == "unchanged":
                     return existing_party
             
-            #get lobby or create
+            # Get the lobby or create one
             party = join_waiting_party(user)
             if party is None:
                 party = create_waiting_party(user)
@@ -176,7 +176,7 @@ def join_matchmaking(user):
 def cancel_matchmaking(user, party_id):
     with matchmaking_lock():
         with transaction.atomic():
-            #lock sql
+            # SQL lock
             party = (
                 Party.objects
                 .select_for_update()
@@ -188,8 +188,8 @@ def cancel_matchmaking(user, party_id):
                     "Vous ne pouvez pas annuler ce matchmaking."
                 )
 
-            # si pas de player 2 on delete, sinon la party se lance 
-            # et on rentre dans le cas de "un user qui quitte = abandon"
+            # If there is no player 2, delete the lobby; otherwise, start the party
+            # and handle it as "a player leaving = forfeit"
             if (
                 party.status != PartyStatus.WAITING
                 or party.player_2_id is not None
@@ -199,16 +199,16 @@ def cancel_matchmaking(user, party_id):
                 )
             party.delete()
 
-# TODO: abandon : 
-# cas à gérer en fonction du status
+# TODO: forfeit:
+# Cases to handle depending on the status
 # - waiting : cancel matchmaking
-# - playing : fin de manche par abandon
-# - rematch : fermer lobby sans modifier manche terminée
-# - closed : refus
+# - playing: end the round by forfeit
+# - rematch: close the lobby without modifying the finished round
+# - closed: reject
 @transaction.atomic
 def leave_party(user, party_id):
     party = Party.objects.select_for_update().get(pk=party_id)
-    # user externe
+    # External user
     if user.pk not in (party.player_1_id, party.player_2_id):
         raise PermissionDenied(
             "Vous ne participez pas à ce lobby."
@@ -219,22 +219,22 @@ def leave_party(user, party_id):
             "Annuler d'abord le matchmaking."
         )
 
-    #case lobby déjà fermé
+    # Lobby is already closed
     if party.status == PartyStatus.CLOSED:
         raise ValidationError(
             "Ce lobby est déjà fermé."
         )
 
-    # case partie en cours
+    # Game in progress
     if party.status == PartyStatus.PLAYING:
-        # lock de la manche
+        # Lock the round
         session = (
             GameSession.objects.select_for_update().get(
                 party=party,
                 status=GameSessionStatus.RUNNING,
             )
         )
-        # set l'adversaire comme winner
+        # Set the opponent as the winner
         session.winner_slot = (
             2 if user.pk == party.player_1_id else 1
         )
@@ -249,7 +249,7 @@ def leave_party(user, party_id):
             "updated_at",
         ])
 
-    # case rematch comme playing, on delete le lobby ensuite
+    # Handle a rematch like a playing game, then delete the lobby
     party.status = PartyStatus.CLOSED
     party.player_1_wants_rematch = False
     party.player_2_wants_rematch = False
@@ -261,13 +261,13 @@ def leave_party(user, party_id):
     ])
     return party
 
-#on alterne les symboles
+# Alternate the symbols
 def get_rematch_x_slot(previous_session):
     return 2 if previous_session.x_player_slot == 1 else 1
 
 @transaction.atomic
 def request_rematch(user, party_id):
-    # verrou party
+    # Lock the party
     party = Party.objects.select_for_update().get(pk=party_id)
 
     #check 403
@@ -281,7 +281,7 @@ def request_rematch(user, party_id):
             "Ce lobby n'est pas en attente de revanche."
         )
 
-    # get dernière manche terminée
+    # Get the latest finished round
     previous_session = (
         GameSession.objects
         .select_for_update()
@@ -314,7 +314,7 @@ def request_rematch(user, party_id):
         ])
         return party
 
-    # les 2 ont accepté, nouvelle manche
+    # Both players accepted; start a new round
     next_x_slot = get_rematch_x_slot(previous_session)
 
     GameSession.objects.create(
@@ -360,8 +360,8 @@ def update_player_presence(user, party_id):
 
     return party
 
-#TODO: maj ici après phase de dev
-PRESENCE_TIMEOUT = timedelta(seconds=30) # 30 secondes pour test, on changera pour 60 plus tard
+# TODO: update this after the development phase
+PRESENCE_TIMEOUT = timedelta(seconds=30) # 30 seconds for testing; increase to 60 later
 
 def _expire_locked_party(party, now):
 
@@ -427,7 +427,7 @@ def _expire_locked_party(party, now):
     return "closed"
 
 def expire_inactive_party(party_id, now=None):
-    #  verrou comme pour le matchmaking et son annulation
+    # Lock, as with matchmaking and cancellation
     with matchmaking_lock():
         with transaction.atomic():
             party = (
@@ -437,7 +437,7 @@ def expire_inactive_party(party_id, now=None):
                 .first()
             )
 
-            # lobby déjà supprimé ou fermé
+            # Lobby already deleted or closed
             if party is None:
                 return "unchanged"
 
@@ -449,17 +449,17 @@ def expire_inactive_party(party_id, now=None):
 def cleanup_expired_waiting_parties():
     cutoff = timezone.now() - PRESENCE_TIMEOUT
 
-    # récupération des lobbies en attente ayant un joueur AFK
+    # Retrieve waiting lobbies with an AFK player
     expired_parties = (
         Party.objects
         .select_for_update()
         .filter(
             status=PartyStatus.WAITING,
-            player_2__isnull=True,#django ORM __isnull permet de vérifier 
-            # si un champ contient une aleur sql NULL
+            player_2__isnull=True, # Django ORM __isnull checks
+            # whether a field contains an SQL NULL value
         )
         .filter(
-            Q(player_1_last_seen_at__lte=cutoff) # __lte pour signifier "less than or equal"
+            Q(player_1_last_seen_at__lte=cutoff) # __lte means "less than or equal"
             | Q(
                 player_1_last_seen_at__isnull=True,
                 created_at__lte=cutoff,
@@ -467,6 +467,6 @@ def cleanup_expired_waiting_parties():
         )
     )
 
-    # clean les lobbies avec AFK confirmé, et les lobbies sans user_1
+    # Clean up lobbies with confirmed AFK players and lobbies without user_1
     for party in expired_parties:
         party.delete()

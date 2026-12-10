@@ -252,7 +252,7 @@ test.describe('Chat', () => {
 		expect(postCount()).toBe(1);
 		await expect(message(page, text)).toHaveCount(1);
 	});
-// vérifie qu'aucune balise n'a été créée dans le message affiché.
+// Verify that no HTML tag was created in the displayed message.
 	test('Test 15 le HTML dans un message est affiché comme texte', async ({ page }) => {
 		const text = uniqueMessage('<b>gras</b>');
 

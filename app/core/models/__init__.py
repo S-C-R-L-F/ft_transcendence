@@ -1,4 +1,4 @@
-#import des modèles
+# Import models
 
 from .user import User
 from .friendship import Friendship, FriendshipStatus
