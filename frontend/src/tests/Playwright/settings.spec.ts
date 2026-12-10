@@ -1,12 +1,12 @@
 import { test, expect } from './fixtures_Log_Back';
 import { handleLogin, goToSetting } from './helpers';
 
-// Identifiants du compte de test (à adapter aux tiens)
+// Test account credentials (adapt these to your own).
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 const userName = 'hello66';
 
-// Avant chaque test : on se connecte, puis on va sur /settings
+// Before each test, log in and then navigate to /settings.
 test.beforeEach(async ({ page }) => {
   await handleLogin(page, userMail, userPassword);
   await goToSetting(page);
@@ -26,7 +26,7 @@ test('Test 2 le titre affiche le nom de l\'utilisateur', async ({ page }) => {
 
 test('Test 3 les deux avatars sont affichés', async ({ page }) => {
   console.log('\x1b[36m Test 3 les deux avatars sont affichés');
-  // data-testid="current-avatar" est présent 2 fois (titre + bloc info)
+  // data-testid="current-avatar" appears twice (heading + information block).
   const avatars = page.getByTestId('current-avatar');
   await expect(avatars).toHaveCount(2);
   await expect(avatars.first()).toBeVisible();

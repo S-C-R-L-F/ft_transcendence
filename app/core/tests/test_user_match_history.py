@@ -123,7 +123,7 @@ class UserMatchHistoryTest(TestCase):
         self.assertEqual(match["result"], "DRAW")
         self.assertEqual(match["game_result"], GameSessionResult.FORFEIT)
 
-    # un lobby qui fait des revanches doit incrémenter
+    # a lobby that produces rematches must increment
     def test_multiple_sessions_in_same_party(self):
         self.create_finished_session(
             GameSessionResult.X_WIN,

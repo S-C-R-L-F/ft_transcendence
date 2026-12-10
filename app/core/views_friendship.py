@@ -17,17 +17,17 @@ from core.serializers.friendship import (
 from django.db.models import Q
 from django.utils import timezone
 
-# createAPIView fait le café tout seul :
+# CreateAPIView handles most of the work automatically:
 # serialize
 # execute serializer.is_valid et raise exception
-# - appelle save()
-# 201 si réussi, 400 si erreur de validation
+# - calls save()
+# 201 on success, 400 on validation error
 class FriendshipRequestView(generics.CreateAPIView):
     queryset = Friendship.objects.all()
     serializer_class = FriendshipRequestSerializer
     permission_classes = [IsAuthenticated]
 
-    #overload de create pour avoir la 202 si erreur, ou 201 si success
+    # Override create to return 202 on error or 201 on success
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
 
@@ -54,13 +54,13 @@ class FriendshipReceivedView(generics.ListAPIView):
     serializer_class = FriendshipListSerializer
     permission_classes = [IsAuthenticated]
 
-    def get_queryset(self):#filtre sur ses propres invitations
+    def get_queryset(self): # Filter to the user's own requests
         return Friendship.objects.filter(
-            addressee=self.request.user,#demandes reçues
+            addressee=self.request.user, # Incoming requests
             status=FriendshipStatus.PENDING,
         ).select_related("requester", "addressee")
-     # select related = optimisation native de django, évite requetes sql supplémentaires
-     # ici pour quand le serializer lit les username, on récupère directement les utilisateurs associés avec la relation
+     # select_related is a built-in Django optimization that avoids extra SQL queries
+     # When the serializer reads usernames, retrieve the related users directly
 
 class FriendshipSentView(generics.ListAPIView):
     serializer_class = FriendshipListSerializer
@@ -68,16 +68,16 @@ class FriendshipSentView(generics.ListAPIView):
 
     def get_queryset(self):
         return Friendship.objects.filter(
-            requester=self.request.user,#demandes envoyées
+            requester=self.request.user, # Outgoing requests
             status=FriendshipStatus.PENDING,
         ).select_related("requester", "addressee")
 
 
 class FriendshipDecisionView(APIView):
     permission_classes = [IsAuthenticated]
-    #parameter decision en fonction du path choisi (passing extra option to view functions)
+    # The decision parameter depends on the selected path (an extra option passed to view functions)
     def post(self, request, id, decision):
-        # le destinataire uniquement peut traiter une demande en attente
+        # Only the recipient can act on a pending request
 
         if decision == "accept":
             new_status = FriendshipStatus.ACCEPTED
@@ -94,7 +94,7 @@ class FriendshipDecisionView(APIView):
 
         updated = to_update.update(
             status=new_status,
-            updated_at=timezone.now(), #obligé parce que du coup on passe pas par save()
+            updated_at=timezone.now(), # Required because this does not go through save()
         )
         # friendship.save(update_fields=["status", "updated_at"])
 
@@ -113,16 +113,16 @@ class FriendshipDecisionView(APIView):
         )
 
 
-# endpoint delete pour à la fois cancel une request et supprimer une friendship
+# Delete endpoint used both to cancel a request and remove a friendship
 class FriendshipDeleteView(generics.DestroyAPIView):
     permission_classes = [IsAuthenticated]
     # queryset = Friendship.objects.all()
     lookup_url_kwarg = "id"
 
-    def get_queryset(self): #la suppression dépend du rôle du user
+    def get_queryset(self): # Deletion depends on the user's role
         user = self.request.user
-        # pending = uniquement requester autorisé
-        # accepted = les 2 sont autorisés
+        # pending = only the requester is allowed
+        # accepted = both users are allowed
         pending_sent = Q(
             requester=user,
             status=FriendshipStatus.PENDING,

@@ -25,7 +25,7 @@ class AuthSessionTest(TestCase):
 
         self.url = "/api/auth/session/"
 
-        # Initialiser le cookie CSRF, comme le fait le frontend.
+        # Initialize the CSRF cookie, as the frontend does.
         self.client.get("/api/csrf/")
         self.csrf_token = self.client.cookies["csrftoken"].value
 
@@ -67,7 +67,7 @@ class AuthSessionTest(TestCase):
         refresh = RefreshToken.for_user(self.user)
         access = refresh.access_token
 
-        # Simuler un access token déjà expiré.
+        # Simulate an access token that has already expired.
         access.set_exp(
             lifetime=timedelta(seconds=-10)
         )
@@ -80,7 +80,7 @@ class AuthSessionTest(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["authenticated"])
 
-        # Le serveur a renvoyé un nouvel access token.
+        # The server returned a new access token.
         self.assertIn("access_token", response.cookies)
         self.assertTrue(
             response.cookies["access_token"]["httponly"]
@@ -97,7 +97,7 @@ class AuthSessionTest(TestCase):
             "/api/",
         )
 
-        # Le refresh token ne doit pas être renouvelé.
+        # The refresh token must not be renewed.
         self.assertNotIn("refresh_token", response.cookies)
         self.assertEqual(response.data["user"]["id"], self.user.pk)
         self.assertIsNone(response.data["user"]["avatar"])

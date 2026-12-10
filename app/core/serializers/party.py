@@ -8,7 +8,7 @@ from core.utils.avatar import get_avatar_url
 
 
 class PartySerializer(serializers.ModelSerializer):
-    player_1 = serializers.SerializerMethodField() # SerializerMethodField -> champ calculé par une méthode du serializer sans ajouter de colonne sql
+    player_1 = serializers.SerializerMethodField() # SerializerMethodField -> field computed by a serializer method without adding a SQL column
     player_2 = serializers.SerializerMethodField()
     session = serializers.SerializerMethodField()
 
@@ -41,7 +41,7 @@ class PartySerializer(serializers.ModelSerializer):
             "avatar": get_avatar_url(obj.player_2),
         }
 
-    # récuperer dernière manche du lobby sans exposer les manches précédentes
+    # Retrieve the lobby's latest round without exposing previous rounds
     def get_session(self, obj):
         session = obj.sessions.order_by("-id").first()
 

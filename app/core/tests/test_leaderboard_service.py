@@ -63,7 +63,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(leaderboard, [])
 
 
-    # 0 historique
+    # 0 history
     def test_users_without_games(self):
         leaderboard = get_leaderboard()
 
@@ -102,7 +102,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(loser["win_rate"], 0.0)
 
 
-    # plusieurs manche meme partie
+    #multiple rounds in the same match
     def test_multiple_sessions_in_same_party(self):
         self.create_finished_session(
             GameSessionResult.X_WIN,
@@ -179,7 +179,7 @@ class LeaderboardServiceTest(TestCase):
             self.assertNotIn("no_result", stats)
 
 
-    # seules les parties finies sont comptées
+    #only finished matches are counted
     def test_running_session_is_not_counted(self):
         GameSession.objects.create(
             party=self.party,
@@ -229,7 +229,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(leaderboard[1]["wins"], 1)
 
 
-    # si égalité sur nb win, order by winrate
+    # if tied on win count, order by win rate
     def test_equal_wins_are_sorted_by_win_rate(self):
         self.create_finished_session(
             GameSessionResult.X_WIN,
@@ -268,7 +268,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(leaderboard[1]["win_rate"], 33.33)
 
 
-    #si égalité par winrate, orderby id
+    #if tied on win rate, order by id
     def test_equal_statistics_are_sorted_by_user_id(self):
         self.create_finished_session(
             GameSessionResult.DRAW,
@@ -289,7 +289,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(leaderboard[1]["rank"], 2)
 
 
-    # si sans score puni au fond de la liste
+    # if no score, place at the bottom of the list
     def test_users_without_games_are_ranked_last(self):
         other_party = Party.objects.create(
             player_1=self.player_2,
@@ -317,7 +317,7 @@ class LeaderboardServiceTest(TestCase):
         self.assertEqual(leaderboard[2]["rank"], 3)
 
 
-#comparer avec user statistics
+#compare with user statistics
     def test_leaderboard_matches_user_statistics(self):
         self.create_finished_session(
             GameSessionResult.X_WIN,
@@ -359,7 +359,7 @@ class LeaderboardServiceTest(TestCase):
             )
 
 
-# si tout se passe bien le nb d'appels sql est constant
+# if everything works correctly, the number of SQL calls is constant
     def test_leaderboard_query_count(self):
         self.create_finished_session(
             GameSessionResult.X_WIN,
@@ -387,7 +387,7 @@ class LeaderboardServiceTest(TestCase):
 
         self.assertEqual(len(leaderboard), 4)
 
-    # test sur init , new user ignoré sur appel sans empêcher stats adverses
+    # initialization test: new user ignored on call without blocking opponent stats
     def test_user_created_after_statistics_initialization(self):
         leaderboard = init_statistics()
 

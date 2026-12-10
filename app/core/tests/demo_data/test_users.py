@@ -118,7 +118,7 @@ class DemoUserTests(TestCase):
 
     def test_existing_email_prevents_generation(self):
         email = (
-            f"{DEMO_USERNAMES[-1].lower()}" #dernier username
+            f"{DEMO_USERNAMES[-1].lower()}" #latest username
             f"@{DEMO_EMAIL_DOMAIN}"
         )
 

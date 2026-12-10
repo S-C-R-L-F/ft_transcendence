@@ -64,7 +64,7 @@ class ChatMessageApiTest(TestCase):
         ]
         self.user = self.users[0]
 
-        #get or create retourne un tuple (object, created), donc on stock le bool dans "_", convention pythond e nommer une var "_" pour stocker uen valeur dont on a pas beseoin
+        #get_or_create returns a tuple (object, created), so store the boolean in "_"; it is a Python convention to name a variable "_" to store a value that is not needed
         self.conversation, _ = ChatConversation.objects.get_or_create(
             type=ConversationType.GENERAL,
             name="General Chat",
@@ -487,13 +487,13 @@ class ChatCookieAuthTest(TestCase):
         )
 
     def login(self):
-        # Initialise le cookie CSRF
+        # Initialize the CSRF cookie
         response = self.client.get("/api/csrf/")
         self.assertEqual(response.status_code, 200)
 
         csrf_token = self.client.cookies["csrftoken"].value
 
-        # Connexion avec email/password, sans force_authenticate
+        # Login with email/password, without force_authenticate
         response = self.client.post(
             "/api/login/",
             {

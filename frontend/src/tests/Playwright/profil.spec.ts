@@ -6,7 +6,7 @@ const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
 
 
-// Avant chaque test : on se connecte, puis on va sur /profil
+// Before each test, log in and then navigate to /profil.
 test.beforeEach(async ({ page }) => {
   await handleLogin(page, userMail, userPassword);
   await goToProfil(page);
@@ -16,7 +16,7 @@ test('Test 1 accés à la page profil', async ({ page }) => {
   console.log('\x1b[36m Test 1 accés à la page profil');
   await expect(page).toHaveURL('/profil');
   await expect(page.getByText('Bienvenue sur ton profil')).toBeVisible();
-  // getByRole heading : getByText('Mes informations') trouverait aussi le bouton "Modifier mes informations"
+  // getByRole heading: getByText('Mes informations') would also match the "Modifier mes informations" button.
   await expect(page.getByRole('heading', { name: 'Mes informations' })).toBeVisible();
 })
 
@@ -36,9 +36,9 @@ test('Test 3 les labels du bloc informations', async ({ page }) => {
 
 test('Test 4 les deux avatars sont affichés (titre et bloc informations)', async ({ page }) => {
   console.log('\x1b[36m Test 4 les deux avatars sont affichés');
-  // data-testid="current-avatar" est présent 2 fois
+  // data-testid="current-avatar" appears twice.
   await expect(page.getByTestId('current-avatar')).toHaveCount(2);
-  // on cible chaque avatar par sa zone : le titre (h1) puis la section "Mes informations"
+  // Target each avatar by its area: the heading (h1), then the "Mes informations" section.
   await expect(page.getByRole('heading', { level: 1 }).getByTestId('current-avatar')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Mes informations' }).getByTestId('current-avatar')).toBeVisible();
 })
@@ -71,7 +71,7 @@ test('Test 7 le bouton Modifier mes informations mène à /settings', async ({ p
 test('Test 8 le bouton profil public mène au profil public', async ({ page }) => {
   console.log('\x1b[36m Test 8 le bouton profil public mène au profil public');
   await page.getByTestId('go-to-public-profil').click();
-  // route /users/:id
+  // Route /users/:id.
   await expect(page).toHaveURL(/\/users\/\d+/);
   await expect(page.getByTestId('own-profile')).toBeVisible();
 })

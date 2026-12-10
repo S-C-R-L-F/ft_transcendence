@@ -39,8 +39,8 @@ class FriendshipRequestSerializerTests(TestCase):
     def get_serializer_with_data(self, requester, data):
         return FriendshipRequestSerializer(
             data=data,
-            context={ #objet request normalement donné par drf
-                #là on le donne manuellement pour avoir request.user coté serializer
+            context={ #request object normally provided by DRF
+                #here it is provided manually to set request.user on the serializer
                 "request": SimpleNamespace(user=requester)
             }
         )
@@ -100,7 +100,7 @@ class FriendshipRequestSerializerTests(TestCase):
         serializer = FriendshipRequestSerializer(
             data={"addressee": 999999},
             context={
-                "request": SimpleNamespace(user=self.karadoc) #simule un objet request
+                "request": SimpleNamespace(user=self.karadoc) #simulate a request object
             },
         )
 
@@ -176,7 +176,7 @@ class FriendshipRequestSerializerTests(TestCase):
         self.assertFalse(Friendship.objects.exists())
 
     def test_invalid_addressee_username(self):
-        #test sur str vide, str white spaces, null explicite
+        #test for an empty string, whitespace string, and explicit null
         for username in ("", "   ", None):
             with self.subTest(username=username):
                 serializer = self.get_serializer_with_data(

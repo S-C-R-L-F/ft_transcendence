@@ -88,14 +88,14 @@ class CleanupInactivePartiesCommandTest(TestCase):
             stdout=output,
         )
 
-        # lobby waiting expired doit bien avoir été supprimé
+        # the expired waiting lobby should have been deleted
         self.assertFalse(
             Party.objects.filter(
                 pk=waiting_expired.pk
             ).exists()
         )
 
-        # check que la partie expirée a bien été fermée
+        # check that the expired match was closed
         playing_expired.refresh_from_db()
         session.refresh_from_db()
         self.assertEqual(
@@ -112,21 +112,21 @@ class CleanupInactivePartiesCommandTest(TestCase):
         )
         self.assertEqual(session.winner_slot, 2)
 
-        # lobby encore actif pas supprimé
+        # active lobby was not deleted
         waiting_active.refresh_from_db()
         self.assertEqual(
             waiting_active.status,
             PartyStatus.WAITING,
         )
 
-        # pas de changement pour lobby déjà fermé
+        # no change for an already closed lobby
         closed_party.refresh_from_db()
         self.assertEqual(
             closed_party.status,
             PartyStatus.CLOSED,
         )
 
-        # si tout se passe comme prévu on a 1 cas de chaque, o fait juste la verif textuelle
+        # if everything works as expected, there is one case of each; just perform a textual check
         self.assertIn("1 supprimé(s)", output.getvalue())
         self.assertIn("1 fermé(s)", output.getvalue())
         self.assertIn("1 inchangé(s)", output.getvalue())

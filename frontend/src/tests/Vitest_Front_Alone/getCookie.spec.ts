@@ -1,30 +1,30 @@
 /**
- * Tests unitaires de getCookie().
+ * Unit tests for getCookie().
  *
- * Ces tests vérifient que la fonction 
- * - renvoie null lorsqu'aucun cookie n'existe 
- * - renvoie null lorsque le cookie recherché est absent 
- * - récupère le bon cookie parmi plusieurs cookies 
- * - ne confond pas un cookie avec un autre nom similaire 
- * - décode les valeurs encodées dans l'URL 
- * - conserve les caractères '=' présents dans la valeur du cookie
- * - renvoie une chaîne vide pour un cookie sans valeur 
- * - décode plusieurs caractères spéciaux 
- * - décode correctement une URL stockée dans un cookie
+ * These tests verify that the function:
+ * - returns null when no cookie exists
+ * - returns null when the requested cookie is absent
+ * - retrieves the correct cookie among several cookies
+ * - does not confuse a cookie with another cookie with a similar name
+ * - decodes URL-encoded values
+ * - preserves '=' characters in the cookie value
+ * - returns an empty string for a cookie with no value
+ * - decodes several special characters
+ * - correctly decodes a URL stored in a cookie
  *
- * Les cookies sont supprimés après chaque test afin d'éviter
- * qu'un test influence le résultat d'un autre test
+ * Cookies are removed after each test to prevent
+ * one test from affecting another test's result.
  *
- * L'environnement jsdom simule le document.cookie du navigateur
+ * The jsdom environment simulates the browser's document.cookie.
  */
 
-// @cible: ../services/site/getCookie.ts
+// @target: ../services/site/getCookie.ts
 // @vitest-environment jsdom
 
 import { describe, it, expect, afterEach } from 'vitest'
-import { getCookie } from '@/services/site/getCookie' // adaptez le chemin
+import { getCookie } from '@/services/site/getCookie' // Adjust the path.
 
-// Efface tous les cookies du faux navigateur (jsdom) : un cookie dont la date d'expiration est passée est supprimé
+// Clear all cookies in the mock browser (jsdom): a cookie whose expiration date has passed is removed.
 function clearAllCookies()
 {
 	for (const cookie of document.cookie.split('; '))
@@ -35,7 +35,7 @@ function clearAllCookies()
 	}
 }
 
-// Après CHAQUE test : on efface les cookies pour que les tests ne se contaminent pas
+// After EACH test: clear cookies so tests do not affect one another.
 afterEach(() =>
 {
 	clearAllCookies()
@@ -43,14 +43,14 @@ afterEach(() =>
 
 describe('getCookie', () =>
 {
-	// Vérifie que null est renvoyé lorsqu'aucun cookie n'est présent
+	// Verify that null is returned when no cookie is present.
 	it('\x1b[36m renvoie null s\'il n\'y a aucun cookie', () =>
 	{
 		expect(getCookie('csrftoken')).toBeNull()
 	})
 
-	// Vérifie que null est renvoyé si le cookie recherché est absent,
-	// même lorsque d'autres cookies existent
+	// Verify that null is returned if the requested cookie is absent,
+	// even when other cookies exist.
 	it('\x1b[36m renvoie null si le cookie demandé n\'existe pas parmi les autres', () =>
 	{
 		document.cookie = 'a=1'
@@ -59,10 +59,10 @@ describe('getCookie', () =>
 		expect(getCookie('csrftoken')).toBeNull()
 	})
 
-	// Vérifie que la fonction récupère correctement plusieurs cookies différents
+	// Verify that the function correctly retrieves several different cookies.
 	it('\x1b[36m renvoie la valeur du cookie demandé parmi plusieurs', () =>
 	{
-		// document.cookie = 'nom=valeur' AJOUTE un cookie, il n'écrase pas les autres
+		// document.cookie = 'name=value' ADDS a cookie; it does not overwrite the others.
 		document.cookie = 'a=1'
 		document.cookie = 'csrftoken=xyz'
 		document.cookie = 'b=2'
@@ -72,18 +72,18 @@ describe('getCookie', () =>
 		expect(getCookie('b')).toBe('2')
 	})
 
-	// Vérifie que le début du nom d'un cookie ne suffit pas à créer une correspondance
+	// Verify that the beginning of a cookie name alone is not enough to match it.
 	it('\x1b[36m ne confond pas deux cookies dont le nom commence pareil', () =>
 	{
 		document.cookie = 'csrftokenOld=old'
-		// 'csrftokenOld' commence par 'csrftoken' mais ce n'est pas le même cookie
+		// 'csrftokenOld' starts with 'csrftoken', but it is not the same cookie.
 		expect(getCookie('csrftoken')).toBeNull()
 
 		document.cookie = 'csrftoken=new'
 		expect(getCookie('csrftoken')).toBe('new')
 	})
 
-	// Vérifie que les valeurs encodées avec encodeURIComponent sont décodées
+	// Verify that values encoded with encodeURIComponent are decoded.
 	it('\x1b[36m décode les caractères encodés (%20 devient un espace)', () =>
 	{
 		document.cookie = 'username=machin%20truc'
@@ -91,7 +91,7 @@ describe('getCookie', () =>
 		expect(getCookie('username')).toBe('machin truc')
 	})
 
-	// Vérifie que les signes égal présents dans la valeur sont conservés
+	// Verify that equals signs in the value are preserved.
 	it('\x1b[36m garde les "=" présents dans la valeur', () =>
 	{
 		document.cookie = 'token=abc=def'
@@ -99,22 +99,22 @@ describe('getCookie', () =>
 		expect(getCookie('token')).toBe('abc=def')
 	})
 
-	// Vérifie qu'un cookie existant avec une valeur vide est distingué
-	// d'un cookie inexistant.
+	// Verify that an existing cookie with an empty value is distinguished
+	// from a nonexistent cookie.
 	it('renvoie une chaîne vide pour un cookie sans valeur', () => {
 		document.cookie = 'empty='
 
 		expect(getCookie('empty')).toBe('')
 	})
 
-	// Vérifie le décodage de plusieurs caractères spéciaux encodés
+	// Verify the decoding of several encoded special characters.
 	it('décode plusieurs caractères spéciaux', () => {
 		document.cookie = 'data=hello%20world%21'
 
 		expect(getCookie('data')).toBe('hello world!')
 	})
 
-	// Vérifie qu'une URL encodée est correctement récupérée
+	// Verify that an encoded URL is retrieved correctly.
 	it('décode une URL présente dans la valeur du cookie', () => {
 		document.cookie = 'redirect=https%3A%2F%2Fexample.com%2Fhome'
 

@@ -1,5 +1,5 @@
 
-from django.test import SimpleTestCase #pas test case parce qu'on a pas besoin de créer une bdd de test
+from django.test import SimpleTestCase #not a test case because we do not need to create a test database
 
 from core.services.tic_tac_toe import (
     is_valid_move,

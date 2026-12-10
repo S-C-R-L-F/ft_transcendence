@@ -202,7 +202,7 @@ class UserPresenceIntegrationTests(APITestCase):
         self.client.get(reverse("csrf"))
         self.csrf_token = self.client.cookies["csrftoken"].value
 
-    # tests jwt / csrf valides
+    # valid JWT/CSRF tests
     def test_heartbeat_with_valid_jwt_and_csrf(self):
         response = self.client.post(
             self.url,
@@ -219,7 +219,7 @@ class UserPresenceIntegrationTests(APITestCase):
         self.assertIsNotNone(self.karadoc.last_seen)
         self.assertTrue(self.karadoc.is_online)
 
-    # header csrf absent
+    # missing CSRF header
     def test_heartbeat_without_csrf_is_rejected(self):
         response = self.client.post(self.url)
 
@@ -310,14 +310,14 @@ class UserPresenceIntegrationTests(APITestCase):
 
         now = timezone.now()
 
-        # Karadoc n'a pas encore envoyé de heartbeat.
+        # Karadoc has not sent a heartbeat yet.
         response = perceval_client.get(friends_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertIs(response.data[0]["is_online"], False)
 
-        # Karadoc envoie son premier heartbeat.
+        # Karadoc sends its first heartbeat.
         with patch("core.views_heartbeat.timezone.now", return_value=now):
             response = self.client.post(
                 self.url,
@@ -326,14 +326,14 @@ class UserPresenceIntegrationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-        # Perceval voit maintenant Karadoc ONLINE.
+        # Perceval now sees Karadoc as ONLINE.
         with patch("core.models.user.timezone.now", return_value=now):
             response = perceval_client.get(friends_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIs(response.data[0]["is_online"], True)
 
-        # Simulation de 31 secondes sans heartbeat.
+        # Simulate 31 seconds without a heartbeat.
         later = now + timedelta(seconds=31)
 
         with patch("core.models.user.timezone.now", return_value=later):
@@ -342,7 +342,7 @@ class UserPresenceIntegrationTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIs(response.data[0]["is_online"], False)
 
-        # Karadoc envoie un nouveau heartbeat.
+        # Karadoc sends a new heartbeat.
         with patch("core.views_heartbeat.timezone.now", return_value=later):
             response = self.client.post(
                 self.url,
@@ -351,7 +351,7 @@ class UserPresenceIntegrationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-        # Perceval voit de nouveau Karadoc ONLINE.
+        # Perceval sees Karadoc as ONLINE again.
         with patch("core.models.user.timezone.now", return_value=later):
             response = perceval_client.get(friends_url)
 

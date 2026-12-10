@@ -15,14 +15,14 @@ const badUserId = 990
 const badUserId2 = 'abc'
 
 /*****************************
-* UTILISATEUR NON CONNECTÉ   *
+* LOGGED-OUT USER            *
 ******************************/
-// Pas de beforeEach ici : on ne se connecte pas
+// No beforeEach here: do not log in.
 test.describe('non connecté', () => {
 
   test('Test 9 non connecté : /users/:id redirige vers l\'accueil', async ({ page }) => {
     console.log('\x1b[36m Test 9 non connecté : /users/:id redirige vers l\'accueil');
-    // le guard passe avant tout : même avec un id inexistant ou invalide, on arrive sur /
+    // The guard runs first: even with a nonexistent or invalid ID, we end up at /.
     for (const id of [otherId, badUserId, badUserId2]) {
       console.log('\x1b[36m   id testé :', id);
       await page.goto(`/users/${id}`);
@@ -40,16 +40,16 @@ test.describe('non connecté', () => {
 })
 
 /*****************************
-* UTILISATEUR CONNECTÉ       *
+* LOGGED-IN USER             *
 ******************************/
 test.describe('connecté', () => {
 
-  // Avant chaque test de ce bloc : on se connecte
+  // Before each test in this block, log in.
   test.beforeEach(async ({ page }) => {
     await handleLogin(page, userMail, userPassword);
   });
 
-  /* ---------- Profil d'un autre utilisateur ---------- */
+  /* ---------- Another user's profile ---------- */
   test('Test 1 accés au profil public d\'un autre utilisateur', async ({ page }) => {
   console.log('\x1b[36m Test 1 accés au profil public d\'un autre utilisateur');
   await goToPublicProfil(page, otherId);
@@ -68,8 +68,8 @@ test.describe('connecté', () => {
   test('Test 3 le statut et la date d\'inscription sont affichés', async ({ page }) => {
     console.log('\x1b[36m Test 3 le statut et la date d\'inscription sont affichés');
     await goToPublicProfil(page, otherId);
-    // on accepte les 2 textes : ce test reste valable quand le statut sera implémenté
-    // (la valeur exacte est testée par les tests 11 et 12)
+    // Accept either text: this test remains valid when the status is implemented.
+    // The exact value is tested by tests 11 and 12.
     await expect(page.getByText('Membre depuis')).toBeVisible();
   })
 
@@ -81,7 +81,7 @@ test.describe('connecté', () => {
 //     await expect(page.getByTestId('own-profile')).toHaveCount(0);
 //   })
 
-  /* ---------- Son propre profil public ---------- */
+  /* ---------- The user's own public profile ---------- */
 
   test('Test 5 son propre profil : message et pas de bouton d\'ami', async ({ page }) => {
     console.log('\x1b[36m Test 5 son propre profil : message et pas de bouton d\'ami');
@@ -95,7 +95,7 @@ test.describe('connecté', () => {
     await expect(page.getByTestId('remove-friend')).toHaveCount(0);
   })
 
-  /* ---------- Lien retour ---------- */
+  /* ---------- Back link ---------- */
 
   test('Test 6 le lien Retour au profil ramène sur /profil', async ({ page }) => {
     console.log('\x1b[36m Test 6 le lien Retour au profil');
@@ -105,12 +105,12 @@ test.describe('connecté', () => {
     await expect(page).toHaveURL('/profil');
   })
 
-  /* ---------- Erreurs ---------- */
+  /* ---------- Errors ---------- */
 
   test('Test 7 id inexistant : redirection vers /not-found', async ({ page }) => {
     console.log('\x1b[36m Test 7 id inexistant : redirection vers /not-found');
-    // page.goto direct : goToPublicProfil attend que l'URL reste /users/<id>, or ici le front redirige
-    // ce test suppose que le back renvoie bien un 404 pour un id inexistant
+    // Direct page.goto: goToPublicProfil expects the URL to remain /users/<id>, but the frontend redirects here.
+    // This test assumes the backend returns a 404 for a nonexistent ID.
     await page.goto(`/users/${badUserId}`);
     await expect(page).toHaveURL(/not-found/);
   })
@@ -122,15 +122,15 @@ test.describe('connecté', () => {
   })
 
   /* ================================================================
-     TESTS PRÉVUS : à activer quand les fonctionnalités seront faites
-     (remplacer test.fixme( par test( )
+     PLANNED TESTS: enable once the features are implemented
+     (replace test.fixme( with test( )
      ================================================================ */
 
-  /* ---------- Statut en ligne / hors ligne (isOnline) ---------- */
+  /* ---------- Online / offline status (isOnline) ---------- */
 
   test.fixme('Test 11 statut En ligne quand l\'autre utilisateur est connecté', async ({ page, browser }) => {
     console.log('\x1b[36m Test 11 statut En ligne quand l\'autre utilisateur est connecté');
-    // 2e navigateur (session séparée) : l'autre utilisateur se connecte
+    // Second browser (separate session): the other user logs in.
     const otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
     await handleLogin(otherPage, otherMail, otherPassword);
@@ -151,7 +151,7 @@ test.describe('connecté', () => {
     await goToPublicProfil(page, otherId);
     await expect(page.getByTestId('public-status')).toContainText('En ligne');
 
-    // l'autre utilisateur se déconnecte, on recharge le profil
+    // The other user logs out; reload the profile.
     await handleLogout(otherPage);
     await page.reload();
     await expect(page.getByTestId('public-status')).toContainText('Hors ligne');
@@ -160,21 +160,21 @@ test.describe('connecté', () => {
     await otherContext.close();
   })
 
-  /* ---------- Demande d'ami (friendshipStatus) ---------- */
+  /* ---------- Friend request (friendshipStatus) ---------- */
 
   test.fixme('Test 13 clic sur Ajouter en ami : la demande est envoyée', async ({ page }) => {
     console.log('\x1b[36m Test 13 clic sur Ajouter en ami : la demande est envoyée');
     await goToPublicProfil(page, otherId);
     await page.getByTestId('add-friend').click();
-    // le bouton change : "Demande envoyée", grisé, et "Ajouter en ami" disparaît
+    // The button changes to "Demande envoyée" and is disabled, while "Ajouter en ami" disappears.
     await expect(page.getByTestId('friend-request-sent')).toBeVisible();
     await expect(page.getByTestId('friend-request-sent')).toHaveText('Demande envoyée');
     await expect(page.getByTestId('friend-request-sent')).toBeDisabled();
     await expect(page.getByTestId('add-friend')).toHaveCount(0);
-    // l'état est gardé côté back : toujours "Demande envoyée" après rechargement
+    // The backend preserves the state: it remains "Demande envoyée" after reloading.
     await page.reload();
     await expect(page.getByTestId('friend-request-sent')).toBeVisible();
-    // TODO : annuler la demande en fin de test pour pouvoir rejouer le test
+    // TODO: cancel the request at the end of the test so it can be run again.
   })
 
   test.fixme('Test 14 demande acceptée : le bouton Supprimer des amis apparaît puis fonctionne', async ({ page, browser }) => {
@@ -183,18 +183,18 @@ test.describe('connecté', () => {
     await page.getByTestId('add-friend').click();
     await expect(page.getByTestId('friend-request-sent')).toBeVisible();
 
-    // l'autre utilisateur accepte la demande (composant FriendRequests de la page profil)
+    // The other user accepts the request (FriendRequests component on the profile page).
     const otherContext = await browser.newContext();
     const otherPage = await otherContext.newPage();
     await handleLogin(otherPage, otherMail, otherPassword);
-    // TODO : accepter la demande depuis la page /profil de l'autre utilisateur (selon l'UI de Ferdinand)
+    // TODO: accept the request from the other user's /profil page (depending on Ferdinand's UI).
 
     await page.reload();
     await expect(page.getByTestId('remove-friend')).toBeVisible();
     await expect(page.getByTestId('remove-friend')).toHaveText('Supprimer des amis');
     await expect(page.getByTestId('add-friend')).toHaveCount(0);
 
-    // suppression : on revient à l'état "pas ami"
+    // Removal: return to the "not friends" state.
     await page.getByTestId('remove-friend').click();
     await expect(page.getByTestId('add-friend')).toBeVisible();
     await expect(page.getByTestId('remove-friend')).toHaveCount(0);

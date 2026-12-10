@@ -71,7 +71,7 @@ def create_demo_chat_message(conversation, users, created_at, rng):
 def create_demo_chat(users, now, rng):
     conversation = get_demo_chat_conversation()
 
-    # même stratégie de verrouillage que le service chat
+    # Same locking strategy as the chat service
     conversation = ChatConversation.objects.select_for_update().get(
         pk=conversation.pk,
     )

@@ -48,7 +48,7 @@ class LoginActivityView(APIView):
             today,
         )
 
-        # vérification de la période après application des valeurs par défaut
+        # Validate the period after applying the default values
         if (
             from_date > to_date
             or from_date < account_created_at
@@ -62,7 +62,7 @@ class LoginActivityView(APIView):
                 status=status.HTTP_202_ACCEPTED,
             )
 
-        # conversion des dates en timestamps pour exploiter l'index
+        # Convert dates to timestamps to use the index
         start = timezone.make_aware(
             datetime.combine(from_date, time.min)
         )
@@ -71,7 +71,7 @@ class LoginActivityView(APIView):
             datetime.combine(to_date + timedelta(days=1), time.min)
         )
 
-        # récupération du nombre de connexions par jour
+        # Retrieve the number of logins per day
         activity = (
             LoginActivity.objects.filter(
                 user=request.user,
@@ -89,7 +89,7 @@ class LoginActivityView(APIView):
             for entry in activity
         }
 
-        # ajout des journées sans connexion
+        # Add days with no logins
         activity_over_time = []
         current_date = from_date
 

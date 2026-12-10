@@ -1,30 +1,30 @@
 /*
- * Tests directs de l'API backend avec l'API request de Playwright.
+ * Direct backend API tests using Playwright's request API.
  *
- * Ces tests n'utilisent pas l'interface graphique.
+ * These tests do not use the graphical interface.
  *
- * 1. Connexion :
- *    - teste 13 combinaisons d'emails et de mots de passe invalides ;
- *    - vérifie que le backend renvoie un statut HTTP 4xx.
+ * 1. Login:
+ *    - test 13 combinations of invalid emails and passwords;
+ *    - verify that the backend returns an HTTP 4xx status.
  *
- * 2. Inscription :
- *    - teste les champs invalides ;
- *    - teste les champs vides ;
- *    - teste les doublons username/email ;
- *    - teste plusieurs erreurs simultanées ;
- *    - vérifie que le backend renvoie un statut HTTP 4xx.
+ * 2. Registration:
+ *    - test invalid fields;
+ *    - test empty fields;
+ *    - test duplicate usernames/emails;
+ *    - test multiple simultaneous errors;
+ *    - verify that the backend returns an HTTP 4xx status.
  * 
- *  pseudo valide a avoir : hello
- *  Mail valide a avoir :   hello@yahoo.fr
- *  mot de passe valide :   aaaaaaA0&
+ *  Valid username to use: hello
+ *  Valid email to use:   hello@yahoo.fr
+ *  Valid password to use:   aaaaaaA0&
  */
 
-// fixture { request } == objet natif de Playwright pour faire des requêtes HTTP pures (sans lancer de navigateur).
+// fixture { request } == Playwright's native object for making pure HTTP requests (without launching a browser).
 
 import { test, expect } from './fixtures_Log_Back';
 import { type APIRequestContext } from '@playwright/test';
 
-/* username et userMail existant */ 
+/* Existing username and userMail. */
 const userName = 'hello66';
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
@@ -32,19 +32,19 @@ const userPassword = 'aaaaaaA0&';
 const newUserName = 'hello00';
 const newUserMail = 'hello00@hello.fr';
 
-// Récupére le jeton de sécurité CSRF indispensable pour que le backend Django accepte la requête POST.
+// Retrieve the CSRF security token required for the Django backend to accept the POST request.
 async function getCsrfToken(request: APIRequestContext) {
   await request.get('/api/csrf/');
   const { cookies } = await request.storageState();
   return cookies.find(cookie => cookie.name === 'csrftoken')?.value ?? '';
 }
 
-// Tableau de cas d'erreur pour tester les différentes réponses du backend lors d'une tentative de connexion.
+// Error cases for testing different backend responses during a login attempt.
 //   const { cookies } = await request.storageState();
 //   return cookies.find(cookie => cookie.name === 'csrftoken')?.value ?? '';
 // }
 
-// Tableau de cas d'erreur pour tester les différentes réponses du backend lors d'une tentative de connexion.
+// Error cases for testing different backend responses during a login attempt.
 const badLogins = [
   { label: '1 -> mail syntaxe invalide', mail: 'hello000@hello.f', password: userPassword },
   { label: '2 -> mail syntaxe invalide', mail: 'hello000hello.fr', password: userPassword },
@@ -73,7 +73,7 @@ for (const badLogin of badLogins) {
 	console.log(`\x1b[36m \nTest Connexion : ${badLogin.label}`);
   console.log(`userMail : ${badLogin.mail}, userPassword : ${badLogin.password}`);
     const csrfToken = await getCsrfToken(request);
-	// Appel POST direct à l'API
+	// Direct POST request to the API.
     const response = await request.post('/api/login/', {
       headers: {
         'X-CSRFToken': csrfToken,
@@ -91,20 +91,20 @@ for (const badLogin of badLogins) {
 	console.log('\x1b[36m Message Django :', body);
     console.log('\x1b[36m \n');
 
-    // Le back refuse avec un 202 et success: false (pas de statut d'erreur dans la console)
+    // The backend rejects the request with 202 and success: false (no error status in the console).
 	expect(status, `statut inattendu : ${badLogin.label}`).toBe(202);
 	expect(body.success, `connexion acceptée à tort : ${badLogin.label}`).toBe(false);
 
-	// // Verifie que le serveur renvoie bien un code d'erreur HTTP 4xx pour les tentatives de connexion incorrectes.
+	// // Verify that the server returns an HTTP 4xx error code for incorrect login attempts.
   //   // expect(response.status()).toBeGreaterThanOrEqual(400);
   //   // expect(response.status()).toBeLessThan(500);
   //   expect(response.status()).toBeLessThan(400);
   });
 }
 
-// Tableau de cas d'erreur pour tester les différentes réponses du backend lors d'une tentative de connexion.
+// Error cases for testing different backend responses during a login attempt.
 const badRegistrations = [
-  // erreur d'input pour le formulaire d'inscription
+  // Invalid input for the registration form.
   { label: '1 -> userName invalide', userName: '000He llo', mail: newUserMail, password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
   { label: '2 -> userName trop court', userName: 'H', mail: newUserMail, password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
   { label: '3 -> userName trop long', userName: 'Hello01234567890', mail: newUserMail, password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
@@ -123,7 +123,7 @@ const badRegistrations = [
   { label: '12 -> mot de passe 1 vides', userName: newUserName, mail: newUserMail, password: '', passwordConfirmation: 'Motdepasse1&' },
   { label: '13 -> mot de passe 2 vides', userName: newUserName, mail: newUserMail , password: 'Motdepasse1&', passwordConfirmation: '' },
 
-  // input déjà utilisé par un autre utilisateur pour le formulaire d'inscription
+  // Input already used by another user in the registration form.
   { label: '14 -> userName déjà utilisé', userName: userName , mail: newUserMail, password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
   { label: '15 -> email déjà utilisé', userName: newUserName, mail: userMail, password: 'Motdepasse1!', passwordConfirmation: 'Motdepasse1!' },
 
@@ -149,7 +149,7 @@ for (const badRegistration of badRegistrations) {
 	console.log(`\x1b[36m \nTest Registration : [${badRegistration.label}]`)
   console.log(`\x1b[36m userName : ${badRegistration.userName}, userMail : ${badRegistration.mail}, userPassword : ${badRegistration.password}, userPasswordConfirmation : ${badRegistration.passwordConfirmation}`);
     const csrfToken = await getCsrfToken(request);
-	// Appel POST direct à l'API
+	// Direct POST request to the API.
     const response = await request.post('/api/register/', {
       headers: {
         'X-CSRFToken': csrfToken,
@@ -170,12 +170,12 @@ for (const badRegistration of badRegistrations) {
 	console.log('\x1b[36m Message Django :', body);
   	console.log('\x1b[36m \n');
 
-  // Le back refuse avec un 202 et success: false (pas de statut d'erreur dans la console)
+  // The backend rejects the request with 202 and success: false (no error status in the console).
 	expect(status, `statut inattendu : ${badRegistration.label}`).toBe(202);
 	expect(body.success, `inscription acceptée à tort : ${badRegistration.label}`).toBe(false);
 
 
-	// // Verifie que le serveur renvoie bien un code d'erreur HTTP 4xx pour les tentatives de connexion incorrectes.
+	// // Verify that the server returns an HTTP 4xx error code for incorrect login attempts.
   //   // expect(response.status()).toBeGreaterThanOrEqual(400);
   //   // expect(response.status()).toBeLessThan(500);
   //   expect(response.status()).toBeLessThan(400);

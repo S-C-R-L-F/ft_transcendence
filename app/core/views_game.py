@@ -1,6 +1,6 @@
-# IsAuthenticated pour garantir que 
-# seuls les users connectés peuvent accéder aux endpoints
-# réutilisation du auth jwt en cookie 
+# IsAuthenticated ensures that
+# only logged-in users can access the endpoints
+# Reuse JWT authentication via cookies
 
 from django.core.exceptions import (
     ValidationError as DjangoValidationError,
@@ -40,9 +40,9 @@ class MatchmakingJoinView(APIView):
 
     def post(self, request):
         try:
-            party = join_matchmaking(request.user)#aucun user donné depuis le frontend, on récupère le user django authentifié
+            party = join_matchmaking(request.user) # No user is provided by the frontend; use the authenticated Django user
         except DjangoValidationError as exc:
-            #raise ValidationError(exc.messages) # conversion en ValidationError DRF, django sait transformer ses propres exceptions en responses http400
+            #raise ValidationError(exc.messages) # Convert to a DRF ValidationError; Django can convert its own exceptions to HTTP 400 responses
             return Response(
                 {
                     "success": False,
@@ -58,7 +58,7 @@ class MatchmakingJoinView(APIView):
 
         serializer = PartySerializer(party)
 
-        #200 si OK pour matchmaking
+        # 200 if matchmaking succeeds
         return Response(
             serializer.data,
             status=status.HTTP_200_OK,
@@ -69,7 +69,7 @@ class PartyDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        # on empêche un user extérieur de consulter le lobby d'autres joueurs
+        # Prevent an external user from viewing other players' lobbies
         party = get_object_or_404(
             Party.objects.select_related(
                 "player_1",
@@ -90,7 +90,7 @@ class GameMoveView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
-        # validation du JSON envoyé par le frontend
+        # Validate the JSON sent by the frontend
         serializer = GameMoveSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(
@@ -102,7 +102,7 @@ class GameMoveView(APIView):
                 status=status.HTTP_202_ACCEPTED,
             )
 
-        # seuls les participants peuvent accéder à cette manche
+        # Only participants can access this round
         session = get_object_or_404(
             GameSession.objects.filter(
                 Q(party__player_1=request.user)
@@ -112,7 +112,7 @@ class GameMoveView(APIView):
         )
 
         try:
-            # vérification du tour et enregistrer le coup
+            # Verify the turn and record the move
             session = play_move(
                 session.pk,
                 request.user,
@@ -127,7 +127,7 @@ class GameMoveView(APIView):
                 status=status.HTTP_202_ACCEPTED,
             )
 
-        # return le lobby avec son état de jeu actualisé
+        # Return the lobby with its updated game state
         return Response(
             PartySerializer(session.party).data,
             status=status.HTTP_200_OK,

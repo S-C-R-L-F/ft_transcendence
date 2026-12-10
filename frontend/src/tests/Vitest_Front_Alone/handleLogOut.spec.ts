@@ -1,28 +1,28 @@
 /**
- * Tests unitaires de handleLogOut
+ * Unit tests for handleLogOut.
  *
- * Ces tests vérifient que la fonction
- * - appelle le backend pour effectuer la déconnexion
- * - déconnecte l'utilisateur dans le store lorsque le backend répond correctement
- * - redirige l'utilisateur vers /login après la déconnexion
- * - renvoie null lorsque la déconnexion est réussie
- * - met à jour le store avant de rediriger l'utilisateur
- * - renvoie un message adapté lorsque le backend refuse la déconnexion
- * - renvoie un message adapté lorsque le backend est inaccessible
- * - renvoie un message adapté lorsqu'une valeur inattendue est lancée
- * - ne modifie pas le store lorsqu'une erreur se produit
- * - ne redirige pas l'utilisateur lorsqu'une erreur se produit
- * - écrit l'erreur dans la console lorsqu'une erreur se produit
+ * These tests verify that the function:
+ * - calls the backend to log out
+ * - logs the user out of the store when the backend responds successfully
+ * - redirects the user to /login after logging out
+ * - returns null when logout succeeds
+ * - updates the store before redirecting the user
+ * - returns an appropriate message when the backend rejects the logout
+ * - returns an appropriate message when the backend is unreachable
+ * - returns an appropriate message when an unexpected value is thrown
+ * - does not modify the store when an error occurs
+ * - does not redirect the user when an error occurs
+ * - writes the error to the console when an error occurs
  *
- * Les dépendances du backend, du router et du store sont remplacées
- * par des mocks afin de contrôler chaque scénario sans effectuer
- * de vraie requête réseau ni de vraie navigation
+ * The backend, router, and store dependencies are replaced
+ * with mocks to control each scenario without making
+ * a real network request or performing real navigation.
  *
- * Les mocks sont réinitialisés avant chaque test
- * Les erreurs de console sont désactivées pendant les tests
+ * Mocks are reset before each test.
+ * Console errors are silenced during tests.
  */
 
-// @cible: src/services/site/handleLogOut.ts
+// @target: src/services/site/handleLogOut.ts
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import router from '@/router'
@@ -30,7 +30,7 @@ import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { sendLogOutToBack } from '@/services/site/sendLogOutToBack'
 import { handleLogOut } from '@/services/site/handleLogOut'
 
-// On remplace les 3 dépendances par de fausses versions : pas de vrai router, pas de vrai store, pas de vrai back
+// Replace the three dependencies with fakes: no real router, store, or backend.
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
 vi.mock('@/stores/site/authentificationState', () => ({ useAuthentificationStore: vi.fn() }))
 vi.mock('@/services/site/sendLogOutToBack', () => ({ sendLogOutToBack: vi.fn() }))
@@ -42,9 +42,9 @@ describe('handleLogOut', () => {
 	const setLogOut = vi.fn()   // fausse version de authentificationStore.setLogOut
 
 	beforeEach(() => {
-		// supprime les console.error du code
+		// Silence console.error from the code.
 		vi.spyOn(console, 'error').mockImplementation(() => {})
-		// remet à zéro les compteurs ET les comportements programmés par les tests précédents
+		// Reset the call counts AND the behaviors configured by previous tests.
 		setLogOut.mockReset()
 		vi.mocked(router.push).mockReset()
 		vi.mocked(sendLogOutToBack).mockReset()
@@ -52,7 +52,7 @@ describe('handleLogOut', () => {
 			ReturnType<typeof useAuthentificationStore>,
 			'setLogOut'
 			> = { setLogOut }
-		// la fonction appelle useAuthentificationStore() : on lui donne un faux store qui contient seulement setLogOut
+		// The function calls useAuthentificationStore(); provide a fake store containing only setLogOut.
 		vi.mocked(useAuthentificationStore).mockReturnValue(
 			mockedAuthStore as ReturnType<typeof useAuthentificationStore>,
 		)
@@ -62,9 +62,9 @@ describe('handleLogOut', () => {
 		vi.restoreAllMocks()
 	})
 
-	// Vérifie que le backend est appelé
-	// Vérifie que le store est déconnecté
-	// Vérifie que l'utilisateur est redirigé vers la page de connexion
+	// Verify that the backend is called.
+	// Verify that the store is logged out.
+	// Verify that the user is redirected to the login page.
 	it('\x1b[36m déconnecte le user dans le store et redirige vers /login quand le back répond OK', async () => {
 		vi.mocked(sendLogOutToBack).mockResolvedValue({ detail: 'Déconnexion réussie' })
 
@@ -76,11 +76,11 @@ describe('handleLogOut', () => {
 		expect(router.push).toHaveBeenCalledWith('/login')
 	})
 
-	// Vérifie que le store est mis à jour avant la redirection
-	// Cette séquence évite que le guard considère encore l'utilisateur comme connecté
+	// Verify that the store is updated before the redirect.
+	// This ordering prevents the guard from still considering the user logged in.
 	it('\x1b[36m met le store à jour AVANT de rediriger', async () => {
 		vi.mocked(sendLogOutToBack).mockResolvedValue(null)
-		// on note dans un tableau l'ordre dans lequel les deux fausses fonctions sont appelées
+		// Record the order in which the two fake functions are called.
 		const callOrder: string[] = []
 		setLogOut.mockImplementation(() => { callOrder.push('setLogOut') })
 		vi.mocked(router.push).mockImplementation(async () => { callOrder.push('push') })
@@ -90,9 +90,9 @@ describe('handleLogOut', () => {
 		expect(callOrder).toEqual(['setLogOut', 'push'])
 	})
 
-	// Vérifie que chaque type d'erreur renvoie le bon message
-	// Vérifie qu'une erreur empêche la mise à jour du store
-	// Vérifie qu'une erreur empêche la redirection
+	// Verify that each error type returns the correct message.
+	// Verify that an error prevents the store from being updated.
+	// Verify that an error prevents the redirect.
 	it.each([
 		['le back refuse (Error)', new Error('CSRF Failed'), logOutFailedMsg],
 		['le back est injoignable (TypeError)', new TypeError('Failed to fetch'), serverUnreachableMsg],
@@ -102,15 +102,15 @@ describe('handleLogOut', () => {
 
 		const result = await handleLogOut()
 
-		// toBe vérifie le message en entier : le message technique du back (ex : "CSRF Failed") n'est pas montré à l'utilisateur
+		// toBe checks the entire message: the backend's technical message (e.g. "CSRF Failed") is not shown to the user.
 		expect(result).toBe(expectedMessage)
-		expect(setLogOut).not.toHaveBeenCalled()   // l'utilisateur reste connecté
-		expect(router.push).not.toHaveBeenCalled() // pas de redirection
-		// expect(console.error).toHaveBeenCalled()   // l'erreur est écrite dans la console
+		expect(setLogOut).not.toHaveBeenCalled()   // The user remains logged in.
+		expect(router.push).not.toHaveBeenCalled() 		// No redirect.
+		// expect(console.error).toHaveBeenCalled()   // The error is written to the console.
 	})
 
-	// Vérifie que la fonction renvoie un message si la redirection échoue
-	// Vérifie que le store reste déconnecté si la redirection échoue
+	// Verify that the function returns a message if the redirect fails.
+	// Verify that the store remains logged out if the redirect fails.
 	it('\x1b[36m gère une erreur de redirection après une déconnexion réussie', async () => {
 		vi.mocked(sendLogOutToBack).mockResolvedValue(null)
 		vi.mocked(router.push).mockRejectedValueOnce(new Error('Navigation failed'))
@@ -122,8 +122,8 @@ describe('handleLogOut', () => {
 		expect(router.push).toHaveBeenCalledWith('/login')
 	})
 
-	// Vérifie que le backend est appelé avant la mise à jour du store
-	// Vérifie que le store est mis à jour avant la redirection
+	// Verify that the backend is called before the store is updated.
+	// Verify that the store is updated before the redirect.
 	it('\x1b[36m appelle le back puis le store puis le router', async () => {
 		const callOrder: string[] = []
 

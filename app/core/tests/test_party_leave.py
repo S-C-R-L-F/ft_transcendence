@@ -88,7 +88,7 @@ class LeavePartyServiceTest(TestCase):
         )
 
     def test_leave_during_rematch(self):
-        # La manche est déjà terminée.
+        # The round has already ended.
         self.session.status = GameSessionStatus.FINISHED
         self.session.result = GameSessionResult.X_WIN
         self.session.winner_slot = 1
@@ -104,7 +104,7 @@ class LeavePartyServiceTest(TestCase):
 
         self.assertEqual(self.party.status, PartyStatus.CLOSED)
 
-        # Le résultat historique reste inchangé.
+        # The history result remains unchanged.
         self.assertEqual(
             self.session.result,
             GameSessionResult.X_WIN,

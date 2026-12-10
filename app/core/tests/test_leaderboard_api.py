@@ -52,7 +52,7 @@ class LeaderboardApiTest(TestCase):
             winner_slot=1,
         )
 
-# récupération ok
+# successful retrieval
     def test_leaderboard(self):
         self.create_finished_session()
         self.client.force_authenticate(user=self.player_2)
@@ -105,7 +105,7 @@ class LeaderboardApiTest(TestCase):
             "rank": 2,
         })
 
-# user n'ayant jamais joué
+# user who has never played
     def test_leaderboard_includes_users_without_games(self):
         self.client.force_authenticate(user=self.player_1)
 
@@ -121,7 +121,7 @@ class LeaderboardApiTest(TestCase):
             self.assertEqual(stats["draws"], 0)
             self.assertIsNone(stats["win_rate"])
 
-# auth obligatoire
+# authentication required
     def test_requires_authentication(self):
         response = self.client.get(self.url)
 
@@ -130,7 +130,7 @@ class LeaderboardApiTest(TestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-# method post non autorisée
+# POST method not allowed
     def test_post_method_is_not_allowed(self):
         self.client.force_authenticate(user=self.player_1)
 
@@ -141,7 +141,7 @@ class LeaderboardApiTest(TestCase):
             status.HTTP_405_METHOD_NOT_ALLOWED,
         )
 
-# check sur le nb query sql
+#check the number of SQL queries
     def test_leaderboard_query_count(self):
         self.create_finished_session()
         self.client.force_authenticate(user=self.player_1)
@@ -188,7 +188,7 @@ class LeaderboardJwtIntegrationTest(APITestCase):
         self.access = AccessToken.for_user(self.karadoc)
 
 
-    #jwt sans csrf
+    #JWT without CSRF
     def test_leaderboard_with_valid_jwt_without_csrf(self):
         self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(
             self.access
@@ -213,7 +213,7 @@ class LeaderboardJwtIntegrationTest(APITestCase):
         )
 
 
-#jwt invalide
+#invalid JWT
     def test_leaderboard_with_invalid_access_token(self):
         self.client.cookies[settings.JWT_ACCESS_COOKIE] = (
             "invalid-access-token"
@@ -227,7 +227,7 @@ class LeaderboardJwtIntegrationTest(APITestCase):
         )
 
 
-#jwt valide expiré
+#valid expired JWT
     def test_leaderboard_with_expired_access_token(self):
         self.access.set_exp(
             lifetime=timedelta(seconds=-1)
@@ -245,7 +245,7 @@ class LeaderboardJwtIntegrationTest(APITestCase):
         )
 
 
-#refresh token utilisé comme access
+#refresh token used as access token
     def test_leaderboard_with_refresh_as_access(self):
         refresh = RefreshToken.for_user(self.karadoc)
 

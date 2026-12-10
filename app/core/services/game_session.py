@@ -1,9 +1,9 @@
-# gestion d'une manche en BDD
+# Manage a round in the database
 
-# identifier le joueur
-# vérifier son tour
-# enregistrer le coup
-# terminer une manche
+# Identify the player
+# Check whose turn it is
+# Record the move
+# Finish a round
 
 
 # play_move()
@@ -40,15 +40,15 @@ def play_move(session_id, user, position):
 
     session = GameSession.objects.select_for_update().get(pk=session_id)
 
-    # check que le user appartient au lobby
+    # Check that the user belongs to the lobby
     if user.pk not in (party.player_1_id, party.player_2_id):
         raise PermissionDenied("Vous ne participez pas à cette partie.")
 
-    # check que la manche est active
+    # Check that the round is active
     if party.status != PartyStatus.PLAYING or session.status != GameSessionStatus.RUNNING:
         raise InvalidGameMove("La partie n'est pas en cours.")
 
-    # récupération du symbole du joueur connecté
+    # Get the connected player's symbol
     player_slot = 1 if user.pk == party.player_1_id else 2
 
     symbol = (
@@ -57,11 +57,11 @@ def play_move(session_id, user, position):
         else GameSymbol.O
     )
 
-    # on vérifie que c'est bien son tour
+    # Check that it is this player's turn
     if session.current_turn != symbol:
         raise InvalidGameMove("Ce n'est pas votre tour.")
 
-    # on effectue le coup
+    # Make the move
     session.board = apply_move(session.board, position, symbol)
 
     winner = check_winner(session.board)
@@ -82,12 +82,12 @@ def play_move(session_id, user, position):
         session.ended_at = timezone.now()
 
     else:
-        # partie toujours en cours -> on change de tour
+        # The game is still in progress -> switch turns
         session.current_turn = (
             GameSymbol.O if symbol == GameSymbol.X else GameSymbol.X
         )
 
-    # si la manche est terminée, le lobby attend une revanche
+    # If the round is over, the lobby waits for a rematch
     if session.status == GameSessionStatus.FINISHED:
         party.status = PartyStatus.REMATCH
         party.player_1_wants_rematch = False

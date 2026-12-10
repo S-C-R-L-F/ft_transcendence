@@ -6,11 +6,11 @@ from core.models.user import User
 class UserManagerTests(TestCase):
 
     def test_username_field_is_email(self):
-        # django doit utiliser l'email comme identifiant
+        # Django must use email as the identifier
         self.assertEqual(User.USERNAME_FIELD, "email")
 
     def test_required_fields_contains_username(self):
-        # le username reste requis pour createsuperuser
+        # the username remains required for createsuperuser
         self.assertIn("username", User.REQUIRED_FIELDS)
 
     def test_create_user_with_email(self):

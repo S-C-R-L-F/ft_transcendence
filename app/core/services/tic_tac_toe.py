@@ -1,6 +1,6 @@
-# règles du jeu
+# Game rules
 
-# vue index :              in game :
+# View index:              in game:
 
 #  0 | 1 | 2              X | O | .
 # ---+---+---            ---+---+---
@@ -22,7 +22,8 @@ WINNING_COMBINATIONS = (
 )
 
 class InvalidGameMove(ValueError):
-    """Coup refusé par les règles du morpion."""#convention python pour documenter une class les 3 " = docstring
+    """Coup refusé par les règles du morpion."""# Python convention for documenting a class: use triple quotes
+
     pass
 
 
@@ -36,35 +37,34 @@ def is_valid_move(board, position):
     return board[position] == "."
 
 def check_winner(board):
-    #on compare 3 éléments non "vides" du board
+    # Compare three non-empty cells on the board
     for a, b, c in WINNING_COMBINATIONS:
         if board[a] != "." and board[a] == board[b] == board[c]:
-            return board[a] # on return le char du winner
+            return board[a] # Return the winner's symbol
 
     return None
 
-# map full no winner
+# Board is full; no winner
 def is_draw(board):
     return "." not in board and check_winner(board) is None
 
 def apply_move(board, position, symbol):
-    # throw early si les symboles ne sont ni X ni O
+    # Raise early if the symbols are not X or O
     if symbol not in ("X", "O"):
         raise ValueError("Symbole invalide")
 
-    #une partie finie n'accepte plus de nouveaux coups
+    # A finished game does not accept any more moves
     if check_winner(board) is not None or is_draw(board):
             raise InvalidGameMove("Partie terminée.")
 
-    # case dispo
+    # Available cell
     if not is_valid_move(board, position):
         raise InvalidGameMove("Coup invalide")
 
-    # on aimerait bien dire board[4] = "X" mais non, vive la vie
-    # les strings en python sont immuables
-    #ça veut dire qu'on doit construire un nouveau plateau
+    # It would be nice to write board[4] = "X", but Python strings are immutable
+    # This means we need to build a new board
     return board[:position] + symbol + board[position + 1:]
-    #slicing ou découpage de séquence
-    # string[debut:fin] récupère les char depuis l'index début inclus jusqu'à fin exclus 
-    # si début non renseigné, on start au premier char, si fin non renseignée on grep jusqu'au dernier char
+    # Slicing, or sequence slicing
+    # string[start:end] gets characters from the start index (inclusive) to the end index (exclusive)
+    # If start is omitted, slicing begins at the first character; if end is omitted, it continues to the last character
 

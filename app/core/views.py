@@ -7,9 +7,9 @@ from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView #django fournit cette class pour construire des endpoints api
-# la class permet de transofrmer une requete django classique en objet drf "Request" (qui permet de return "Response")
-# elle distribue automatiquement les requetes http vers les méthodes get(), post(), etc ...
+from rest_framework.views import APIView # Django provides this class for building API endpoints
+# This class converts a standard Django request into a DRF "Request" object (which can return a "Response")
+# It automatically dispatches HTTP requests to the get(), post(), etc. methods.
 from core.models.chat import (
     ChatConversation,
     ChatConversationMember,
@@ -29,10 +29,10 @@ class UserRegisterView(APIView):
         AllowAny
 	]
     def post(self, request):
-        # one donne le json reçu au serialiser
+        # Pass the received JSON to the serializer
         serializer = UserRegisterSerializer(data=request.data)
 
-		#si les validations email password etc sont correctes
+		# If the email, password, and other validations pass
         if serializer.is_valid():
             try:
                 with transaction.atomic():
