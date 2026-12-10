@@ -802,4 +802,7 @@ An AI agent was used as a technical assistant for learning, debugging, code revi
 [ chacun un petit mot  ci-après svp ]
 
 **frene - Ferdinand - Developer**
-[ chacun un petit mot  ci-après svp ]
+
+I've been using Copilot directly within Vscode to make learning easier and more efficient for both frontend and backend development. 
+Those notes weren't blindly trusted and were double-checked (first by trying to understand where it came from and secondly by cross-referencing other sources if the ia sources weren't fully trusted).
+The AI solution wether they involved explanation or code, were always tested and adapted for the sake of the project.
