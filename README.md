@@ -407,8 +407,6 @@ For frontend development, `make dev` merges `compose.dev.yaml` on top of `compos
 
 ### Security
 
-### Security
-
 #### HTTPS and TLS
 
 - Nginx is the only entry point. Every connection from a browser or a script uses HTTPS on port `8443`, with TLS 1.2 and TLS 1.3 only.
@@ -479,8 +477,6 @@ Some choices are imposed by the requirement of a fully automatic start with a si
 | Self-signed TLS certificates | Certificates verified by every Vault client, private keys mounted only where needed | Certificates issued by a certificate authority |
 | `disable_mlock = true` in Vault (rootless containers lack the `IPC_LOCK` capability) | No secret is swapped to disk if the machine has no swap | Vault run with `IPC_LOCK` |
 | Service passwords stored as files in volumes | One volume per service, read-only, `chmod 400` | Vault database engine with short-lived credentials |
-
-### Monitoring
 
 ### Monitoring
 
@@ -626,129 +622,254 @@ For a detailed description of all core models, field types, relationships, integ
 
 ### <u>Major Modules</u>
 
-#### <u>**_User Management - Standard user management and authentication_**</u>
+#### <u>***User Management - Standard User Management and Authentication***</u>
 
 **Justification**
 
+A centralized authentication and user management system is essential for a platform built around user accounts and interactions.
+
 **Implementation**
+
+Frontend profile page and user account interfaces.
+
+Backend API endpoints handling authentication and user-related operations.
 
 **Contributors**
 
-#### <u>**_Web - Allow users to interact with other users_**</u>
+cle-rouz, rcochran, frene
+
+---
+#### <u>***Web - Allow Users to Interact with Other Users***</u>
 
 **Justification**
 
+Social interactions are an important part of a user-centered platform, allowing users to communicate and connect with one another.
+
 **Implementation**
+
+Frontend chat interface.
+
+User profile pages displaying personal information and friend lists.
+
+Backend API endpoints and request handling for user interactions.
 
 **Contributors**
 
-#### <u>**_Web - A public API to interact with the database_**</u>
+frene, rcochran, cle-rouz
+
+---
+#### <u>***Gaming and User Experience - Implement a Complete Web-Based Game Where Users Can Play Against Each Other***</u>
 
 **Justification**
 
+Gaming is one of the core features of the platform and provides users with an interactive experience.
+
 **Implementation**
+
+Frontend game interface with polling to retrieve game updates.
+
+Backend API endpoints handling matchmaking, game sessions, game logic, and state validation.
 
 **Contributors**
 
-#### <u>**_Gaming and user experience - Implement a complete web-based game where users can play against each other._**</u>
+lfournie, rcochran
+
+---
+#### <u>***Cybersecurity - Implement WAF/ModSecurity (Hardened) + HashiCorp Vault for Secrets***</u>
 
 **Justification**
 
+Protect the site against common web attacks and keep every secret out of the repository and out of any .env file.
+
 **Implementation**
+
+ModSecurity with the OWASP CRS rules in front of nginx over HTTPS; Vault generates every secret on first start and hands them out through AppRole or files, with one read-only identity per service and TLS between services.
 
 **Contributors**
 
-#### <u>**_Cybersecurity - Implement WAF/ModSecurity (hardened) + HashiCorp Vault for secrets_**</u>
+serruf
+
+---
+#### <u>***Data and Analytics - Advanced Analytics Dashboard with Data Visualization***</u>
 
 **Justification**
 
+Providing users with access to meaningful statistics and visual insights improves the overall user experience and makes the platform more informative.
+
 **Implementation**
+
+Chart.js was used to integrate interactive charts and visual representations of user statistics.
 
 **Contributors**
 
-#### <u>**_Data and Analytics - Advanced analytics dashboard with data visualization._**</u>
+lfournie, rcochran
+
+---
+#### <u>***DevOps - Monitoring System with Prometheus and Grafana***</u>
 
 **Justification**
 
+Get started with DevOps through a module that runs alongside the application, with no dependency on the other modules.
+
 **Implementation**
+
+Prometheus collects metrics from the services and Grafana displays them in dashboards; Vault generates the Grafana admin password.
 
 **Contributors**
 
-#### <u>**_Devops - Monitoring system with Prometheus and Grafana._**</u>
+serruf
+
+---
+#### <u>***Remote Players - Enable Two Players on Separate Computers to Play the Same Game in Real Time***</u>
 
 **Justification**
 
+Allowing users to play together from separate computers makes multiplayer gaming possible regardless of their physical location.
+
 **Implementation**
+
+Polling was implemented to synchronize game states between players, replacing the use of WebSockets.
 
 **Contributors**
 
+lfournie, rcochran
+
+---
 ### <u>Minor Modules</u>
 
-#### <u>**_Web - Use a frontend framework (React, Vue, Angular, Svelte, etc.)._**</u>
+#### <u>***Web - Use a Frontend Framework (React, Vue, Angular, Svelte, etc.)***</u>
 
 **Justification**
 
+Using a frontend framework simplifies development, improves code organization, and makes the interface easier to maintain.
+
 **Implementation**
+
+Vue.js was used as the frontend framework.
 
 **Contributors**
 
-#### <u>**_Web - Use a backend framework (Express, Fastify, NestJS, Django, etc.)._**</u>
+cle-rouz, lfournie, frene
+
+---
+#### <u>***Web - Use a Backend Framework (Express, Fastify, NestJS, Django, etc.)***</u>
 
 **Justification**
 
+Using a backend framework provides a structured foundation for application development and simplifies request handling and backend maintenance.
+
 **Implementation**
+
+Python Django was used as the backend framework.
 
 **Contributors**
 
-#### <u>**_Web - Use an ORM for the database_**</u>
+rcochran
+
+---
+#### <u>***Web - Use an ORM for the Database***</u>
 
 **Justification**
 
+The application relies on several relationships between users and other database entities. An ORM simplifies database interactions, makes relationships easier to manage, and avoids having to write SQL queries manually.
+
 **Implementation**
+
+Django ORM was used to manage database models, relationships, and queries.
 
 **Contributors**
 
-#### <u>**_Web - Custom-made design system with reusable components, including a proper color palette, typography, and icons (minimum: 10 reusable components)._**</u>
+rcochran
+
+---
+#### <u>***Web - Custom-Made Design System with Reusable Components, Including a Proper Color Palette, Typography, and Icons (Minimum: 10 Reusable Components)***</u>
 
 **Justification**
 
+A consistent design system improves the visual identity of the platform, provides a coherent user experience, and makes frontend development and maintenance easier.
+
 **Implementation**
+
+A custom design system was developed with a shared color palette, typography, icons, and reusable frontend components.
 
 **Contributors**
 
-#### <u>**_User Management - User activity analytics and insights dashboard_**</u>
+cle-rouz, lfournie, frene
+
+---
+#### <u>***User Management - User Activity Analytics and Insights Dashboard***</u>
 
 **Justification**
 
+In a user-centered platform, activity analytics provide useful insights into user engagement and platform usage.
+
 **Implementation**
+
+Chart.js was used to display activity data through visual charts.
+
+Backend API endpoints were implemented to retrieve user activity information and statistics.
 
 **Contributors**
 
-#### <u>**_User Management - Game statistics and match history (requires a game module)_**</u>
+rcochran, lfournie
+
+---
+#### <u>***User Management - Game Statistics and Match History (Requires a Game Module)***</u>
 
 **Justification**
 
+Since the platform already includes multiplayer gaming, providing users with access to their game statistics and match history is a natural extension of the gaming experience.
+
 **Implementation**
+
+Chart.js was used to visualize game statistics.
+
+Backend API endpoints were implemented to retrieve player statistics, match history, and leaderboard data.
 
 **Contributors**
 
-#### <u>**_Devops - Health check and status page system with automated backups and disaster recovery procedures_**</u>
+rcochran, lfournie
+
+---
+#### <u>***Module of Choice - Continuous Integration***</u>
 
 **Justification**
 
+Check on every push that the security protections still work, so a regression is caught before it reaches main.
+
 **Implementation**
+
+A GitHub Actions workflow (WAF_test.yml) starts the stack in a test configuration (compose.ci.yaml) and checks that the WAF blocks malicious requests.
 
 **Contributors**
 
+seruff
+
+---
+#### <u>***Accessibility and Internationalization - Support for Additional Browsers (Firefox, Chromium, Edge, Opera)***</u>
+
+**Justification**
+
+Supporting multiple browsers makes the platform accessible to a wider range of users, regardless of their browser preferences.
+
+**Implementation**
+
+The application was tested for compatibility across the supported browsers.
+
+**Contributors**
+
+cle-rouz, lfournie, frene, rcochran
+
+---
 ### Points Summary
 
 | Module Category | Number of Modules | Points per Module | Point Total |
 |---|---:|---:|---:|
 | Major | 7 | 2 | 14 |
-| Minor | 7 | 1 | 7 |
-| **Total** | **14** | | **21** |
+| Minor | 8 | 1 | 8 |
+| **Total** | **15** | | **22** |
 
-The project achieves 21 points through the implementation of 7 Major modules and 7 Minor modules.
+The project achieves 22 points through the implementation of 7 Major modules and 8 Minor modules.
 
 ## Individual Contributions
 ### Céline — cle-rouz
@@ -787,21 +908,24 @@ As for the later, I'm not used to communicate often, and this is something I gen
 
 ### Lyes — lfournie
 
-As Project Manager, Lyes facilitated team coordination and communication throughout the project.
+As Project Manager, Lyes coordinated team organization, communication and progress throughout the project. As a Developer, he mainly contributed to frontend implementation, particularly multiplayer gaming and analytics.
 
-His project management responsibilities included:
+**Implemented:**
 
-- **Meeting Organization:** Scheduled and led team meetings to review progress, discuss technical challenges and set priorities. Documented decisions and action items in meeting reports.
-- **Trello Organization:** Set up two Trello boards for overall project tracking and technical tickets, designing their structure, automation and defined their content in collaboration with the Product Owner and Technical Lead.
-- **Team Communication:** Managed group communication and helped resolve interpersonal and organizational friction through discussion and coordination.
+- Organized team meetings, tracked progress, discussed technical challenges and documented decisions and action items.
+- Created and maintained two Trello boards for project tracking and technical tasks, in collaboration with the Product Owner and Technical Lead.
+- Facilitated team discussions and helped resolve organizational and interpersonal difficulties.
+- Implemented the multiplayer frontend, including matchmaking, game state management, board interactions, synchronization and rematches.
+- Designed and implemented the analytics dashboard using Chart.js and reusable components.
+- Implemented frontend heartbeat requests for online presence detection and active game session management.
 
-As a Developer, his main contributions focused on frontend implementation:
+**Difficulties encountered:**
 
-- **Tic-Tac-Toe:** Implemented the multiplayer game's frontend, including matchmaking, game state management, board interactions, synchronization and rematches. Addressed synchronization and lifecycle issues through debugging and end-to-end testing.
-- **Profile Analytics:** Designed and implemented the analytics dashboard using Chart.js and reusable components, integrating statistics and activity data.
-- **Heartbeat:** Implemented frontend heartbeat requests for online presence detection and active game session management.
+- Coordinating contributors across different modules required regular communication, clear task distribution and synchronization.
+- Keeping branches synchronized and resolving conflicts required careful integration and regular testing.
+- Implementing multiplayer features required understanding API responses, polling and game state synchronization, addressed through debugging and close collaboration with the backend developer.
+- Learning Vue.js, TypeScript and Chart.js while implementing complex features required progressive learning, experimentation and technical documentation.
 
-He also handled Git integration challenges, including branch synchronization and conflict resolution, and participated in code reviews and feature validation.
 
 ### Raphaël — rcochran
 **Implemented :**
@@ -822,7 +946,6 @@ He also handled Git integration challenges, including branch synchronization and
 - Handling concurrent requests in multiplayer matchmaking and game management : database transactions, row-level locking and dedicated concurrency tests.
 - Maintaining backend reliability as the application grew more complex : modular code organization, automated testing, regression tests and peer code reviews.
 
-### Sébastien — seruff
 ### Sébastien — seruff
 Sébastien researched and presented to the team the possible choices for the stack, then designed and built the infrastructure, the security layer, the monitoring and the continuous integration.
 
