@@ -14,6 +14,7 @@ const ticTacToe = useTicTacToeStore()
 const screen = ref<Screen>('lobby')
 const matchResult = ref<MatchResult | null>(null)
 const rematchStatus = ref<RematchStatus>('idle')
+const isRematchRequesting = ref(false)
 const party = ref<Party | null>(null)
 const currentUser = ref<CurrentUser | null>(null)
 const errorMessage = ref('')
@@ -74,6 +75,13 @@ async function pollParty(partyId: number)
     const updatedParty = await getParty(partyId)
 
     if (!pollingActive || generation !== pollingGeneration  || party.value?.id !== partyId)
+      return
+
+    if (
+      currentSessionId !== null &&
+      updatedParty.session !== null &&
+      updatedParty.session.id < currentSessionId
+    )
       return
 
     pollingRetryDelay = 2000
@@ -369,13 +377,41 @@ function handleFinishedGame(updatedParty: Party)
   finishMatch(result)
 }
 
+function applyStartedRematch(updatedParty: Party, previousSessionId: number): boolean
+{
+  if (
+    updatedParty.status !== 'PLAYING' ||
+    updatedParty.session === null ||
+    updatedParty.session.id === previousSessionId
+  )
+    return false
+
+  party.value = updatedParty
+  matchResult.value = null
+  rematchStatus.value = 'idle'
+  currentSessionId = updatedParty.session.id
+  finishedSessionId = null
+
+  ticTacToe.initializeGame(updatedParty)
+  screen.value = 'playing'
+  startHeartbeat(updatedParty.id)
+
+  return true
+}
+
 async function requestRematch()
 {
-  if (party.value === null)
+  if (party.value === null || isRematchRequesting.value)
     return
 
-  errorMessage.value = ''
   const partyId = party.value.id
+  const previousSessionId = party.value.session?.id
+
+  if (previousSessionId === undefined)
+    return
+
+  isRematchRequesting.value = true
+  errorMessage.value = ''
 
   try
   {
@@ -384,31 +420,60 @@ async function requestRematch()
     if (party.value?.id !== partyId || screen.value !== 'playing')
       return
 
-    party.value = updatedParty
-
-    if (updatedParty.status === 'PLAYING' && updatedParty.session !== null)
-    {
-      matchResult.value = null
-      rematchStatus.value = 'idle'
-
-      currentSessionId = updatedParty.session.id
-      finishedSessionId = null
-
-      ticTacToe.initializeGame(updatedParty)
-      screen.value = 'playing'
-      startHeartbeat(updatedParty.id)
+    // Polling may already have detected the new session.
+    if (party.value.session?.id !== previousSessionId)
       return
-    }
+
+    if (applyStartedRematch(updatedParty, previousSessionId))
+      return
 
     if (updatedParty.status === 'REMATCH')
+    {
+      party.value = updatedParty
       rematchStatus.value = 'pending'
+    }
   }
   catch (error)
   {
+    try
+    {
+      // Check whether the opponent already started the rematch.
+      const latestParty = await getParty(partyId)
+
+      if (party.value?.id !== partyId || screen.value !== 'playing')
+        return
+
+      // Do not overwrite a newer session received through polling.
+      if (party.value.session?.id !== previousSessionId)
+        return
+
+      if (applyStartedRematch(latestParty, previousSessionId))
+        return
+
+      const myRematchRequest = currentUser.value?.id === latestParty.player_1.id
+        ? latestParty.player_1_wants_rematch
+        : latestParty.player_2_wants_rematch
+          
+      if (latestParty.status === 'REMATCH' && myRematchRequest)
+      {
+        party.value = latestParty
+        rematchStatus.value = 'pending'
+        return
+      }
+    }
+    catch
+    {
+      // Keep the original rematch error if the party cannot be refreshed.
+    }
+
     errorMessage.value = getRequestErrorMessage(
       error,
       'Impossible de demander une revanche.',
     )
+  }
+  finally
+  {
+    isRematchRequesting.value = false
   }
 }
 
@@ -558,6 +623,7 @@ onUnmounted(() => {
         :my-player="myPlayer"
         :match-result="matchResult"
         :rematch-status="rematchStatus"
+        :rematch-requesting="isRematchRequesting"
         @play-move="handlePlayMove"
         @request-rematch="requestRematch"
         @back-to-lobby="backToLobby"

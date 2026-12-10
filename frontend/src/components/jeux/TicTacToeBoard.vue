@@ -21,6 +21,7 @@ const props = defineProps<{
   myPlayer: Player
   matchResult: MatchResult | null
   rematchStatus: RematchStatus
+  rematchRequesting: boolean
 }>()
 
 const opponentName = computed(() => {
@@ -127,7 +128,7 @@ function getCellLabel(index: number, cell: Cell): string
     <p class="intro">
       Envie de rejouer une partie ?
     </p>
-    <button class="game-primary-button" @click="requestRematch">
+    <button class="game-primary-button" :disabled="props.rematchRequesting" @click="requestRematch">
       Demander une revanche
     </button>
   </template>
@@ -298,6 +299,11 @@ function getCellLabel(index: number, cell: Cell): string
 .game-primary-button:hover {
   background: #1769aa;
   border-color: #1769aa;
+}
+
+.game-primary-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .game-secondary-button {
