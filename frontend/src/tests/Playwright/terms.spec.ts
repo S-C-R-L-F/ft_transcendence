@@ -1,9 +1,9 @@
 /*
-Tests de la page Terms (TermsView.vue)
-  - contenu : titre et date d'entrée en vigueur
-  - boutons retour du haut et du bas : visiteur → accueil, connecté → dashboard
-Les liens du footer sont testés dans footer.spec.ts,
-le menu et la déconnexion dans header.spec.ts.
+Terms page tests (TermsView.vue)
+  - content: title and effective date
+  - top and bottom back buttons: visitor → home page, logged in → dashboard
+Footer links are tested in footer.spec.ts,
+and the menu and logout are tested in header.spec.ts.
 */
 
 import { test, expect } from './fixtures_Log_Back';
@@ -21,7 +21,7 @@ test('Test 1 : contenu de la page /terms', async ({ page }) => {
 	await expect(page.getByTestId('bottomlink')).toBeVisible();
 });
 
-// Test 2 : les deux boutons retour, pour un visiteur puis pour un utilisateur connecté
+// Test 2: both back buttons, first for a visitor and then for a logged-in user.
 const backLinks = [
 	{ testid: 'toplink',    position: 'haut' },
 	{ testid: 'bottomlink', position: 'bas' },
@@ -39,7 +39,7 @@ for (const link of backLinks)
 			console.log(`\x1b[36m Test 2 : ${state.label} : bouton du ${link.position} affiche "${state.text}" et redirige vers ${state.url}`);
 			if (state.loggedIn)
 				await handleLogin(page, userMail, userPassword);
-			await goToTerms(page); // rechargement complet : le libellé dépend de la session restaurée au démarrage
+			await goToTerms(page); // Full reload: the label depends on the session restored at startup.
 
 			const backLink = page.getByTestId(link.testid);
 			await expect(backLink).toBeVisible();
@@ -49,10 +49,10 @@ for (const link of backLinks)
 		});
 	}
 }
-// Test des liens "← retour au dashboard" (Dashboard.vue)
+// Test the "← back to dashboard" links (Dashboard.vue).
 test('test 1 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 {
-	//si non connecté
+	// When logged out.
 	await goToTerms(page);
 
 	const bottomLink =  await page.getByTestId('toplink');
@@ -62,7 +62,7 @@ test('test 1 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 	await expect(page).toHaveURL('/');
 	console.log('\x1b[36m Test 1: Si non connecté: bouton du haut affiche "retour à l\'accueil" et redirige vers /');
 	
-	//si connecté
+	// When logged in.
 	await handleLogin(page, userMail, userPassword);
 	await goToTerms(page);
 	
@@ -78,7 +78,7 @@ test('test 1 : Verifie le boutton retour au dashboard 1', async ({ page }) =>
 
 test('test 2 : Verifie le boutton retour au dashboard 2', async ({ page }) =>
 {	
-	//si non connecté
+	// When logged out.
 	await goToTerms(page);
 
 	const bottomLink =  await page.getByTestId('bottomlink');
@@ -88,7 +88,7 @@ test('test 2 : Verifie le boutton retour au dashboard 2', async ({ page }) =>
 	await expect(page).toHaveURL('/');
 	console.log('\x1b[36m Test 2: Si non connecté: bouton du bas affiche "retour à l\'accueil" et redirige vers /')
 	
-	//si connecté
+	// When logged in.
 	await handleLogin(page, userMail, userPassword);
 	await goToTerms(page);
 

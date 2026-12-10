@@ -30,7 +30,7 @@ class PartyExpirationServiceTest(TestCase):
             password="TestPassword123!",
         )
 
-        # heure de référence commune à tous les tests
+        # common reference time for all tests
         self.now = timezone.now()
         self.old_time = self.now - timedelta(seconds=90)
         self.recent_time = self.now - timedelta(seconds=10)
@@ -127,7 +127,7 @@ class PartyExpirationServiceTest(TestCase):
         )
 
     def test_waiting_party_timeout(self):
-        # on supprime la fixture de manche et repasse en WAITING
+        #remove the round fixture and return it to WAITING
         self.session.delete()
         self.party.player_2 = None
         self.party.status = PartyStatus.WAITING

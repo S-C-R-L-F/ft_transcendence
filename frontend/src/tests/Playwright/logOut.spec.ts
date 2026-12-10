@@ -1,11 +1,11 @@
 /*
-Tests de la déconnexion (handleLogOut.ts + sendLogOutToBack.ts + DropDownMenu.vue)
-  - cookies : access_token et refresh_token supprimés, csrftoken conservé
-  - refresh token : refusé après la déconnexion (blacklist), et refusé s'il est invalide
-  - menu burger depuis chaque page :
-      réussite                        → /login, plus de menu, session terminée côté back
-      back qui refuse (599 simulé)    → message, reste sur la page, toujours connecté
-      serveur injoignable (simulé)    → message réseau, reste sur la page, toujours connecté
+Logout tests (handleLogOut.ts + sendLogOutToBack.ts + DropDownMenu.vue)
+  - cookies: access_token and refresh_token deleted, csrftoken retained
+  - refresh token: rejected after logout (blacklisted), and rejected if invalid
+  - burger menu from each page:
+      success                         → /login, no menu, backend session ended
+      backend rejects (simulated 599) → message, stays on page, still logged in
+      server unreachable (simulated) → network message, stays on page, still logged in
 */
 import { test, expect } from './fixtures_Log_Back';
 import { type Page } from '@playwright/test'
@@ -13,16 +13,16 @@ import { handleLogin, handleLogout, openDropDownMenu } from './helpers'
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
-const otherUserID = 1; // ID d'un utilisateur existant (page publique de profil)
+const otherUserID = 1; // ID of an existing user (public profile page).
 
-// Pages où le menu burger est affiché quand on est connecté
+// Pages where the burger menu is displayed when logged in.
 const pages = [
 	'/dashboard', '/tictactoe', '/chat', '/terms', '/privacy', '/about', '/profil',
 	`/users/${otherUserID}`, '/settings',
 ];
 
-// Rejoue /api/token/refresh/ avec les cookies actuels du navigateur
-// (page.request n'apparaît pas dans les événements de la page : la fixture ne voit pas ce 401)
+// Replay /api/token/refresh/ with the browser's current cookies.
+// (page.request does not appear in page events, so the fixture does not see this 401.)
 async function callRefresh(page: Page)
 {
 	await page.request.get('/api/csrf/');
@@ -47,14 +47,14 @@ test('Test 1 : la déconnexion supprime access/refresh et garde le CSRF', async 
 	console.log('\x1b[36m APRES LOGOUT - cookies :', (await page.context().cookies()).map(cookie => cookie.name));
 	expect(await cookieOf('access_token')).toBeUndefined();
 	expect(await cookieOf('refresh_token')).toBeUndefined();
-	expect((await cookieOf('csrftoken'))?.value).toBeTruthy(); // présent et non vide
+	expect((await cookieOf('csrftoken'))?.value).toBeTruthy(); // Present and non-empty.
 });
 
 test('Test 2 : le refresh token est blacklisté après la déconnexion', async ({ page }) => {
 	console.log('\x1b[36m Test 2 : un refresh token volé avant la déconnexion est refusé après');
 	await handleLogin(page, userMail, userPassword);
 
-	// copie du refresh token (Playwright lit aussi les cookies httpOnly)
+	// Copy the refresh token (Playwright can also read httpOnly cookies).
 	const oldRefreshCookie = (await page.context().cookies()).find(cookie => cookie.name === 'refresh_token');
 	expect(oldRefreshCookie).toBeDefined();
 
@@ -62,7 +62,7 @@ test('Test 2 : le refresh token est blacklisté après la déconnexion', async (
 	await handleLogout(page);
 	expect((await logOutResponsePromise).ok()).toBe(true);
 
-	// on remet le vieux refresh token dans le navigateur et on rejoue le refresh
+	// Restore the old refresh token in the browser and replay the refresh request.
 	await page.context().addCookies([oldRefreshCookie!]);
 	const refreshResponse = await callRefresh(page);
 	console.log('\x1b[36m status :', refreshResponse.status(), '(attendu 401) | body :', await refreshResponse.text());
@@ -75,7 +75,7 @@ test('Test 3 : un refresh token invalide est refusé alors que l\'utilisateur es
 
 	const refreshCookie = (await page.context().cookies()).find(cookie => cookie.name === 'refresh_token');
 	expect(refreshCookie).toBeDefined();
-	// même nom, domaine et path : le navigateur remplace l'ancien cookie
+	// Same name, domain, and path: the browser replaces the old cookie.
 	await page.context().addCookies([{ ...refreshCookie!, value: 'faux.token.invalide' }]);
 
 	const refreshResponse = await callRefresh(page);
@@ -83,17 +83,17 @@ test('Test 3 : un refresh token invalide est refusé alors que l\'utilisateur es
 	expect(refreshResponse.status()).toBe(401);
 });
 
-// Test 4 : déconnexion réussie via le menu, depuis chaque page
+// Test 4: successful logout via the menu from each page.
 for (const route of pages)
 {
 	test(`Test 4 : déconnexion réussie via le menu depuis ${route}`, async ({ page }) => {
 		console.log(`\x1b[36m Test 4 : déconnexion depuis ${route} → /login, plus de menu, session terminée`);
 		await handleLogin(page, userMail, userPassword);
 		await page.goto(route);
-		await expect(page).toHaveURL(route); // la route existe : pas de redirection vers la 404
+		await expect(page).toHaveURL(route); // The route exists: no redirect to the 404 page.
 		await openDropDownMenu(page);
 
-		// On prépare l'écoute de la réponse du back AVANT le clic
+		// Set up the backend response listener BEFORE clicking.
 		const logOutResponse = page.waitForResponse(
 			response => response.url().includes('/api/logout/') && response.request().method() === 'POST'
 		);
@@ -101,17 +101,17 @@ for (const route of pages)
 
 		expect((await logOutResponse).ok(), 'le back a refusé la déconnexion').toBeTruthy();
 		await expect(page).toHaveURL(/login/);
-		// Le store est à l'état déconnecté : plus de menu burger, retour du logo
+		// The store is logged out: no burger menu, and the logo returns.
 		await expect(page.getByRole('button', { name: 'Menu burger' })).toHaveCount(0);
 		await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
 
-		// La session est vraiment terminée côté back
+		// The session is actually ended on the backend.
 		await page.goto('/dashboard');
 		await expect(page).not.toHaveURL(/dashboard/);
 	});
 }
 
-// Test 5 : le back refuse la déconnexion (599 simulé), depuis chaque page
+// Test 5: the backend rejects logout (simulated 599) from each page.
 const backMessage = 'Message interne du back à ne pas afficher';
 
 for (const route of pages)
@@ -133,22 +133,22 @@ for (const route of pages)
 		console.log(`\x1b[33m Envoyé par le back :\x1b[0m ${backMessage}`);
 		console.log('\x1b[33m Affiché par le front :\x1b[0m', (await alert.textContent())?.trim());
 
-		// Le message du back n'est jamais montré à l'utilisateur (message générique de handleLogOut.ts)
+		// The backend message is never shown to the user (handleLogOut.ts uses a generic message).
 		await expect(page.getByText(backMessage)).toHaveCount(0);
 		await expect(page).toHaveURL(route);
-		// Toujours connecté
+		// Still logged in.
 		await expect(page.locator('header img[alt="userAvatar"]')).toBeVisible();
 	});
 }
 
-// Test 6 : serveur injoignable (réseau coupé simulé), depuis chaque page
+// Test 6: server unreachable (simulated network failure) from each page.
 for (const route of pages)
 {
 	test(`Test 6 : déconnexion avec serveur injoignable depuis ${route}`, async ({ page }) => {
 		console.log(`\x1b[36m Test 6 : serveur injoignable depuis ${route} → message réseau + reste sur ${route}`);
 		console.log(`simulation d'une coupure réseau`);
 		await handleLogin(page, userMail, userPassword);
-		await page.route('**/api/logout/', apiRoute => apiRoute.abort()); // fetch lève une TypeError
+		await page.route('**/api/logout/', apiRoute => apiRoute.abort()); // fetch throws a TypeError.
 
 		await page.goto(route);
 		await openDropDownMenu(page);

@@ -114,7 +114,7 @@
 <style scoped>
 /* Styles for this component */
 .main-content {
-	min-height: 0;   /* permet à la zone centrale de rétrécir */
+	min-height: 0;   /* allows the central area to shrink */
 	overflow: hidden;
 }
 </style>

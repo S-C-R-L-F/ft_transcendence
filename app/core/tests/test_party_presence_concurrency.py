@@ -57,13 +57,13 @@ class PartyPresenceConcurrencyTest(TransactionTestCase):
         barrier = Barrier(2)
 
         def send_heartbeat():
-            # chaque thread utilise sa propre connexion Django
+            #each thread uses its own Django connection
             close_old_connections()
 
             try:
                 player = User.objects.get(pk=self.player_1.pk)
 
-                # départ simultané des deux opérations
+                # simultaneous start of the two operations
                 barrier.wait(timeout=5)
 
                 try:
@@ -71,7 +71,7 @@ class PartyPresenceConcurrencyTest(TransactionTestCase):
                     return "heartbeat_accepted"
 
                 except ValidationError:
-                    # l'expiration a déjà fermé le lobby
+                    # expiration already closed the lobby
                     return "heartbeat_rejected"
 
             finally:
@@ -87,11 +87,11 @@ class PartyPresenceConcurrencyTest(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        # normalement python exécute les instructions l'une après l'autre procéduralement
-        # là on veut pouvoir les exécuter en parallèle, donc on fait des threads
-        # max workers = nombre max de threads simultanés
-        # executor : objet qui effectue les taches
-        # with garantit que les threads sont terminés et ressources libérées en sortant du scope
+        # normally Python executes instructions one after another procedurally
+        # here we need to execute them in parallel, so we use threads
+        # max workers = maximum number of simultaneous threads
+        #executor: object that performs the tasks
+        # with guarantees threads are finished and resources released when leaving the scope
         with ThreadPoolExecutor(max_workers=2) as executor:
             heartbeat_future = executor.submit(send_heartbeat)
             expiration_future = executor.submit(expire_party)
@@ -102,8 +102,8 @@ class PartyPresenceConcurrencyTest(TransactionTestCase):
         self.party.refresh_from_db()
         self.session.refresh_from_db()
 
-        if heartbeat_result == "heartbeat_accepted": # on est dans la 
-            #config où on va traiter le retour de ping afk avant de traiter les lobbies inactifs
+        if heartbeat_result == "heartbeat_accepted": #we are in
+            #configuration where the AFK ping response is handled before inactive lobbies
             self.assertEqual(expiration_result, "unchanged")
             self.assertEqual(
                 self.party.status,
@@ -119,7 +119,7 @@ class PartyPresenceConcurrencyTest(TransactionTestCase):
             )
 
         else:
-            # la fermeture du lobby en premier a été traitée en premier
+            # closing the lobby first was handled first
             self.assertEqual(
                 heartbeat_result,
                 "heartbeat_rejected",

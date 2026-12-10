@@ -19,7 +19,7 @@ def get_demo_random_friendship_pairs(users, rng):
     return pairs
 
 def create_demo_friendship(requester, addressee, status, now, rng):
-    # rendre plus varié requster et addressee en alternant statistiquement un coup sur deux
+    # Add variety by statistically alternating requester and addressee every other time
     if rng.choice([True, False]):
         requester, addressee = addressee, requester
 
@@ -29,7 +29,7 @@ def create_demo_friendship(requester, addressee, status, now, rng):
         status=status,
     )
 
-    # génération d'une date parmi les 30 derniers jours
+    # Generate a date within the last 30 days
     created_at = now - timedelta(days=rng.randint(1, DEMO_HISTORY_DAYS))
 
     Friendship.objects.filter(pk=friendship.pk).update(

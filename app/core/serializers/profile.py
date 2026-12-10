@@ -23,7 +23,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
 class CurrentUserSerializer(UserProfileSerializer):
     class Meta(UserProfileSerializer.Meta):
         fields = UserProfileSerializer.Meta.fields + [
-            "email", #comme ça on évite de dupliquer les fiels et on facilite la gestion des informations
+            "email", # Avoids duplicating fields and simplifies information management
         ]
 
 
@@ -45,7 +45,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
         }
 
     def validate_username(self, value):
-        # exclut le user actuel de la recherche des doublons
+        # Exclude the current user when searching for duplicates
         if User.objects.filter(username__iexact=value).exclude(
             pk=self.instance.pk
         ).exists():
@@ -57,7 +57,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
 
 
     def validate_email(self, value):
-        # même logique pour l'adresse email
+        # Same logic for the email address
         value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exclude(
             pk=self.instance.pk

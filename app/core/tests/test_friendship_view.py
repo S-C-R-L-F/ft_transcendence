@@ -83,7 +83,7 @@ class FriendshipRequestViewTests(FriendshipTestBase):
         )
 
     
-    # une requête POST ou DELETE avec un JWT valide, mais sans CSRF, doit être refusée
+    # a POST or DELETE request with a valid JWT but without CSRF must be refused
     def test_send_request_without_csrf(self):
         client = APIClient(enforce_csrf_checks=True)
 
@@ -526,7 +526,7 @@ class FriendshipDecisionViewTests(TestCase):
         )
 
 
-    # un utilisateur ne peut pas accepter ou refuser une invitation destinée à quelqu'un d'autre
+    # a user cannot accept or refuse an invitation intended for someone else
     def test_other_user_cannot_accept(self):
         other = User.objects.create_user(
             username="OtherUser",
@@ -964,14 +964,14 @@ class FriendshipFriendsViewTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
 
-        # ajout d'un deuxième ami
+        # add a second friend
         Friendship.objects.create(
             requester=self.other,
             addressee=self.karadoc,
             status=FriendshipStatus.ACCEPTED,
         )
 
-        with self.assertNumQueries(1): #compter nombre de query sql
+        with self.assertNumQueries(1): #count the number of SQL queries
             response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -1064,13 +1064,13 @@ class FriendshipDeleteViewTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 # TODO:
-# un utilisateur ne peut pas accepter ou refuser une invitation destinée à quelqu'un d'autre
-# une relation BLOCKED ne peut pas être supprimée via le endpoint d'amitié (à voir pour BLOCKEd)
-# une requête POST ou DELETE avec un JWT valide, mais sans CSRF, doit être refusée
-# une demande existante ne peut pas être recréée dans le sens inverse
+# a user cannot accept or refuse an invitation intended for someone else
+# a BLOCKED relationship cannot be removed through the friendship endpoint (consider BLOCKED)
+# a POST or DELETE request with a valid JWT but without CSRF must be refused
+# an existing request cannot be recreated in the reverse direction
 
 
-    # une relation BLOCKED ne peut pas être supprimée via le endpoint d'amitié (à voir pour BLOCKEd)
+    # a BLOCKED relationship cannot be removed through the friendship endpoint (consider BLOCKED)
     def test_cannot_delete_blocked_friendship(self):
         self.friendship.status = FriendshipStatus.BLOCKED
         self.friendship.save()

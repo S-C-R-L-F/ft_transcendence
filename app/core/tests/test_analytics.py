@@ -1,11 +1,11 @@
-#cover :
-# connexion réussie
-# echec et données invalides
-# refresh et restauration de session
-# auth obligatoire
-# isolation des données
-# périodes et bornes INCLUSES
-# validations des dates
+#coverage:
+# successful connection
+# failure and invalid data
+# refresh and session restoration
+# authentication required
+# data isolation
+# periods and inclusive bounds
+# date validation
 # GET 
 from datetime import datetime, time, timedelta
 
@@ -276,28 +276,28 @@ class LoginActivityApiTest(TestCase):
         from_date = self.today - timedelta(days=4)
         to_date = self.today - timedelta(days=2)
 
-        # avant la période
+        # before the period
         self.create_activity(
             self.user,
             from_date - timedelta(days=1),
             time.max,
         )
 
-        # début de la période
+        # start of the period
         self.create_activity(
             self.user,
             from_date,
             time.min,
         )
 
-        # fin de la période
+        # end of the period
         self.create_activity(
             self.user,
             to_date,
             time(23, 59, 59),
         )
 
-        # après la période
+        # after the period
         self.create_activity(
             self.user,
             to_date + timedelta(days=1),

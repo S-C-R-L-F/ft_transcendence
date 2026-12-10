@@ -1,8 +1,8 @@
 from django.urls import path
 
-#utilise l'auth django pour vérifier les identifiants, puis génère 2 tokens : access token et refresh token
-# access token : permet de s'authentifier auprès des endpoints protégés
-# refresh token : demande un nouvel access token sans redemander le password
+# Uses Django authentication to verify credentials, then generates two tokens: an access token and a refresh token
+# access token: used to authenticate with protected endpoints
+# refresh token: requests a new access token without asking for the password again
 
 from core.views import (
     UserRegisterView,
@@ -55,7 +55,7 @@ from core.views_heartbeat import (
 )
 from core.views_analytics import LoginActivityView
 
-# toutes les routes qui commencent par api/ seront traitées par ici
+# All routes starting with api/ are handled here
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="register"),
     path("csrf/", csrf_cookie, name="csrf"),
@@ -90,7 +90,7 @@ urlpatterns = [
         name="user-avatar",
     ),
     path(
-        "me/avatar/",#DRF associe automatiquement PUT et DELETE aux bonnes fonctions de la class CurrentUserAvatarView
+        "me/avatar/", # DRF automatically maps PUT and DELETE to the corresponding CurrentUserAvatarView methods
         CurrentUserAvatarView.as_view(),
         name="current-user-avatar",
     ),
@@ -161,7 +161,7 @@ urlpatterns = [
         PartyHeartbeatView.as_view(),
         name="party-heartbeat",
     ),
-    #POST /api/hearbeat/ heartbeat global témoin de la présence du user sur le site
+    # POST /api/heartbeat/ global heartbeat indicating the user's presence on the site
     path(
         "heartbeat/",
         GeneralHeartbeatView.as_view(),
@@ -182,7 +182,7 @@ urlpatterns = [
         PasswordChangeView.as_view(),
         name="password-change",
     ),
-    #stats individuelles
+    # Individual stats
     path(
         "users/<int:id>/stats/",
         UserStatisticsView.as_view(),
@@ -193,7 +193,7 @@ urlpatterns = [
         UserMatchHistoryView.as_view(),
         name="user-match-history",
     ),
-    #stats générales
+    # General stats
     path(
         "stats/leaderboard/",
         LeaderboardView.as_view(),
@@ -202,7 +202,7 @@ urlpatterns = [
     path(
         "chat/conversations/<int:conversation_id>/messages/",
         ChatMessageListView.as_view(),
-        name="chat-message-list", # => sans name on peut pas utiliser reverse, notamment pour les tests
+        name="chat-message-list", # => without a name, reverse cannot be used, especially in tests
     ),
     path(
         "chat/messages/<int:message_id>/",

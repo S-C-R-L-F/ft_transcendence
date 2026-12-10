@@ -19,10 +19,10 @@ const footerLinks = [
 ];
 
 
-// Attend que la page ait fini de charger ses fichiers (Vite les charge un par un en mode dev).
-// Maximum 3 secondes : sur /chat une connexion SSE reste ouverte, le réseau n'est jamais "au repos".
-// Sans cette attente, quitter la page annule les chargements en cours et la console affiche
-// "Loading failed for the module" (surtout sur Firefox).
+// Wait for the page to finish loading its files (Vite loads them one at a time in dev mode).
+// Maximum 3 seconds: an SSE connection remains open on /chat, so the network is never "idle".
+// Without this wait, leaving the page cancels pending loads and the console displays
+// "Loading failed for the module" (especially in Firefox).
 async function waitPageSettled(page: Page)
 {
 	await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
@@ -34,7 +34,7 @@ async function gotoAndSettle(page: Page, route: string)
 	await waitPageSettled(page);
 }
 
-// Le footer est visible et ses 3 liens pointent au bon endroit (sans cliquer)
+// The footer is visible and its three links point to the correct locations (without clicking).
 async function checkFooterPresence(page: Page, route: string)
 {
 	await gotoAndSettle(page, route);
@@ -46,7 +46,7 @@ async function checkFooterPresence(page: Page, route: string)
 	}
 }
 
-// Les 3 liens redirigent vraiment, depuis la route donnée
+// Verify that all three links actually navigate from the given route.
 async function checkFooterClicks(page: Page, route: string)
 {
 	for (const link of footerLinks)
@@ -55,12 +55,12 @@ async function checkFooterClicks(page: Page, route: string)
 		await gotoAndSettle(page, route);
 		await page.locator(link.selector).click();
 		await expect(page).toHaveURL(link.url);
-		// on laisse la page d'arrivée finir de charger avant de repartir
+		// Let the destination page finish loading before navigating away.
 		await waitPageSettled(page);
 	}
 }
 
-// ---------- Test du Footer (App.vue) — SANS connexion ----------
+// ---------- Footer test (App.vue) — LOGGED OUT ----------
 
 test('test 1.1 : footer présent sur toutes les routes publiques (non connecté)', async ({ page }) =>
 {
@@ -82,7 +82,7 @@ test('test 1.3 : footer absent sur une page 404', async ({ page }) =>
 	await expect(page.locator('footer')).toHaveCount(0);
 });
 
-// ---------- Test du Footer (App.vue) — AVEC connexion ----------
+// ---------- Footer test (App.vue) — LOGGED IN ----------
 
 test('test 2.1 : footer présent sur toutes les routes (connecté)', async ({ page }) =>
 {
@@ -92,7 +92,7 @@ test('test 2.1 : footer présent sur toutes les routes (connecté)', async ({ pa
 		await checkFooterPresence(page, route);
 });
 
-// layout = structure commune d'une page(ex app.vue qui contient le footer, le header)
+// layout = shared page structure (e.g. app.vue, which contains the footer and header).
 test('test 2.2 : les liens du footer redirigent depuis les pages à layout particulier (connecté)', async ({ page }) =>
 {
 	console.log('\x1b[36m test 2.2 : clic sur /terms, /privacy, /about depuis /chat, /tictactoe, /users/id (connecté)');

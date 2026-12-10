@@ -1,19 +1,19 @@
 /*
- * FIXTURE : affiche dans la console toutes les réponses du back pendant un test
+ * FIXTURE: log all backend responses to the console during a test.
  *
- * NOUVELLE VERSION
- * - Une seule condition `includes('/api/')` : toutes les routes du back sont
- *   loguées, y compris les futures routes
- * - Le listener n'est plus `async` : il lance la lecture du body et range la
- *   promesse dans `pendingLogs`.
- * - Après `await use(page)` (le test est fini), `await Promise.all(pendingLogs)`
- *   attend que tous les logs soient écrits avant de fermer la page.
- * - `.catch(...)` sur `response.text()` : si le body n'est pas lisible
- *   (redirection, requête annulée), on affiche un texte au lieu de planter.
+ * NEW VERSION
+ * - A single `includes('/api/')` condition: all backend routes are
+ *   logged, including future routes.
+ * - The listener is no longer `async`: it starts reading the body and stores the
+ *   promise in `pendingLogs`.
+ * - After `await use(page)` (when the test is finished), `await Promise.all(pendingLogs)`
+ *   waits for all logs to be written before closing the page.
+ * - `.catch(...)` on `response.text()`: if the body cannot be read
+ *   (redirect, canceled request), display a message instead of crashing.
  *
- * Note : "BACKEND" veut dire "réponse reçue par le navigateur". Pour une route
- * simulée avec `page.route` + `route.fulfill`, c'est la réponse simulée qui
- * s'affiche, pas celle du vrai serveur.
+ * Note: "BACKEND" means "response received by the browser". For a route
+ * mocked with `page.route` + `route.fulfill`, the mocked response is
+ * displayed, not the real server's response.
  */
 import {
   test as base,
@@ -22,7 +22,7 @@ import {
 
 export const test = base.extend({
   page: async ({ page }, use) => {
-    // Liste des lectures de réponses encore en cours
+    // List of response reads still in progress.
     const pendingLogs: Promise<void>[] = [];
     const errorsFromBack: string[] = [];
 
@@ -34,16 +34,16 @@ export const test = base.extend({
         errorsFromBack.push(`${response.request().method()} ${response.status()} ${response.url()}`);
       }
       const log = (async () => {
-        // On lit la reponse brute
+        // Read the raw response.
         const buffer = await response.body().catch(() => null);
 
         let body = '(body non disponible)';
         if (buffer)
         {
-          // on convertit en texte le buffer (si image binaire, ça fout le bordel dans la console)
+          // Convert the buffer to text (binary images would make a mess in the console).
           const text = buffer.toString('utf-8');
           const isBinary = text.includes('\uFFFD') || text.includes('\0');
-          // pour ne pas avoir toutes les info du tchat dans la console
+          // Avoid logging all chat information to the console.
           const maxLength = 200;
           if (isBinary)
             body = `(contenu binaire, ${buffer.length} octets)`;
@@ -63,21 +63,21 @@ export const test = base.extend({
       pendingLogs.push(log);
     }
   });
-          // tente de lire l'url de l'avatar comme du tesxte
+          // Try to read the avatar URL as text.
           // const body = await response.text().catch(() => '(body non disponible)');
-          // tente de lire le body de la réponse, mais si c'est du binaire (image, pdf, etc.) on ne peut pas le lire en texte
+          // Try to read the response body, but binary data (image, PDF, etc.) cannot be read as text.
           
     await use(page);
 
-    // Le test est fini : on attend que tous les logs en cours se terminent
-    // timer car Si une réponse /api/ ne se termine pas, le test plante pour time out
+    // The test is finished: wait for all in-progress logs to complete.
+    // Add a timer because if an /api/ response never finishes, the test will time out.
     await Promise.race([
       Promise.all(pendingLogs),
       new Promise(resolve => setTimeout(resolve, 2000)),
     ]);
-    // on verifie pas de >= 400  MAIS BLOQUE LE RESTE DES TESTS
+    // Do not check for >= 400; it BLOCKS THE REST OF THE TESTS.
     // expect(errorsFromBack).toEqual([]);
-    // donc on print un console.log pour que l'utilisateur voit les erreurs du back
+    // Instead, print a console.log so the user can see backend errors.
     if (errorsFromBack.length > 0) {
     const rougeGras = '\x1b[1;31m';
     const reset = '\x1b[0m';
@@ -99,7 +99,7 @@ export { expect };
 
 // export const test = base.extend({
 //   page: async ({ page }, use) => {
-//     // Liste des lectures de réponses encore en cours
+//     // List of response reads still in progress.
 //     const pendingLogs: Promise<void>[] = [];
 //     const errorsFromBack: string[] = [];
 
@@ -111,15 +111,15 @@ export { expect };
 //           errorsFromBack.push(`${response.request().method()} ${response.status()} ${response.url()}`);
 //         }
 //         const log = (async () => {
-//           // tente de lire l'url de l'avatar comme du tesxte mais avatar est un binaire (ca fout le bordel dans la sortie de la consiole)
+//           // Try to read the avatar URL as text, but the avatar is binary (this makes a mess of the console output).
 //           // const body = await response.text().catch(() => '(body non disponible)');
 
-//           // tente de lire le body de la réponse, mais si c'est du binaire (image, pdf, etc.) 
-//           // on ne peut pas le lire en texte
-//           // Verifie le contenu rnvoyé par back
+//           // Try to read the response body, but binary data (image, PDF, etc.)
+//           // cannot be read as text.
+//           // Verify the content returned by the backend.
 //           const contentType = response.headers()['content-type'] ?? '';
 //           const isText = contentType.includes('json') || contentType.includes('text');
-//           // Si Json ou texte on affiche le body, sinon on affiche un message indiquant que c'est du binaire
+//           // If it is JSON or text, display the body; otherwise display a message indicating that it is binary.
 //           const body = isText
 //             ? await response.text().catch(() => '(body non disponible)')
 //             : `(contenu binaire : ${contentType})`;

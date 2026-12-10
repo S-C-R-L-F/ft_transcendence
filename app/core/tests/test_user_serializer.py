@@ -132,14 +132,14 @@ class UserRegisterSerializerTest(TestCase):
         self.assertTrue(user.check_password("StrongPassword123!"))
 
     def test_register_duplicate_username_case_insensitive(self):
-        # on fait qu'un utilisateur existe déjà avec le username "Toto"
+        # create a user that already exists with username "Toto"
         User.objects.create_user(
             username="Toto123",
             email="toto@example.com",
             password="Password123!"
         )
 
-        # test d'inscription avec une casse différente sur username
+        # registration test with a different case for the username
         serializer = UserRegisterSerializer(data={
             "username": "toto123",
             "email": "autre@example.com",
@@ -161,7 +161,7 @@ class UserRegisterSerializerTest(TestCase):
             password="Password123!"
         )
 
-        # test d'inscription avec une casse différente sur mail
+        # registration test with a different case for the email
         serializer = UserRegisterSerializer(data={
             "username": "AutreUser",
             "email": "toto@example.com",
@@ -177,7 +177,7 @@ class UserRegisterSerializerTest(TestCase):
         )
 
     def test_register_preserves_username_case(self):
-        # on vérifie que le username conserve sa casse à l'enregistrement
+        # verify that the username preserves its case at registration
         serializer = UserRegisterSerializer(data={
             "username": "ToTo123",
             "email": "nouveau@example.com",
@@ -216,15 +216,15 @@ class UserRegisterSerializerTest(TestCase):
             "Cette adresse email est déjà utilisée."
         )
 
-# TODO: ajouter ces tests
-# 000Hello&	400 — format invalide
+#TODO: add these tests
+# 000Hello&	400 — invalid format
 # Hello	400 — trop court
 # Hello01234567890	400 — trop long
-# Hello123	201 — valide
-# Motdepasse1	400 — caractère spécial manquant
-# Motdepasse1!	201 — valide, si les autres champs sont valides
-# Mot de passe de 41 caractères	400 — trop long
-# hello123 alors que Hello123 existe	400 — username déjà utilisé
+# Hello123	201 — valid
+# Password1	400 — missing special character
+# Password1!	201 — valid if the other fields are valid
+# Password 41 characters long	400 — too long
+# hello123 when Hello123 exists	400 — username already used
 
     def test_username_invalid_characters(self):
         data = self.make_data(username="000Hello&")
@@ -294,7 +294,7 @@ class UserRegisterSerializerTest(TestCase):
 
 
     def test_password_too_long(self):
-        # 41 caractères : 39 lettres, 1 chiffre et 1 caractère spécial
+        # 41 characters: 39 letters, 1 digit, and 1 special character
         password = "A" * 39 + "1!"
 
         data = self.make_data(password=password)

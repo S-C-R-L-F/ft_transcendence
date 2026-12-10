@@ -20,11 +20,11 @@ class UserTokenRefreshTests(APITestCase):
 
         self.refresh = RefreshToken.for_user(self.user)
 
-        # Initialise le cookie CSRF pour les requêtes de test.
+        # Initialize the CSRF cookie for test requests.
         self.client.get(reverse("csrf"))
         self.csrf_token = self.client.cookies["csrftoken"].value
 
-    # Vérifie qu'un refresh valide génère un nouvel access token en cookie.
+    # Verifies that a valid refresh creates a new access token in a cookie.
     def test_refresh_valid_token(self):
         self.client.cookies[settings.JWT_REFRESH_COOKIE] = str(self.refresh)
 
@@ -45,7 +45,7 @@ class UserTokenRefreshTests(APITestCase):
         self.assertEqual(cookie["samesite"], "Lax")
         self.assertEqual(cookie["path"], settings.JWT_COOKIE_PATH)
 
-    # Vérifie qu'un refresh token invalide est refusé.
+    # Verifies that an invalid refresh token is rejected.
     def test_refresh_invalid_token(self):
         self.client.cookies[settings.JWT_REFRESH_COOKIE] = "invalid.token"
 
@@ -58,7 +58,7 @@ class UserTokenRefreshTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    # Vérifie que l'absence de refresh token entraîne une erreur 400.
+    # Verifies that a missing refresh token produces a 400 error.
     def test_refresh_missing_token(self):
         response = self.client.post(
             self.url,
@@ -69,7 +69,7 @@ class UserTokenRefreshTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    # Vérifie qu'une requête sans token CSRF est refusée.
+    # Verifies that a request without a CSRF token is rejected.
     def test_refresh_without_csrf(self):
         self.client.cookies[settings.JWT_REFRESH_COOKIE] = str(self.refresh)
 

@@ -10,13 +10,13 @@ from core.models import (
 
 
 def get_user_statistics(user):
-    # toutes les manches terminées auxquelles participe le joueur
+    # All finished rounds the player participated in
     sessions = GameSession.objects.filter(
         Q(party__player_1=user) | Q(party__player_2=user),
         status=GameSessionStatus.FINISHED,
     )
 
-    # le joueur a gagné s'il correspond au winner_slot
+    # The player won if their slot matches winner_slot
     wins_filter = (
         Q(party__player_1=user, winner_slot=1)
         | Q(party__player_2=user, winner_slot=2)
@@ -25,23 +25,23 @@ def get_user_statistics(user):
     games_played = sessions.count()
     wins = sessions.filter(wins_filter).count()
 
-    # matchs nuls classiques
+    # Standard draws
     regular_draws = sessions.filter(
         result=GameSessionResult.DRAW,
     ).count()
 
-    # victoires de l'adversaire, par forfait inclus
+    # Opponent wins, including wins by forfeit
     losses = sessions.filter(
         winner_slot__isnull=False,
     ).exclude(wins_filter).count()
 
-    #double afk
+    # Both players AFK
     no_result = sessions.filter(
         result = GameSessionResult.FORFEIT,
         winner_slot__isnull=True,
     ).count()
 
-    # à voir si on compte les double afk comme draw, c'est un cas qui arrivera rarement mais sait on jamais
+    # Consider whether two AFK players should count as a draw; this case is rare, but possible
     draws = regular_draws + no_result
 
     return {
@@ -171,7 +171,7 @@ def leaderboard_sort_key(stats):
     if win_rate is None:
         win_rate = -1
 
-    # prio nb win, puis winrate si égalité, puis id si égalité
+    # Prioritize number of wins, then win rate for ties, then ID for further ties
     return (
         -stats["wins"],
         -win_rate,

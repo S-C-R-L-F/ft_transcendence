@@ -1,10 +1,10 @@
 /*
-* - Fonction qui connecte le user et dirige sur la page Dashboard
-* - Fonction qui verifie que le coockie CSRF est posé et le print
-* - Fonction qui verifie que les coockie JWT sont posés(acces/refresh) et les print   
-* - Fonction qui ouvre le menu burger 
-* - Fonction vers un lien du menu burger
-* - Fonction de navigation vers une page précise
+* - Function that logs in the user and navigates to the Dashboard page
+* - Function that verifies the CSRF cookie is set and prints it
+* - Function that verifies the JWT cookies (access/refresh) are set and prints them
+* - Function that opens the burger menu
+* - Function that navigates to a burger menu link
+* - Function that navigates to a specific page
 */
 
 
@@ -17,8 +17,8 @@ export const userPassword = 'aaaaaaA0&';
 
 
 /********************************
-* Fonction qui connecte le user *
-* dirige sur la page Dashboard  *
+* Function that logs in the user *
+* and navigates to the Dashboard  *
 * *******************************/
 
 export async function handleLogin(page: Page, userMail: string, userPassword: string) {
@@ -28,7 +28,7 @@ export async function handleLogin(page: Page, userMail: string, userPassword: st
    await page.goto('/login')
   await expect(page).toHaveURL(/login/);
 //   console.log('DEBUG : ', page.url());
-// click input mail + fill mail 
+// Click the email input and fill it in.
   const emailInput = page.locator('#userMail');
   const passwordInput = page.locator('#userPassword');
   const submitButton2 = page.locator('#submitBtn');
@@ -36,7 +36,7 @@ export async function handleLogin(page: Page, userMail: string, userPassword: st
   await emailInput.fill(userMail);
   await passwordInput.fill(userPassword);
 
-// click submit button
+// Click the submit button.
   await submitButton2.click();
   await expect(page).toHaveURL(/dashboard/);
 
@@ -44,13 +44,13 @@ export async function handleLogin(page: Page, userMail: string, userPassword: st
 }
 
 /**********************************
-* Fonction qui déconnecte le user *
-* dirige sur la page login        *
+* Function that logs out the user *
+* and navigates to the login page  *
 * *********************************/
 export async function handleLogout(page: Page) {
 	
 	await openDropDownMenu(page)
-	// On prépare l'écoute de la réponse du back AVANT le clic
+	// Set up the backend response listener BEFORE clicking.
 	const logOutResponse = page.waitForResponse(
 		(response) => response.url().includes('/api/logout/') && response.request().method() === 'POST'
 	)
@@ -65,21 +65,21 @@ export async function handleLogout(page: Page) {
 
 
 /*******************************************
-* Fonction qui verifie que le coockie CSRF *
-* est posé et le print                     *
+* Function that verifies the CSRF cookie *
+* is set and prints it                    *
 * ******************************************/
 export async function checkCSRFcookie(page: Page) {
-  // poll teste en boucle pendant 5s(par defaut) la fonction async pour vérifier si le cookie CSRF est bien posé par le serveur
-  // laisse le temps au code d'^etre lu et a l'API de renvoyer le cookie CSRF
+  // poll repeatedly calls the async function for 5 seconds (by default) to verify that the server set the CSRF cookie.
+  // Allow time for the code to run and the API to return the CSRF cookie.
   await expect.poll(async () => {
     const cookies = await page.context().cookies();
-	// A DECOMMENTER POUR PRINT LE COOKIE CSRF
-    // console.log('\x1b[36m LISTE DES COOKIES REÇUS :', cookies);
+	// UNCOMMENT TO PRINT THE CSRF COOKIE.
+    // console.log('\x1b[36m RECEIVED COOKIES LIST:', cookies);
     return cookies.some(cookie => cookie.name === 'csrftoken');
-	// A DECOMMENTER POUR PRINT LE COOKIE CSRF
-	// console.log('\x1b[36m csrftoken renvoyé et posé par le serveur :', cookies.find(cookie => cookie.name === 'csrftoken'));
+	// UNCOMMENT TO PRINT THE CSRF COOKIE.
+	// console.log('\x1b[36m csrftoken returned and set by the server:', cookies.find(cookie => cookie.name === 'csrftoken'));
 	}).toBe(true);
-	// 2. Une fois validé, on récupère et on retourne les cookies 
+	// 2. Once verified, retrieve and return the cookies.
   	const cookies = await page.context().cookies();
 	const cookieNames = cookies.map(cookie => cookie.name);
 	console.log('\x1b[36m NOMS DES COOKIES REÇUS :', cookieNames);
@@ -89,44 +89,44 @@ export async function checkCSRFcookie(page: Page) {
 }
 
 /*******************************************
-* Fonction qui verifie que les coockie JWT *
-* sont posés(acces/refresh) et les print   *
+* Function that verifies the JWT cookies *
+* (access/refresh) are set and prints them *
 * ******************************************/
 export async function checkJWTcookies(page: Page) {
   const cookies = await page.context().cookies();
   const accessCookie = cookies.find(cookie => cookie.name === 'access_token');
   const refreshCookie = cookies.find(cookie => cookie.name === 'refresh_token');
 
-  // s'assure que le serveur a bien renvoyé et posé
+  // Ensure that the server returned and set the cookies.
   expect(accessCookie).toBeDefined();
   expect(refreshCookie).toBeDefined();
   
-  // vérifie l'option de sécurité HttpOnly sur les cookies
-  // ? = retourne  undefined si cookie pas trouvé (evite plantage)
+  // Verify the HttpOnly security option on the cookies.
+  // ? = returns undefined if the cookie is not found (prevents a crash).
   expect(accessCookie?.httpOnly).toBe(true);
   expect(refreshCookie?.httpOnly).toBe(true);
 
-  // print la liste des cookies reçus(acces refresh CSRF)
-  // avec leur name value domain path expires httpOnly secure
-  //   console.log('\x1b[36m LISTE DES COOKIES REÇUS :', cookies);
+  // Print the list of received cookies (access, refresh, CSRF)
+  // with their name, value, domain, path, expiration, httpOnly, and secure properties.
+  //   console.log('\x1b[36m RECEIVED COOKIES LIST:', cookies);
 
-  // Affiche un tableau contenant uniquement les noms des cookies présents
+  // Display an array containing only the names of the cookies that are present.
   const cookieNames = cookies.map(cookie => cookie.name);
   console.log('\x1b[36m NOMS DES COOKIES REÇUS :', cookieNames);
   
-  //   console.log('\x1b[36m 👍 access_token renvoyé et posé par le serveur :', accessCookie);
-  //   console.log('\x1b[36m 👍 refresh_token renvoyé et posé par le serveur :', refreshCookie);
+  //   console.log('\x1b[36m 👍 access_token returned and set by the server:', accessCookie);
+  //   console.log('\x1b[36m 👍 refresh_token returned and set by the server:', refreshCookie);
   //   console.log('\x1b[36m 👍 access_token httpOnly :', accessCookie?.httpOnly);
   //   console.log('\x1b[36m 👍 refresh_token httpOnly :', refreshCookie?.httpOnly);
   
-//   console.log('\x1b[36m 👍 access_token renvoyé et posé par le serveur');
-//   console.log('\x1b[36m 👍 refresh_token renvoyé et posé par le serveur');
+//   console.log('\x1b[36m 👍 access_token returned and set by the server');
+//   console.log('\x1b[36m 👍 refresh_token returned and set by the server');
 //   console.log('\x1b[36m 👍 access_token httpOnly');
 //   console.log('\x1b[36m 👍 refresh_token httpOnly');
 }
 
 /************************************
-* Fonction qui ouvre le menu burger *
+* Function that opens the burger menu *
 * ***********************************/
 export async function openDropDownMenu(page: Page)
 {
@@ -137,7 +137,7 @@ export async function openDropDownMenu(page: Page)
 
 
 /***************************************
-* Fonction vers un lien du menu burger *
+* Function that navigates to a burger menu link *
 * dash, tcha, tic, prof, out
 * ***************************************/
 export  function findmenuItem(page: Page, name: string){
@@ -147,8 +147,8 @@ export  function findmenuItem(page: Page, name: string){
 }
 
 /*****************************************************************************************************
-* Attend que la page ait fini de charger ses fichiers (Vite les charge un par un en mode dev).       *
-* Maximum 3 secondes : sur /chat une connexion SSE reste ouverte, le réseau n'est jamais "au repos". *
+* Wait for the page to finish loading its files (Vite loads them one at a time in dev mode).          *
+* Maximum 3 seconds: an SSE connection remains open on /chat, so the network is never "idle".       *
 * ****************************************************************************************************/
 export async function waitPageSettled(page: Page)
 {
@@ -162,7 +162,7 @@ export async function gotoAndSettle(page: Page, route: string)
 }
 
 /***********************************************
-* Fonction de navigation vers une page précise *
+* Function that navigates to a specific page *
 * **********************************************/
 export async function goToLocalhost(page: Page){
 	// await page.goto('https://localhost:8443')

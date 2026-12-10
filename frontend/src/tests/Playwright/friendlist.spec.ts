@@ -167,11 +167,11 @@ test.describe('Liste d\'amis', () => {
 	});
 
 	test('Test 3 le pseudo est insensible à la casse, les espaces sont refusés', async ({ page }) => {
-	// Majuscules : accepté
+	// Uppercase letters: accepted.
 	await sendRequest(page, userB.username.toUpperCase());
 	await expect(sentItem(page, userB.username)).toBeVisible();
 
-	// Espaces autour du pseudo : bouton désactivé
+	// Spaces around the username: button disabled.
 	await page.locator('#newFriendName').fill(`  ${userB.username}  `);
 	await expect(page.getByTestId('add-friend')).toBeDisabled();
 	});

@@ -29,8 +29,8 @@ from django.urls import reverse
 
 import logging
 
-# permet de répondre automatiquement à une requete GET en chechant un user par son id
-# consultation du profil public d'un user
+# Automatically handles a GET request by looking up a user by ID
+# View a user's public profile
 class UserProfileView(generics.RetrieveAPIView):
     queryset = User.objects.all()
     serializer_class = UserProfileSerializer
@@ -53,7 +53,7 @@ class UserProfileView(generics.RetrieveAPIView):
             status=status.HTTP_200_OK,
         )
 
-# return 200 si ok, 404 si not found, et 401 unauthorized ou 403 forbidden selon DRF
+# Return 200 on success, 404 if not found, and 401 unauthorized or 403 forbidden, depending on DRF
 
 class CurrentProfileView(generics.RetrieveAPIView):
     queryset = User.objects.all()
@@ -61,7 +61,7 @@ class CurrentProfileView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
     lookup_field = "id"
 
-#consultation et update de son propre compte
+# View and update your own account
 class CurrentUserView(generics.RetrieveUpdateAPIView):
     serializer_class = CurrentUserSerializer
     permission_classes = [IsAuthenticated]
@@ -132,7 +132,7 @@ class UserAvatarView(APIView):
         # print(f"[DEBUG AVATAR 02] ID : {id}", flush=True)
 
         try:
-            # récupère le joueur dont on souhaite consulter l'avatar
+            # Retrieve the player whose avatar is being requested
             user = get_object_or_404(User, pk=id)
         except Http404:
             return Response(
@@ -142,15 +142,15 @@ class UserAvatarView(APIView):
                 },
                 status=status.HTTP_202_ACCEPTED,
             )
-        # print("[DEBUG AVATAR 03] user trouvé", flush=True)
+        # print("[DEBUG AVATAR 03] user found", flush=True)
 
         if not user.avatar:
-            # print("[DEBUG AVATAR] Aucun avatar enregistré", flush=True)
+            # print("[DEBUG AVATAR] No avatar saved", flush=True)
             # return HttpResponse(status=404)
             return self.avatar_not_found()
 
         # print(f"[DEBUG AVATAR 04] Avatar : {user.avatar.name}", flush=True)
-        # on autorise uniquement les fichiers du dossier avatars/
+        # Allow files from the avatars/ directory only
         avatar_path = PurePosixPath(user.avatar.name)
         # print(f"[DEBUG AVATAR 05] Path : {avatar_path}", flush=True)
 
@@ -170,17 +170,17 @@ class UserAvatarView(APIView):
             or not user.avatar.name.startswith("avatars/")
             or extension not in content_types
         ):
-            # print("[DEBUG AVATAR] chemin OU extension invalide", flush=True)
+            # print("[DEBUG AVATAR] invalid path OR extension", flush=True)
             # return HttpResponse(status=404)
             return self.avatar_not_found()
-        # print("[DEBUG AVATAR 07] chemin et extension VALIDES", flush=True)
+        # print("[DEBUG AVATAR 07] path and extension are VALID", flush=True)
 
-        # vérifie que le fichier existe réellement dans le volume
+        # Check that the file actually exists in the volume
         if not user.avatar.storage.exists(user.avatar.name):
             # return HttpResponse(status=404)
             return self.avatar_not_found()
 
-        # django autorise l'accès, nginx transmettra le fichier
+        # Django authorizes access; Nginx will serve the file
         response = HttpResponse(
             status=200,
             content_type=content_types[extension],
@@ -194,11 +194,11 @@ class UserAvatarView(APIView):
 
 
 logger = logging.getLogger(__name__)
-# permet de conserver trace de l'erreur dans les logs server
+# Keep a record of the error in the server logs
 
 class CurrentUserAvatarView(APIView):
     permission_classes = [IsAuthenticated]
-    parser_classes = [MultiPartParser] # lit les fichiers envoyés en multipart/form-data
+    parser_classes = [MultiPartParser] # Reads files sent as multipart/form-data
 
     def put(self, request):
         serializer = AvatarUploadSerializer(data=request.data)
@@ -216,11 +216,11 @@ class CurrentUserAvatarView(APIView):
 
         # if user.avatar:
         #     return Response(
-        #         {"detail": "Un avatar existe déjà."},
+        #         {"detail": "An avatar already exists."},
         #         status=status.HTTP_409_CONFLICT,
         #     )
 
-        #vérification de l'extension du fichier
+        # Check the file extension
         image.seek(0)
         with Image.open(image) as img:
             extension = {
@@ -238,20 +238,20 @@ class CurrentUserAvatarView(APIView):
             # )
         image.seek(0)
 
-        filename = f"{uuid4().hex}{extension}" #génère un nom unique
+        filename = f"{uuid4().hex}{extension}" # Generate a unique name
 
-        # conserver l'ancien avant modification, enregistrer nouveau si pas d'erreur puis delete ancien
+        # Keep the old file until the new one is saved successfully, then delete the old file
         old_avatar = user.avatar.name if user.avatar else None
         storage = user.avatar.storage
 
-        user.avatar.save(filename, image, save=False) # save = false : on prend la main pour save en bdd manuellement
+        user.avatar.save(filename, image, save=False) # save=False: save to the database manually
         new_avatar = user.avatar.name
 
-        # try catch sur màj avatar
+        # Try/catch around the avatar update
         try:
-            user.save(update_fields=["avatar"]) # quand màj partielle, utiliser update_fields
+            user.save(update_fields=["avatar"]) # Use update_fields for a partial update
         except Exception:
-            # echec bdd, clean du nouveau fichier
+            # Database failure: clean up the new file
             user.avatar.name = old_avatar or ""
             try:
                 storage.delete(new_avatar)
@@ -262,11 +262,11 @@ class CurrentUserAvatarView(APIView):
                 )
             raise
 
-        # suppression ancien fichier
+        # Delete the old file
         if old_avatar and old_avatar != new_avatar:
             path = PurePosixPath(old_avatar)
 
-            #delete dans /avatars uniquement, vérification du path
+            # Delete only within /avatars, after verifying the path
             if (
                 not path.is_absolute()
                 and ".." not in path.parts

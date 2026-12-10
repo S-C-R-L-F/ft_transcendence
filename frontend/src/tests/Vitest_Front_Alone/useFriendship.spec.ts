@@ -1,21 +1,21 @@
 // @vitest-environment jsdom
 
 /**
- * Tests unitaires du composable useFriendship
+ * Unit tests for the useFriendship composable.
  *
- * Ces tests vérifient que le composable :
- * - charge les listes d'amis et de demandes au montage
- * - affiche les noms des amis quel que soit le sens de la relation
- * - refuse un nom d'utilisateur vide et empêche l'ajout de soi-même
- * - envoie une demande avec le nom nettoyé et recharge les listes
- * - accepte ou refuse une demande puis recharge les listes
- * - supprime une relation, affiche une confirmation et gère les erreurs
- * - affiche une erreur si le chargement des listes échoue
- * - termine le chargement après une réussite ou une erreur
+ * These tests verify that the composable:
+ * - loads friend and request lists on mount
+ * - displays friend names regardless of the relationship direction
+ * - rejects an empty username and prevents adding oneself
+ * - sends a request with the trimmed name and reloads the lists
+ * - accepts or rejects a request, then reloads the lists
+ * - removes a relationship, displays a confirmation, and handles errors
+ * - displays an error if loading the lists fails
+ * - completes loading after either success or an error
  *
- * Les appels au service Friendship sont remplacés par des mocks contrôlés
- * Les tests montent le composable dans un composant Vue minimal
- * Le composant est démonté après chaque test afin d'arrêter le polling
+ * Calls to the Friendship service are replaced with controlled mocks.
+ * The tests mount the composable in a minimal Vue component.
+ * The component is unmounted after each test to stop polling.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -35,13 +35,13 @@ vi.mock('@/services/site/Friendship', () => ({
 	sendFriendRequestByUsername: vi.fn(),
 }))
 
-// Utilisateur courant utilisé pour distinguer requester et addressee
+// Current user used to distinguish requester from addressee.
 const currentUserId = 1
 
 let app: App | undefined
 let friendshipState: ReturnType<typeof useFriendship> | undefined
 
-// Le composant minimal permet d'utiliser les hooks de cycle de vie du composable
+// The minimal component lets us use the composable's lifecycle hooks.
 const TestComponent = defineComponent({
 	setup() {
 		friendshipState = useFriendship(ref(currentUserId))
@@ -56,21 +56,21 @@ function state() {
 	return friendshipState
 }
 
-// Monte le composant et retourne l'état exposé par useFriendship
+// Mount the component and return the state exposed by useFriendship.
 function mountComposable() {
 	app = createApp(TestComponent)
 	app.mount(document.createElement('div'))
 	return state()
 }
 
-// Attend la fin du chargement initial déclenché au montage
+// Wait for the initial loading triggered on mount to finish.
 async function waitForInitialLoad() {
 	await vi.waitFor(() => expect(getFriendshipLists).toHaveBeenCalledTimes(1))
 	await vi.waitFor(() => expect(state().isLoading.value).toBe(false))
 }
 
 beforeEach(() => {
-	// Réinitialise les mocks et prépare des réponses réussies par défaut
+	// Reset mocks and prepare successful default responses.
 	vi.clearAllMocks()
 	friendshipState = undefined
 	vi.mocked(getFriendshipLists).mockResolvedValue({
@@ -89,15 +89,15 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-	// Démonte le composant pour nettoyer le timer du polling
+	// Unmount the component to clean up the polling timer.
 	app?.unmount()
 	app = undefined
 	friendshipState = undefined
 })
 
 describe('useFriendship', () => {
-	// ----- chargement des listes -----
-	// Vérifie le chargement des trois listes et le nom de l'ami dans les deux sens
+	// ----- Loading lists -----
+	// Verify that all three lists load and that the friend's name appears in both directions.
 	it('charge les trois listes au montage et affiche les noms d’amis dans les deux sens', async () => {
 		vi.mocked(getFriendshipLists).mockResolvedValue({
 			friends: [
@@ -152,8 +152,8 @@ describe('useFriendship', () => {
 		expect(getFriendshipLists).toHaveBeenCalledTimes(1)
 	})
 
-	// ----- ajout d'un ami -----
-	// Un nom vide ne doit déclencher aucun appel au service
+	// ----- Adding a friend -----
+	// An empty name must not trigger a service call.
 	it('signale un champ vide sans appeler la recherche ni créer une demande', async () => {
 		const result = mountComposable()
 		await waitForInitialLoad()
@@ -165,7 +165,7 @@ describe('useFriendship', () => {
 		expect(sendFriendRequestByUsername).not.toHaveBeenCalled()
 	})
 
-	// Vérifie que le composable transmet l'erreur métier renvoyée par le service
+	// Verify that the composable passes through the business error returned by the service.
 	it('empêche l’utilisateur de s’ajouter lui-même', async () => {
 		vi.mocked(sendFriendRequestByUsername).mockRejectedValueOnce(
 			new Error('Tu ne peux pas t’ajouter toi-même.'),
@@ -180,7 +180,7 @@ describe('useFriendship', () => {
 		expect(sendFriendRequestByUsername).toHaveBeenCalledWith('Arthur')
 	})
 
-	// Vérifie que le nom est nettoyé, que le champ est vidé et que les listes sont rechargées
+	// Verify that the name is trimmed, the field is cleared, and the lists are reloaded.
 	it('envoie le username, vide le champ puis recharge les listes', async () => {
 		const result = mountComposable()
 		await waitForInitialLoad()
@@ -193,8 +193,8 @@ describe('useFriendship', () => {
 		expect(getFriendshipLists).toHaveBeenCalledTimes(2)
 	})
 
-	// ----- décision sur une demande reçue -----
-	// Vérifie les deux décisions possibles et le rechargement des listes
+	// ----- Responding to a received request -----
+	// Verify both possible decisions and the reloading of the lists.
 	it.each(['accept', 'reject'] as const)(
 		'traite une demande avec la décision "%s" puis recharge les listes',
 		async (decision: 'accept' | 'reject') => {
@@ -211,8 +211,8 @@ describe('useFriendship', () => {
 		},
 	)
 
-	// ----- suppression d'une relation -----
-	// Une suppression réussie recharge les listes et affiche une confirmation
+	// ----- Removing a relationship -----
+	// A successful removal reloads the lists and displays a confirmation.
 	it('supprime une relation, recharge les listes et affiche une confirmation', async () => {
 		const result = mountComposable()
 		await waitForInitialLoad()
@@ -225,7 +225,7 @@ describe('useFriendship', () => {
 		expect(result.isLoading.value).toBe(false)
 	})
 
-	// En cas d'échec, l'erreur est affichée et les listes ne sont pas rechargées
+	// On failure, the error is displayed and the lists are not reloaded.
 	it('affiche une erreur si la suppression échoue sans recharger les listes', async () => {
 		vi.mocked(deleteFriendship).mockRejectedValueOnce(new Error('Suppression impossible.'))
 		const result = mountComposable()
@@ -239,8 +239,8 @@ describe('useFriendship', () => {
 		expect(result.isLoading.value).toBe(false)
 	})
 
-	// ----- erreur de chargement -----
-	// Vérifie que l'erreur est exposée et que l'état de chargement est réinitialisé
+	// ----- Loading error -----
+	// Verify that the error is exposed and the loading state is reset.
 	it('affiche une erreur et termine le chargement si les relations ne peuvent pas être chargées', async () => {
 		vi.mocked(getFriendshipLists).mockRejectedValueOnce(new Error('Chargement impossible.'))
 		const result = mountComposable()
@@ -253,8 +253,8 @@ describe('useFriendship', () => {
 		expect(getFriendshipLists).toHaveBeenCalledTimes(1)
 	})
 
-	// ----- erreur lors de l'ajout -----
-	// Vérifie que l'erreur renvoyée par le service est affichée
+	// ----- Error while adding -----
+	// Verify that the error returned by the service is displayed.
 	it('affiche l’erreur renvoyée par le service si l’envoi échoue', async () => {
 		vi.mocked(sendFriendRequestByUsername).mockRejectedValueOnce(new Error('Demande déjà existante.'))
 		const result = mountComposable()

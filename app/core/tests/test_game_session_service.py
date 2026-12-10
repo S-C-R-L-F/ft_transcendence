@@ -97,11 +97,11 @@ class GameSessionServiceTest(TestCase):
         # X joue au centre
         play_move(self.session.pk, self.player_1, 4)
 
-        # O essaie de jouer sur la même case
+        # O tries to play in the same square
         with self.assertRaisesRegex(ValueError, "Coup invalide"):
             play_move(self.session.pk, self.player_2, 4)
 
-        # le plateau enregistré n'a normalement pas changé
+        # the recorded board should not have changed
         self.session.refresh_from_db()
 
         self.assertEqual(self.session.board, "....X....")

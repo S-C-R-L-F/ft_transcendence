@@ -1,9 +1,9 @@
 /*
-Tests de la page About (AboutView.vue)
-  - contenu : titre, sous-titre, image de l'équipe, image de fond du header
-  - bouton retour du haut : visiteur → accueil, connecté → dashboard
-Les liens du footer sont testés dans footer.spec.ts,
-le menu et la déconnexion dans header.spec.ts.
+About page tests (AboutView.vue)
+  - content: title, subtitle, team image, header background image
+  - top back button: visitor → home page, logged in → dashboard
+Footer links are tested in footer.spec.ts,
+and the menu and logout are tested in header.spec.ts.
 */
 
 import { test, expect } from './fixtures_Log_Back';
@@ -19,7 +19,7 @@ test('Test 1 : contenu de la page /about', async ({ page }) => {
 	await expect(page.getByText('Découvrez les créateurs du projet.')).toBeVisible();
 	await expect(page.getByTestId('toplink')).toBeVisible();
 
-	// L'image de l'équipe et l'image de fond du header (header-About.jpg) sont réellement chargées
+	// Verify that the team image and the header background image (header-About.jpg) are actually loaded.
 	const images = [
 		page.getByRole('img', { name: 'Créateurs du projet' }),
 		page.getByRole('img', { name: 'image du header' }),
@@ -33,7 +33,7 @@ test('Test 1 : contenu de la page /about', async ({ page }) => {
 	}
 });
 
-// Test 2 : le bouton retour du haut, pour un visiteur puis pour un utilisateur connecté
+// Test 2: the top back button, first for a visitor and then for a logged-in user.
 const states = [
 	{ label: 'visiteur', loggedIn: false, text: "Retour à l'accueil",   url: '/' },
 	{ label: 'connecté', loggedIn: true,  text: 'Retour au dashboard', url: /dashboard/ },
@@ -45,7 +45,7 @@ for (const state of states)
 		console.log(`\x1b[36m Test 2 : ${state.label} : le bouton affiche "${state.text}" et redirige vers ${state.url}`);
 		if (state.loggedIn)
 			await handleLogin(page, userMail, userPassword);
-		await goToAbout(page); // rechargement complet : le libellé dépend de la session restaurée au démarrage
+		await goToAbout(page); // Full reload: the label depends on the session restored at startup.
 
 		const backLink = page.getByTestId('toplink');
 		await expect(backLink).toBeVisible();

@@ -1,17 +1,17 @@
 /*
-Tests de la page Dashboard (DashboardView.vue)
-  - visiteur : redirigé vers l'accueil
-  - contenu : titre, nom de l'utilisateur, deux cartes (images chargées, texte des boutons)
-  - F5 : le nom de l'utilisateur est restauré
-  - cartes : Chat → /chat, TicTacToe → /tictactoe, retour arrière vers /dashboard
-Le menu et la déconnexion sont testés dans header.spec.ts.
+Dashboard page tests (DashboardView.vue)
+  - visitor: redirected to the home page
+  - content: title, username, two cards (loaded images, button text)
+  - F5: the username is restored
+  - cards: Chat → /chat, TicTacToe → /tictactoe, back navigation to /dashboard
+The menu and logout are tested in header.spec.ts.
 */
 import { test, expect } from './fixtures_Log_Back';
 import { handleLogin } from './helpers'
 
 const userMail = 'Hello66@yahoo.fr';
 const userPassword = 'aaaaaaA0&';
-const userName = 'hello66'; // pseudo renvoyé par le back pour ce compte
+const userName = 'hello66'; // Username returned by the backend for this account.
 
 const cards = [
 	{ id: '#chat',   label: 'Entrer sur le Tchat',   image: 'Chat-Img', url: /\/chat$/ },
@@ -50,7 +50,7 @@ test('Test 3 : F5 sur /dashboard restaure le nom de l\'utilisateur', async ({ pa
 	await expect(page.getByRole('heading', { level: 1 }).filter({ hasText: userName })).toBeVisible();
 });
 
-// Test 4 : chaque carte mène à sa page, et le retour arrière ramène au dashboard
+// Test 4: each card opens its page, and going back returns to the dashboard.
 cards.forEach((card, index) => {
 	test(`Test 4.${index + 1} : le bouton "${card.label}" mène à ${card.url}`, async ({ page }) => {
 		console.log(`\x1b[36m Test 4.${index + 1} : clic sur "${card.label}" → ${card.url}, puis retour arrière → /dashboard`);

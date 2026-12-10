@@ -68,7 +68,7 @@ class Command(BaseCommand):
             else:
                 unchanged += 1
 
-        # on n'affiche que si un lobby a été nettoyé pour limiter le flood
+        # Only print a message if a lobby was cleaned up, to avoid excessive output
         if deleted > 0 or closed > 0:
             self.stdout.write(
                 self.style.SUCCESS(

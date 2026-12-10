@@ -1,4 +1,4 @@
-# bonne pratique : regrouper imports en 3 catégories : std, django, lib externes
+# Best practice: group imports into three categories: standard library, Django, and external libraries
 import time
 from functools import wraps
 
@@ -37,7 +37,7 @@ from core.models import LoginActivity
 @require_GET
 @ensure_csrf_cookie
 def csrf_cookie(request):
-    # print("csrf_cookie appelée")
+    # print("csrf_cookie called")
     return JsonResponse({"detail": "CSRF cookie initialisé."})
 
 
@@ -53,7 +53,7 @@ def set_jwt_cookie(response, name, token, lifetime):
     )
 
 # documentation : https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
-class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simplejwt
+class CookieTokenObtainPairView(TokenObtainPairView): # Inherits from SimpleJWT's native view
     serializer_class = EmailTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
@@ -63,7 +63,7 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
             serializer.is_valid(raise_exception=True)
             # response = super().post(request, *args, **kwargs)
         except AuthenticationFailed:
-            # identifiants incorrects, ou compte non autorisé, même message
+            # Invalid credentials or unauthorized account: use the same message
             return Response(
                 {
                     "success": False,
@@ -72,7 +72,7 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
                 status=status.HTTP_202_ACCEPTED,
             )
         except DRFValidationError as exc:
-            # form non valide
+            # Invalid form
             return Response(
                 {
                     "success": False,
@@ -84,7 +84,7 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
         except TokenError as exc:
             raise InvalidToken(exc.args[0]) from exc
 
-        #sinon auth réussie : 200 OK
+        # Otherwise, authentication succeeded: 200 OK
         access = serializer.validated_data["access"]
         refresh = serializer.validated_data["refresh"]
         response = Response(
@@ -94,7 +94,7 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
             },
         )
 
-        #django va placer les tokens dans les header set-cookie de la response http
+        # Django will place the tokens in the Set-Cookie headers of the HTTP response
         set_jwt_cookie(
             response,
             settings.JWT_ACCESS_COOKIE,
@@ -107,10 +107,10 @@ class CookieTokenObtainPairView(TokenObtainPairView):#hérite de nativ view simp
             refresh,
             api_settings.REFRESH_TOKEN_LIFETIME,
         )
-        # ajout de l'enregistrement de la connexion réussie pour les analytics
+        # Add a record of the successful login for analytics
         LoginActivity.objects.create(user=serializer.user)
 
-        # on remplace les données renvoyées par simplejwt pour ne pas exposer les tokens dans le json
+        # Replace the data returned by SimpleJWT to avoid exposing tokens in the JSON
         return response
 
 
@@ -132,7 +132,7 @@ class CookieTokenRefreshView(TokenRefreshView):
             raise InvalidToken(exc.args[0]) from exc
 
         access = serializer.validated_data["access"]
-        # prévoir rotation token : simple peut générer nouveau refresh token, probablement bloc à prévoir ici
+        # TODO: plan token rotation; SimpleJWT can generate a new refresh token, so this may need a block here
 
         response = Response(
             {"detail": "Token renouvelé."},
@@ -152,7 +152,7 @@ class CookieTokenRefreshView(TokenRefreshView):
     
 def csrf_protected_view(view):
     @csrf_protect
-    @wraps(view, updated=()) #permet à csrf de vérifier la reqûete avant d'appeler la vue drf
+    @wraps(view, updated=()) # Allows CSRF to validate the request before calling the DRF view
     def wrapper(request, *args, **kwargs):
         return view(request, *args, **kwargs)
 
@@ -166,27 +166,27 @@ def delete_jwt_cookie(response, name):
     )
 
 class CookieLogoutView(APIView):
-    #auth non obliatoire :
-    # le logout doit pouvoir fonctionner même avec un access token expiré
-    authentication_classes = [] # donc on retire la restriction d'authentification juste sur le logout
-    # TODO => explicitement appliquer contrôle csrf dans urls.py
+    # Authentication is not required:
+    # Logout must work even when the access token has expired
+    authentication_classes = [] # Remove the authentication requirement for logout only
+    # TODO => explicitly apply CSRF validation in urls.py
     permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
-        # récupérer le refresh token dpuis les cookies
+        # Retrieve the refresh token from the cookies
         refresh_cookie = request.COOKIES.get(settings.JWT_REFRESH_COOKIE)
 
-        #révoquer refresh token si valide
+        # Revoke the refresh token if it is valid
         if refresh_cookie:
             try:
                 refresh_token = RefreshToken(refresh_cookie)
                 refresh_token.blacklist()
             except TokenError:
-                # refresh invalide, expiré ou déjà blacklisté
-                # on indique explicitement qu'on continue poue supprimer les cookies
+                # Refresh token is invalid, expired, or already blacklisted
+                # Explicitly continue so the cookies can still be deleted
                 pass
 
-        # response http
+        # HTTP response
         response = Response(
             #
             {
@@ -205,22 +205,22 @@ class CookieLogoutView(APIView):
 
 ACCESS_RENEW_MARGIN_SECONDS = 30
 
-@method_decorator(csrf_protect, name="dispatch") #protection csrf explicite
+@method_decorator(csrf_protect, name="dispatch") # Explicit CSRF protection
 class AuthSessionView(APIView):
-    authentication_classes = [] #auth DRF auto désactivée sur cette vue
-    permission_classes = [AllowAny] #autorise user non connectés sur cet endpoint
+    authentication_classes = [] # Disable automatic DRF authentication for this view
+    permission_classes = [AllowAny] # Allow unauthenticated users to access this endpoint
 
     def post(self, request):
         jwt_auth = JWTAuthentication()
 
-        #d'abord vérifier si l'access token est encore valide
+        # First, check whether the access token is still valid
         access_cookie = request.COOKIES.get("access_token")
 
         if access_cookie:
             try:
-                #méthodes de validation simpleJWT
-                token = jwt_auth.get_validated_token(access_cookie) # token valide ?
-                user = jwt_auth.get_user(token) # user associé si authentifiable
+                # SimpleJWT validation methods
+                token = jwt_auth.get_validated_token(access_cookie) # Is the token valid?
+                user = jwt_auth.get_user(token) # Get the associated user if they can be authenticated
 #ADD FROM SEB
                 remaining = token["exp"] - time.time()
                 if remaining > ACCESS_RENEW_MARGIN_SECONDS:
@@ -231,39 +231,39 @@ class AuthSessionView(APIView):
                         "authenticated": True,
                         "user": CurrentUserSerializer(user).data,
                     })
-                #Session close to expired, renew refresh 
+                # Session close to expiration; renew the refresh token
                 # Without refresh token valid, session is done (response "non auth")
                 # Front redirect to /login without sending 401 console error
 #END INDENT ADD BY SEB
             except (InvalidToken, AuthenticationFailed, TokenError):
-                # cas access token expiré ou invalide
-                # on va taper sur le refresh token
+                # Access token is expired or invalid
+                # Try the refresh token
                 pass
 
-        # ensuite essayer de restaurer la session avec le refresh token
+        # Then try to restore the session using the refresh token
         refresh_cookie = request.COOKIES.get("refresh_token")
 
         if refresh_cookie:
             try:
-                refresh = RefreshToken(refresh_cookie) #vérif si valide et si non blacklisé
+                refresh = RefreshToken(refresh_cookie) # Check that it is valid and not blacklisted
                 user = jwt_auth.get_user(refresh)
 
             except (InvalidToken, AuthenticationFailed, TokenError):
-                # cas où refresh expiré, invalide, blacklisté
-                # ou cas où utilisateur non autorisé
+                # Refresh token is expired, invalid, or blacklisted,
+                # or the user is unauthorized
                 pass
 
             else:
-                # refresh valide : généreration d'un nouvel access token
+                # Refresh token is valid: generate a new access token
                 new_access = refresh.access_token
 
-                #contrat disponible ici
+                # Contract available here
                 response = Response({
                     "authenticated": True,
                     "user": CurrentUserSerializer(user).data,
                 })
 
-                # update configuration existante
+                # Update the existing configuration
                 set_jwt_cookie(
                     response,
                     "access_token",
@@ -273,7 +273,7 @@ class AuthSessionView(APIView):
 
                 return response
 
-        # cas où aucun token ne peut restaurer la session
+        # No token can restore the session
         return Response({
             "authenticated": False,
             "user": None,

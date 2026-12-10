@@ -8,7 +8,7 @@ from rest_framework import serializers
 from core.models.friendship import Friendship, FriendshipStatus
 from core.models.user import User
 
-# valider et créer une invitation
+# Validate and create a friend request
 class FriendshipRequestSerializer(serializers.ModelSerializer):
     addressee = serializers.PrimaryKeyRelatedField(
         queryset = User.objects.all(),
@@ -56,7 +56,7 @@ class FriendshipRequestSerializer(serializers.ModelSerializer):
         )
 
 
-# fournit les informations pour afficher les invitations
+# Provides the information needed to display friend requests
 class FriendshipListSerializer(serializers.ModelSerializer):
     requester_username = serializers.CharField(
         source="requester.username",

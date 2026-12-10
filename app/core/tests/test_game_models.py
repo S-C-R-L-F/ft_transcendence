@@ -1,12 +1,12 @@
 from django.db import (
-    IntegrityError, #permet de vérifier qu'une contrainte sql refuse une insertion invalide
-    transaction, # permet d'isoler une erreur sql pour que la transaction du test reste utilisale
+    IntegrityError, #allows verifying that an SQL constraint rejects an invalid insert
+    transaction, #isolates an SQL error so the test transaction remains usable
 )
 
-# une transaction est un ensemble d'opérations sur la bdd qui doivent être exécutées comme un tout
-# son fonctionnement est par principe :
-# - commit : toutes les opérations sont validées
-# - rollback : si une opération échoue, toutes les modifications de la transaction sont annulées.
+#a transaction is a set of database operations that must be executed as one unit
+#its behavior is based on:
+# - commit: all operations are validated
+# - rollback: if an operation fails, all transaction changes are undone.
 
 from django.test import TestCase
 
@@ -55,14 +55,14 @@ class PartyModelTest(GameTestBase):
 
     def test_cannot_create_party_with_same_player(self):
         with self.assertRaises(IntegrityError):
-            with transaction.atomic(): #transaction.atomic créé un point de sauvegarde qui permet d'isoler l'échec
+            with transaction.atomic(): #transaction.atomic creates a savepoint that isolates the failure
                 Party.objects.create(
                     player_1=self.player_1,
                     player_2=self.player_1,
                 )
-# vu que mariadb rejette une insertion, django throw une interity error, donc il faut vérifier que mariadb refuse l'insertion
-# assert raise vérifie que mariadb refuse l'insertion
-# transaction.atomic permet de gérer proprement l'échec sql
+#because MariaDB rejects an insert, Django raises an integrity error; therefore we verify that MariaDB rejects the insert
+#assertRaises verifies that MariaDB rejects the insert
+#transaction.atomic allows the SQL failure to be handled cleanly
 
 class GameSessionModelTest(GameTestBase):
 

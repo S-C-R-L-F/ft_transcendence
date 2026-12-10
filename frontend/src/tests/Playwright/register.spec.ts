@@ -1,52 +1,52 @@
 /*
- * Tests d'inscription :
+ * Registration tests:
  *
- * 1. Navigation vers la page d'inscription
- * 2. Vérification de l'infobulle du nom d'utilisateur
- * 3. Vérification de l'infobulle du mot de passe
- * 4. Verification à chaque étapes de la désactivation du bouton envoyer(submit) si un champ est invalide
- * 5. Saisie d'un nom d'utilisateur invalide et vérification du message d'erreur
- * 6. Saisie d'un nom d'utilisateur valide
- * 7. Saisie d'une adresse e-mail invalide et vérification du message d'erreur
- * 8. Saisie d'une adresse e-mail valide
- * 9. Saisie d'un mot de passe invalide et vérification du message d'erreur
- * 10. Saisie d'un mot de passe valide
- * 11. Verification du boutton eyeButton pour afficher/masquer le mot de passe
- * 12. Saisie d'un mot de passe de confirmation différent et vérification du message d'erreur
- * 13. Saisie d'un mot de passe de confirmation valide
- * 14. Verification du boutton eyeButton pour afficher/masquer le mot de passe
- * 15. Envoi du formulaire d'inscription
- * 16. Vérification de la redirection vers la page de connexion
- * 17. Connexion avec le nom d'utilisateur créé
- * 18. Vérification de la redirection vers le dashboard
- * 19. Enregistrement des identifiants de test dans src/tests/test-users.jsonl
+ * 1. Navigate to the registration page
+ * 2. Check the username tooltip
+ * 3. Check the password tooltip
+ * 4. Check at each step that the submit button is disabled if a field is invalid
+ * 5. Enter an invalid username and check the error message
+ * 6. Enter a valid username
+ * 7. Enter an invalid email address and check the error message
+ * 8. Enter a valid email address
+ * 9. Enter an invalid password and check the error message
+ * 10. Enter a valid password
+ * 11. Check the eyeButton for showing/hiding the password
+ * 12. Enter a mismatched confirmation password and check the error message
+ * 13. Enter a valid confirmation password
+ * 14. Check the eyeButton for showing/hiding the password
+ * 15. Submit the registration form
+ * 16. Check the redirect to the login page
+ * 17. Log in with the created username
+ * 18. Check the redirect to the dashboard
+ * 19. Save the test credentials in src/tests/test-users.jsonl
  * 
- * Scénarios non couverts par ces tests :
- *    - erreur serveur pendant l'inscription ;
- *    - serveur inaccessible pendant l'inscription.
+ * Scenarios not covered by these tests:
+ *    - server error during registration;
+ *    - server unreachable during registration.
  * 
 
- *  doit avoir un utilisateur existant
+ *  must have an existing user
  *  const alreadyUsedname = `helloOOO`;${id}
  *  const alreadyUsedEmail = `hello@yahoo.fr;
  */
 
-//print les retour du backend dans le terminal
+// Print backend responses in the terminal.
 import { test, expect } from './fixtures_Log_Back';
 import { type Page } from '@playwright/test';
-// donne accès aux opérations sur les fichiers avec async/await
+// Provides access to file operations with async/await.
 import { appendFile } from 'node:fs/promises';
 import { goToRegister, goToLocalhost, waitPageSettled  } from './helpers'
 
-//renvoie nombre de millisecondes écoulées depuis le 01/01/1970(13 caractere)
+// Returns the number of milliseconds elapsed since 01/01/1970 (13 characters).
 // const id = Date.now();
 
-const existingUsername = 'hello66';     // existe en base (confirmé par la sortie API)
+const existingUsername = 'hello66';     // Exists in the database (confirmed by the API output).
 const existingEmail = 'Hello66@yahoo.fr';  // existe en base
 
 const password = 'aaaaaaA0&';
 
-// Remplit le formulaire : valeurs valides et uniques par défaut
+// Fill in the form: valid and unique values by default.
 async function fillRegisterForm(page: Page, fields: { username?: string; email?: string; pwd?: string; confirm?: string; terms?: boolean } = {})
 {
 	const id = Date.now();
@@ -58,7 +58,7 @@ async function fillRegisterForm(page: Page, fields: { username?: string; email?:
 		await page.locator('#acceptTerms').check();
 }
 
-// Inscription refusée : message exact, reste sur /register, bouton réactivé, pas de session
+// Registration rejected: exact message, remain on /register, button re-enabled, no session.
 async function expectRegisterRefused(page: Page, expectedMessage: string)
 {
 	const alert = page.locator('.alert.alert-danger');
@@ -69,8 +69,8 @@ async function expectRegisterRefused(page: Page, expectedMessage: string)
 	await expect(page.locator('header img[alt="headerLogo"]')).toBeVisible();
 }
 
-// ATTENTION mis en 1ere position, sinon ne passe pas avec Opera
-// Test 15 : état initial, message des CGU, lien des CGU
+// NOTE: placed first because otherwise it does not pass in Opera.
+// Test 15: initial state, terms message, terms link.
 // test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
 // 	console.log('\x1b[36m Test 15 aucune erreur au chargement, message CGU, lien CGU dans un nouvel onglet');
 // 	await goToRegister(page);
@@ -79,15 +79,15 @@ async function expectRegisterRefused(page: Page, expectedMessage: string)
 // 		await expect.soft(page.getByTestId(id), `${id} visible au chargement`).toBeHidden();
 // 	await expect(page.locator('#submitBtn')).toBeDisabled();
 
-// 	// Le message des CGU n'apparaît pas tant que le reste du formulaire est invalide
+// 	// The terms message does not appear while the rest of the form is invalid.
 // 	await page.locator('#userName').fill('abc');
 // 	await expect(page.getByTestId('invalid-feedback5')).toBeHidden();
 
-// 	// Formulaire valide sans la case : message visible
+// 	// Valid form without the checkbox: message is visible.
 // 	await fillRegisterForm(page, { terms: false });
 // 	await expect(page.getByTestId('invalid-feedback5')).toBeVisible();
 
-// 	// Le lien s'ouvre dans un nouvel onglet et le formulaire reste intact
+// 	// The link opens in a new tab and the form remains intact.
 // 	const [newTab] = await Promise.all([
 // 		page.context().waitForEvent('page'),
 // 		page.getByRole('link', { name: /conditions générales d'utilisation/i }).click(),
@@ -97,7 +97,7 @@ async function expectRegisterRefused(page: Page, expectedMessage: string)
 // 	await expect(page).toHaveURL(/register/);
 // });
 
-// Test 1: Test d'acces à la page register avec verif de tous les elements
+// Test 1: open the register page and verify all elements.
 test('Test 1 check homeview + accés à la page register', async ({ page }) => {
   console.log('\x1b[36m Test 1 check homeview + accés à la page register');
   await page.goto('https://localhost:8443/');
@@ -112,7 +112,7 @@ test('Test 1 check homeview + accés à la page register', async ({ page }) => {
   await expect(page.getByText("Créez votre compte")).toBeVisible();
 })
 
-// Test du liens "← retour au dashboard" (Dashboard.vue)
+// Test the "← back to dashboard" links (Dashboard.vue).
 test('Test 2 : Verifie le boutton retour au dashboard', async ({ page }) =>
 {
   await goToRegister(page);
@@ -129,11 +129,11 @@ test('Test 2 : Verifie le boutton retour au dashboard', async ({ page }) =>
   await expect(page).toHaveURL('/');
 })
 
-// Test 3: Test des elements du formulaire de register (infobulles/eyeButton/message d'erreur des input invalides)
+// Test 3: register form elements (tooltips/eyeButton/error message for invalid inputs).
 test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async ({ page }) => {
   console.log('\x1b[36m test 3 chek element de la page register');
   await goToRegister(page);
-  // Test de l'infobulle "Nom d'utilisateur"
+  // Test the "Nom d'utilisateur" tooltip.
   console.log('\x1b[36m  - test 3.1 chek infobulle nom d\'utilisateur');
   const usernameInfoIcon = page
     .locator('label[for="userName"]')
@@ -144,7 +144,7 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   await usernameInfoIcon.hover();
   await expect(page.getByRole('tooltip')).toContainText(
     "Sont autorisées: Chiffres et Lettres(majuscules/minuscules). Minimum 6 caractères, Maximum 15 caractères.");
-  // Test de l'infobulle password
+  // Test the password tooltip.
   console.log('\x1b[36m  - test 3.2 chek infobulle password');
   const passwordInfoIcon = page
     .locator('label[for="userPassword"]')
@@ -157,7 +157,7 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   const passwordTooltip = page.locator('[role="tooltip"]').filter({ hasText: 'Minimum 8 caractères, Maximum 40 caractères.' });
   await expect(passwordTooltip).toBeVisible();
   await expect(passwordTooltip).toContainText('Au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
-  // Test de l'icône "oeil" pour afficher/masquer le mot de passe
+  // Test the "eye" icon to show/hide the password.
   console.log('\x1b[36m  - test 3.4 chek icône oeil password');
   const eyeButton = page.locator('button[aria-controls="userPassword"]');
   await expect(eyeButton).toBeVisible();
@@ -173,7 +173,7 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   await eyeButton.click();
   await expect(passwordInput).toHaveAttribute('type', 'password');
   await expect(eyeButton).toHaveAccessibleName('Afficher le mot de passe');
-  // Test de l'icône "oeil" pour afficher/masquer la confirmation du mot de passe
+  // Test the "eye" icon to show/hide the password confirmation.
   console.log('\x1b[36m  - test 3.5 chek icône oeil password confirmation');
   const eyeButton2 = page.locator('button[aria-controls="userPassword2"]');
    await expect(eyeButton2).toBeVisible();
@@ -191,11 +191,11 @@ test('Test 3 infobulles/eyeButton/message d\'erreur des input invalides', async 
   await expect(eyeButton2).toHaveAccessibleName('Afficher le mot de passe');
 })
 
-// Test 4 : tentative de register avec differents userNames invalides + log reussi
+// Test 4: attempt to register with different invalid userNames, then log in successfully.
 const badUserNames= [
-    'h',                 // trop court
-    'Hello',             // trop court
-    'Hello01234567890',  // trop long
+    'h',                 // too short
+    'Hello',             // too short
+    'Hello01234567890',  // too long
     'Hello 0123',
     'Hell@o0123',
     'Hel!lo0123',
@@ -229,21 +229,21 @@ test('Test 4 nom d\'utilisateur invalide', async ({ page }) => {
     await usernameInput.fill(badUserName);
     await usernameInput.blur();
     await expect(usernameInput).toHaveClass(/is-invalid/);
-    // await page.waitForTimeout(1000); // laisse le temps au front de réagir
+    // await page.waitForTimeout(1000); // Give the frontend time to react.
     // console.log(await page.locator('body').innerText());
     const errorMessage = page.getByTestId('invalid-feedback1');
     await expect(errorMessage).toBeVisible();
     await expect(errorMessage).toHaveText('Veuillez respecter le format demandé.');
     await expect(submitButton).toBeDisabled();
   }
-  // click input username + fill username OK
+  // Click the username input and fill in a valid username.
   await usernameInput.fill(username);
 
   await submitButton.click();
   await expect(page).toHaveURL(/login/);
 })
 
-// Test 5 : tentative de register avec differents email invalides + log reussi
+// Test 5: attempt to register with different invalid emails, then log in successfully.
 const badMails= [
     '@yahoo.fr',
     'Hello66@',
@@ -291,25 +291,25 @@ test('Test 5 email invalide', async ({ page }) => {
     await expect(errorMessage).toHaveText('Veuillez saisir une adresse mail valide.');
     await expect(submitButton).toBeDisabled();
   }
-  // click input mail + fill mail OK
+  // Click the email input and fill in a valid email.
   await emailInput.fill(email);
 
   await submitButton.click();
   await expect(page).toHaveURL(/login/);
 })
 
-// Test 6 : tentative de register avec differents password invalides + log reussi
+// Test 6: attempt to register with different invalid passwords, then log in successfully.
 const badPasswords = [
-    'abc',            // trop court
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@', // trop long
-    'abcdefgh1!',     // pas de majuscule
-    'ABCDEFGH1!',     // pas de minuscule
-    'Abcdefgh!',      // pas de chiffre
-    'Abcdefgh1',      // pas de caractère spécial
-    'aaaaaaaa',       // juste des lettres minuscules
-    'AAAAAAAA',       // juste des lettres majuscules
-    '0123456789',     // juste des chiffres
-    'ˇ~#{[|`^]}',     // juste des caractères spéciaux
+    'abc',            // too short
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLm0@', // too long
+    'abcdefgh1!',     // No Uppercase
+    'ABCDEFGH1!',     // No Lowercase
+    'Abcdefgh!',      // No digit
+    'Abcdefgh1',      // No special character
+    'aaaaaaaa',       // Lowercase letters only.
+    'AAAAAAAA',       // Uppercase letters only.
+    '0123456789',     // Digits only.
+    'ˇ~#{[|`^]}',     // Special characters only.
     '',
   ];
 test('Test 6 : password invalide', async ({ page }) => {
@@ -347,14 +347,14 @@ test('Test 6 : password invalide', async ({ page }) => {
     await expect(errorMessage).toHaveText('Veuillez respecter le format demandé.');
     await expect(submitButton).toBeDisabled();
   }
-  // click input password + fill password OK
+  // Click the password input and fill in a valid password.
   await passwordInput.fill(password);
   
   await submitButton.click();
   await expect(page).toHaveURL(/login/);
 })
 
-// Test 7 : tentative de register avec differents password confirmation invalides + log reussi
+// Test 7: attempt to register with different invalid confirmation passwords, then log in successfully.
 const ConfbadPasswords = [
     'aaaaaaA0',
     'aaaaaaA&',
@@ -397,7 +397,7 @@ test('Test 7 : password confirmation invalide', async ({ page }) => {
     await expect(errorMessage).toHaveText('Les mots de passe ne correspondent pas.');
     await expect(submitButton).toBeDisabled();
   }
-  // click input password + fill password OK
+  // Click the password input and fill in a valid password.
   await confPasswordInput.fill(password);
 
   await submitButton.click();
@@ -432,14 +432,14 @@ test('Test 8 : checkBox non cochée', async ({ page }) => {
     await expect(errorMessage).toHaveText('Veuillez accepter les CGU.');
     await expect(submitButton).toBeDisabled();
 
-  // click input password + fill checkBox OK
+  // Click the password input and fill in the checkbox correctly.
   await acceptTermsCheckbox.click();
 
   await submitButton.click();
   await expect(page).toHaveURL(/login/);
 })
 
-// Test 9 : inscription avec connexion depuis la page d'acceuil
+// Test 9: register and log in from the home page.
 test('Test 9 inscription avec connexion', async ({ page }) => {
   const id = Date.now();
   console.log('\x1b[36m Test 9 inscription avec connexion');
@@ -463,7 +463,7 @@ test('Test 9 inscription avec connexion', async ({ page }) => {
   const confPasswordInput = page.locator('#userPassword2');
   const submitButton2 = page.locator('#submitBtn');
 
-  // message pour input username KO
+  // Error message for an invalid username input.
   await usernameInput.fill(username);
   await emailInput.fill(email);
   await passwordInput.fill(password);
@@ -474,13 +474,13 @@ test('Test 9 inscription avec connexion', async ({ page }) => {
   await expect(page).toHaveURL(/login/);
   
   const submitButton3 = page.locator('#submitBtn');
-  // Test de la connexion avec le nouvel utilisateur créé
+  // Test logging in with the newly created user.
   await emailInput.fill(email);
   await passwordInput.fill(password);
   await submitButton3.click();
   await expect(page).toHaveURL(/dashboard/);
 
-  // Enregistre le nouvel utilisateur dans le fichier test-users.jsonl
+  // Save the new user to the test-users.jsonl file.
   await appendFile(
     'src/tests/test-users.jsonl',
     JSON.stringify({ username, email, password }) + '\n'
@@ -508,11 +508,11 @@ test('Test 12 register avec pseudo ET email déjà utilisés', async ({ page }) 
 	await goToRegister(page);
 	await fillRegisterForm(page, { username: existingUsername, email: existingEmail });
 	await page.locator('#submitBtn').click();
-	// extractBackendMessage colle les messages avec un espace (ordre du back : pseudo puis email)
+	// extractBackendMessage joins messages with a space (backend order: username, then email).
 	await expectRegisterRefused(page, "Ce nom d'utilisateur est déjà utilisé. Cette adresse email est déjà utilisée.");
 });
 
-// Test 13 : limites des champs (USERNAME_REGEX 6-15, MAIL_REGEX sans "..", PASSWORD_REGEX 8-40 sans espace)
+// Test 13: field limits (USERNAME_REGEX 6-15, MAIL_REGEX without "..", PASSWORD_REGEX 8-40 with no spaces).
 type FieldCase = { label: string; value: string; valid: boolean };
 
 const usernameCases: FieldCase[] = [
@@ -563,7 +563,7 @@ test('Test 13 : limites du pseudo, de l\'email et du mot de passe', async ({ pag
 	await checkFieldCases(page, '#userPassword', 'invalid-feedback3', passwordCases);
 });
 
-// Test 14 : la confirmation est revérifiée quand on modifie le 1er mot de passe
+// Test 14: confirmation is checked again when the first password is changed.
 test('Test 14 : confirmation revérifiée après modification du mot de passe', async ({ page }) => {
 	console.log('\x1b[36m Test 14 confirmation invalidée quand le mot de passe change');
 	await goToRegister(page);
@@ -574,38 +574,38 @@ test('Test 14 : confirmation revérifiée après modification du mot de passe', 
 	await expect(confirm).not.toHaveClass(/is-invalid/);
 	await expect(page.locator('#submitBtn')).toBeEnabled();
 
-	await page.locator('#userPassword').fill('bbbbbbB1&'); // ne correspond plus à la confirmation
+	await page.locator('#userPassword').fill('bbbbbbB1&'); // No longer matches the confirmation.
 	await expect(confirm).toHaveClass(/is-invalid/);
 	await expect(page.getByTestId('invalid-feedback4')).toBeVisible();
 	await expect(page.locator('#submitBtn')).toBeDisabled();
 });
 
-//Test 15 mis en 1ere position car sinon ne passe pas avec Opera
+// Test 15 is placed first because otherwise it does not pass in Opera.
 test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
 	console.log('\x1b[36m Test 15 aucune erreur au chargement, message CGU, lien CGU dans un nouvel onglet');
 	await goToRegister(page);
-	await waitPageSettled(page);   // /register finit de charger (IconButton, styles...) avant les vérifications
+	await waitPageSettled(page);   // Wait for /register to finish loading (IconButton, styles...) before the checks.
 
 	for (const id of ['invalid-feedback1', 'invalid-feedback2', 'invalid-feedback3', 'invalid-feedback4', 'invalid-feedback5'])
 		await expect.soft(page.getByTestId(id), `${id} visible au chargement`).toBeHidden();
 	await expect(page.locator('#submitBtn')).toBeDisabled();
 
-	// Le message des CGU n'apparaît pas tant que le reste du formulaire est invalide
+	// The terms message does not appear while the rest of the form is invalid.
 	await page.locator('#userName').fill('abc');
 	await expect(page.getByTestId('invalid-feedback5')).toBeHidden();
 
-	// Formulaire valide sans la case : message visible
+	// Valid form without the checkbox: message is visible.
 	await fillRegisterForm(page, { terms: false });
 	await expect(page.getByTestId('invalid-feedback5')).toBeVisible();
 
-	// Le lien s'ouvre dans un nouvel onglet et le formulaire reste intact
+	// The link opens in a new tab and the form remains intact.
 	const termsLink = page.getByRole('link', { name: /conditions générales d'utilisation/i });
 	await expect(termsLink).toHaveAttribute('target', '_blank');
 	await expect(termsLink).toHaveAttribute('href', /terms/);
 
 	if (test.info().project.name === 'opera')
 	{
-		// Opera : Playwright ne voit pas toujours le nouvel onglet, on clique sans l'attendre
+		// Opera: Playwright does not always detect the new tab, so click without waiting for it.
 		await termsLink.click();
 	}
 	else
@@ -616,11 +616,11 @@ test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
 		]);
 		await newTab.waitForLoadState();
 		await expect(newTab).toHaveURL(/terms/);
-		await waitPageSettled(newTab);   // le nouvel onglet finit de charger avant d'être fermé
+		await waitPageSettled(newTab);   // Let the new tab finish loading before closing it.
 		await newTab.close();
 	}
 
-	// Dans tous les cas, la page d'origine n'a pas bougé et le formulaire n'a pas été vidé
+	// In all cases, the original page has not moved and the form has not been cleared.
 	await expect(page).toHaveURL(/register/);
 	await expect(page.locator('#userName')).not.toHaveValue('');
 	await expect(page.locator('#userMail')).not.toHaveValue('');
@@ -629,7 +629,7 @@ test('Test 15 : état initial, message et lien des CGU', async ({ page }) => {
 	await expect(page.locator('#acceptTerms')).not.toBeChecked();   // fillRegisterForm({ terms: false })
 });
 
-// Test 16 : la touche Entrée n'envoie pas un formulaire invalide
+// Test 16: the Enter key does not submit an invalid form.
 test('Test 16 : Entrée n\'envoie pas un formulaire invalide', async ({ page }) => {
 	console.log('\x1b[36m Test 16 Entrée avec un formulaire invalide : aucune requête');
 	let registerCalls = 0;
@@ -638,13 +638,13 @@ test('Test 16 : Entrée n\'envoie pas un formulaire invalide', async ({ page }) 
 	await goToRegister(page);
 	await fillRegisterForm(page, { pwd: 'abc' });
 	await page.locator('#userPassword2').press('Enter');
-	await page.waitForTimeout(500); // laisse le temps à une requête indésirable de partir
+	await page.waitForTimeout(500); // Give any unintended request time to be sent.
 
 	expect(registerCalls, 'inscription envoyée avec un mot de passe invalide').toBe(0);
 	await expect(page).toHaveURL(/register/);
 });
 
-// Test 17 : back injoignable
+// Test 17: backend unreachable.
 test('Test 17 : back injoignable à l\'inscription', async ({ page }) => {
 	console.log('\x1b[36m Test 17 register avec back injoignable');
 	console.log('simulation d\'une coupure réseau');
@@ -659,7 +659,7 @@ test('Test 17 : back injoignable à l\'inscription', async ({ page }) => {
 	await expect(page.locator('#submitBtn')).toBeEnabled();
 });
 
-// Test 18 : pas de double envoi + l'alerte disparaît au nouvel essai (réponses 202 simulées : aucun compte créé)
+// Test 18: no double submission + alert disappears on retry (simulated 202 responses: no account created).
 test('Test 18 : pas de double envoi, alerte effacée au nouvel essai', async ({ page }) => {
 	console.log('\x1b[36m Test 18 un seul envoi à la fois, alerte effacée quand on réessaie');
 	await goToRegister(page);
@@ -668,7 +668,7 @@ test('Test 18 : pas de double envoi, alerte effacée au nouvel essai', async ({ 
 	await page.route('**/api/register/', async route => {
 		registerCalls++;
 		if (registerCalls === 2)
-			await new Promise(resolve => setTimeout(resolve, 1500)); // 2e réponse lente
+			await new Promise(resolve => setTimeout(resolve, 1500)); // Second slow response.
 		await route.fulfill({
 			status: 202,
 			contentType: 'application/json',
@@ -687,10 +687,10 @@ test('Test 18 : pas de double envoi, alerte effacée au nouvel essai', async ({ 
 	await submitButton.click();
 	await expect(alert).toHaveText('Cette adresse email est déjà utilisée.');
 
-	await submitButton.click();                           // 2e envoi, réponse lente
-	await expect(alert).toBeHidden();                     // effacée dès l'envoi
-	await expect(submitButton).toBeDisabled();            // bloqué pendant l'attente
-	await page.locator('#userPassword2').press('Enter');  // tentative ignorée
-	await expect(alert).toBeVisible();                    // la réponse du 2e envoi arrive
+	await submitButton.click();                           // Second submission, slow response.
+	await expect(alert).toBeHidden();                     // Cleared as soon as the request is sent.
+	await expect(submitButton).toBeDisabled();            // Disabled while waiting.
+	await page.locator('#userPassword2').press('Enter');  // Attempt ignored.
+	await expect(alert).toBeVisible();                    // The second submission's response arrives.
 	expect(registerCalls, 'envois en trop pendant l\'attente').toBe(2);
 });

@@ -18,7 +18,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
     username = username_field()
 
     password = serializers.CharField(
-        write_only=True, #write only ne renvoie jamais 	ce champ dans une réposne sérialisée (on passera par le manager de django)
+        write_only=True, # write_only never includes this field in a serialized response (we use Django's manager instead)
         # validators=[validate_password],
         max_length=40,
         error_messages={
@@ -38,17 +38,17 @@ class UserRegisterSerializer(serializers.ModelSerializer):
             "password",
             "password_confirm",
         ]
-        #les champs username et email sont déclarés unique=true dans le model.
-        # DRF associe automatiquement un validateur d'unicité
-        # validators:[] désactive ces validateurs pour les champs spécifiés dans ce serializer
-        # sans supprimer les contraintes de bdd ni les autres verif de format
-        # => force les méthodes custom à prendre le relai
+        # The username and email fields are declared unique=True in the model.
+        # DRF automatically assigns a uniqueness validator.
+        # validators=[] disables these validators for the fields specified in this serializer.
+        # Without removing database constraints or other format validations
+        # => Forces the custom methods to handle validation instead
         extra_kwargs = {
             "email": {"validators": []},
         }
 
     def validate_username(self, value):
-        # vérifie si le username existe déjà, indépendamment de la casse
+        # Check whether the username already exists, regardless of case
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError(
                 "Ce nom d'utilisateur est déjà utilisé."
@@ -57,7 +57,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate_email(self, value):
-        # vérifie si l'email existe déjà, indépendamment de la casse
+        # Check whether the email already exists, regardless of case
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "Cette adresse email est déjà utilisée."
@@ -65,7 +65,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
 
         return value
 
-    # DRF appelle validate() après les validations individuelles des champs.
+    # DRF calls validate() after validating each individual field.
     def validate(self, attrs):
         password = attrs["password"]
 
@@ -102,7 +102,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         validated_data.pop("password_confirm")
 
 
-	#on passe par une méthode de AbstractUser
+	# Use a method from AbstractUser
         user = User.objects.create_user(
             username=validated_data["username"],
             email=validated_data["email"],

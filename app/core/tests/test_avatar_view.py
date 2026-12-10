@@ -1,13 +1,13 @@
-# override_settings de django pour pouvoir remplacer une config par une config de test
-# => évite de supprimer les vrais avatars en base
+# override Django settings to replace configuration with test configuration
+# => avoids deleting real avatars from the database
 
-# premier upload png : 200, fichier enregistré
-# remplacement avatar : 200, ancien fichier supprimé
-# image invalide : 202, success=False, avatar actuel conservé
-# upload sans jwt : 401
-# uplad sans csrf : 403
-# upload sans fichier : 202, success=False
-# échec de sauvegarde en base : nouveau fichier delete, ancien conservé
+# first PNG upload: 200, file saved
+# avatar replacement: 200, old file deleted
+# invalid image: 202, success=False, current avatar kept
+# upload without JWT: 401
+# upload without CSRF: 403
+# upload without a file: 202, success=False
+# database save failure: new file deleted, old file kept
 
 import shutil
 import tempfile
@@ -32,15 +32,15 @@ from core.models.user import User
 class CurrentUserAvatarTests(APITestCase):
 
     def setUp(self):
-        # tmp dir : ne pas toucher au vrai volume
-        self.media_dir = tempfile.mkdtemp() # pour les img de test uniquement
+        # tmp dir: do not touch the real volume
+        self.media_dir = tempfile.mkdtemp() # for test images only
         self.override = override_settings(MEDIA_ROOT=self.media_dir)
         self.override.enable()
-        # remplace temporairement MEDIA_ROOT
+        # temporarily replaces MEDIA_ROOT
 
-        self.addCleanup(self.override.disable) #addCleanup = enregistre des manip de nettoyage en fin de test
+        self.addCleanup(self.override.disable) #addCleanup registers cleanup operations at the end of the test
         self.addCleanup(shutil.rmtree, self.media_dir)
-        # shutil.rmtree : suppr dossier temporaire et son contenu
+        # shutil.rmtree: delete temporary directory and its contents
 
         self.user = User.objects.create_user(
             email="avatar@example.com",
@@ -51,16 +51,16 @@ class CurrentUserAvatarTests(APITestCase):
         self.url = reverse("current-user-avatar")
         self.client = APIClient(enforce_csrf_checks=True)
 
-        # simulation de cookie access_token utilisé
-        token = AccessToken.for_user(self.user) # génère un vrai access token simplejwt pour le user de test
+        # simulation of an access_token cookie being used
+        token = AccessToken.for_user(self.user) # generate a real SimpleJWT access token for the test user
         self.client.cookies[settings.JWT_ACCESS_COOKIE] = str(token)
 
-        # init CSRF
+        # initialize CSRF
         self.client.get(reverse("csrf"))
         self.csrf_token = self.client.cookies["csrftoken"].value
 
     def create_image(self):
-        # créé une image PNG en buffer
+        # create a PNG image in a buffer
         buffer = BytesIO()
         Image.new("RGB", (64, 64)).save(buffer, format="PNG")
 
@@ -81,14 +81,14 @@ class CurrentUserAvatarTests(APITestCase):
             HTTP_X_CSRFTOKEN=self.csrf_token,
         )
 
-    # premier upload png : 200, fichier enregistré et associé au compte
+    # first PNG upload: 200, file saved and associated with the account
     def test_upload_avatar_success(self):
         response = self.upload_avatar()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIs(response.data["success"], True)
         self.assertEqual(response.data["detail"], "Avatar mis à jour.")
-        self.user.refresh_from_db() # recharge l'utilisateur depuis mariadb
+        self.user.refresh_from_db() # reload the user from MariaDB
 
         self.assertTrue(self.user.avatar)
         self.assertTrue(
@@ -103,7 +103,7 @@ class CurrentUserAvatarTests(APITestCase):
             expected_url,
         )
 
-    # remplacement avatar : 200, ancien fichier supprimé
+    # avatar replacement: 200, old file deleted
     def test_replace_avatar(self):
         self.upload_avatar()
 
@@ -125,14 +125,14 @@ class CurrentUserAvatarTests(APITestCase):
             self.user.avatar.storage.exists(new_avatar)
         )
 
-    # image invalide : 400, avatar actuel conservé
+    # invalid image: 400, current avatar kept
     def test_invalid_image_keeps_old_avatar(self):
         self.upload_avatar()
 
         self.user.refresh_from_db()
         old_avatar = self.user.avatar.name
 
-        #SimpleUploadedFile simule un fichier envoyé par un user
+        #SimpleUploadedFile simulates a file uploaded by a user
         invalid_file = SimpleUploadedFile(
             "fake.png",
             b"not an image",
@@ -152,7 +152,7 @@ class CurrentUserAvatarTests(APITestCase):
             self.user.avatar.storage.exists(old_avatar)
         )
 
-    # upload sans jwt : 401
+    # upload without JWT: 401
     def test_upload_without_authentication(self):
         self.client.cookies.pop(settings.JWT_ACCESS_COOKIE, None)
 
@@ -163,7 +163,7 @@ class CurrentUserAvatarTests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-    # upload sans csrf : 403
+    # upload without CSRF: 403
     def test_upload_without_csrf(self):
         response = self.client.put(
             self.url,
@@ -176,7 +176,7 @@ class CurrentUserAvatarTests(APITestCase):
             status.HTTP_403_FORBIDDEN,
         )
 
-    # upload sans fichier : 400
+    # upload without a file: 400
     def test_upload_without_file(self):
         response = self.client.put(
             self.url,
@@ -189,7 +189,7 @@ class CurrentUserAvatarTests(APITestCase):
         self.assertIs(response.data["success"], False)
         self.assertIn("avatar", response.data["errors"])
 
-    # échec de sauvegarde en base : nouveau fichier delete, ancien conservé
+    # database save failure: new file deleted, old file kept
     def test_database_error_keeps_old_avatar(self):
         self.upload_avatar()
 
@@ -197,7 +197,7 @@ class CurrentUserAvatarTests(APITestCase):
         old_avatar = self.user.avatar.name
         storage = self.user.avatar.storage
 
-        # simuler une erreur lors de user.save() : patch remplace une méthode pour générer une erreur
+        # simulate an error during user.save(): patch replaces a method to generate an error
         with patch.object(User, "save", side_effect=RuntimeError):
             with self.assertRaises(RuntimeError):
                 self.upload_avatar()
@@ -207,14 +207,14 @@ class CurrentUserAvatarTests(APITestCase):
         self.assertEqual(self.user.avatar.name, old_avatar)
         self.assertTrue(storage.exists(old_avatar))
 
-        # Aucun nouveau fichier ne doit rester dans avatars/
+        # No new file should remain in avatars/
         self.assertEqual(
             storage.listdir("avatars")[1],
             [old_avatar.split("/")[-1]],
         )
 
     
-    # DELETE : supprime la référence en BDD et le fichier
+    # DELETE: removes the reference in the database and the file
     def test_delete_avatar_success(self):
         self.upload_avatar()
 
@@ -234,7 +234,7 @@ class CurrentUserAvatarTests(APITestCase):
         self.assertFalse(self.user.avatar)
         self.assertFalse(storage.exists(old_avatar))
 
-    # DELETE répété : doit toujours fonctionner
+    # repeated DELETE: should always work
     def test_delete_avatar_twice(self):
         self.upload_avatar()
 
@@ -250,7 +250,7 @@ class CurrentUserAvatarTests(APITestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.avatar)
 
-    # DELETE sans authentification
+    # DELETE without authentication
     def test_delete_without_authentication(self):
         self.client.cookies.pop(settings.JWT_ACCESS_COOKIE, None)
 
@@ -264,7 +264,7 @@ class CurrentUserAvatarTests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-    # DELETE sans CSRF
+    # DELETE without CSRF
     def test_delete_without_csrf(self):
         self.upload_avatar()
 
@@ -278,7 +278,7 @@ class CurrentUserAvatarTests(APITestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.avatar)
 
-    # Erreur en BDD : l'ancien fichier doit être conservé
+    # Database error: the old file must be kept
     def test_delete_database_error(self):
         self.upload_avatar()
 

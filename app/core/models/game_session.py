@@ -1,8 +1,8 @@
 
 from django.db import models
 
-#chaque game_session représente une manche
-# la session conserve le déroulement du jeu
+# Each game_session represents a round
+# The session stores the game's progress
 
 class GameSessionStatus(models.TextChoices):
     RUNNING = "RUNNING", "Running"
@@ -26,10 +26,10 @@ class GameSession(models.Model):
         related_name="sessions",
     )
 
-    # 1 : player_1 joue X ; 2 : player_2 joue X
+    # 1: player_1 plays X; 2: player_2 plays X
     x_player_slot = models.PositiveSmallIntegerField()
 
-    # Plateau : X, O ou . pour une case vide
+    # Board: X, O, or . for an empty cell
     board = models.CharField(
         max_length=9,
         default=".........",
@@ -47,7 +47,7 @@ class GameSession(models.Model):
         default=GameSessionStatus.RUNNING,
     )
 
-    # 1 ou 2 pour le gagnant, NULL pour une égalité
+    # 1 or 2 for the winner, NULL for a draw
     winner_slot = models.PositiveSmallIntegerField(
         null=True,
         blank=True,

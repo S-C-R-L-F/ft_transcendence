@@ -25,7 +25,7 @@ def create_demo_login_activities(users, now, rng):
                     user=user,
                 )
 
-                # update permet de contourner auto_now_add
+                # Update bypasses auto_now_add
                 LoginActivity.objects.filter(
                     pk=activity.pk,
                 ).update(

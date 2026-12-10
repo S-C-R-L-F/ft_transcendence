@@ -17,7 +17,7 @@ import os
 import hvac
 from datetime import timedelta
 
-# Envoi d'e-mails (Service Mailpit)
+# Email sending (Mailpit service)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "mailpit")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
@@ -27,16 +27,16 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "0") == "1"
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Trance <no-reply@trance.local>")
 
-# Racine du projet Django (dossier contenant manage.py)
+# Django project root (directory containing manage.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 def _read(path):
     with open(path) as f:
         return f.read().strip()
 
-# Gestion Vault par defaut (conteneur) et de secours pour les tests
-# Dans le 'else' les secret_key et db_password, ne seront pas presentes
-#   dans notre .env mais dans un coffre github action dedies (no problem pour la securite, c'est chiffre)
+# Use Vault by default (container), with a fallback for tests
+# In the "else" branch, secret_key and db_password are not present
+# in our .env; they are stored in a dedicated GitHub Actions vault (encrypted, so this is secure)
 USE_VAULT= os.environ.get("USE_VAULT", "1") == "1"
 VAULT_URL = "https://vault:8200"
 VAULT_CA = "/run/vault-ca/vault.crt" # Public certs of Vault
@@ -165,7 +165,7 @@ DATABASES = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Django hashe et sale les mots de passe nativement (PBKDF2 par defaut)
+# Django natively hashes and salts passwords (PBKDF2 by default)
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -191,14 +191,14 @@ STATIC_ROOT = '/static'
 
 #EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# Authentification personnalisée :
-# SimpleJWT génère et vérifie les JWT.
-# Les tokens sont transmis via des cookies HttpOnly,
-# et non via le header Authorization.
+# Custom authentication:
+# SimpleJWT generates and verifies JWTs.
+# Tokens are sent in HttpOnly cookies,
+# not in the Authorization header.
 #
-# CookieJWTAuthentication récupère le cookie access_token,
-# valide le JWT et authentifie l'utilisateur.
-# Les requêtes non sûres sont également soumises au contrôle CSRF.
+# CookieJWTAuthentication retrieves the access_token cookie,
+# validates the JWT, and authenticates the user.
+# Unsafe requests are also subject to CSRF validation.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "core.authentication.CookieJWTAuthentication",
@@ -214,28 +214,28 @@ JWT_ACCESS_COOKIE = "access_token"
 JWT_REFRESH_COOKIE = "refresh_token"
 
 JWT_COOKIE_SECURE = True
-JWT_COOKIE_SAMESITE = "Lax" # pour réduire des risques csrf sans perturber le fonctionnement
+JWT_COOKIE_SAMESITE = "Lax" # Reduces CSRF risks without disrupting functionality
 JWT_COOKIE_HTTPONLY = True
 JWT_COOKIE_PATH = "/api/"
 
-# si besoin de changer une config simpleJWT, voir
+# To change a SimpleJWT setting, see
 # https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html
 SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": False,
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
-    "ROTATE_REFRESH_TOKENS": False,#false par défaut, changer par true si on implémente la déco du user (session jwt) après changement de mdp
+    "ROTATE_REFRESH_TOKENS": False, # False by default; set to true if implementing user logout (JWT session) after a password change
 }
 
-# signifie que le refresh token reste le même durant son cycle de vie jusqu'à expiration ou révocation 
+# This means the refresh token remains the same throughout its lifetime, until it expires or is revoked.
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
-# => file /app/media/avatars/img.png
-# bdd path : avatars/img.png
-# url : /media/avatars/img.png
+# => File path: /app/media/avatars/img.png
+# Database path: avatars/img.png
+# URL: /media/avatars/img.png
 
-#timeout sans heartbeat in game
+# Timeout without an in-game heartbeat
 GAME_TURN_TIMEOUT_SECONDS = 30
-# durée max sans heartbeat avant de considérer un user hors ligne
+# Maximum time without a heartbeat before considering a user offline
 USER_STATUS_TIMEOUT = 30

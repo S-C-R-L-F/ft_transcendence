@@ -15,11 +15,11 @@ from core.services.demo_data.login_activities import (
     create_demo_login_activities,
 )
 
-#vérifier compteur retourné par le generateur
-# vérifier qu'on a des stats pour chaque user
-# make seed-demo ne doit générer les activités que pour comptes de demo
-# vérifier dates valides pour analytics (pas dans le futur)
-# 30 jours histo
+#verify the counter returned by the generator
+# verify that there are stats for each user
+# make seed-demo must generate activities only for demo accounts
+# verify valid dates for analytics (not in the future)
+# 30 days of history
 class DemoLoginActivityTests(TestCase):
 
     @classmethod

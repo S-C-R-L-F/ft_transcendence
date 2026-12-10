@@ -26,5 +26,5 @@ def health(request):
 urlpatterns = [
     path('', health),
     path('admin/', admin.site.urls),
-	path("api/", include("core.urls")),#include = on parse api/ puis on redirige les requetes ... vers le fichier core/urls.py
+	path("api/", include("core.urls")), # include parses api/ and routes the requests to core/urls.py
 ]

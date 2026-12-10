@@ -77,7 +77,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(new_party.status, PartyStatus.WAITING)
         self.assertEqual(Party.objects.count(), 2)
 
-    # rejoindre un lobby dispo
+    #join an available lobby
     def test_join_waiting_party(self):
         waiting_party = create_waiting_party(self.player_1)
 
@@ -94,7 +94,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(session.board, ".........")
         self.assertIn(session.x_player_slot, (1, 2))
 
-    # test du FIFO
+    #FIFO test
     def test_join_oldest_waiting_party(self):
         player_3 = User.objects.create_user(
             username="Arthur",
@@ -113,7 +113,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(second_party.status, PartyStatus.WAITING)
         self.assertIsNone(second_party.player_2)
 
-    #aucun lobby disponible
+    #no lobby available
     def test_join_when_no_party_available(self):
         party = join_waiting_party(self.player_1)
 
@@ -121,7 +121,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(Party.objects.count(), 0)
         self.assertEqual(GameSession.objects.count(), 0)
 
-    #refuser un joueur déjà dans un autre lobby
+    #refuse a player already in another lobby
     def test_cannot_join_if_already_in_active_party(self):
         create_waiting_party(self.player_1)
 
@@ -131,7 +131,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(Party.objects.count(), 1)
         self.assertEqual(GameSession.objects.count(), 0)
 
-#création de lobby
+#create a lobby
     def test_matchmaking_creates_waiting_party(self):
         party = join_matchmaking(self.player_1)
 
@@ -140,7 +140,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(party.status, PartyStatus.WAITING)
         self.assertEqual(GameSession.objects.count(), 0)
 
-    #création de manche
+    #create a round
     def test_matchmaking_starts_game_with_two_players(self):
         first_party = join_matchmaking(self.player_1)
 
@@ -156,7 +156,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(session.status, GameSessionStatus.RUNNING)
         self.assertIn(session.x_player_slot, (1, 2))
 
-    #3e joueur créé un nouveau lobby
+    #third player created a new lobby
     def test_matchmaking_third_player_creates_new_party(self):
         player_3 = User.objects.create_user(
             username="Arthur",
@@ -184,7 +184,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(second_party.status, PartyStatus.WAITING)
         self.assertEqual(Party.objects.count(), 1)
 
-    #annulation d'un lobby en attente
+    #cancel a lobby in the waiting state
     def test_cancel_waiting_matchmaking(self):
         party = join_matchmaking(self.player_1)
         party_id = party.pk
@@ -196,7 +196,7 @@ class MatchmakingServiceTest(TestCase):
         )
         self.assertEqual(GameSession.objects.count(), 0)
 
-    #un user ne petu pas annuler la recherche d'un autre
+    #a user cannot cancel another user's search
     def test_cannot_cancel_other_player_matchmaking(self):
         party = join_matchmaking(self.player_1)
 
@@ -211,7 +211,7 @@ class MatchmakingServiceTest(TestCase):
         self.assertEqual(party.status, PartyStatus.WAITING)
         self.assertEqual(party.player_1, self.player_1)
 
-    #impossible d'annuler si une manche a déjà commencé
+    #cannot cancel if a round has already started
     def test_cannot_cancel_started_matchmaking(self):
         party = join_matchmaking(self.player_1)
         join_matchmaking(self.player_2)
@@ -238,15 +238,15 @@ class MatchmakingServiceTest(TestCase):
             player_1_last_seen_at=old_time
         )
 
-        # Perceval lance une recherche
+        #Perceval starts a search
         new_party = join_matchmaking(self.player_2)
 
-        # ancien lobby supprimé
+        # old lobby deleted
         self.assertFalse(
             Party.objects.filter(pk=old_party.pk).exists()
         )
 
-        # Perceval se retrouve dans un nouveau lobby, en attente
+        #Perceval ends up in a new lobby, waiting
         self.assertEqual(new_party.player_1, self.player_2)
         self.assertIsNone(new_party.player_2)
         self.assertEqual(new_party.status, PartyStatus.WAITING)
@@ -258,7 +258,7 @@ class MatchmakingServiceTest(TestCase):
     def test_matchmaking_keeps_active_waiting_party(self):
         waiting_party = create_waiting_party(self.player_1)
 
-        # Karadoc toujours présent
+        # Karadoc is still present
         joined_party = join_matchmaking(self.player_2)
 
         self.assertEqual(joined_party.pk, waiting_party.pk)
@@ -277,14 +277,14 @@ class MatchmakingServiceTest(TestCase):
         first_party = create_waiting_party(self.player_1)
         second_party = create_waiting_party(self.player_2)
 
-        # le premier lobby est expiré
+        # the first lobby is expired
         old_time = timezone.now() - timedelta(seconds=90)
 
         Party.objects.filter(pk=first_party.pk).update(
             player_1_last_seen_at=old_time
         )
 
-        # Arthur doit rejoindre le deuxième lobby
+        # Arthur must join the second lobby
         joined_party = join_matchmaking(player_3)
 
         self.assertEqual(joined_party.pk, second_party.pk)
@@ -305,7 +305,7 @@ class MatchmakingServiceTest(TestCase):
         party.refresh_from_db()
         session = GameSession.objects.get(party=party)
 
-        # manche déjà commencée
+        # round already started
         GameSession.objects.filter(pk=session.pk).update(
             board="X...O....",
             current_turn="X",
@@ -380,7 +380,7 @@ class MatchmakingServiceTest(TestCase):
 
         expired_at = timezone.now() - timedelta(minutes=2)
 
-        # les deux joueurs ont perdu leur connexion
+        #both players lost their connection
         Party.objects.filter(pk=party.pk).update(
             player_1_last_seen_at=expired_at,
             player_2_last_seen_at=expired_at,
