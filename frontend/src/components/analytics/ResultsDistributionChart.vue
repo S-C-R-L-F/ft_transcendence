@@ -39,8 +39,13 @@ const props = defineProps<Props>()
 </template>
 
 <style scoped>
+
 .results-chart {
   width: 100%;
+  background-color: #fff4e8;
+  border: 1px solid #f1c49f;
+  border-radius: 10px;
+  padding: 1rem;
 }
 
 .empty-results {
@@ -51,8 +56,9 @@ const props = defineProps<Props>()
   align-items: center;
   text-align: center;
   padding: 2rem;
-  background-color: #f8f9fa;
-  border-radius: 0.75rem;
+  background-color: #fff4e8;
+  border: 1px dashed #bd6b35;
+  border-radius: 10px;
 }
 
 .empty-results-icon {
@@ -62,12 +68,15 @@ const props = defineProps<Props>()
 
 .empty-results h4 {
   font-size: 1.1rem;
+  font-weight: 600;
+  color: #963d03;
   margin-bottom: 0.5rem;
 }
 
 .empty-results p {
-  color: #6c757d;
+  color: #796b60;
   max-width: 400px;
   margin-bottom: 0;
 }
+
 </style>

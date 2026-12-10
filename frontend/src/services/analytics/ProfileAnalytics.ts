@@ -28,6 +28,11 @@ import type {
 
 type ActivityRange = '7' | '30' | '90' | 'all' | 'custom'
 
+type AnalyticsPollingOptions = {
+  includeLeaderboard?: boolean
+  includeActivity?: boolean
+}
+
 type ActivityDatasetKey =
   | 'logins'
   | 'played'
@@ -41,6 +46,9 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   const analyticsUserId = targetUserId ?? computed(
     () => authentificationStore.currentUserId
   )
+
+  let analyticsPolling: ReturnType<typeof setInterval> | null = null
+  let isRefreshing = false
 
   // Loading and error states
   const userStats = ref<UserStats | null>(null)
@@ -248,7 +256,7 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   })
 
   // Load player statistics
-  async function loadUserStats() {
+  async function loadUserStats(silent = false) {
     const userId = analyticsUserId.value
 
     if (userId === null) {
@@ -256,8 +264,10 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       return
     }
 
-    statsLoading.value = true
-    statsError.value = ''
+    if (!silent) {
+      statsLoading.value = true
+      statsError.value = ''
+    }
 
     try {
       const response = await getUserStats(userId)
@@ -277,21 +287,24 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       statsError.value = 'Une erreur est survenue.'
     }
     finally {
-      statsLoading.value = false
+      if (!silent)
+        statsLoading.value = false
     }
   }
 
   // Load match history
-  async function loadUserMatches() {
+  async function loadUserMatches(silent = false) {
     const userId = analyticsUserId.value
 
     if (userId === null) {
       matchesError.value = 'Utilisateur non connecté.'
       return
     }
-
-    matchesLoading.value = true
-    matchesError.value = ''
+    
+    if (!silent) {
+      matchesLoading.value = true
+      matchesError.value = ''
+    }
 
     try {
       const response = await getUserMatches(userId)
@@ -312,14 +325,18 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       matchesError.value = 'Une erreur est survenue.'
     }
     finally {
-      matchesLoading.value = false
+      if (!silent)
+        matchesLoading.value = false
     }
   }
 
   // Load global leaderboard
-  async function loadLeaderboard() {
-    leaderboardLoading.value = true
-    leaderboardError.value = ''
+  async function loadLeaderboard(silent = false) {
+
+    if (!silent) {      
+      leaderboardLoading.value = true
+      leaderboardError.value = ''
+    }
 
     try {
       const response = await getLeaderboard()
@@ -336,7 +353,8 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       leaderboardError.value = 'Une erreur est survenue.'
     }
     finally {
-      leaderboardLoading.value = false
+      if (!silent)
+        leaderboardLoading.value = false
     }
   }
 
@@ -344,10 +362,14 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   async function loadUserActivity(
     from?: string,
     to?: string,
-    chartFrom?: string
+    chartFrom?: string,
+    silent = false
   ) {
-    activityLoading.value = true
-    activityError.value = ''
+
+    if (!silent) {
+      activityLoading.value = true
+      activityError.value = ''
+    }
 
     try {
       const response = await getUserActivity(from, to)
@@ -395,7 +417,8 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
       activityError.value = 'Une erreur est survenue.'
     }
     finally {
-      activityLoading.value = false
+      if (!silent)
+        activityLoading.value = false
     }
   }
 
@@ -422,11 +445,11 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
   }
 
   // Change activity date range
-  async function changeActivityRange(range: ActivityRange) {
+  async function changeActivityRange(range: ActivityRange, silent = false) {
     selectedActivityRange.value = range
 
     if (range === 'all') {
-      await loadUserActivity()
+      await loadUserActivity(undefined, undefined, undefined, silent)
       return
     }
 
@@ -455,12 +478,13 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
     await loadUserActivity(
       requestFrom,
       formatLocalDate(today),
-      chartFrom
+      chartFrom,
+      silent
     )
   }
 
   // Apply custom activity date range
-  async function applyCustomActivityRange() {
+  async function applyCustomActivityRange(silent = false) {
     if (!customActivityFrom.value || !customActivityTo.value) {
       activityError.value = 'Veuillez sélectionner les deux dates.'
       return
@@ -516,8 +540,80 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
     await loadUserActivity(
       requestFrom,
       customActivityTo.value,
-      customActivityFrom.value
+      customActivityFrom.value,
+      silent
     )
+  }
+
+  // Refresh activity using the currently selected date range
+  async function refreshActivity(silent = false) {
+    if (selectedActivityRange.value === 'custom') {
+      await applyCustomActivityRange(silent)
+      return
+    }
+
+    await changeActivityRange(selectedActivityRange.value, silent)
+  }
+
+  // Refresh analytics
+  async function refreshAnalytics(options: AnalyticsPollingOptions = {}) {
+    const includeLeaderboard = options.includeLeaderboard ?? true
+    const includeActivity = options.includeActivity ?? true
+  
+    if (isRefreshing) {
+      return
+    }
+  
+    if (statsLoading.value || matchesLoading.value) {
+      return
+    }
+  
+    if (includeLeaderboard && leaderboardLoading.value) {
+      return
+    }
+  
+    if (includeActivity && activityLoading.value) {
+      return
+    }
+  
+    isRefreshing = true
+  
+    const requests: Promise<void>[] = [
+      loadUserStats(true),
+      loadUserMatches(true)
+    ]
+  
+    if (includeLeaderboard) {
+      requests.push(loadLeaderboard(true))
+    }
+  
+    if (includeActivity) {
+      requests.push(refreshActivity(true))
+    }
+  
+    try {
+      await Promise.all(requests)
+    }
+    finally {
+      isRefreshing = false
+    }
+  }
+
+  // Start analytics polling
+  function startAnalyticsPolling(options: AnalyticsPollingOptions = {}) {
+    stopAnalyticsPolling()
+
+    analyticsPolling = setInterval(() => {
+      refreshAnalytics(options)
+    }, 10000)
+  }
+
+  // Stop analytics polling
+  function stopAnalyticsPolling() {
+    if (analyticsPolling !== null) {
+      clearInterval(analyticsPolling)
+      analyticsPolling = null
+    }
   }
 
   // Date helpers
@@ -586,6 +682,8 @@ export function useProfileAnalytics(targetUserId?: Ref<number | null>) {
     activityChartLabels,
     dailyGameStats,
     activityChartDatasets,
+    startAnalyticsPolling,
+    stopAnalyticsPolling,
     loadUserStats,
     loadUserMatches,
     loadLeaderboard,

@@ -79,33 +79,41 @@ export function calculateProgression(xp: number): PlayerProgression {
   }
 }
 
-function calculateCurrentWinStreak(matches: UserMatch[]): number {
+
+function calculateLongestWinStreak(matches: UserMatch[]): number {
   let streak = 0
+  let longestStreak = 0
 
   for (const match of matches) {
-    if (match.result !== 'WIN') {
-      break
+    if (match.result === 'WIN') {
+      streak++
+      longestStreak = Math.max(longestStreak, streak)
     }
-
-    streak++
+    else {
+      streak = 0
+    }
   }
 
-  return streak
+  return longestStreak
 }
 
-function calculateCurrentLoseStreak(matches: UserMatch[]): number {
+function calculateLongestLoseStreak(matches: UserMatch[]): number {
   let streak = 0
+  let longestStreak = 0
 
   for (const match of matches) {
-    if (match.result !== 'LOSS') {
-      break
+    if (match.result === 'LOSS') {
+      streak++
+      longestStreak = Math.max(longestStreak, streak)
     }
-
-    streak++
+    else {
+      streak = 0
+    }
   }
 
-  return streak
+  return longestStreak
 }
+
 
 // Calculate achievement progress
 export function calculateAchievements(
@@ -113,9 +121,17 @@ export function calculateAchievements(
   matches: UserMatch[],
   activityDays: LoginActivityDay[] = []
 ): Achievement[] {
-  const winStreak = calculateCurrentWinStreak(matches)
-  const loseStreak = calculateCurrentLoseStreak(matches)
+  const latestMatches = [...matches].sort((a, b) => {
+    return new Date(b.ended_at).getTime() - new Date(a.ended_at).getTime()
+  })
 
+  const chronologicalMatches = [...matches].sort((a, b) => {
+    return new Date(a.ended_at).getTime() - new Date(b.ended_at).getTime()
+  })
+  
+  const winStreak = calculateLongestWinStreak(chronologicalMatches)
+  const loseStreak = calculateLongestLoseStreak(chronologicalMatches)
+  
   return [
      {
       id: 'premiers-pas',

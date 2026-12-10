@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthentificationStore } from '@/stores/site/authentificationState'
 import { sendAuthRequestToBack } from '@/services/site/sendAuthRequestToBack'
@@ -40,6 +40,8 @@ const {
   winRate,
   playerProgression,
   playerAchievements,
+  startAnalyticsPolling,
+  stopAnalyticsPolling,
   loadUserStats,
   loadUserMatches
 } = useProfileAnalytics(computed(() => {
@@ -98,24 +100,38 @@ async function loadPublicProfile() {
 
 // watch + immediate: loads on the first render AND whenever the ID changes (e.g. /users/3 -> /users/5)
 watch(profileId, async (id) => {
-	await loadPublicProfile()
-	if (Number.isNaN(id)) return
+  stopAnalyticsPolling()
 
-	await Promise.all([
+  await loadPublicProfile()
 
-	loadUserStats(),
-	loadUserMatches()
-])
+  if (Number.isNaN(id) || !profile.value) return
+
+  await Promise.all([
+    loadUserStats(),
+    loadUserMatches()
+  ])
+
+  // Start polling only if the user hasn't navigated to another profile
+  if (profileId.value === id) {
+    startAnalyticsPolling({
+      includeLeaderboard: false,
+      includeActivity: false
+    })
+  }
 }, { immediate: true })
 
-// /* **************************************************
-//    2. STATUT EN LIGNE
-//    ************************************************** */
-// // TODO: populate this when the backend returns the status (not currently included in the public serializer)
-// const isOnline = ref(false)
+onUnmounted(() => {
+  stopAnalyticsPolling()
+})
+
+/* **************************************************
+   2. ONLINE STATUS
+   ************************************************** */
+// TODO: populate this when the backend returns the status (not currently included in the public serializer)
+const isOnline = ref(false)
 
 // /* **************************************************
-//    3. RELATION D'AMITIÉ + BOUTONS
+//    3. FRIENDSHIP STATUS + BUTTONS
 //    ************************************************** */
   
 //   // Friendship status -> not friends / awaiting acceptance / friends

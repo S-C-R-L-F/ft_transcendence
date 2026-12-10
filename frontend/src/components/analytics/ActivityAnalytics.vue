@@ -223,8 +223,59 @@ const activityDatasetVisibility = defineModel<ActivityDatasetVisibility>(
 </template>
 
 <style scoped>
+
+/* Date range buttons */
+.d-flex.flex-wrap.gap-2.mb-3 :deep(.btn-primary) {
+  background-color: #bd6b35;
+  border-color: #b84d06;
+  color: #ffffff;
+}
+
+.d-flex.flex-wrap.gap-2.mb-3 :deep(.btn-primary:hover) {
+  background-color: #e6965c;
+  border-color: #b84d06;
+}
+
+.d-flex.flex-wrap.gap-2.mb-3 :deep(.btn-outline-secondary) {
+  color: #963d03;
+  border-color: #bd6b35;
+  background-color: #fff4e8;
+}
+
+.d-flex.flex-wrap.gap-2.mb-3 :deep(.btn-outline-secondary:hover) {
+  background-color: #fbd5b5;
+  color: #963d03;
+}
+
+/* Custom date inputs */
+.form-control {
+  border-color: #bd6b35;
+  background-color: #fffaf4;
+  color: #34302c;
+}
+
+.form-control:focus {
+  border-color: #e6965c;
+  box-shadow: 0 0 0 0.2rem rgba(241, 114, 29, 0.25);
+}
+
+/* Apply button */
+:deep(.btn-outline-primary) {
+  color: #963d03;
+  border-color: #bd6b35;
+  background-color: #fff4e8;
+}
+
+:deep(.btn-outline-primary:hover) {
+  color: #ffffff;
+  background-color: #bd6b35;
+  border-color: #b84d06;
+}
+
+/* Activity summary tiles */
 .stat-tile {
-  background: #f8f9fb;
+  background: #fff4e8;
+  border: 1px solid #f1721d;
   border-radius: 10px;
   padding: 1rem;
   text-align: center;
@@ -233,11 +284,33 @@ const activityDatasetVisibility = defineModel<ActivityDatasetVisibility>(
 .stat-value {
   font-size: 1.6rem;
   font-weight: 600;
-  color: var(--accent);
+  color: #963d03;
 }
 
 .stat-label {
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: #796b60;
 }
+
+/* Dataset filters */
+.form-check-input {
+  border-color: #bd6b35;
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #bd6b35;
+  border-color: #b84d06;
+}
+
+.form-check-input:focus {
+  border-color: #e6965c;
+  box-shadow: 0 0 0 0.2rem rgba(241, 114, 29, 0.25);
+}
+
+.form-check-label {
+  color: #51463e;
+  cursor: pointer;
+}
+
 </style>

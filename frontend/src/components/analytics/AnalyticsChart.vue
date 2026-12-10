@@ -92,8 +92,14 @@ const chartOptions = computed(() => ({
 </template>
 
 <style scoped>
+
 .analytics-chart {
   position: relative;
   width: 100%;
+  padding: 1rem;
+  background-color: #fff4e8;
+  border: 1px solid #f1c49f;
+  border-radius: 10px;
 }
+
 </style>

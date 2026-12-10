@@ -1,5 +1,5 @@
  <script setup lang="ts">
-	import { ref, computed, onMounted } from 'vue'
+	import { ref, computed, onMounted, onUnmounted } from 'vue'
 	import { useRouter } from 'vue-router'
 	import { useAuthentificationStore } from '@/stores/site/authentificationState'
 	import { formattedDate } from '@/services/site/formatted_date'
@@ -32,7 +32,7 @@
 	{
 		router.push(`/users/${userId.value}`)
 	}
-//Bloc analytics ---------------------------> 
+//Analytics Block ---------------------------> 
 import { useProfileAnalytics } from '@/services/analytics/ProfileAnalytics'
 import PlayerProgression from '@/components/analytics/PlayerProgression.vue'
 import AchievementsList from '@/components/analytics/AchievementsList.vue'
@@ -68,6 +68,8 @@ const {
   playerAchievements,
   activityChartLabels,
   activityChartDatasets,
+  startAnalyticsPolling,
+  stopAnalyticsPolling,
   loadUserStats,
   loadUserMatches,
   loadLeaderboard,
@@ -97,9 +99,14 @@ onMounted(() => {
   loadUserMatches()
   loadLeaderboard()
   changeActivityRange('7')
+  startAnalyticsPolling()
 })
 
-//Friendship Bloc ------------------------>
+onUnmounted(() => {
+  stopAnalyticsPolling()
+})
+
+//Friendship Block ------------------------>
 	const {
 		friends,
 		receivedRequests,
@@ -210,7 +217,7 @@ onMounted(() => {
 								{{ successMessage }}
 							</p>
 							<BRow class="g-3">
-								<!-- Sent bloc -->
+								<!-- Sent block -->
 								<BCol cols="12">
 									<div class="text-start  friend-card">
 										<h4 class="h6 request-heading ">
@@ -234,13 +241,13 @@ onMounted(() => {
 										</ul>
 									</div>
 								</BCol>
-								<!-- Receive bloc -->
+								<!-- Receive block -->
 								<BCol cols="12">
 									<div class="text-start friend-card">
 										<h4 class="h6 request-heading ">
 											Demandes reçues
 											<span class="text-muted">({{ receivedRequests.length }})</span>
-											<!-- Pastille du compteur (commentée) :
+											<!-- Commented-out counter badge:
 											<span class="request-count">{{ receivedRequests.length }}</span>
 											-->
 										</h4>
@@ -306,19 +313,18 @@ onMounted(() => {
 	<!-- Column 2 - ANALYTICS SECTION -->
 					<BCol cols="12" lg="8">
 						<section class="profil-card" aria-label="Statistiques du joueur">
-							<div class="d-flex justify-content-end mb-3">
-								<ScrollButton target="bottom" />
-							</div>
-							<div class="d-flex justify-content-end mb-3">
-								<BButton
-									variant="outline-primary"
-									size="sm"
-									:disabled="statsLoading || matchesLoading || activityLoading || !userStats || !playerProgression"
-									@click="handleExportAnalytics"
-								>
-									<i class="bi bi-download me-2"></i>
-									Exporter mes statistiques (CSV)
-								</BButton>
+							<div class="d-flex justify-content-between align-items-center mb-2">
+							    <BButton
+							        class="analytics-export-button"
+							        size="sm"
+							        :disabled="statsLoading || matchesLoading || activityLoading || !userStats || !playerProgression"
+							        @click="handleExportAnalytics"
+							    >
+							        <i class="bi bi-download me-2"></i>
+							        Exporter mes statistiques (CSV)
+							    </BButton>
+							
+							    <ScrollButton target="bottom" />
 							</div>
 							<!-- Player progression -->
 							<PlayerProgression
@@ -488,7 +494,7 @@ onMounted(() => {
 .avatar-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .avatar-choice.is-selected { border-color: var(--accent); }
 
-/* Tuiles de statistiques */
+/* Statistics tiles */
 .stat-tile {
 	background: #f8f9fb;
 	border-radius: 10px;
@@ -498,15 +504,31 @@ onMounted(() => {
 .stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .stat-label { font-size: 0.85rem; color: var(--text-muted); }
 
-/* Tuiles de statistiques */
-.stat-tile {
-	background: #f8f9fb;
-	border-radius: 10px;
-	padding: 1rem;
-	text-align: center;
+.analytics-export-button {
+    color: #bd6b35;
+    background-color: #fbd5b5;
+    border: 1px solid #b84d06;
 }
-.stat-value { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
-.stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+.analytics-export-button:hover:not(:disabled) {
+    color: #ffffff;
+    background-color: #e6965c;
+    border-color: #b84d06;
+}
+
+.analytics-export-button:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(241, 114, 29, 0.25);
+}
+
+.analytics-export-button:active:not(:disabled) {
+    color: #ffffff;
+    background-color: #ee7727;
+    border-color: #963d03;
+}
+
+.analytics-export-button:disabled {
+    opacity: 0.6;
+}
 
 /* friends invitation section title */
 .request-heading {
@@ -516,7 +538,7 @@ onMounted(() => {
 }
 
 /*
-Variante 2 (commentée) : remplacer le soulignement par une barre à gauche.
+Variant 2 (commented) : replaced the underline by a left bar.
 .request-heading {
 	padding: 0.25rem 0 0.25rem 0.65rem;
 	border-bottom: 0;
@@ -525,7 +547,7 @@ Variante 2 (commentée) : remplacer le soulignement par une barre à gauche.
 */
 
 /*
-Style de la pastille, à activer avec le balisage commenté dans le template.
+Pellet style, To be enabled using the commented-out markup in the template.
 .request-heading { display: flex; justify-content: space-between; align-items: center; }
 .request-count {
 	padding: 0.15rem 0.5rem;
@@ -536,8 +558,8 @@ Style de la pastille, à activer avec le balisage commenté dans le template.
 }
 */
 
-/* Liste d'amis */
-/* ajout de scroll au bout de 3 contacts dans chacune des listes pour eviter des listes trop longue dans la page profil  */
+/* Friend List */
+/* Added scrolling after 3 contacts in each list to prevent excessively long lists on the profile page.  */
 .friend-list {
 	list-style: none;
 	padding: 0;
