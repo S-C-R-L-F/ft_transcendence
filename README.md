@@ -123,6 +123,8 @@ More commands are available, type the help command to display the whole list.
 **rcochran - Raphaël - Product Owner**
 **lfournie - Lyes - Project Manager**
 **seruff - Sébastien - Technical Lead**
+Oversaw technical decisions: defined the architecture, chose the technology stack, and ensured code quality by reviewing critical changes.
+
 **cle-rouz - Céline - Developer**
 frontend structure and common pages (home, registration, authentication, dashboard,  profile, settings), navigation, authentication state, reusable components and frontend tests.
 **frene - Ferdinand - Developer**
@@ -597,8 +599,25 @@ Céline developed the whole frontend, except for the game and the chat pages (de
 ### Lyes — lfournie
 ### Raphaël — rcochran
 ### Sébastien — seruff
-Researched and presented to the team every candidate component and service for the stack.
-Built the ticketing system, the containerized infrastructure, the security layer (WAF/ModSecurity, HashiCorp Vault), the DevOps tooling and the continuous integration pipeline.
+### Sébastien — seruff
+Sébastien researched and presented to the team the possible choices for the stack, then designed and built the infrastructure, the security layer, the monitoring and the continuous integration.
+
+**Implemented:**
+- Technical research and proposals: comparison of the possible tools, services and versions for each part of the stack, presented to the team with their advantages and trade-offs to support the final choices.
+- Containerized infrastructure: rootless Podman and Podman Compose, isolated networks (frontend, backend, monitoring, mail), a single `make` command on a blank machine, without any `.env` file or value to enter by hand.
+- Production frontend: multi-stage build compiling the Vue.js application into the Nginx image, with a separate development mode keeping hot reload.
+- Secrets management with HashiCorp Vault: automatic initialization and unsealing, generated secrets, one identity and one read-only policy per service, password files for the services that cannot query Vault, TLS between Vault and its clients.
+- Web security: HTTPS-only entry point, ModSecurity with the OWASP Core Rule Set and narrowly scoped exceptions, Host header validation on every Nginx port, protected media served only after Django's authorization.
+- Cleanup service for abandoned games, running with a restricted database user.
+- Monitoring: Prometheus, Nginx and Podman exporters, Grafana dashboards provisioned from files.
+- Continuous integration: four GitHub Actions workflows and the test scripts for Nginx/WAF, Vault and the cleanup service.
+
+**Difficulties encountered:**
+- Containers: rootless Podman brings its own constraints (drop health checks, startup order between services). Persistent volumes could also hide bugs that only appear on a fresh machine.
+- Initialization: on a blank machine, Vault, MariaDB and Django depend on each other, and some initialization scripts only run once, on an empty database → wait loops with time limits, services restarting until their dependencies are ready, and a clear order: Vault first, then the secrets, then the services.
+- Edge cases of Vault: unsealing it again after a restart, never regenerating existing secrets, keeping Vault and database volumes consistent (a mismatch locks the database out), file ownership for each service user, running without memory locking in rootless containers → a dedicated `vault-init` container watching Vault, and an automated test suite covering these cases.
+- Security: finding the balance between protection and false positives (Grafana queries detected as SQL injection, internal paths of the development server), and protections that disappear silently when the architecture changes (the Host header check previously provided by the Vite server) → exceptions limited to one rule and one path, and security tests run on every change to catch regressions.
+- Teamwork: Sébastien tended to picture teamwork as simpler than it is, and to move forward alone on technical subjects. This project made him experience both its advantages (shared knowledge, reviews catching mistakes, decisions challenged by other points of view) and its difficulties (coordination between branches, explaining technical choices, keeping everyone informed) → documentation for the team, shared Git workflow, regular communication. This experience made him even more motivated to work in teams in the future.
 
 ## Testing
 
