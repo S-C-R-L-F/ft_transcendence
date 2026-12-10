@@ -407,8 +407,6 @@ For frontend development, `make dev` merges `compose.dev.yaml` on top of `compos
 
 ### Security
 
-### Security
-
 #### HTTPS and TLS
 
 - Nginx is the only entry point. Every connection from a browser or a script uses HTTPS on port `8443`, with TLS 1.2 and TLS 1.3 only.
@@ -479,8 +477,6 @@ Some choices are imposed by the requirement of a fully automatic start with a si
 | Self-signed TLS certificates | Certificates verified by every Vault client, private keys mounted only where needed | Certificates issued by a certificate authority |
 | `disable_mlock = true` in Vault (rootless containers lack the `IPC_LOCK` capability) | No secret is swapped to disk if the machine has no swap | Vault run with `IPC_LOCK` |
 | Service passwords stored as files in volumes | One volume per service, read-only, `chmod 400` | Vault database engine with short-lived credentials |
-
-### Monitoring
 
 ### Monitoring
 
@@ -642,6 +638,7 @@ Backend API endpoints handling authentication and user-related operations.
 
 cle-rouz, rcochran, frene
 
+---
 #### <u>***Web - Allow Users to Interact with Other Users***</u>
 
 **Justification**
@@ -660,6 +657,7 @@ Backend API endpoints and request handling for user interactions.
 
 frene, rcochran, cle-rouz
 
+---
 #### <u>***Gaming and User Experience - Implement a Complete Web-Based Game Where Users Can Play Against Each Other***</u>
 
 **Justification**
@@ -676,6 +674,7 @@ Backend API endpoints handling matchmaking, game sessions, game logic, and state
 
 lfournie, rcochran
 
+---
 #### <u>***Cybersecurity - Implement WAF/ModSecurity (Hardened) + HashiCorp Vault for Secrets***</u>
 
 **Justification**
@@ -690,6 +689,7 @@ ModSecurity with the OWASP CRS rules in front of nginx over HTTPS; Vault generat
 
 serruf
 
+---
 #### <u>***Data and Analytics - Advanced Analytics Dashboard with Data Visualization***</u>
 
 **Justification**
@@ -704,6 +704,7 @@ Chart.js was used to integrate interactive charts and visual representations of 
 
 lfournie, rcochran
 
+---
 #### <u>***DevOps - Monitoring System with Prometheus and Grafana***</u>
 
 **Justification**
@@ -718,6 +719,7 @@ Prometheus collects metrics from the services and Grafana displays them in dashb
 
 serruf
 
+---
 #### <u>***Remote Players - Enable Two Players on Separate Computers to Play the Same Game in Real Time***</u>
 
 **Justification**
@@ -732,6 +734,7 @@ Polling was implemented to synchronize game states between players, replacing th
 
 lfournie, rcochran
 
+---
 ### <u>Minor Modules</u>
 
 #### <u>***Web - Use a Frontend Framework (React, Vue, Angular, Svelte, etc.)***</u>
@@ -748,6 +751,7 @@ Vue.js was used as the frontend framework.
 
 cle-rouz, lfournie, frene
 
+---
 #### <u>***Web - Use a Backend Framework (Express, Fastify, NestJS, Django, etc.)***</u>
 
 **Justification**
@@ -762,6 +766,7 @@ Python Django was used as the backend framework.
 
 rcochran
 
+---
 #### <u>***Web - Use an ORM for the Database***</u>
 
 **Justification**
@@ -776,6 +781,7 @@ Django ORM was used to manage database models, relationships, and queries.
 
 rcochran
 
+---
 #### <u>***Web - Custom-Made Design System with Reusable Components, Including a Proper Color Palette, Typography, and Icons (Minimum: 10 Reusable Components)***</u>
 
 **Justification**
@@ -790,6 +796,7 @@ A custom design system was developed with a shared color palette, typography, ic
 
 cle-rouz, lfournie, frene
 
+---
 #### <u>***User Management - User Activity Analytics and Insights Dashboard***</u>
 
 **Justification**
@@ -806,6 +813,7 @@ Backend API endpoints were implemented to retrieve user activity information and
 
 rcochran, lfournie
 
+---
 #### <u>***User Management - Game Statistics and Match History (Requires a Game Module)***</u>
 
 **Justification**
@@ -822,6 +830,7 @@ Backend API endpoints were implemented to retrieve player statistics, match hist
 
 rcochran, lfournie
 
+---
 #### <u>***Module of Choice - Continuous Integration***</u>
 
 **Justification**
@@ -836,6 +845,7 @@ A GitHub Actions workflow (WAF_test.yml) starts the stack in a test configuratio
 
 seruff
 
+---
 #### <u>***Accessibility and Internationalization - Support for Additional Browsers (Firefox, Chromium, Edge, Opera)***</u>
 
 **Justification**
@@ -850,6 +860,7 @@ The application was tested for compatibility across the supported browsers.
 
 cle-rouz, lfournie, frene, rcochran
 
+---
 ### Points Summary
 
 | Module Category | Number of Modules | Points per Module | Point Total |
