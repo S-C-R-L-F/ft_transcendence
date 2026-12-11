@@ -771,7 +771,7 @@ A custom design system was developed with a shared color palette, typography, ic
 
 **Contributors**
 
-cle-rouz, lfournie, frene
+cle-rouz
 
 ---
 #### <u>***User Management - User Activity Analytics and Insights Dashboard***</u>
@@ -835,7 +835,7 @@ The application was tested for compatibility across the supported browsers.
 
 **Contributors**
 
-cle-rouz, lfournie, frene, rcochran
+cle-rouz
 
 ---
 ### Points Summary
