@@ -13,6 +13,7 @@ from core.serializers.friendship import (
     FriendshipListSerializer,
     FriendshipFriendsSerializer,
 )
+from django.db import transaction
 
 from django.db.models import Q
 from django.utils import timezone
@@ -116,25 +117,57 @@ class FriendshipDecisionView(APIView):
 # Delete endpoint used both to cancel a request and remove a friendship
 class FriendshipDeleteView(generics.DestroyAPIView):
     permission_classes = [IsAuthenticated]
-    # queryset = Friendship.objects.all()
     lookup_url_kwarg = "id"
 
     def get_queryset(self): # Deletion depends on the user's role
         user = self.request.user
-        # pending = only the requester is allowed
-        # accepted = both users are allowed
-        pending_sent = Q(
-            requester=user,
-            status=FriendshipStatus.PENDING,
-        )
-
-        accepted = Q(
-            status=FriendshipStatus.ACCEPTED,
-        ) & (
+        return Friendship.objects.filter(
             Q(requester=user) | Q(addressee=user)
+        ).select_for_update()
+
+    
+    # pending = only the requester is allowed
+    # accepted = both users are allowed
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        friendship = self.get_queryset().filter(
+            id=kwargs[self.lookup_url_kwarg]
+        ).first()
+
+        if friendship is not None:
+            self.check_object_permissions(request, friendship)
+            is_requester = friendship.requester_id == request.user.id
+
+            if (
+                friendship.status == FriendshipStatus.REJECTED
+                and is_requester
+            ):
+                return Response(
+                    {
+                        "success": False,
+                        "detail": "Cette demande a déjà été refusée.",
+                    },
+                    status=status.HTTP_202_ACCEPTED,
+                )
+
+            if (
+                friendship.status == FriendshipStatus.ACCEPTED
+                or (
+                    friendship.status == FriendshipStatus.PENDING
+                    and is_requester
+                )
+            ):
+                self.perform_destroy(friendship)
+                return Response(status=status.HTTP_204_NO_CONTENT)
+
+        return Response(
+            {
+                "success": False,
+                "detail": "Cette demande d'amitié n'est plus disponible.",
+            },
+            status=status.HTTP_202_ACCEPTED,
         )
 
-        return Friendship.objects.filter(pending_sent | accepted)
 
 class FriendshipFriendsView(generics.ListAPIView):
     serializer_class = FriendshipFriendsSerializer

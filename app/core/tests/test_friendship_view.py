@@ -1004,6 +1004,24 @@ class FriendshipDeleteViewTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.karadoc)
 
+    def assert_delete_failure(
+        self,
+        response,
+        detail="Cette demande d'amitié n'est plus disponible.",
+    ):
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_202_ACCEPTED,
+        )
+        self.assertEqual(
+            response.data,
+            {
+                "success": False,
+                "detail": detail,
+            },
+        )
+
+
     def test_requester_can_cancel_pending_request(self):
         response = self.client.delete(self.url)
 
@@ -1016,10 +1034,11 @@ class FriendshipDeleteViewTests(TestCase):
         self.client.force_authenticate(user=self.perceval)
 
         response = self.client.delete(self.url)
-
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertTrue(
-            Friendship.objects.filter(id=self.friendship.id).exists()
+        self.assert_delete_failure(response)
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.PENDING,
         )
 
     def test_requester_can_delete_accepted_friendship(self):
@@ -1051,9 +1070,15 @@ class FriendshipDeleteViewTests(TestCase):
 
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertTrue(
-            Friendship.objects.filter(id=self.friendship.id).exists()
+        self.assert_delete_failure(
+            response,
+            detail="Cette demande a déjà été refusée.",
+        )
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.REJECTED,
         )
 
     def test_delete_requires_authentication(self):
@@ -1077,8 +1102,135 @@ class FriendshipDeleteViewTests(TestCase):
 
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assert_delete_failure(response)
 
-        self.assertTrue(
-            Friendship.objects.filter(id=self.friendship.id).exists()
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.BLOCKED,
         )
+
+
+    def test_cannot_cancel_request_after_rejection(self):
+        self.client.force_authenticate(user=self.perceval)
+
+        reject_url = reverse(
+            "friendship-reject",
+            kwargs={"id": self.friendship.id},
+        )
+
+        response = self.client.post(reject_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.client.force_authenticate(user=self.karadoc)
+
+        response = self.client.delete(self.url)
+
+        self.assert_delete_failure(
+            response,
+            detail="Cette demande a déjà été refusée.",
+        )
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.REJECTED,
+        )
+
+    def test_addressee_cannot_delete_rejected_request(self):
+        self.friendship.status = FriendshipStatus.REJECTED
+        self.friendship.save()
+
+        self.client.force_authenticate(user=self.perceval)
+
+        response = self.client.delete(self.url)
+
+        self.assert_delete_failure(response)
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.REJECTED,
+        )
+
+    def test_other_user_cannot_delete_friendship(self):
+        other = User.objects.create_user(
+            username="OtherUser",
+            email="other@example.com",
+            password="TestPassword123!",
+        )
+
+        self.client.force_authenticate(user=other)
+
+        for friendship_status in (
+            FriendshipStatus.PENDING,
+            FriendshipStatus.ACCEPTED,
+            FriendshipStatus.REJECTED,
+            FriendshipStatus.BLOCKED,
+        ):
+            with self.subTest(friendship_status=friendship_status):
+                self.friendship.status = friendship_status
+                self.friendship.save(update_fields=["status"])
+
+                response = self.client.delete(self.url)
+
+                self.assert_delete_failure(response)
+
+                self.friendship.refresh_from_db()
+                self.assertEqual(
+                    self.friendship.status,
+                    friendship_status,
+                )
+
+    def test_cannot_delete_unknown_friendship(self):
+        url = reverse(
+            "friendship-delete",
+            kwargs={"id": 424242},
+        )
+
+        response = self.client.delete(url)
+
+        self.assert_delete_failure(response)
+        self.assertEqual(Friendship.objects.count(), 1)
+
+    def test_cannot_delete_friendship_twice(self):
+        response = self.client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+
+        response = self.client.delete(self.url)
+
+        self.assert_delete_failure(response)
+
+        self.assertFalse(
+            Friendship.objects.filter(
+                id=self.friendship.id,
+            ).exists()
+        )
+        
+    def test_delete_requires_csrf(self):
+        client = APIClient(enforce_csrf_checks=True)
+
+        token = AccessToken.for_user(self.karadoc)
+        client.cookies[settings.JWT_ACCESS_COOKIE] = str(token)
+
+        response = client.delete(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.friendship.refresh_from_db()
+        self.assertEqual(
+            self.friendship.status,
+            FriendshipStatus.PENDING,
+        )
+
