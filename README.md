@@ -24,9 +24,6 @@ The project aims to provide a secure and interactive online gaming platform wher
 Beyond the gaming experience, the project focuses on web development, software architecture, authentication, security, database management, infrastructure, automated testing and team collaboration.
 
 ## Instructions
-
-[to do : ]
-
 ### Prerequisites
 
 The project runs in a containerized Linux environment using rootless Podman.
@@ -162,24 +159,19 @@ More commands are available, type the help command to display the whole list.
 ## Team Information
 
 **rcochran - Raphaël - Product Owner**
-
 Project requirements analysis, feature prioritization, backlog management, backend architecture and development, database design, API contracts, backend testing, code reviews and technical documentation. Technical and architectural decisions were made collectively with the team.
 
-
 **lfournie - Lyes - Project Manager**
-
-team coordination, meeting organization and reporting, Trello structure and automation, task tracking, communication management and conflict resolution.
+Team coordination, meeting organization and reporting, Trello structure and automation, task tracking, communication management and conflict resolution.
 
 **seruff - Sébastien - Technical Lead**
 Oversaw technical decisions: defined the architecture, chose the technology stack, and ensured code quality by reviewing critical changes.
 
 
 **cle-rouz - Céline - Developer**
-
-frontend structure and common pages (home, registration, authentication, dashboard,  profile, settings), navigation, authentication state, reusable components and frontend tests.
+Frontend structure and common pages (home, registration, authentication, dashboard,  profile, settings), navigation, authentication state, reusable components and frontend tests.
 
 **frene - Ferdinand - Developer**
-
 In charge of the development and implementation of the chat feature and friend list.
 
 ## Project Management
@@ -553,22 +545,7 @@ The separation between parties and game sessions allows multiple game rounds to 
 For a detailed description of all core models, field types, relationships, integrity constraints and database design choices, see the [Database Models documentation](docs/database_models.md).
 
 ## Features List
-- User registration and authentication.
-- User profile management and custom avatars.
-- Friendship requests and friend list management.
-- Online user presence detection.
-- General chat.
-- Online multiplayer tic-tac-toe
-- Automatic matchmaking
-- Server-side game logic and move validation
-- Game session management, rematches and forfeits
-- Game history and individual player statistics
-- Global leaderboard
-- User activity analytics
-- Secure HTTPS communication
-- Containerized infrastructure
-- Application monitoring
-- Automated testing and continuous integration
+
 ### Backend
 
 | Feature | How it works | Team |
@@ -620,7 +597,7 @@ For a detailed description of all core models, field types, relationships, integ
 
 ## Modules
 
-### <u>Major Modules</u>
+### <u>Major Modules (2pts) </u>
 
 #### <u>***User Management - Standard User Management and Authentication***</u>
 
@@ -735,7 +712,7 @@ Polling was implemented to synchronize game states between players, replacing th
 lfournie, rcochran
 
 ---
-### <u>Minor Modules</u>
+### <u>Minor Modules (1pts) </u>
 
 #### <u>***Web - Use a Frontend Framework (React, Vue, Angular, Svelte, etc.)***</u>
 
