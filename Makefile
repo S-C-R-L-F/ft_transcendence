@@ -9,16 +9,13 @@ all: podman-socket
 	@echo "Website is ready"
 
 podman-socket:
-	@systemctl --user is-active --quiet podman.socket || \
-		( echo "Enabling podman.socket if necessary..." && \
-			systemctl --user enable --now podman.socket )
+	@systemctl --user enable podman.socket
 
 dev:
 	podman-compose -f compose.yaml -f compose.dev.yaml up -d --build
 
 dev-down:
 	podman-compose -f compose.yaml -f compose.dev.yaml down
-	podman rm -f vite
 
 ps:
 	$(COMPOSE) ps
