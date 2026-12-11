@@ -585,7 +585,7 @@ For a detailed description of all core models, field types, relationships, integ
 | Design system | Reusable components (`DropDownMenu`, `PopupModal`, `UserLink`, form inputs…) used by the whole team | Céline |
 | Dashboard page | Landing page after login with access to every page | Céline |
 | Chat page | Shared chat interface that loads messages, lets users send and delete messages, and refreshes periodically | Ferdinand |
-| Game page |  |  |
+| Game page | Multiplayer Tic-Tac-Toe: matchmaking, synchronized gameplay (board and turns), match results (win, loss, draw or forfeit), leaving a game and requesting a rematch | Lyes |
 | Profile page | User information, game analytics (Chart.js), friends block with online status | Céline, Lyes, ferdinand |
 | Public profile | Page of another player (avatar, status, member since, statistics, friend buttons) | Céline, Lyes, ferdinand |
 | Settings | Editing username, e-mail, password and avatar through popups | Céline |
