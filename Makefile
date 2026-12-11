@@ -18,6 +18,7 @@ dev:
 
 dev-down:
 	podman-compose -f compose.yaml -f compose.dev.yaml down
+	podman rm -f vite
 
 ps:
 	$(COMPOSE) ps
